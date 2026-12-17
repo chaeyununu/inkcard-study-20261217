@@ -3823,6 +3823,15 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     /* =====================================================================
        9. BRUSH DOCK UI & THUMBNAIL PREVIEWS
        ===================================================================== */
+    let brushDockRenderFrame = 0;
+    function scheduleBrushDockRender() {
+      if (brushDockRenderFrame) return;
+      brushDockRenderFrame = requestAnimationFrame(() => {
+        brushDockRenderFrame = 0;
+        renderBrushDock();
+      });
+    }
+
     function renderBrushDock() {
       document.getElementById('brushDock').dataset.shelf = state.shelf;
       // Shelf tabs
@@ -3858,6 +3867,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'brush-item flex flex-col items-center gap-1 shrink-0' + (state.brush === b.id ? ' is-active' : '');
+        btn.dataset.brushId = b.id;
         btn.setAttribute('aria-pressed', String(state.brush === b.id));
         btn.setAttribute('aria-label', `${b.label} 브러시 선택`);
         const preview = document.createElement('canvas');
@@ -3865,12 +3875,6 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         const label = document.createElement('span');
         label.className = 'brush-name'; label.textContent = b.label;
         btn.append(preview, label);
-        btn.addEventListener('click', () => {
-          state.brush = b.id;
-          state.tool = 'pen';
-          saveState();
-          renderBrushDock();
-        });
         list.appendChild(btn);
 
         const cv = preview;
@@ -3914,15 +3918,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         dot.type = 'button';
         dot.title = c.label;
         dot.className = 'color-dot w-5 h-5 rounded-full shrink-0 border border-black/15' + (state.colorId === c.id ? ' is-active' : '');
+        dot.dataset.colorId = c.id;
         dot.setAttribute('aria-label', `${c.label} 색상 선택`);
         dot.setAttribute('aria-pressed', String(state.colorId === c.id));
         dot.style.background = c.grad ? `linear-gradient(135deg, ${c.grad.join(',')})` : c.hex;
-        dot.addEventListener('click', () => {
-          state.colorId = c.id;
-          state.tool = 'pen';
-          saveState();
-          renderBrushDock();
-        });
         pal.appendChild(dot);
       });
     }
@@ -4246,8 +4245,29 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       });
 
       // Brush dock controls
-      document.getElementById('toolPenBtn').addEventListener('click', () => { state.tool = 'pen'; renderBrushDock(); });
-      document.getElementById('toolEraserBtn').addEventListener('click', () => { state.tool = 'eraser'; renderBrushDock(); });
+      const brushDock = document.getElementById('brushDock');
+      brushDock.addEventListener('click', (event) => {
+        const shelfButton = event.target.closest('.shelf-btn');
+        if (shelfButton) {
+          state.shelf = shelfButton.dataset.shelf;
+          const firstInShelf = BRUSHES.find(brush => brush.shelf === state.shelf);
+          if (firstInShelf) state.brush = firstInShelf.id;
+          state.tool = 'pen'; saveState(); scheduleBrushDockRender(); return;
+        }
+        const brushButton = event.target.closest('[data-brush-id]');
+        if (brushButton) {
+          state.brush = brushButton.dataset.brushId;
+          state.shelf = BRUSHES.find(brush => brush.id === state.brush)?.shelf || state.shelf;
+          state.tool = 'pen'; saveState(); scheduleBrushDockRender(); return;
+        }
+        const colorButton = event.target.closest('[data-color-id]');
+        if (colorButton) {
+          state.colorId = colorButton.dataset.colorId;
+          state.tool = 'pen'; saveState(); scheduleBrushDockRender();
+        }
+      });
+      document.getElementById('toolPenBtn').addEventListener('click', () => { state.tool = 'pen'; scheduleBrushDockRender(); });
+      document.getElementById('toolEraserBtn').addEventListener('click', () => { state.tool = 'eraser'; scheduleBrushDockRender(); });
       document.getElementById('undoBtn').addEventListener('click', () => {
         if (state.mode === 'tree') {
           if (state.treeStrokes.length) {
@@ -4283,21 +4303,11 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         showToast('현재 면을 비웠습니다');
       });
 
-      document.querySelectorAll('.shelf-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.shelf = btn.dataset.shelf;
-          const firstInShelf = BRUSHES.find(b => b.shelf === state.shelf);
-          if (firstInShelf) state.brush = firstInShelf.id;
-          saveState();
-          renderBrushDock();
-        });
-      });
-
       document.querySelectorAll('.size-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.size = btn.dataset.size;
           saveState();
-          renderBrushDock();
+          scheduleBrushDockRender();
         });
       });
       document.getElementById('widthFineSlider').addEventListener('input', (event) => {
