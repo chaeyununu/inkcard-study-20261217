@@ -524,6 +524,54 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
 #tarot .tc::before{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.92);font:28px 'Gowun Batang',serif;text-shadow:0 1px 10px rgba(106,49,113,.36);pointer-events:none}
 #tarot .tc::after{content:'';position:absolute;inset:12px;border:1px solid rgba(255,255,255,.55);border-radius:9px;pointer-events:none}
 #tarot .tc.is-held{cursor:grabbing;filter:brightness(1.08);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px rgba(164,109,164,.72),0 22px 40px rgba(40,20,42,.36)!important}
+
+/* ===== v4: In-place Card Board Draw, Reorder & Status Controls ===== */
+#viewGrid{position:relative}
+#viewGrid.is-draw-open #gridContainer{opacity:0;pointer-events:none;visibility:hidden}
+#viewGrid.is-draw-open::after{content:"손가락이나 마우스로 카드를 휘저어 섞고, 끌리는 한 장을 탭해 뽑아 보세요"}
+.bd-card{position:relative;display:flex;flex-direction:column}
+.bd-card.is-dragging-card{opacity:.38;transform:scale(.96)!important;box-shadow:0 6px 14px -8px rgba(122,43,82,.3)}
+.bd-card.is-drop-target{outline:2.5px dashed #e0648f;outline-offset:3px}
+.bd-name{display:flex;gap:8px;align-items:center;padding:9px 12px;font-weight:700;color:#1f2340;background:color-mix(in srgb,var(--h) 12%,#fff)}
+.bd-name .bd-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.bd-status-btn{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;border:1px solid rgba(122,43,82,.14);background:rgba(255,255,255,.86);font-size:10px;font-weight:800;color:#5a4658;cursor:pointer;flex-shrink:0;transition:transform .14s,background .14s}
+.bd-status-btn:hover{transform:translateY(-1px);background:#fff}
+.bd-status-btn i{display:inline-block;width:8px;height:8px;border-radius:99px;background:#ffae2b}
+.bd-card.known .bd-status-btn i{background:#1fbf9c}
+.bd-card.again .bd-status-btn i{background:#ff6b81}
+.bd-drag-handle{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:8px;color:#9b7c90;font-size:13px;cursor:grab;flex-shrink:0;touch-action:none;user-select:none}
+.bd-drag-handle:hover{background:rgba(255,255,255,.8);color:#6b2d4d}
+.bd-drag-handle:active{cursor:grabbing}
+
+/* In-place Board Draw Stage */
+#boardDrawStage{position:absolute;inset:46px 0 20px 0;z-index:25;border-radius:26px;background:radial-gradient(circle at 50% 35%,rgba(255,252,254,.92),rgba(252,235,243,.94) 68%,rgba(244,218,232,.96));border:1px solid rgba(224,100,143,.22);box-shadow:inset 0 0 0 1px rgba(255,255,255,.85),0 18px 42px -24px rgba(122,43,82,.35);overflow:hidden;touch-action:none;user-select:none}
+#boardDrawStage .bd-draw-hint{position:absolute;top:14px;left:0;right:0;text-align:center;font:700 12px 'Pretendard','Noto Sans KR',sans-serif;color:#8a4a68;pointer-events:none;z-index:12;letter-spacing:-.01em}
+#boardDrawStage .bd-draw-field{position:absolute;inset:0;overflow:hidden}
+#boardDrawStage .bd-draw-card{position:absolute;left:50%;top:50%;width:104px;height:148px;margin:-74px 0 0 -52px;border-radius:16px;background:linear-gradient(160deg,#fffdfd 0%,#fff4f8 58%,#fbe6ef 100%);border:1px solid rgba(201,162,107,.55);border-top:7px solid var(--h,#e0648f);box-shadow:inset 0 0 0 3px rgba(255,255,255,.85),0 10px 22px -12px rgba(102,42,74,.38);cursor:grab;will-change:transform;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#boardDrawStage .bd-draw-card::before{content:'';position:absolute;inset:8px;border:1px dashed rgba(201,162,107,.45);border-radius:10px;pointer-events:none}
+#boardDrawStage .bd-draw-card::after{content:'✦';font:700 22px 'Gowun Batang',serif;color:var(--h,#e0648f);opacity:.78;text-shadow:0 1px 0 #fff;pointer-events:none}
+#boardDrawStage .bd-draw-card .bd-back-tag{position:absolute;bottom:14px;font:700 9px 'Pretendard',sans-serif;letter-spacing:.12em;color:#a0778b;opacity:.85;pointer-events:none}
+#boardDrawStage .bd-draw-card.is-held{cursor:grabbing;box-shadow:inset 0 0 0 3px #fff,0 20px 36px -12px rgba(102,42,74,.45);filter:brightness(1.02)}
+#boardDrawStage .bd-draw-bar{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:8px;z-index:30;pointer-events:none}
+#boardDrawStage .bd-draw-bar button{pointer-events:auto;padding:8px 16px;border-radius:999px;border:1px solid rgba(224,100,143,.28);background:rgba(255,255,255,.94);color:#6b2d4d;font:800 12px 'Pretendard','Noto Sans KR',sans-serif;box-shadow:0 8px 20px -12px rgba(102,42,74,.35);cursor:pointer;transition:transform .14s,background .14s}
+#boardDrawStage .bd-draw-bar button:hover{transform:translateY(-1px);background:#fff}
+#boardDrawStage .bd-draw-bar button.primary{background:linear-gradient(135deg,#f0729d,#e0648f);color:#fff;border-color:transparent}
+#boardDrawStage .bd-reveal-backdrop{position:absolute;inset:0;z-index:40;background:rgba(255,247,251,.62);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;animation:bdFadeIn .22s ease}
+#boardDrawStage .bd-reveal-card{width:min(92%,520px);background:#fff;border-radius:24px;border:1px solid rgba(224,100,143,.24);border-top:7px solid var(--h,#e0648f);box-shadow:0 24px 56px -20px rgba(96,38,68,.42);padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;animation:bdRevealFlip .46s cubic-bezier(.2,.85,.25,1)}
+#boardDrawStage .bd-reveal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#boardDrawStage .bd-reveal-title{font:800 16px 'Pretendard','Noto Sans KR',sans-serif;color:#1f2340;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#boardDrawStage .bd-reveal-side{padding:3px 10px;border-radius:999px;font:800 11px 'Pretendard',sans-serif;background:#fff0f5;color:#c94a78;flex-shrink:0}
+#boardDrawStage .bd-reveal-canvas{display:block;width:100%;aspect-ratio:var(--surface,16/10);border-radius:14px;border:1px solid rgba(122,43,82,.1);background:#fffdfa}
+#boardDrawStage .bd-reveal-actions{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+#boardDrawStage .bd-reveal-actions button{padding:8px 13px;border-radius:12px;border:1px solid rgba(122,43,82,.16);background:#fff;color:#4a3345;font:800 12px 'Pretendard','Noto Sans KR',sans-serif;cursor:pointer;transition:transform .12s,background .12s}
+#boardDrawStage .bd-reveal-actions button:hover{background:#fff5f9;transform:translateY(-1px)}
+#boardDrawStage .bd-reveal-actions button.accent{background:#e0648f;color:#fff;border-color:#e0648f}
+#boardDrawStage .bd-reveal-actions button.is-on-again{background:#fff0f3;border-color:#ff6b81;color:#d63956}
+#boardDrawStage .bd-reveal-actions button.is-on-known{background:#edfcf8;border-color:#1fbf9c;color:#148f73}
+@keyframes bdFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes bdRevealFlip{0%{opacity:0;transform:perspective(900px) rotateY(-92deg) scale(.76)}65%{opacity:1;transform:perspective(900px) rotateY(8deg) scale(1.02)}100%{opacity:1;transform:perspective(900px) rotateY(0deg) scale(1)}}
+@media(max-width:640px){#boardDrawStage .bd-draw-card{width:84px;height:120px;margin:-60px 0 0 -42px}}
+
 </style></head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -947,6 +995,10 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { id: 'lace',     name: 'IcingLace', shelf: 'sweet', label: '아이싱 레이스' },
       { id: 'creamsoda',name: 'CreamSoda', shelf: 'sweet', label: '크림 소다' },
       { id: 'goldleaf', name: 'GoldLeaf',  shelf: 'sweet', label: '금박 글레이즈' },
+      { id: 'kohakuto',    name: 'Kohakuto',     shelf: 'sweet', label: '호박당' },
+      { id: 'montblanc',   name: 'MontBlanc',    shelf: 'sweet', label: '몽블랑' },
+      { id: 'millefeuille',name: 'MilleFeuille', shelf: 'sweet', label: '밀푀유' },
+      { id: 'nougat',      name: 'FruitNougat',  shelf: 'sweet', label: '과일 누가' },
       // Game
       { id: 'aura',   name: 'Aura',   shelf: 'game', label: '오라' },
       { id: 'slash',  name: 'Slash',  shelf: 'game', label: '슬래시' },
@@ -993,6 +1045,9 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { id: 'lavendermousse',hex:'#c9a8ef', label: '라벤더 무스', shelves: ['sweet'] },
       { id: 'cottoncandy',grad:['#ffb8d7','#ffe7a3','#c8eeff'], label: '솜사탕', shelves: ['sweet'] },
       { id: 'sorbetmix',grad:['#ffb9a1','#ffe79c','#a8e5ca','#b5caff'], label: '과일 소르베', shelves: ['sweet'] },
+      { id: 'chestnut',  hex: '#9d6b47', label: '밤크림', shelves: ['sweet'] },
+      { id: 'kohaku',    grad: ['#ffd3ea','#d4f4ff','#e6dcff'], label: '호박당 젬', shelves: ['sweet'] },
+      { id: 'nougatmilk',hex: '#fff6ea', label: '누가 밀크', shelves: ['sweet'] },
       // Flowing Gradients
       { id: 'iris',  grad: ['#ff5e8a', '#ffd056', '#3ee6a8', '#4fa0ff', '#a864ff'], label: '아이리스', shelves: ['light','shine','game'] },
       { id: 'holo',  grad: ['#ffb7e2', '#c8e4ff', '#d6ffdb', '#fff0b8'], label: '홀로', shelves: ['light','shine','game'] },
@@ -1403,6 +1458,21 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
     goldleaf: { label: "GoldLeaf", kind: "goldleaf", life: 2400, taper: [0.44, 0.56], speedW: 0.14, layers: [
       { R: 8.8, stops: [[0, 0], [0.5, 0], [0.76, 0.58], [0.93, 0.72], [1, 0]], stride: 1, white: 0, mix: [[22, 12, 18], 0.62] },
       { R: 7.5, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]],        stride: 1, white: 0 }
+    ] },
+    kohakuto: { label: "Kohakuto", kind: "kohakuto", life: 2400, taper: [0.48, 0.52], speedW: 0.08, layers: [
+      { R: 9.8, stops: [[0, 0], [0.64, 0], [0.82, 0.72], [0.95, 0.86], [1, 0]], stride: 1, white: 0.84 },
+      { R: 8.2, stops: [[0, 0.56], [0.76, 0.48], [0.94, 0.24], [1, 0]],        stride: 1, white: 0.24 }
+    ] },
+    montblanc: { label: "MontBlanc", kind: "montblanc", life: 2400, taper: [0.42, 0.54], speedW: 0.10, layers: [
+      { R: 8.4, stops: [[0, 0.28], [0.72, 0.22], [1, 0]], stride: 2, white: 0, mix: [[72, 44, 24], 0.42] }
+    ] },
+    millefeuille: { label: "MilleFeuille", kind: "millefeuille", life: 2400, taper: [0.45, 0.55], speedW: 0.09, layers: [
+      { R: 9.4, stops: [[0, 0], [0.58, 0], [0.80, 0.58], [0.95, 0.76], [1, 0]], stride: 1, white: 0, mix: [[154, 92, 34], 0.68] },
+      { R: 8.0, stops: [[0, 0.94], [0.78, 0.88], [0.95, 0.44], [1, 0]],        stride: 1, white: 0.46, mix: [[248, 224, 166], 0.48] }
+    ] },
+    nougat: { label: "FruitNougat", kind: "nougat", life: 2400, taper: [0.46, 0.54], speedW: 0.08, layers: [
+      { R: 9.4, stops: [[0, 0], [0.62, 0], [0.82, 0.46], [0.96, 0.58], [1, 0]], stride: 1, white: 0, mix: [[182, 152, 128], 0.46] },
+      { R: 8.2, stops: [[0, 0.96], [0.84, 0.94], [0.96, 0.52], [1, 0]],        stride: 1, white: 0.76, mix: [[255, 246, 232], 0.68] }
     ] }
 };
 Object.entries(REVIEW_BRUSHES).forEach(([id, brush]) => brush.layers.forEach((layer, index) => { layer.id = `${id}${index}`; }));
@@ -3157,6 +3227,320 @@ function paintGoldLeaf(S) {
   c.globalAlpha = 1;
 }
 
+
+// Kohakuto (호박당): frosted matte sugar-crystal crust enclosing faceted translucent pastel jewel jelly shards.
+function paintKohakuto(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 9.2, 0.14, 1.0, 2.6);
+  stampLayers(S);
+
+  // 1) Faceted translucent jewel crystal polygons packed along the stroke
+  rvWalk(S, 8.8 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.05) return;
+    const sc = (0.62 + 0.38 * Math.pow(I, 0.5)) * vw[j] * sizeMul * penK;
+    const rad = (5.2 + 3.4 * rvHash(seed + k * 4.3)) * sc;
+    const off = (rvHash(seed + k * 2.9) - 0.5) * 4.2 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    const rot = rvHash(seed + k * 6.7) * Math.PI * 2;
+    const sides = 5 + (k % 2);
+    const col = vc[j];
+    const pastel = rvMix(col, [255, 255, 255], 0.28 + 0.18 * rvHash(seed + k * 8.1));
+    const deep = rvMix(col, [90, 75, 130], 0.24);
+
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    const pts = [];
+    for (let s = 0; s < sides; s++) {
+      const a = (s / sides) * Math.PI * 2 + (rvHash(seed + k * 13.1 + s * 2.3) - 0.5) * 0.34;
+      const rr = rad * (0.76 + 0.34 * rvHash(seed + k * 7.9 + s * 4.1));
+      pts.push([Math.cos(a) * rr * 1.12, Math.sin(a) * rr * 0.84]);
+    }
+    c.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1]));
+    c.closePath();
+    const g = c.createLinearGradient(-rad, -rad * 0.8, rad, rad * 0.8);
+    g.addColorStop(0, rvRgba([255, 255, 255], 0.78));
+    g.addColorStop(0.35, rvRgba(pastel, 0.68));
+    g.addColorStop(1, rvRgba(deep, 0.42));
+    c.globalAlpha = 0.88 * Math.pow(I, 0.6);
+    c.fillStyle = g;
+    c.fill();
+
+    // Inner jewel facet plane
+    c.beginPath();
+    c.moveTo(pts[0][0], pts[0][1]);
+    c.lineTo(pts[2][0], pts[2][1]);
+    c.lineTo(0, 0);
+    c.closePath();
+    c.globalAlpha = 0.42 * I;
+    c.fillStyle = '#ffffff';
+    c.fill();
+
+    // Matte frosted sugar-crystal rim
+    c.beginPath();
+    pts.forEach((p, idx) => idx === 0 ? c.moveTo(p[0], p[1]) : c.lineTo(p[0], p[1]));
+    c.closePath();
+    c.globalAlpha = 0.92 * Math.pow(I, 0.65);
+    c.strokeStyle = 'rgba(255, 253, 255, 0.95)';
+    c.lineWidth = Math.max(0.9, 1.35 * sizeMul);
+    c.stroke();
+    c.restore();
+  });
+
+  // 2) Fine frosted sugar micro-crystals dusted over the surface
+  rvWalk(S, 5.2 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.08 || rvHash(seed + k * 9.3) > 0.62) return;
+    const off = (rvHash(seed + k * 5.1) - 0.5) * 14.5 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    c.globalAlpha = (0.45 + 0.45 * rvHash(seed + k * 3.7)) * I;
+    c.fillStyle = '#ffffff';
+    const sz = Math.max(0.7, (0.8 + 1.1 * rvHash(seed + k * 11.7)) * sizeMul);
+    c.fillRect(x - sz * 0.5, y - sz * 0.5, sz, sz);
+  });
+  c.globalAlpha = 1;
+}
+
+// Mont Blanc (몽블랑): 5 extruded vermicelli chestnut-cream strands gently weaving along the stroke + powdered sugar.
+function paintMontBlanc(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  if (n < 2) return;
+  paintShadow(S, 8.8, 0.16, 1.0, 2.8);
+  stampLayers(S);
+
+  const strandCount = 5;
+  const spread = 5.4 * sizeMul * penK;
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  for (let s = 0; s < strandCount; s++) {
+    const lane = (s / (strandCount - 1) - 0.5) * 2; // -1..1
+    const phase = seed * 0.17 + s * 1.45;
+    const freq = 0.22 + (s % 3) * 0.05;
+    const baseCol = vc[Math.min(n - 1, Math.floor(n * 0.5))] || [157, 107, 71];
+    const shade = s % 2 === 0
+      ? rvMix(baseCol, [92, 54, 28], 0.18 + s * 0.04)
+      : rvMix(baseCol, [238, 208, 174], 0.16);
+    const hilite = rvMix(shade, [255, 246, 234], 0.58);
+
+    // Underside shadow of each extruded noodle
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const wave = Math.sin(i * freq + phase) * 1.35 * sizeMul * penK;
+      const off = lane * spread * vw[i] + wave;
+      const px = vx[i] + vnx[i] * off + 0.7 * sizeMul;
+      const py = vy[i] + vny[i] * off + 1.1 * sizeMul;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.globalAlpha = 0.28;
+    c.strokeStyle = 'rgba(54, 28, 12, 0.85)';
+    c.lineWidth = Math.max(1.5, 2.3 * sizeMul * penK);
+    c.stroke();
+
+    // Main creamy chestnut vermicelli body
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const wave = Math.sin(i * freq + phase) * 1.35 * sizeMul * penK;
+      const off = lane * spread * vw[i] + wave;
+      const px = vx[i] + vnx[i] * off;
+      const py = vy[i] + vny[i] * off;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.globalAlpha = 0.94;
+    c.strokeStyle = rvRgba(shade, 1);
+    c.lineWidth = Math.max(1.4, 2.1 * sizeMul * penK);
+    c.stroke();
+
+    // Silky top ridge highlight on each strand
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const wave = Math.sin(i * freq + phase) * 1.35 * sizeMul * penK;
+      const off = lane * spread * vw[i] + wave - 0.45 * sizeMul;
+      const px = vx[i] + vnx[i] * off - 0.35 * sizeMul;
+      const py = vy[i] + vny[i] * off - 0.45 * sizeMul;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.globalAlpha = 0.56;
+    c.strokeStyle = rvRgba(hilite, 1);
+    c.lineWidth = Math.max(0.55, 0.8 * sizeMul * penK);
+    c.stroke();
+  }
+  c.restore();
+
+  // Soft snowing of icing sugar + tiny chestnut/gold specks
+  rvWalk(S, 7.2 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.08) return;
+    const off = (rvHash(seed + k * 4.7) - 0.5) * 13.5 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    const isGold = rvHash(seed + k * 9.1) > 0.88;
+    c.globalAlpha = (isGold ? 0.82 : 0.62) * I;
+    c.fillStyle = isGold ? '#f6cf65' : '#fffaf5';
+    c.beginPath();
+    c.arc(x, y, Math.max(0.55, (isGold ? 1.15 : 0.85) * sizeMul), 0, Math.PI * 2);
+    c.fill();
+  });
+  c.globalAlpha = 1;
+}
+
+// Mille-Feuille (밀푀유): crisp laminated caramelized puff-pastry strata, vanilla custard band, and flaky golden crumbs.
+function paintMilleFeuille(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  if (n < 2) return;
+  paintShadow(S, 9.4, 0.18, 1.1, 2.9);
+  stampLayers(S);
+
+  const R = 7.4 * sizeMul * penK;
+  c.save();
+  c.lineCap = 'round';
+  c.lineJoin = 'round';
+
+  // 1) Central vanilla-bean custard cream band
+  c.beginPath();
+  for (let i = 0; i < n; i++) {
+    if (i === 0) c.moveTo(vx[i], vy[i]); else c.lineTo(vx[i], vy[i]);
+  }
+  c.globalAlpha = 0.72;
+  c.strokeStyle = '#fff5d8';
+  c.lineWidth = Math.max(2.2, 4.4 * sizeMul * penK);
+  c.stroke();
+
+  // 2) Parallel crisp caramelized pastry lamination lines along both edges
+  const offsets = [-0.78, -0.44, 0.44, 0.78];
+  offsets.forEach((f, idx) => {
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const jitter = (rvHash(seed + i * 2.1 + idx * 9.7) - 0.5) * 0.9 * sizeMul;
+      const off = f * R * vw[i] + jitter;
+      const px = vx[i] + vnx[i] * off;
+      const py = vy[i] + vny[i] * off;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.globalAlpha = idx === 0 || idx === 3 ? 0.82 : 0.56;
+    c.strokeStyle = idx === 0 || idx === 3 ? '#b56722' : '#d89242';
+    c.lineWidth = Math.max(0.8, (idx === 0 || idx === 3 ? 1.5 : 1.05) * sizeMul * penK);
+    c.stroke();
+  });
+  c.restore();
+
+  // 3) Flaky golden puff-pastry shards & vanilla bean specks
+  rvWalk(S, 8.4 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.06) return;
+    const sc = (0.55 + 0.45 * I) * vw[j] * sizeMul * penK;
+    // Vanilla bean micro-dot in the custard center
+    if (rvHash(seed + k * 3.1) > 0.35) {
+      const vo = (rvHash(seed + k * 5.7) - 0.5) * 3.6 * sizeMul * penK;
+      c.globalAlpha = 0.65 * I;
+      c.fillStyle = '#5a3b22';
+      c.beginPath();
+      c.arc(vx[j] + vnx[j] * vo, vy[j] + vny[j] * vo, Math.max(0.45, 0.62 * sizeMul), 0, Math.PI * 2);
+      c.fill();
+    }
+    // Crisp detached puff-pastry flake on the edge
+    if (rvHash(seed + k * 7.3) > 0.46) {
+      const side = rvHash(seed + k * 2.9) > 0.5 ? 1 : -1;
+      const dist = (6.8 + 4.4 * rvHash(seed + k * 8.3)) * sc * side;
+      const fx = vx[j] + vnx[j] * dist, fy = vy[j] + vny[j] * dist;
+      const fw = (1.8 + 2.2 * rvHash(seed + k * 6.1)) * sc;
+      const fh = fw * (0.45 + 0.35 * rvHash(seed + k * 4.9));
+      c.save();
+      c.translate(fx, fy);
+      c.rotate(rvHash(seed + k * 11.1) * Math.PI * 2);
+      c.globalAlpha = 0.88 * I;
+      c.fillStyle = rvHash(seed + k * 12.7) > 0.45 ? '#e4a454' : '#c6792c';
+      c.beginPath();
+      c.moveTo(-fw, -fh * 0.4);
+      c.lineTo(fw * 0.85, -fh);
+      c.lineTo(fw, fh * 0.7);
+      c.lineTo(-fw * 0.6, fh);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = 'rgba(255, 240, 206, 0.75)';
+      c.lineWidth = Math.max(0.4, 0.55 * sizeMul);
+      c.stroke();
+      c.restore();
+    }
+  });
+  c.globalAlpha = 1;
+}
+
+// Fruit Nougat (과일 누가): chewy matte ivory milk-nougat ribbon inlaid with ruby cranberry, pistachio, mango & roasted almond cross-sections.
+function paintNougat(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 9.0, 0.14, 0.9, 2.5);
+  stampLayers(S);
+
+  // Subtle matte soft sheen on the chewy milk nougat body
+  paintHighlights(S, { bodyR: 7.4, specR: 1.8, specA: 0.32, softK: 4.0, softA: 0.18, backA: 0.14 });
+
+  // Mosaic inlays of dried fruits & roasted nuts sliced flat inside the nougat
+  const inlays = [
+    { fill: '#c82b52', rim: '#ff8da6', kind: 'fruit' }, // ruby cranberry
+    { fill: '#79b45a', rim: '#cdeba8', kind: 'nut'   }, // pistachio
+    { fill: '#f4a531', rim: '#ffe09b', kind: 'fruit' }, // dried mango
+    { fill: '#c68a52', rim: '#f7e1c2', kind: 'almond'}  // roasted almond slice
+  ];
+
+  rvWalk(S, 9.2 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.06 || rvHash(seed + k * 2.7) > 0.78) return;
+    const sc = (0.58 + 0.42 * Math.pow(I, 0.5)) * vw[j] * sizeMul * penK;
+    const off = (rvHash(seed + k * 4.1) - 0.5) * 9.8 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    const item = inlays[Math.floor(rvHash(seed + k * 6.3) * inlays.length) % inlays.length];
+    const rw = (2.1 + 1.9 * rvHash(seed + k * 8.9)) * sc;
+    const rh = (1.3 + 1.3 * rvHash(seed + k * 5.3)) * sc;
+    const rot = rvHash(seed + k * 7.7) * Math.PI * 2;
+
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.globalAlpha = 0.92 * Math.pow(I, 0.65);
+
+    if (item.kind === 'almond') {
+      // Cream almond cross-section with roasted brown skin rim
+      c.beginPath();
+      c.ellipse(0, 0, rw * 1.15, rh * 0.78, 0, 0, Math.PI * 2);
+      c.fillStyle = item.rim;
+      c.fill();
+      c.strokeStyle = item.fill;
+      c.lineWidth = Math.max(0.75, 1.05 * sizeMul);
+      c.stroke();
+    } else if (item.kind === 'fruit') {
+      // Organic angular jewel-like dried fruit chunk
+      c.beginPath();
+      c.moveTo(-rw, -rh * 0.55);
+      c.lineTo(rw * 0.65, -rh);
+      c.lineTo(rw, rh * 0.6);
+      c.lineTo(-rw * 0.55, rh);
+      c.closePath();
+      c.fillStyle = item.fill;
+      c.fill();
+      c.globalAlpha = 0.5 * I;
+      c.strokeStyle = item.rim;
+      c.lineWidth = Math.max(0.5, 0.7 * sizeMul);
+      c.stroke();
+    } else {
+      // Pistachio oval kernel
+      c.beginPath();
+      c.ellipse(0, 0, rw, rh * 0.85, 0, 0, Math.PI * 2);
+      c.fillStyle = item.fill;
+      c.fill();
+      c.globalAlpha = 0.55 * I;
+      c.beginPath();
+      c.ellipse(-rw * 0.2, -rh * 0.15, rw * 0.42, rh * 0.28, 0, 0, Math.PI * 2);
+      c.fillStyle = item.rim;
+      c.fill();
+    }
+    c.restore();
+  });
+  c.globalAlpha = 1;
+}
+
 // Marble Cream: rich swirled buttercream with silky folded ribbons of whipped milk white, deep cocoa ganache veins, and gentle piped sheen.
 function paintMarble(S) {
   const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
@@ -3460,6 +3844,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     case 'lace': paintLace(S); break;
     case 'creamsoda': paintCreamSoda(S); break;
     case 'goldleaf': paintGoldLeaf(S); break;
+    case 'kohakuto': paintKohakuto(S); break;
+    case 'montblanc': paintMontBlanc(S); break;
+    case 'millefeuille': paintMilleFeuille(S); break;
+    case 'nougat': paintNougat(S); break;
     default: stampLayers(S);
   }
   ctx.globalAlpha = 1; ctx.restore();
@@ -4488,16 +4876,24 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     /* =====================================================================
        8. GRID BOARD & FOCUS SPOTLIGHT MODE
        ===================================================================== */
-    function renderGrid() {
-      const container = document.getElementById('gridContainer');
-      container.innerHTML = '';
-      const q = state.gridQuery.trim().toLowerCase();
+    const BOARD_ACCENTS = ['#ff6b81','#ffae2b','#1fbf9c','#4d7cfe','#9b6dff'];
+    const BOARD_STATUS_ORDER = ['learning', 'again', 'known'];
+    const BOARD_STATUS_LABEL = { learning: '학습 중', again: '다시 볼래요', known: '알고 있어요' };
+    let boardDragId = null;
 
-      const filtered = state.cards.map((card, index) => ({ card, index })).filter(({ card }) => {
+    function getFilteredBoardCards() {
+      const q = state.gridQuery.trim().toLowerCase();
+      return state.cards.map((card, index) => ({ card, index })).filter(({ card }) => {
         if (state.gridFilter !== 'all' && card.status !== state.gridFilter) return false;
         if (q && !(card.title || '').toLowerCase().includes(q)) return false;
         return true;
       });
+    }
+
+    function renderGrid() {
+      const container = document.getElementById('gridContainer');
+      container.innerHTML = '';
+      const filtered = getFilteredBoardCards();
 
       if (filtered.length === 0) {
         const empty = document.createElement('div');
@@ -4518,10 +4914,56 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         const el = document.createElement('div');
         el.className = 'bd-card ' + card.status;
         el.dataset.cardId = card.id;
-        el.style.setProperty('--h', ['#ff6b81','#ffae2b','#1fbf9c','#4d7cfe','#9b6dff'][index % 5]);
-        el.innerHTML = '<canvas></canvas><div class="bd-name"><i></i><span></span></div>';
-        el.querySelector('span').textContent = card.title || index + 1;
-        el.addEventListener('click', () => {
+        el.draggable = true;
+        const accent = BOARD_ACCENTS[index % BOARD_ACCENTS.length];
+        el.style.setProperty('--h', accent);
+        el.innerHTML = '<canvas></canvas><div class="bd-name"><button type="button" class="bd-status-btn" title="상태 변경"><i></i><span></span></button><span class="bd-title"></span><span class="bd-drag-handle" title="드래그해 순서 변경">⋮⋮</span></div>';
+        el.querySelector('.bd-title').textContent = card.title || `카드 ${index + 1}`;
+        const statusBtn = el.querySelector('.bd-status-btn');
+        statusBtn.querySelector('span').textContent = BOARD_STATUS_LABEL[card.status] || '학습 중';
+
+        statusBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const next = BOARD_STATUS_ORDER[(BOARD_STATUS_ORDER.indexOf(card.status) + 1) % BOARD_STATUS_ORDER.length];
+          card.status = next;
+          saveState();
+          renderGrid();
+          showToast(`상태를 '${BOARD_STATUS_LABEL[next]}'로 바꿨어요`);
+        });
+
+        el.addEventListener('dragstart', (e) => {
+          boardDragId = card.id;
+          el.classList.add('is-dragging-card');
+          e.dataTransfer?.setData('text/plain', card.id);
+        });
+        el.addEventListener('dragover', (e) => {
+          if (!boardDragId || boardDragId === card.id) return;
+          e.preventDefault();
+          el.classList.add('is-drop-target');
+        });
+        el.addEventListener('dragleave', () => el.classList.remove('is-drop-target'));
+        el.addEventListener('drop', (e) => {
+          e.preventDefault();
+          el.classList.remove('is-drop-target');
+          if (!boardDragId || boardDragId === card.id) return;
+          const fromIdx = state.cards.findIndex(c => c.id === boardDragId);
+          const toIdx = state.cards.findIndex(c => c.id === card.id);
+          if (fromIdx < 0 || toIdx < 0) return;
+          const activeId = activeCard()?.id;
+          const [moved] = state.cards.splice(fromIdx, 1);
+          state.cards.splice(toIdx, 0, moved);
+          state.activeIndex = Math.max(0, state.cards.findIndex(c => c.id === activeId));
+          saveState();
+          renderGrid();
+          showToast('카드 순서를 옮겼어요');
+        });
+        el.addEventListener('dragend', () => {
+          boardDragId = null;
+          container.querySelectorAll('.bd-card').forEach(n => n.classList.remove('is-dragging-card', 'is-drop-target'));
+        });
+
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.bd-status-btn,.bd-drag-handle')) return;
           state.activeIndex = index;
           state.isFlipped = false;
           setMode('flip');
@@ -4532,42 +4974,78 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       });
     }
 
+    let isBoardShuffling = false;
     function shuffleBoardCards() {
-      if (state.cards.length < 2) { showToast('카드를 두 장 이상 만들면 섞을 수 있어요'); return; }
-      const container = document.getElementById('gridContainer');
-      const oldRects = new Map([...container.querySelectorAll('.bd-card')].map(card => [card.dataset.cardId,card.getBoundingClientRect()]));
-      const activeId = activeCard()?.id;
-      const cut = Math.max(1,Math.min(state.cards.length-1,Math.round(state.cards.length*(.39+Math.random()*.22))));
-      const left = state.cards.slice(0,cut), right = state.cards.slice(cut), mixed = [];
-      let l=0,r=0,lane=Math.random()<.5?0:1;
-      while(l<left.length||r<right.length){
-        for(const side of lane===0?[0,1]:[1,0]){
-          const source=side===0?left:right,at=side===0?l:r,remaining=source.length-at;
-          if(remaining<=0)continue;
-          const count=Math.min(remaining,1+(Math.random()*3|0));
-          for(let k=0;k<count;k++){if(side===0)mixed.push(left[l++]);else mixed.push(right[r++]);}
-        }
-        lane=1-lane;
+      if (document.getElementById('boardDrawStage')) {
+        window.inkcardBoardDrawShuffle?.();
+        return;
       }
-      state.cards = mixed;
-      state.activeIndex = Math.max(0,state.cards.findIndex(card=>card.id===activeId));
-      saveState();
-      renderGrid();
-      requestAnimationFrame(() => {
-        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        container.querySelectorAll('.bd-card').forEach((card,index)=>{
-          const old = oldRects.get(card.dataset.cardId); if(!old)return;
-          const now = card.getBoundingClientRect(), dx=old.left-now.left, dy=old.top-now.top;
-          if(reduce){card.style.transform='none';return;}
-          const animation=card.animate([
-            { transform:`translate(${dx}px,${dy}px) rotate(${(index%2?1:-1)*3.2}deg) scale(.965)`, boxShadow:'0 24px 36px -16px rgba(87,44,75,.34)' },
-            { transform:`translate(${dx*.32}px,${dy*.32}px) rotate(${(index%2?-1:1)*1.1}deg) scale(1.015)`, offset:.68 },
-            { transform:'translate(0,0) rotate(0) scale(1)', boxShadow:'' }
-          ],{duration:460+(index%4)*32,delay:(index%5)*16,easing:'cubic-bezier(.2,.72,.25,1)',fill:'both'});
-          animation.onfinish=()=>animation.cancel();
+      if (state.cards.length < 2) { showToast('카드를 두 장 이상 만들면 섞을 수 있어요'); return; }
+      if (isBoardShuffling) return;
+      isBoardShuffling = true;
+
+      const container = document.getElementById('gridContainer');
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const box = container.getBoundingClientRect();
+      const cx = box.left + box.width / 2;
+      const cy = box.top + Math.min(box.height * 0.45, 240);
+      const cardsDom = [...container.querySelectorAll('.bd-card')];
+
+      const commitRiffle = () => {
+        const activeId = activeCard()?.id;
+        const cut = Math.max(1, Math.min(state.cards.length - 1, Math.round(state.cards.length * (.38 + Math.random() * .24))));
+        const left = state.cards.slice(0, cut), right = state.cards.slice(cut), mixed = [];
+        let l = 0, r = 0, lane = Math.random() < .5 ? 0 : 1;
+        while (l < left.length || r < right.length) {
+          for (const side of lane === 0 ? [0, 1] : [1, 0]) {
+            const source = side === 0 ? left : right, at = side === 0 ? l : r, remaining = source.length - at;
+            if (remaining <= 0) continue;
+            const count = Math.min(remaining, 1 + (Math.random() * 2 | 0));
+            for (let k = 0; k < count; k++) { if (side === 0) mixed.push(left[l++]); else mixed.push(right[r++]); }
+          }
+          lane = 1 - lane;
+        }
+        state.cards = mixed;
+        state.activeIndex = Math.max(0, state.cards.findIndex(card => card.id === activeId));
+        saveState();
+        renderGrid();
+        requestAnimationFrame(() => {
+          const newCards = [...container.querySelectorAll('.bd-card')];
+          if (reduce) { isBoardShuffling = false; return; }
+          newCards.forEach((card, index) => {
+            const now = card.getBoundingClientRect();
+            const packetX = (index % 2 ? 42 : -42);
+            const dx = (cx + packetX) - (now.left + now.width / 2);
+            const dy = cy - (now.top + now.height / 2);
+            const anim = card.animate([
+              { transform: `translate(${dx}px,${dy}px) rotate(${(index % 2 ? 1 : -1) * 7}deg) scale(.84)`, boxShadow: '0 24px 40px -16px rgba(96,42,74,.38)' },
+              { transform: `translate(${dx * .16}px,${dy * .16}px) rotate(${(index % 2 ? -1 : 1) * 1.6}deg) scale(1.02)`, offset: .72 },
+              { transform: 'translate(0,0) rotate(0deg) scale(1)', boxShadow: '' }
+            ], { duration: 480 + (index % 5) * 28, delay: (index % 6) * 20, easing: 'cubic-bezier(.2,.82,.25,1)', fill: 'both' });
+            anim.onfinish = () => anim.cancel();
+          });
+          setTimeout(() => { isBoardShuffling = false; }, 680);
         });
+        showToast('카드를 두 묶음으로 나눠 교차 섞기 했어요');
+      };
+
+      if (reduce || !cardsDom.length) {
+        commitRiffle();
+        return;
+      }
+
+      // Phase 1: Gather cards into two center packets before riffle-dealing
+      cardsDom.forEach((card, idx) => {
+        const r = card.getBoundingClientRect();
+        const packetX = (idx % 2 ? 46 : -46);
+        const dx = (cx + packetX) - (r.left + r.width / 2);
+        const dy = cy - (r.top + r.height / 2);
+        card.animate([
+          { transform: 'translate(0,0) rotate(0deg) scale(1)' },
+          { transform: `translate(${dx}px,${dy}px) rotate(${(idx % 2 ? 1 : -1) * 6.5}deg) scale(.84)` }
+        ], { duration: 240, delay: Math.min(idx * 10, 90), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
       });
-      showToast('두 패킷을 한 장씩 섞었어요');
+      setTimeout(commitRiffle, 260);
     }
     window.inkcardShuffleCards = shuffleBoardCards;
 
@@ -5046,59 +5524,237 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       renderCardToCanvas(document.getElementById('backCanvas'), card, 'back');
     }
 
+    let closeBoardDrawFn = null;
     function openTarot() {
-      if (!state.cards.length) return;
-      const root = document.createElement('div'); root.id = 'tarot';
-      root.innerHTML = '<div class="hint">손가락이나 펜으로 휘저어 섞고, 끌리는 한 장을 눌러 뽑으세요</div><div class="bar"><button class="ui" data-a="shuffle">섞기</button><button class="ui" data-a="fan">펼치기</button><button class="ui" data-a="close">닫기</button></div>';
-      document.body.appendChild(root);
-      const count = Math.min(40, Math.max(18, state.cards.length));
-      const order = state.cards.map((_, i) => i).sort(() => Math.random() - .5);
-      const deck = Array.from({ length: count }, (_, i) => {
-        const el = document.createElement('div'); el.className = 'tc'; root.appendChild(el);
-        return { el, card: state.cards[order[i % order.length]], x: 0, y: 0, r: 0 };
+      if (closeBoardDrawFn) { closeBoardDrawFn(); return; }
+      const viewGrid = document.getElementById('viewGrid');
+      const pool = getFilteredBoardCards();
+      const source = pool.length ? pool : state.cards.map((card, index) => ({ card, index }));
+      if (!source.length) { showToast('카드를 먼저 만들어 보세요'); return; }
+
+      const tarotBtn = document.getElementById('tarotBtn');
+      tarotBtn.textContent = '✕ 보드로 돌아가기';
+      tarotBtn.classList.add('on');
+      viewGrid.classList.add('is-draw-open');
+
+      const stage = document.createElement('div');
+      stage.id = 'boardDrawStage';
+      stage.innerHTML = '<div class="bd-draw-hint">보드 위 카드를 손이나 마우스로 휘저어 섞고, 끌리는 한 장을 탭해 뽑아 보세요</div><div class="bd-draw-field"></div><div class="bd-draw-bar"><button type="button" data-a="swirl">⤨ 휘젓기</button><button type="button" data-a="fan">⌒ 부채꼴 펼치기</button><button type="button" class="primary" data-a="close">보드로 돌아가기</button></div>';
+      viewGrid.appendChild(stage);
+      const field = stage.querySelector('.bd-draw-field');
+
+      const ordered = [...source].sort(() => Math.random() - .5);
+      let topZ = ordered.length + 2;
+      const deck = ordered.map(({ card, index }, i) => {
+        const el = document.createElement('div');
+        el.className = 'bd-draw-card';
+        const accent = BOARD_ACCENTS[index % BOARD_ACCENTS.length];
+        el.style.setProperty('--h', accent);
+        el.innerHTML = '<span class="bd-back-tag">CARD</span>';
+        el.style.zIndex = String(i + 1);
+        field.appendChild(el);
+        return { el, card, accent, x: 0, y: -i * 1.2, r: (Math.random() - .5) * 6, vx: 0, vy: 0, vr: 0, tx: null, ty: null, tr: null, z: i + 1 };
       });
-      const place = (d, x, y, r, delay = 0) => { Object.assign(d, { x, y, r }); d.el.style.transitionDelay = delay + 'ms'; d.el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg)`; };
+
+      const bounds = () => {
+        const rect = field.getBoundingClientRect();
+        return { hw: Math.max(120, rect.width / 2 - 66), hh: Math.max(100, rect.height / 2 - 86), rect };
+      };
       const rand = n => (Math.random() - .5) * n;
-      const scatter = () => deck.forEach((d, i) => place(d, rand(innerWidth * .62), rand(innerHeight * .46), rand(180), i * 8));
-      let timers = [];
-      const shuffle = () => {
-        timers.forEach(clearTimeout); root.querySelector('.reveal')?.remove();
+
+      const swirl = () => {
+        stage.querySelector('.bd-reveal-backdrop')?.remove();
+        const { hw, hh } = bounds();
         deck.sort(() => Math.random() - .5);
-        deck.forEach((d, i) => { d.el.style.zIndex = i; place(d, (i % 2 ? 1 : -1) * 95, -i * .5, (i % 2 ? 9 : -9), i * 6); });
-        timers = [setTimeout(() => deck.forEach((d, i) => place(d, 0, -i * .8, rand(4), i * 28)), 700), setTimeout(scatter, 2500)];
+        deck.forEach((d, i) => {
+          d.z = i + 1; d.el.style.zIndex = String(d.z);
+          d.tx = rand(hw * 1.68);
+          d.ty = rand(hh * 1.45);
+          d.tr = rand(110);
+          d.vx = rand(6); d.vy = rand(6); d.vr = rand(4);
+        });
       };
-      const fan = () => { timers.forEach(clearTimeout); const span = Math.min(innerWidth * .8, 760);
-        deck.forEach((d, i) => { const t = i / (count - 1) - .5; d.el.style.zIndex = i; place(d, t * span, t * t * 220 - 30, t * 55, i * 12); }); };
-      const reveal = d => {
-        root.querySelector('.reveal')?.remove();
-        const box = document.createElement('div'); box.className = 'reveal';
-        const title = document.createElement('div'); title.textContent = d.card.title.trim() || '제목 없는 카드'; title.style.font = "700 18px 'Gowun Batang',serif";
-        const canvas = document.createElement('canvas');
-        const open = document.createElement('button'); open.className = 'ui'; open.textContent = '이 카드 펼쳐 쓰기';
-        open.onclick = () => { close(); state.activeIndex = state.cards.indexOf(d.card); state.isFlipped = false; saveState(); setMode('flip'); };
-        box.append(title, canvas, open); box.style.animation = 'none'; root.appendChild(box);
-        renderCardScaled(canvas, d.card, 'front'); box.style.animation = '';
+      window.inkcardBoardDrawShuffle = swirl;
+
+      const fan = () => {
+        stage.querySelector('.bd-reveal-backdrop')?.remove();
+        const { hw, hh } = bounds();
+        const span = Math.min(hw * 1.75, 680);
+        const denom = Math.max(1, deck.length - 1);
+        deck.forEach((d, i) => {
+          const t = deck.length === 1 ? 0 : (i / denom) - 0.5;
+          d.z = i + 1; d.el.style.zIndex = String(d.z);
+          d.tx = t * span;
+          d.ty = t * t * Math.min(180, hh * 0.95) - 22;
+          d.tr = t * 48;
+          d.vx = d.vy = d.vr = 0;
+        });
       };
+
+      const showReveal = (item) => {
+        stage.querySelector('.bd-reveal-backdrop')?.remove();
+        let side = 'front';
+        const backdrop = document.createElement('div');
+        backdrop.className = 'bd-reveal-backdrop';
+        const box = document.createElement('div');
+        box.className = 'bd-reveal-card';
+        box.style.setProperty('--h', item.accent);
+        box.innerHTML = '<div class="bd-reveal-head"><div class="bd-reveal-title"></div><span class="bd-reveal-side">앞면 (질문)</span></div><canvas class="bd-reveal-canvas"></canvas><div class="bd-reveal-actions"><button type="button" data-r="flip">↻ 앞/뒷면 뒤집기</button><button type="button" data-r="again">다시 볼래요</button><button type="button" data-r="known">알고 있어요</button><button type="button" class="accent" data-r="open">이 카드 펼쳐 쓰기</button><button type="button" data-r="back">다른 카드 뽑기</button></div>';
+        box.querySelector('.bd-reveal-title').textContent = item.card.title?.trim() || '제목 없는 카드';
+        const cv = box.querySelector('.bd-reveal-canvas');
+        const sideTag = box.querySelector('.bd-reveal-side');
+        const btnAgain = box.querySelector('[data-r="again"]');
+        const btnKnown = box.querySelector('[data-r="known"]');
+        const syncStatus = () => {
+          btnAgain.classList.toggle('is-on-again', item.card.status === 'again');
+          btnKnown.classList.toggle('is-on-known', item.card.status === 'known');
+        };
+        syncStatus();
+        backdrop.appendChild(box);
+        stage.appendChild(backdrop);
+        requestAnimationFrame(() => renderCardScaled(cv, item.card, side));
+
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) backdrop.remove();
+        });
+        box.querySelector('.bd-reveal-actions').addEventListener('click', (e) => {
+          const act = e.target.closest('button')?.dataset.r;
+          if (!act) return;
+          if (act === 'flip') {
+            side = side === 'front' ? 'back' : 'front';
+            sideTag.textContent = side === 'front' ? '앞면 (질문)' : '뒷면 (정답)';
+            renderCardScaled(cv, item.card, side);
+          } else if (act === 'again' || act === 'known') {
+            item.card.status = item.card.status === act ? 'learning' : act;
+            saveState();
+            syncStatus();
+            renderGrid();
+            showToast(`'${BOARD_STATUS_LABEL[item.card.status]}' 상태로 저장했어요`);
+          } else if (act === 'open') {
+            const idx = state.cards.indexOf(item.card);
+            close();
+            if (idx >= 0) {
+              state.activeIndex = idx;
+              state.isFlipped = side === 'back';
+              saveState();
+              setMode('flip');
+            }
+          } else if (act === 'back') {
+            backdrop.remove();
+          }
+        });
+      };
+
+      // 60fps physics loop for lag-free stirring & smooth spring settlement
+      let rafId = 0;
       let drag = null;
-      root.onpointerdown = e => { if (e.target.closest('.bar,.reveal')) return; root.querySelector('.reveal')?.remove();
-        drag = { x: e.clientX, y: e.clientY, moved: 0, hit: deck.find(d => d.el === e.target) }; root.setPointerCapture(e.pointerId); };
-      root.onpointermove = e => {
-        if (!drag) return;
-        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        Object.assign(drag, { x: e.clientX, y: e.clientY, moved: drag.moved + Math.hypot(dx, dy) });
-        if (drag.moved < 8) return;
-        timers.forEach(clearTimeout);
-        const px = e.clientX - innerWidth / 2, py = e.clientY - innerHeight / 2;
-        deck.forEach(d => { const near = 1 - Math.hypot(d.x - px, d.y - py) / 130; if (near > 0) place(d, d.x + dx * near * 1.3 + rand(6), d.y + dy * near * 1.3 + rand(6), d.r + (dx - dy) * near * .4); });
-        if (Math.random() < .5) { const s = document.createElement('i'); s.className = 'dust'; s.style.left = e.clientX + rand(40) + 'px'; s.style.top = e.clientY + rand(40) + 'px'; root.appendChild(s); setTimeout(() => s.remove(), 800); }
+      const tick = () => {
+        const { hw, hh } = bounds();
+        for (const d of deck) {
+          if (drag?.held === d) {
+            d.el.style.transform = `translate3d(${d.x.toFixed(1)}px,${d.y.toFixed(1)}px,0) rotate(${d.r.toFixed(1)}deg) scale(1.05)`;
+            continue;
+          }
+          if (d.tx !== null) {
+            d.x += (d.tx - d.x) * 0.14;
+            d.y += (d.ty - d.y) * 0.14;
+            d.r += (d.tr - d.r) * 0.14;
+            if (Math.hypot(d.tx - d.x, d.ty - d.y) < 0.6 && Math.abs(d.tr - d.r) < 0.4) {
+              d.x = d.tx; d.y = d.ty; d.r = d.tr;
+              d.tx = d.ty = d.tr = null;
+            }
+          } else {
+            d.x += d.vx; d.y += d.vy; d.r += d.vr;
+            d.vx *= 0.89; d.vy *= 0.89; d.vr *= 0.88;
+            if (Math.abs(d.vx) < 0.03) d.vx = 0;
+            if (Math.abs(d.vy) < 0.03) d.vy = 0;
+            if (Math.abs(d.vr) < 0.03) d.vr = 0;
+            if (d.x < -hw) { d.x = -hw; d.vx = Math.abs(d.vx) * 0.45; }
+            if (d.x > hw)  { d.x = hw;  d.vx = -Math.abs(d.vx) * 0.45; }
+            if (d.y < -hh) { d.y = -hh; d.vy = Math.abs(d.vy) * 0.45; }
+            if (d.y > hh)  { d.y = hh;  d.vy = -Math.abs(d.vy) * 0.45; }
+          }
+          d.el.style.transform = `translate3d(${d.x.toFixed(1)}px,${d.y.toFixed(1)}px,0) rotate(${d.r.toFixed(1)}deg)`;
+        }
+        rafId = requestAnimationFrame(tick);
       };
-      root.onpointerup = () => { if (drag?.hit && drag.moved < 8) reveal(drag.hit); drag = null; };
-      root.onpointercancel = () => { drag = null; };
-      const onKey = e => { e.stopPropagation(); if (e.key === 'Escape') close(); };
-      const close = () => { timers.forEach(clearTimeout); window.removeEventListener('keydown', onKey, true); root.remove(); };
+      rafId = requestAnimationFrame(tick);
+
+      field.addEventListener('pointerdown', (e) => {
+        if (stage.querySelector('.bd-reveal-backdrop')) return;
+        const hitEl = e.target.closest('.bd-draw-card');
+        const hit = deck.find(d => d.el === hitEl) || null;
+        if (hit) {
+          hit.z = ++topZ;
+          hit.el.style.zIndex = String(hit.z);
+          hit.el.classList.add('is-held');
+          hit.tx = hit.ty = hit.tr = null;
+        }
+        drag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0, hit, held: null };
+        try { field.setPointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      field.addEventListener('pointermove', (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        drag.x = e.clientX; drag.y = e.clientY;
+        drag.moved += Math.hypot(dx, dy);
+        if (drag.moved < 5) return;
+
+        const { rect } = bounds();
+        const px = e.clientX - (rect.left + rect.width / 2);
+        const py = e.clientY - (rect.top + rect.height / 2);
+
+        // Stir all nearby cards smoothly with physical velocity + spin
+        deck.forEach(d => {
+          const dist = Math.hypot(d.x - px, d.y - py);
+          const near = 1 - dist / 155;
+          if (near > 0) {
+            d.tx = d.ty = d.tr = null;
+            const push = near * near;
+            d.vx = d.vx * 0.45 + dx * (0.48 + push * 0.85) + rand(1.6);
+            d.vy = d.vy * 0.45 + dy * (0.48 + push * 0.85) + rand(1.6);
+            d.vr = d.vr * 0.5 + (dx - dy) * push * 0.32 + rand(1.2);
+          }
+        });
+      });
+
+      const endPointer = (e) => {
+        if (!drag || (e?.pointerId != null && e.pointerId !== drag.id)) return;
+        if (drag.hit) drag.hit.el.classList.remove('is-held');
+        if (drag.hit && drag.moved < 9) showReveal(drag.hit);
+        drag = null;
+      };
+      field.addEventListener('pointerup', endPointer);
+      field.addEventListener('pointercancel', endPointer);
+
+      const onKey = (e) => {
+        if (e.key === 'Escape') {
+          const rev = stage.querySelector('.bd-reveal-backdrop');
+          if (rev) rev.remove();
+          else close();
+        }
+      };
+      const close = () => {
+        cancelAnimationFrame(rafId);
+        window.removeEventListener('keydown', onKey, true);
+        window.inkcardBoardDrawShuffle = null;
+        stage.remove();
+        viewGrid.classList.remove('is-draw-open');
+        tarotBtn.textContent = '🃏 한 장 뽑기';
+        tarotBtn.classList.remove('on');
+        closeBoardDrawFn = null;
+      };
+      closeBoardDrawFn = close;
       window.addEventListener('keydown', onKey, true);
-      root.querySelector('.bar').onclick = e => ({ shuffle, fan, close })[e.target.dataset.a]?.();
-      requestAnimationFrame(shuffle);
+      stage.querySelector('.bd-draw-bar').addEventListener('click', (e) => {
+        const act = e.target.closest('button')?.dataset.a;
+        if (act === 'swirl') swirl();
+        else if (act === 'fan') fan();
+        else if (act === 'close') close();
+      });
+
+      requestAnimationFrame(swirl);
     }
     document.getElementById('tarotBtn').addEventListener('click', openTarot);
 
@@ -5180,6 +5836,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     function setMode(mode) {
       if (mode !== 'flip') { document.body.classList.remove('focus-write'); const f = document.getElementById('focusWriteBtn'); f.textContent = '크게 쓰기'; f.setAttribute('aria-pressed', false); }
       if (mode !== 'tree') { state.treeDrawMode = false; state.treeLinkMode = false; treeLinkSource = null; }
+      if (mode !== 'grid' && closeBoardDrawFn) closeBoardDrawFn();
       const flipCanvas = document.querySelector('#viewFlip canvas');
       const fr = flipCanvas?.getBoundingClientRect();
       if (fr && fr.width > 200 && fr.height > 150) {
