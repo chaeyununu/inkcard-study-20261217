@@ -413,7 +413,44 @@ body.focus-write #viewFlip{max-width:none}
 @media(prefers-reduced-motion:reduce){#tarot *{transition:none!important;animation-duration:.01s!important}}
   </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-</head>
+<style>
+html body{display:flex!important;flex-direction:column}
+html body>header#drawer{position:fixed!important;inset:0 auto 0 0;width:220px;z-index:70;display:block!important;padding:16px 12px!important;background:#fff!important;box-shadow:20px 0 50px -20px #7a2b5266;transform:translateX(-110%);visibility:hidden;transition:.22s;overflow:auto}
+html body.nav-open>header#drawer{transform:none;visibility:visible}
+#drawer .studio-chrome,#drawer #modeNav{flex-direction:column!important;align-items:stretch!important}
+#scrim{position:fixed;inset:0;z-index:65;background:#3a153040;display:none}.nav-open #scrim{display:block}
+#top{display:flex;gap:8px;align-items:center;padding:calc(6px + env(safe-area-inset-top,0px)) 10px 4px;flex-shrink:0}
+#top button{height:38px;min-width:38px;border-radius:12px;font-weight:700}
+#menuBtn{background:#fff;font-size:18px}#top #toggleDockBtn{margin-left:auto}
+#workspace{padding:2px 10px 6px!important}
+#deckStrip,#focusWriteBtn,#tarotBtn,#viewFlip .flip-face>div:first-child,#viewMask .paper-card>div:first-child,#maskDrawToggleBtn,#maskDrawToggleBtn~span,#viewMask span.text-white\/40{display:none!important}
+#viewFlip,#viewMask,#viewGrid,#viewTree{max-width:none!important}
+#viewFlip>div,#viewFlip .flip-perspective{max-width:none!important;max-height:none!important}
+#masteryText,#progressBarFill{opacity:.9}
+#viewMask>div{max-width:none!important;max-height:none!important}
+.mask-tape{background:#ffae2b!important;border:0!important;border-radius:12px!important;box-shadow:0 4px 12px -6px #1f234080}
+.mask-tape:nth-child(5n+2){background:#ff6b81!important}.mask-tape:nth-child(5n+3){background:#1fbf9c!important}.mask-tape:nth-child(5n+4){background:#4d7cfe!important}.mask-tape:nth-child(5n){background:#9b6dff!important}
+.mask-tape>span{display:none}
+.mask-tape.is-revealed{background:transparent!important;border:2px dashed #9b6dff!important;box-shadow:none}
+.mask-tape:not(.is-revealed) .mask-del-btn{display:none}
+html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))!important;gap:18px;align-content:start;padding:6px 4px 30px;touch-action:pan-y;user-select:none}
+.bd-card{background:#fff;border-radius:20px;overflow:hidden;cursor:pointer;border-top:7px solid var(--h);box-shadow:0 12px 26px -18px #7a2b52;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
+.bd-card canvas{display:block;width:100%;aspect-ratio:var(--surface,16/10)}
+.bd-name{display:flex;gap:8px;align-items:center;padding:10px 14px;font-weight:700;color:#1f2340;background:color-mix(in srgb,var(--h) 12%,#fff)}
+.bd-name i{width:10px;height:10px;border-radius:9px;background:#ffae2b}.known i{background:#1fbf9c}.again i{background:#ff6b81}
+#viewGrid::after{content:"좌우로 흔들면 섞여요";font-size:11px;text-align:center;color:#8a4a68}
+#viewTree{gap:8px}.mm-bar{display:flex;gap:10px;align-items:center}
+.mm-ink{width:28px;height:28px;border-radius:99px;border:3px solid #fff}.mm-ink.on{outline:2px solid #1f2340}
+.mm-root{margin-left:auto;padding:8px 16px;border-radius:12px;background:#e0648f;color:#fff;font-weight:700}
+.mm-scroll{flex:1;min-height:0;overflow:auto;background:#fff;border-radius:24px;padding:20px}
+.mm,.mm ul{display:flex;flex-direction:column;gap:14px;list-style:none;margin:0;padding:0}
+.mm li{display:flex;align-items:center}
+.mm ul{margin-left:34px;border-left:3px solid var(--h);border-radius:14px;padding-left:16px}
+.mm-node{position:relative;flex:none;width:230px;height:96px;margin-right:10px;border:2px solid var(--h);border-radius:18px;background:color-mix(in srgb,var(--h) 9%,#fff)}
+.mm-node canvas{width:100%;height:100%;touch-action:pan-x pan-y;cursor:crosshair}
+.mm-node button{position:absolute;width:28px;height:28px;border-radius:99px;background:#fff;border:1px solid var(--h);font-weight:700;line-height:1}
+.mm-add{right:-14px;top:32px}.mm-undo{right:22px;top:-12px}.mm-del{right:-10px;top:-12px}
+</style></head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
   <!-- TOP FLOATING TOOLBAR -->
@@ -994,7 +1031,7 @@ body.focus-write #viewFlip{max-width:none}
           state.widthGain = Math.max(0.55, Math.min(1.65, Number(parsed.widthGain) || 1));
           state.shelf = ['light', 'shine', 'sweet', 'game'].includes(parsed.shelf) ? parsed.shelf : 'light';
           if (typeof parsed.showLines === 'boolean') state.showLines = parsed.showLines;
-          state.concepts = Array.isArray(parsed.concepts) ? parsed.concepts.filter(node => node && typeof node.id === 'string').map(node => ({ id: node.id, parentId: typeof node.parentId === 'string' ? node.parentId : null, title: typeof node.title === 'string' ? node.title : '' })) : [];
+          state.concepts = Array.isArray(parsed.concepts) ? parsed.concepts.filter(node => node && typeof node.id === 'string').map(node => ({ id: node.id, parentId: typeof node.parentId === 'string' ? node.parentId : null, title: typeof node.title === 'string' ? node.title : '', ink: Array.isArray(node.ink) ? node.ink : [] })) : [];
           state.selectedConceptId = parsed.selectedConceptId || null;
           state.treeStrokes = Array.isArray(parsed.treeStrokes) ? parsed.treeStrokes : [];
         } else {
@@ -2957,6 +2994,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
        7. MASKING TAPE CLOZE QUIZ
        ===================================================================== */
     function renderMaskView() {
+      state.maskAddMode = true;
       const card = activeCard();
       if (!card) return;
       document.getElementById('maskCardLabel').textContent = `${card.title || '제목 없음'} (${state.maskSide === 'front' ? '앞면' : '뒷면'})`;
@@ -3095,18 +3133,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
 
       filtered.forEach(({ card, index }) => {
         const el = document.createElement('div');
-        el.className = 'paper-card rounded-2xl overflow-hidden flex flex-col cursor-pointer transition hover:-translate-y-1 hover:shadow-2xl';
-        const statusColor = card.status === 'known' ? 'bg-emerald-500' : (card.status === 'again' ? 'bg-[#ff684e]' : 'bg-amber-400');
-        const statusLabel = card.status === 'known' ? '알고 있어요' : (card.status === 'again' ? '다시 볼래요' : '학습 중');
-        el.innerHTML = `
-          <div class="px-3.5 py-2 border-b border-black/[0.06] flex items-center justify-between gap-2">
-            <span class="text-[12px] font-bold text-neutral-800 truncate">${card.title || '제목 없는 카드'}</span>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white shrink-0 ${statusColor}">${statusLabel}</span>
-          </div>
-          <div class="relative aspect-[16/10] w-full paper-lines">
-            <canvas class="grid-thumb w-full h-full block"></canvas>
-          </div>
-        `;
+        el.className = 'bd-card ' + card.status;
+        el.style.setProperty('--h', ['#ff6b81','#ffae2b','#1fbf9c','#4d7cfe','#9b6dff'][index % 5]);
+        el.innerHTML = '<canvas></canvas><div class="bd-name"><i></i><span></span></div>';
+        el.querySelector('span').textContent = card.title || index + 1;
         el.addEventListener('click', () => {
           state.activeIndex = index;
           state.isFlipped = false;
@@ -3282,6 +3312,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     }
 
     function updateConceptControls() {
+      if (!document.getElementById('treeAddChildBtn')) return;
       const selected = getConcept(state.selectedConceptId);
       document.getElementById('treeAddChildBtn').disabled = !selected;
       document.getElementById('treeAddSiblingBtn').disabled = !selected;
@@ -3357,16 +3388,49 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       state.treeStrokes.forEach(stroke => renderStroke(ctx, stroke, width, height));
     }
 
+    const INKS=['#1f2340','#e8486f','#2f6bff','#0e9f7f'], HUES=['#ff6b81','#ffae2b','#1fbf9c','#4d7cfe','#9b6dff'];
+    let treeInk=INKS[0];
+    function paintPad(cv,node){
+      const w=cv.clientWidth,h=cv.clientHeight,d=window.devicePixelRatio||1,c=cv.getContext('2d');
+      cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);c.lineCap=c.lineJoin='round';c.lineWidth=2.6;
+      (node.ink||[]).forEach(s=>{c.strokeStyle=s.c;c.beginPath();s.p.forEach((q,i)=>c[i?'lineTo':'moveTo'](q[0]*w,q[1]*h));c.stroke();});
+      if(!node.ink?.length&&node.title){c.fillStyle=INKS[0];c.font='700 17px Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(node.title,w/2,h/2,w-20);}
+    }
+    function makePad(node,hue){
+      const box=document.createElement('div');box.className='mm-node';box.style.setProperty('--h',hue);
+      const cv=document.createElement('canvas');cv.setAttribute('aria-label',node.title||'개념 필기칸');
+      let s=null;
+      const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];};
+      cv.addEventListener('touchstart',e=>{if(e.touches[0].touchType==='stylus')e.preventDefault();},{passive:false});
+      cv.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();cv.setPointerCapture(e.pointerId);s={c:treeInk,p:[at(e),at(e)]};(node.ink||=[]).push(s);paintPad(cv,node);};
+      cv.onpointermove=e=>{if(s){s.p.push(at(e));paintPad(cv,node);}};
+      cv.onpointerup=cv.onpointercancel=()=>{if(s){s=null;saveState();}};
+      const btn=(cls,text,label,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;box.append(b);};
+      box.append(cv);
+      btn('mm-add','＋','하위 개념 추가',()=>addConcept(node.id));
+      btn('mm-undo','↶','한 획 취소',()=>{node.ink?.pop();saveState();paintPad(cv,node);});
+      btn('mm-del','×','개념 삭제',()=>{state.selectedConceptId=node.id;deleteSelectedConcept();});
+      requestAnimationFrame(()=>paintPad(cv,node));
+      return box;
+    }
     function renderConceptTree() {
-      const roots = document.getElementById('treeRoots');
-      const empty = document.getElementById('treeEmptyState');
-      roots.replaceChildren();
-      const rootNodes = state.concepts.filter(node => !node.parentId || !state.concepts.some(parent => parent.id === node.parentId));
-      empty.hidden = state.concepts.length > 0;
-      rootNodes.forEach(node => roots.appendChild(renderConceptBranch(node, 0)));
-      if (!getConcept(state.selectedConceptId)) state.selectedConceptId = null;
-      updateConceptControls();
-      requestAnimationFrame(renderTreeInkCanvas);
+      const host=document.getElementById('viewTree');
+      const kids=id=>state.concepts.filter(n=>n.parentId===id);
+      const branch=(n,hue,depth)=>{
+        const li=document.createElement('li');li.append(makePad(n,hue));
+        const k=kids(n.id);
+        if(k.length){const ul=document.createElement('ul');ul.style.setProperty('--h',hue);k.forEach((c,i)=>ul.append(branch(c,depth?hue:HUES[i%5],depth+1)));li.append(ul);}
+        return li;
+      };
+      const bar=document.createElement('div');bar.className='mm-bar';
+      INKS.forEach(c=>{const b=document.createElement('button');b.className='mm-ink'+(c===treeInk?' on':'');b.style.background=c;b.setAttribute('aria-label','펜 색');b.onclick=()=>{treeInk=c;bar.querySelectorAll('.mm-ink').forEach(x=>x.classList.toggle('on',x===b));};bar.append(b);});
+      const add=document.createElement('button');add.className='mm-root';add.textContent='＋ 개념';add.onclick=()=>addConcept();bar.append(add);
+      const wrap=document.createElement('div');wrap.className='mm-scroll';
+      const ul=document.createElement('ul');ul.className='mm';
+      state.concepts.filter(n=>!n.parentId||!getConcept(n.parentId)).forEach((n,i)=>ul.append(branch(n,HUES[(i+4)%5],0)));
+      wrap.append(ul);
+      const old=host.querySelector('.mm-scroll'),x=old?.scrollLeft||0,y=old?.scrollTop||0;
+      host.replaceChildren(bar,wrap);wrap.scrollLeft=x;wrap.scrollTop=y;
     }
 
     function selectConcept(id) {
@@ -3382,7 +3446,6 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       state.selectedConceptId = node.id;
       saveState();
       renderConceptTree();
-      requestAnimationFrame(() => document.querySelector(`[data-concept-input="${node.id}"]`)?.focus());
     }
 
     function deleteSelectedConcept() {
@@ -3708,7 +3771,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       document.getElementById('viewReview').classList.toggle('hidden', mode !== 'review');
       document.getElementById('viewReview').classList.toggle('flex', mode === 'review');
 
-      const canDrawHere = ['flip', 'tree'].includes(mode);
+      const canDrawHere = ['flip'].includes(mode);
       document.getElementById('toggleDockBtn').classList.toggle('hidden', !canDrawHere);
       if (!canDrawHere || !state.dockOpen) hideBrushDock(true);
       else showBrushDock();
@@ -4039,5 +4102,28 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     });
   })();
   </script>
-</body>
+<script>
+(()=>{
+const $=i=>document.getElementById(i), h=document.querySelector('body>header');h.id='drawer';
+const top=document.createElement('div');top.id='top';top.innerHTML='<button id="menuBtn" aria-label="메뉴">☰</button>';
+document.body.prepend(top);top.append($('toggleDockBtn'),$('newCardTopBtn'));
+const sc=document.createElement('div');sc.id='scrim';document.body.append(sc);
+const nav=v=>{document.body.classList.toggle('nav-open',v);setTimeout(()=>dispatchEvent(new Event('resize')),240);};
+$('menuBtn').onclick=()=>nav(true);sc.onclick=()=>nav(false);
+$('modeNav').addEventListener('click',()=>nav(false));
+addEventListener('keydown',e=>{if(e.key==='Escape')nav(false);});
+// 보드에서 좌우로 흔들어 섞기
+const g=$('gridContainer');let x=null,dir=0,n=0,t=0,block=0;
+function shuffle(){
+  const c=[...g.querySelectorAll('.bd-card')],from=new Map(c.map(e=>[e,e.getBoundingClientRect()]));
+  for(let i=c.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]];}
+  c.forEach(e=>g.append(e));
+  c.forEach(e=>{const a=from.get(e),b=e.getBoundingClientRect();e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:`translate(${(a.left-b.left)/2}px,${(a.top-b.top)/2}px) rotate(${Math.random()*16-8}deg)`},{transform:'none'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:550,easing:'ease-out'});});
+}
+g.addEventListener('pointerdown',e=>{x=e.clientX;dir=n=0;t=Date.now();});
+g.addEventListener('pointermove',e=>{if(x===null)return;const d=e.clientX-x;if(Math.abs(d)<30)return;const s=Math.sign(d);if(dir&&s!==dir)n++;dir=s;x=e.clientX;if(Date.now()-t>1200){n=0;t=Date.now();}if(n>=2){n=0;x=null;block=Date.now();shuffle();}});
+addEventListener('pointerup',()=>x=null);addEventListener('pointercancel',()=>x=null);
+g.addEventListener('click',e=>{if(Date.now()-block<600)e.stopPropagation();},true);
+})();
+</script></body>
 </html>
