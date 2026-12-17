@@ -934,11 +934,19 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { id: 'syrup',   name: 'Syrup',   shelf: 'sweet', label: '시럽' },
       { id: 'sprinkle',name: 'Sprinkle',shelf: 'sweet', label: '스프링클' },
       { id: 'sorbet',  name: 'Sorbet',  shelf: 'sweet', label: '소르베' },
-      { id: 'macaron', name: 'Macaron', shelf: 'sweet', label: '마카롱' },
-      { id: 'honeycomb',name:'Honeycomb',shelf:'sweet', label: '허니콤' },
-      { id: 'marble',  name: 'Marble',  shelf: 'sweet', label: '마블 크림' },
-      { id: 'boba',    name: 'Boba',    shelf: 'sweet', label: '보바 밀크티' },
-      { id: 'tiramisu',name: 'Tiramisu',shelf: 'sweet', label: '티라미수' },
+      { id: 'macaron',  name: 'Macaron',   shelf: 'sweet', label: '마카롱' },
+      { id: 'honeycomb',name: 'Honey',     shelf: 'sweet', label: '허니' },
+      { id: 'marble',   name: 'Marble',    shelf: 'sweet', label: '마블 크림' },
+      { id: 'boba',     name: 'Boba',      shelf: 'sweet', label: '보바 밀크티' },
+      { id: 'tiramisu', name: 'Tiramisu',  shelf: 'sweet', label: '티라미수' },
+      { id: 'brulee',   name: 'Brulee',    shelf: 'sweet', label: '크림 브륄레' },
+      { id: 'candy',    name: 'Lollipop',  shelf: 'sweet', label: '롤리팝' },
+      { id: 'waffle',   name: 'Waffle',    shelf: 'sweet', label: '와플' },
+      { id: 'tanghulu', name: 'Tanghulu',  shelf: 'sweet', label: '탕후루' },
+      { id: 'cotton',   name: 'Cotton',    shelf: 'sweet', label: '솜사탕' },
+      { id: 'lace',     name: 'IcingLace', shelf: 'sweet', label: '아이싱 레이스' },
+      { id: 'creamsoda',name: 'CreamSoda', shelf: 'sweet', label: '크림 소다' },
+      { id: 'goldleaf', name: 'GoldLeaf',  shelf: 'sweet', label: '금박 글레이즈' },
       // Game
       { id: 'aura',   name: 'Aura',   shelf: 'game', label: '오라' },
       { id: 'slash',  name: 'Slash',  shelf: 'game', label: '슬래시' },
@@ -974,6 +982,12 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { id: 'lychee',  hex: '#ff9fc6', label: '리치 로즈', shelves: ['sweet'] },
       { id: 'blueberry',hex:'#91a9ff', label: '블루베리 밀크', shelves: ['sweet'] },
       { id: 'pistachio',hex:'#bce29a', label: '피스타치오', shelves: ['sweet'] },
+      { id: 'honeygold',hex:'#f5a623', label: '생꿀 골드', shelves: ['sweet'] },
+      { id: 'caramel',  hex:'#c96e28', label: '번트 카라멜', shelves: ['sweet'] },
+      { id: 'tangerine',hex:'#ff8e47', label: '감귤 탕후루', shelves: ['sweet'] },
+      { id: 'berryjam', hex:'#d93860', label: '베리 루비', shelves: ['sweet'] },
+      { id: 'melonsoda',hex:'#5ce0a8', label: '멜론 소다', shelves: ['sweet'] },
+      { id: 'vanillabean',hex:'#f6e6c4', label: '바닐라 빈', shelves: ['sweet'] },
       { id: 'lemoncurd',hex:'#ffe88a', label: '레몬 커드', shelves: ['sweet'] },
       { id: 'milktea', hex: '#bd9475', label: '밀크티', shelves: ['sweet'] },
       { id: 'lavendermousse',hex:'#c9a8ef', label: '라벤더 무스', shelves: ['sweet'] },
@@ -1343,9 +1357,10 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
     macaron: { label: "Macaron", kind: "macaron", life: 2300, taper: [0.5, 0.5], speedW: 0.04, layers: [
       { R: 8.8, stops: [[0, 0.94], [0.82, 0.9], [0.96, 0.46], [1, 0]], stride: 1, white: 0.18, mix: [[180, 125, 132], 0.08] }
     ] },
-    honeycomb: { label: "Honeycomb", kind: "honeycomb", life: 2400, taper: [0.46, 0.55], speedW: 0.06, layers: [
-      { R: 9.2, stops: [[0, 0], [0.52, 0], [0.76, 0.46], [0.94, 0.58], [1, 0]], stride: 1, white: 0, mix: [[110, 62, 16], 0.46] },
-      { R: 7.6, stops: [[0, 0.8], [0.78, 0.72], [0.95, 0.32], [1, 0]],          stride: 1, white: 0.08, mix: [[240, 186, 84], 0.24] }
+    honeycomb: { label: "Honey", kind: "honeycomb", life: 2400, taper: [0.44, 0.55], speedW: 0.16, layers: [
+      { R: 9.6, stops: [[0, 0], [0.48, 0], [0.74, 0.52], [0.92, 0.68], [1, 0]], stride: 1, white: 0, mix: [[162, 74, 8], 0.54] },
+      { R: 8.2, stops: [[0, 0.44], [0.74, 0.46], [0.94, 0.26], [1, 0]],         stride: 1, white: 0.04, mix: [[246, 172, 26], 0.42] },
+      { R: 5.0, stops: [[0, 0.66], [0.65, 0.38], [1, 0]],                       stride: 1, white: 0.28, mix: [[255, 224, 96], 0.52] }
     ] },
     marble: { label: "Marble", kind: "marble", life: 2400, taper: [0.5, 0.5], speedW: 0.08, layers: [
       { R: 8.8, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]], stride: 1, white: 0.32 }
@@ -1356,6 +1371,38 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
     ] },
     tiramisu: { label: "Tiramisu", kind: "tiramisu", life: 2400, taper: [0.48, 0.52], speedW: 0.05, layers: [
       { R: 8.8, stops: [[0, 0.94], [0.82, 0.9], [0.96, 0.44], [1, 0]], stride: 1, white: 0.38, mix: [[235, 218, 194], 0.22] }
+    ] },
+    brulee: { label: "Brulee", kind: "brulee", life: 2400, taper: [0.46, 0.54], speedW: 0.08, layers: [
+      { R: 9.2, stops: [[0, 0], [0.5, 0], [0.76, 0.54], [0.94, 0.66], [1, 0]], stride: 1, white: 0, mix: [[118, 48, 10], 0.68] },
+      { R: 8.0, stops: [[0, 0.92], [0.82, 0.88], [0.96, 0.44], [1, 0]],         stride: 1, white: 0.34, mix: [[252, 234, 184], 0.46] }
+    ] },
+    candy: { label: "Lollipop", kind: "candy", life: 2300, taper: [0.44, 0.54], speedW: 0.1, layers: [
+      { R: 8.6, stops: [[0, 0], [0.54, 0], [0.78, 0.42], [0.94, 0.56], [1, 0]], stride: 1, white: 0, mix: [[88, 28, 52], 0.42] },
+      { R: 7.4, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]],         stride: 1, white: 0.22 }
+    ] },
+    waffle: { label: "Waffle", kind: "waffle", life: 2400, taper: [0.5, 0.48], speedW: 0.04, layers: [
+      { R: 9.2, stops: [[0, 0], [0.5, 0], [0.74, 0.6], [0.93, 0.72], [1, 0]],  stride: 1, white: 0, mix: [[124, 68, 22], 0.64] },
+      { R: 8.0, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.46], [1, 0]],        stride: 1, white: 0.14, mix: [[236, 184, 104], 0.56] }
+    ] },
+    tanghulu: { label: "Tanghulu", kind: "tanghulu", life: 2400, taper: [0.42, 0.56], speedW: 0.12, layers: [
+      { R: 10.6, stops: [[0, 0], [0.56, 0], [0.8, 0.34], [0.94, 0.46], [1, 0]], stride: 1, white: 0.65, mix: [[200, 232, 255], 0.32] },
+      { R: 9.2,  stops: [[0, 0.24], [0.75, 0.2], [0.95, 0.12], [1, 0]],         stride: 1, white: 0.56 }
+    ] },
+    cotton: { label: "Cotton", kind: "cotton", life: 2400, taper: [0.52, 0.48], speedW: 0.04, layers: [
+      { R: 16.0, stops: [[0, 0.14], [0.52, 0.08], [0.85, 0.02], [1, 0]], stride: 3, white: 0.52 },
+      { R: 9.6,  stops: [[0, 0.36], [0.62, 0.22], [1, 0]],               stride: 1, white: 0.42 }
+    ] },
+    lace: { label: "IcingLace", kind: "lace", life: 2400, taper: [0.46, 0.52], speedW: 0.06, layers: [
+      { R: 4.8, stops: [[0, 0.98], [0.82, 0.94], [0.96, 0.44], [1, 0]], stride: 1, white: 0.56 }
+    ] },
+    creamsoda: { label: "CreamSoda", kind: "creamsoda", life: 2400, taper: [0.45, 0.55], speedW: 0.12, layers: [
+      { R: 9.8, stops: [[0, 0], [0.5, 0], [0.76, 0.42], [0.94, 0.54], [1, 0]], stride: 1, white: 0, mix: [[18, 92, 84], 0.36] },
+      { R: 8.4, stops: [[0, 0.36], [0.74, 0.34], [0.94, 0.18], [1, 0]],        stride: 1, white: 0.08 },
+      { R: 5.2, stops: [[0, 0.52], [0.7, 0.26], [1, 0]],                       stride: 1, white: 0.52 }
+    ] },
+    goldleaf: { label: "GoldLeaf", kind: "goldleaf", life: 2400, taper: [0.44, 0.56], speedW: 0.14, layers: [
+      { R: 8.8, stops: [[0, 0], [0.5, 0], [0.76, 0.58], [0.93, 0.72], [1, 0]], stride: 1, white: 0, mix: [[22, 12, 18], 0.62] },
+      { R: 7.5, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]],        stride: 1, white: 0 }
     ] }
 };
 Object.entries(REVIEW_BRUSHES).forEach(([id, brush]) => brush.layers.forEach((layer, index) => { layer.id = `${id}${index}`; }));
@@ -2474,64 +2521,638 @@ function paintMacaron(S) {
   c.globalAlpha = 1;
 }
 
-// Honeycomb: warm amber honey glaze with deeply shaded hexagonal comb cells, raised wax ridges, and glistening honey drips.
+// Honey: thick, sticky, translucent golden liquid honey with warm caustic glow, viscous pooling, silky liquid-glass sheen, and stretchy hanging honey drips.
 function paintHoneycomb(S) {
-  const { c, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
-  paintShadow(S, 8.2, 0.18, 1.0, 2.7);
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  const wid = [];
+  for (let i = 0; i < n; i++) {
+    // Organic viscous pooling and stretching along the stroke
+    const swell = 0.78 + 0.36 * rvNoise(va[i] / 26, seed + 2.1) + 0.12 * Math.sin(va[i] * 0.085 + seed);
+    wid.push(swell);
+  }
+  S.wid = wid;
+
+  // 1) Warm golden caustic light pooling beneath the honey onto the paper
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.04) continue;
+    const honeyGlow = rvMix(vc[i], [255, 192, 42], 0.55);
+    const r = 9.2 * sizeMul * penK * (0.5 + 0.5 * Math.pow(I, 0.6)) * vw[i] * wid[i];
+    c.globalAlpha = 0.34 * Math.pow(I, 0.78);
+    c.drawImage(reviewSprite(RV_SOFT, honeyGlow), vx[i] + 1.4 * sizeMul - r * 1.15, vy[i] + 3.4 * sizeMul - r * 0.85, r * 2.3, r * 1.7);
+  }
+  paintShadow(S, 6.2, 0.08, 1.0, 2.4);
+
+  // 2) Translucent liquid-gold body
   stampLayers(S);
-  rvWalk(S, 8.2 * sizeMul * penK, (j, k) => {
+
+  // 3) Warm internal amber-gold refraction (thickest near center, deep amber near lower edge)
+  const R = 8.0 * sizeMul * penK;
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.05) continue;
+    const dot = vnx[i] * -0.62 + vny[i] * -0.78;
+    const off = -dot * R * 0.42 * vw[i] * wid[i];
+    const r = R * 0.46 * vw[i] * wid[i];
+    const litHoney = rvMix(vc[i], [255, 224, 92], 0.64);
+    c.globalAlpha = 0.36 * Math.pow(I, 0.78);
+    c.drawImage(reviewSprite(RV_SOFT, litHoney), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
+  }
+
+  // 4) Smooth continuous liquid-glass specular ribbon along the upper light edge
+  paintHighlights(S, { bodyR: 8.2, specR: 1.55, specA: 0.94, softK: 4.2, softA: 0.36, backA: 0.28 });
+  if (n >= 2) {
+    c.save();
+    c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(255, 252, 232, 0.86)';
+    c.lineWidth = Math.max(0.95, 1.45 * sizeMul * penK);
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const k = (0.42 + 0.58 * Math.pow(vi[i], 0.6)) * vw[i] * wid[i];
+      const dot = vnx[i] * -0.62 + vny[i] * -0.78;
+      const off = dot * R * 0.46 * k;
+      const x = vx[i] + vnx[i] * off, y = vy[i] + vny[i] * off;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    c.restore();
+  }
+
+  // 5) Sticky viscous honey drips & stretched glossy threads pulling gently downward from thick pools
+  rvWalk(S, 38 * sizeMul * penK, (j, k) => {
     const I = vi[j];
-    if (I < 0.05) return;
-    const r = (4.4 + 1.6 * rvHash(seed + k * 1.9)) * sizeMul * penK * (0.58 + 0.42 * Math.pow(I, 0.55)) * vw[j];
-    const off = (rvHash(seed + k * 3.7) - 0.5) * 3.8 * sizeMul * penK;
+    if (I < 0.1 || rvHash(seed + k * 6.7) < 0.42) return;
+    const baseW = (2.6 + 1.8 * rvHash(seed + k * 2.3)) * sizeMul * penK * (0.6 + 0.4 * I);
+    const dropLen = (7.5 + 9.5 * rvHash(seed + k * 4.9)) * sizeMul * penK;
+    const tipR = (2.1 + 1.6 * rvHash(seed + k * 8.1)) * sizeMul * penK;
+    const x0 = vx[j], y0 = vy[j] + 2.2 * sizeMul * penK;
+    const sway = (rvHash(seed + k * 3.1) - 0.5) * 2.2 * sizeMul;
+    const x1 = x0 + sway, y1 = y0 + dropLen;
+    const honeyRich = rvMix(vc[j], [234, 146, 18], 0.55);
+    const honeyDeep = rvMix(vc[j], [166, 76, 8], 0.62);
+    const honeyBright = rvMix(vc[j], [255, 224, 96], 0.66);
+
+    // Warm golden glow under the drop
+    c.globalAlpha = 0.28 * I;
+    c.drawImage(reviewSprite(RV_SOFT, honeyBright), x1 - tipR * 1.9, y1 - tipR * 1.2, tipR * 3.8, tipR * 3.0);
+
+    // Stretched concave viscous neck + teardrop bead
+    c.save();
+    c.beginPath();
+    c.moveTo(x0 - baseW, y0);
+    c.quadraticCurveTo(x0 - baseW * 0.24 + sway * 0.45, y0 + dropLen * 0.54, x1 - tipR, y1);
+    c.arc(x1, y1, tipR, Math.PI, 0, true);
+    c.quadraticCurveTo(x0 + baseW * 0.24 + sway * 0.45, y0 + dropLen * 0.54, x0 + baseW, y0);
+    c.closePath();
+
+    const dg = c.createLinearGradient(x0, y0, x1, y1 + tipR);
+    dg.addColorStop(0, rvRgba(honeyRich, 0.72 * I));
+    dg.addColorStop(0.58, rvRgba(honeyBright, 0.84 * I));
+    dg.addColorStop(1, rvRgba(honeyDeep, 0.92 * I));
+    c.fillStyle = dg;
+    c.fill();
+
+    // Subtle amber meniscus outline
+    c.strokeStyle = rvRgba(honeyDeep, 0.48 * I);
+    c.lineWidth = Math.max(0.55, 0.7 * sizeMul);
+    c.stroke();
+
+    // Stretched liquid highlight down the sticky neck + crisp window glint on bead
+    c.strokeStyle = `rgba(255, 253, 236, ${0.82 * I})`;
+    c.lineWidth = Math.max(0.6, 0.85 * sizeMul);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(x0 - baseW * 0.22, y0 + 1.2 * sizeMul);
+    c.quadraticCurveTo(x0 - baseW * 0.12 + sway * 0.4, y0 + dropLen * 0.52, x1 - tipR * 0.34, y1 - tipR * 0.12);
+    c.stroke();
+
+    c.fillStyle = `rgba(255, 255, 245, ${0.95 * I})`;
+    c.beginPath();
+    c.ellipse(x1 - tipR * 0.34, y1 + tipR * 0.06, Math.max(0.6, tipR * 0.22), Math.max(0.9, tipR * 0.38), -0.25, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  });
+
+  // 6) Tiny, clean trapped golden micro-bubbles (sparse and luminous)
+  rvWalk(S, 24 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.08 || rvHash(seed + k * 5.9) > 0.38) return;
+    const off = (rvHash(seed + k * 9.3) - 0.5) * R * 0.7 * vw[j];
+    const r = (0.75 + 0.95 * rvHash(seed + k * 1.4)) * sizeMul;
     const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
-    const toneVar = rvHash(seed + k * 5.1);
-    const cellDeep = toneVar > 0.5 ? rvMix(vc[j], [248, 198, 78], 0.34) : rvMix(vc[j], [148, 78, 12], 0.38);
-    const cellLit = rvMix(vc[j], [255, 232, 146], 0.48);
-    const rimCol = rvMix(vc[j], [108, 54, 10], 0.68);
+    c.globalAlpha = 0.42 * I;
+    c.fillStyle = 'rgba(255, 248, 212, 0.85)';
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = 0.88 * I;
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(x - r * 0.3, y - r * 0.3, Math.max(0.32, r * 0.32), 0, Math.PI * 2); c.fill();
+  });
+  c.globalAlpha = 1;
+}
+
+// Crème Brûlée: silky vanilla-bean custard topped with a caramelized burnt-sugar glass crust and crisp angular crackle fractures.
+function paintBrulee(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.6, 0.16, 1.0, 2.8);
+  stampLayers(S);
+  const R = 7.8 * sizeMul * penK;
+
+  // 1) Fine vanilla bean specks embedded in the creamy base
+  rvWalk(S, 7.2 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.06 || rvHash(seed + k * 2.7) > 0.52) return;
+    const off = (rvHash(seed + k * 5.1) - 0.5) * R * 1.1 * vw[j];
+    c.globalAlpha = 0.55 * I;
+    c.fillStyle = 'rgb(64, 38, 20)';
+    c.beginPath();
+    c.arc(vx[j] + vnx[j] * off, vy[j] + vny[j] * off, 0.42 + 0.35 * rvHash(k * 7.3), 0, Math.PI * 2);
+    c.fill();
+  });
+
+  // 2) Torched caramelized amber sugar glaze band across the top dome
+  for (let i = 0; i < n; i++) {
+    const I = vi[i];
+    if (I < 0.04) continue;
+    const toast = rvNoise(va[i] / 18, seed + 4.4);
+    const col = toast > 0.58
+      ? rvMix(vc[i], [138, 52, 10], 0.72)
+      : rvMix(vc[i], [218, 128, 32], 0.64);
+    const r = (4.6 + 1.8 * toast) * sizeMul * penK * vw[i];
+    c.globalAlpha = (0.36 + 0.32 * toast) * Math.pow(I, 0.72);
+    c.drawImage(reviewSprite(RV_SOFT, col), vx[i] - r, vy[i] - 1.2 * sizeMul * penK - r, r * 2, r * 2);
+  }
+
+  // 3) Shattered caramelized sugar crackle lines & glossy shard glints
+  rvWalk(S, 14 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.07) return;
+    const next = Math.min(n - 1, j + 2), prev = Math.max(0, j - 2);
+    const ang = Math.atan2(vy[next] - vy[prev], vx[next] - vx[prev]);
+    const crLen = (4.4 + 4.2 * rvHash(seed + k * 3.9)) * sizeMul * penK * vw[j];
+    const skew = (rvHash(seed + k * 8.1) - 0.5) * 1.4;
+    const x = vx[j] + vnx[j] * (rvHash(seed + k * 1.9) - 0.5) * 3.0 * sizeMul;
+    const y = vy[j] + vny[j] * (rvHash(seed + k * 1.9) - 0.5) * 3.0 * sizeMul;
+
     c.save();
     c.translate(x, y);
-    c.rotate((rvHash(seed + k * 2.3) - 0.5) * 0.22);
+    c.rotate(ang + skew);
+    c.lineCap = 'round';
+    c.lineJoin = 'miter';
+
+    // Dark caramel fracture groove
+    c.globalAlpha = 0.68 * I;
+    c.strokeStyle = 'rgba(72, 26, 6, 0.9)';
+    c.lineWidth = Math.max(0.65, 0.92 * sizeMul);
     c.beginPath();
-    for (let s = 0; s < 6; s++) {
-      const a = (Math.PI / 3) * s + Math.PI / 6;
-      const px = Math.cos(a) * r, py = Math.sin(a) * r;
-      if (s === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    c.moveTo(-crLen * 0.55, -crLen * 0.18);
+    c.lineTo(0, crLen * 0.12);
+    c.lineTo(crLen * 0.52, -crLen * 0.24);
+    if (rvHash(seed + k * 6.3) > 0.42) {
+      c.moveTo(0, crLen * 0.12);
+      c.lineTo(crLen * 0.16, crLen * 0.54);
     }
-    c.closePath();
-    // Recessed honey pool gradient inside cell
-    const cg = c.createRadialGradient(-r * 0.2, -r * 0.24, r * 0.08, 0, 0, r);
-    cg.addColorStop(0, `rgb(${cellLit})`);
-    cg.addColorStop(0.55, `rgb(${cellDeep})`);
-    cg.addColorStop(1, `rgb(${rimCol})`);
-    c.globalAlpha = 0.84 * Math.pow(I, 0.66);
-    c.fillStyle = cg;
-    c.fill();
-    // Crisp wax wall
-    c.globalAlpha = 0.8 * Math.pow(I, 0.68);
-    c.strokeStyle = `rgb(${rimCol})`;
-    c.lineWidth = Math.max(0.8, 1.15 * sizeMul * penK);
     c.stroke();
-    // Top-left glossy honey meniscus highlight
-    c.globalAlpha = 0.72 * Math.pow(I, 0.7);
-    c.strokeStyle = 'rgba(255, 252, 224, 0.94)';
-    c.lineWidth = Math.max(0.55, 0.82 * sizeMul * penK);
+
+    // Crisp bright sugar-glass edge highlight right next to the crack
+    c.globalAlpha = 0.9 * I;
+    c.strokeStyle = 'rgba(255, 248, 224, 0.96)';
+    c.lineWidth = Math.max(0.45, 0.62 * sizeMul);
     c.beginPath();
-    c.moveTo(-r * 0.56, -r * 0.2); c.lineTo(0, -r * 0.6); c.lineTo(r * 0.44, -r * 0.34);
+    c.moveTo(-crLen * 0.52, -crLen * 0.26);
+    c.lineTo(0.4, crLen * 0.04);
+    c.lineTo(crLen * 0.48, -crLen * 0.32);
     c.stroke();
     c.restore();
   });
-  paintHighlights(S, { bodyR: 7.4, specR: 1.35, specA: 0.82, softK: 3.1, softA: 0.16, backA: 0.16 });
-  // Occasional warm honey bead sitting on the rim
-  rvWalk(S, 38 * sizeMul * penK, (j, k) => {
+
+  paintHighlights(S, { bodyR: 7.4, specR: 1.35, specA: 0.92, softK: 2.8, softA: 0.18, backA: 0.2 });
+  c.globalAlpha = 1;
+}
+
+// Lollipop / Candy Ribbon: glossy hard-boiled spun-sugar candy with crisp diagonal barber-pole stripes and lacquer shine.
+function paintCandy(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 7.8, 0.16, 1.0, 2.4);
+  stampLayers(S);
+  const R = 6.9 * sizeMul * penK;
+
+  // Crisp diagonal candy-cane stripes twisting along arc length
+  const period = 11.5 * sizeMul * penK;
+  rvWalk(S, 3.2 * sizeMul * penK, (j, k) => {
     const I = vi[j];
-    if (I < 0.12 || rvHash(seed + k * 7.3) < 0.45) return;
-    const r = (2.6 + 2.2 * rvHash(k * 2.4 + seed)) * sizeMul * penK;
-    const x = vx[j] + (rvHash(k * 5.2) - 0.5) * r, y = vy[j] + r * 1.4;
-    rvStamp(c, rvSphere(rvMix(vc[j], [255, 198, 72], 0.35)), x, y, r * 0.72, 0, 0.86 * I);
-    c.globalAlpha = 0.88 * I;
-    c.fillStyle = '#fff9df';
-    c.beginPath(); c.arc(x - r * 0.2, y - r * 0.22, Math.max(0.6, r * 0.18), 0, Math.PI * 2); c.fill();
+    if (I < 0.05) return;
+    const phase = ((va[j] / period) + seed * 0.13) % 1;
+    // Two clean bands per cycle: creamy sugar-white + rich candy accent
+    let stripeCol = null, alpha = 0.88;
+    if (phase < 0.34) {
+      stripeCol = [255, 252, 255];
+      alpha = 0.92;
+    } else if (phase > 0.56 && phase < 0.78) {
+      stripeCol = rvMix(vc[j], [255, 255, 255], 0.52);
+      alpha = 0.72;
+    }
+    if (!stripeCol) return;
+
+    const halfW = R * 0.88 * vw[j] * (0.48 + 0.52 * Math.pow(I, 0.55));
+    const tx = vny[j], ty = -vnx[j];
+    const slant = halfW * 0.62;
+    c.save();
+    c.globalAlpha = alpha * Math.pow(I, 0.72);
+    c.strokeStyle = `rgb(${stripeCol[0]},${stripeCol[1]},${stripeCol[2]})`;
+    c.lineWidth = Math.max(1.4, 2.35 * sizeMul * penK * vw[j]);
+    c.lineCap = 'round';
+    c.beginPath();
+    c.moveTo(vx[j] - vnx[j] * halfW - tx * slant, vy[j] - vny[j] * halfW - ty * slant);
+    c.lineTo(vx[j] + vnx[j] * halfW + tx * slant, vy[j] + vny[j] * halfW + ty * slant);
+    c.stroke();
+    c.restore();
+  });
+
+  // High-gloss hard-candy lacquer highlight
+  paintHighlights(S, { bodyR: 7.0, specR: 1.55, specA: 0.98, softK: 2.6, softA: 0.22, backA: 0.28 });
+  c.globalAlpha = 1;
+}
+
+// Belgian Waffle: toasted crisp golden pastry with a tangent-aligned recessed waffle-grid lattice and light icing sugar.
+function paintWaffle(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.6, 0.18, 1.0, 2.6);
+  stampLayers(S);
+
+  // Tangent-aligned waffle pockets (2 rows across the stroke)
+  const step = 7.4 * sizeMul * penK;
+  rvWalk(S, step, (j, k) => {
+    const I = vi[j];
+    if (I < 0.05) return;
+    const next = Math.min(n - 1, j + 2), prev = Math.max(0, j - 2);
+    const ang = Math.atan2(vy[next] - vy[prev], vx[next] - vx[prev]);
+    const scale = (0.55 + 0.45 * Math.pow(I, 0.55)) * vw[j] * sizeMul * penK;
+    const box = 2.8 * scale;
+    const rowOff = 2.55 * scale;
+    const deep = rvMix(vc[j], [118, 56, 14], 0.72);
+    const mid = rvMix(vc[j], [186, 118, 42], 0.62);
+    const ridge = rvMix(vc[j], [255, 232, 178], 0.65);
+
+    c.save();
+    c.translate(vx[j], vy[j]);
+    c.rotate(ang);
+    [-rowOff, rowOff].forEach((ry) => {
+      // Recessed waffle square pocket
+      c.globalAlpha = 0.86 * Math.pow(I, 0.68);
+      c.fillStyle = `rgb(${mid[0]},${mid[1]},${mid[2]})`;
+      c.fillRect(-box * 0.5, ry - box * 0.5, box, box);
+
+      // Top-left inner pocket shadow bevel
+      c.globalAlpha = 0.78 * Math.pow(I, 0.68);
+      c.strokeStyle = `rgb(${deep[0]},${deep[1]},${deep[2]})`;
+      c.lineWidth = Math.max(0.7, 0.95 * scale);
+      c.beginPath();
+      c.moveTo(-box * 0.5, ry + box * 0.5);
+      c.lineTo(-box * 0.5, ry - box * 0.5);
+      c.lineTo(box * 0.5, ry - box * 0.5);
+      c.stroke();
+
+      // Bottom-right toasted crisp ridge highlight
+      c.globalAlpha = 0.82 * Math.pow(I, 0.7);
+      c.strokeStyle = `rgb(${ridge[0]},${ridge[1]},${ridge[2]})`;
+      c.lineWidth = Math.max(0.55, 0.75 * scale);
+      c.beginPath();
+      c.moveTo(-box * 0.45, ry + box * 0.52);
+      c.lineTo(box * 0.52, ry + box * 0.52);
+      c.lineTo(box * 0.52, ry - box * 0.45);
+      c.stroke();
+    });
+    c.restore();
+  });
+
+  // Delicate dusting of fine white powdered sugar
+  rvWalk(S, 4.6 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.06 || rvHash(seed + k * 4.7) > 0.45) return;
+    const off = (rvHash(seed + k * 8.3) - 0.5) * 12 * sizeMul * penK;
+    c.globalAlpha = 0.58 * I;
+    c.fillStyle = '#fffdf8';
+    c.beginPath();
+    c.arc(vx[j] + vnx[j] * off, vy[j] + vny[j] * off, 0.45 + 0.55 * rvHash(k * 2.1), 0, Math.PI * 2);
+    c.fill();
+  });
+  c.globalAlpha = 1;
+}
+
+// Tanghulu: plump juicy fruit beads encased in a thick, crystal-clear glass sugar shell with dramatic window reflections.
+function paintTanghulu(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  // 1) Juicy colored caustic light cast under the sugar-coated fruit
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.05) continue;
+    const r = 9.2 * sizeMul * penK * vw[i];
+    c.globalAlpha = 0.24 * Math.pow(I, 0.78);
+    c.drawImage(reviewSprite(RV_SOFT, vc[i]), vx[i] + 1.4 * sizeMul - r, vy[i] + 3.2 * sizeMul - r * 0.8, r * 2, r * 1.6);
+  }
+
+  // 2) Clear sugar-glass outer shell underlay
+  stampLayers(S);
+
+  // 3) Chain of plump juicy fruit spheres wrapped inside clear crystalline sugar glass
+  const beadStep = 10.2 * sizeMul * penK;
+  rvWalk(S, beadStep, (j, k) => {
+    const I = vi[j];
+    if (I < 0.05) return;
+    const sc = (0.58 + 0.42 * Math.pow(I, 0.55)) * vw[j] * sizeMul * penK;
+    const fruitR = (5.4 + 0.9 * rvHash(seed + k * 2.1)) * sc;
+    const glassR = fruitR * 1.24;
+    const x = vx[j], y = vy[j];
+    const fruitRich = rvMix(vc[j], [190, 20, 48], 0.16);
+    const fruitDeep = rvMix(fruitRich, [68, 8, 22], 0.45);
+    const fruitCore = rvMix(fruitRich, [255, 232, 225], 0.42);
+
+    // Juicy fruit body
+    const fg = c.createRadialGradient(x - fruitR * 0.28, y - fruitR * 0.3, fruitR * 0.1, x, y, fruitR);
+    fg.addColorStop(0, `rgb(${fruitCore[0]},${fruitCore[1]},${fruitCore[2]})`);
+    fg.addColorStop(0.52, `rgb(${fruitRich[0]},${fruitRich[1]},${fruitRich[2]})`);
+    fg.addColorStop(1, `rgb(${fruitDeep[0]},${fruitDeep[1]},${fruitDeep[2]})`);
+    c.globalAlpha = 0.94 * Math.pow(I, 0.65);
+    c.fillStyle = fg;
+    c.beginPath(); c.arc(x, y, fruitR, 0, Math.PI * 2); c.fill();
+
+    // Thick clear crystalline sugar-glass coat around the fruit
+    c.globalAlpha = 0.72 * Math.pow(I, 0.7);
+    c.strokeStyle = 'rgba(255, 255, 255, 0.94)';
+    c.lineWidth = Math.max(0.95, 1.35 * sc);
+    c.beginPath(); c.arc(x, y, glassR, 0, Math.PI * 2); c.stroke();
+
+    c.globalAlpha = 0.32 * Math.pow(I, 0.7);
+    c.strokeStyle = `rgb(${rvMix(fruitRich, [140, 210, 255], 0.45)})`;
+    c.lineWidth = Math.max(0.7, 0.95 * sc);
+    c.beginPath(); c.arc(x, y, glassR - 0.8 * sc, 0.2, Math.PI * 0.95); c.stroke();
+
+    // Sharp curved glass window reflection (signature tanghulu crunch-gloss!)
+    c.save();
+    c.translate(x, y);
+    c.rotate(-0.62);
+    c.globalAlpha = 0.96 * Math.pow(I, 0.65);
+    c.fillStyle = '#ffffff';
+    c.beginPath();
+    c.ellipse(-fruitR * 0.18, -fruitR * 0.56, fruitR * 0.34, fruitR * 0.14, 0, 0, Math.PI * 2);
+    c.fill();
+    c.beginPath();
+    c.arc(fruitR * 0.34, -fruitR * 0.36, Math.max(0.6, fruitR * 0.11), 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  });
+
+  // 4) Occasional tiny sparkling sugar-glass crystal shard
+  rvWalk(S, 28 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.08 || rvHash(seed + k * 7.1) > 0.55) return;
+    const off = (rvHash(seed + k * 3.3) - 0.5) * 14 * sizeMul * penK;
+    drawPersistentSpark(c, vx[j] + vnx[j] * off, vy[j] + vny[j] * off, (2.2 + 2.0 * rvHash(k * 5.1)) * sizeMul, [255, 255, 255], 0.86 * I, seed + k);
+  });
+  c.globalAlpha = 1;
+}
+
+// Cotton Candy: ethereal translucent spun-sugar clouds wrapped in delicate, looping gossamer silk filaments.
+function paintCotton(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  stampLayers(S);
+
+  // 1) Airy, feathered pastel clouds drifting softly along the stroke
+  rvWalk(S, 5.2 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.04) return;
+    const r = (7.2 + 5.8 * rvHash(seed + k * 2.9)) * sizeMul * penK * vw[j];
+    const off = (rvHash(seed + k * 4.1) - 0.5) * 9.0 * sizeMul * penK;
+    const pastelAlt = k % 2 === 0
+      ? rvMix(vc[j], [255, 240, 250], 0.52)
+      : rvMix(vc[j], [220, 242, 255], 0.46);
+    c.globalAlpha = 0.24 * Math.pow(I, 0.72);
+    c.drawImage(reviewSprite(RV_SOFT, pastelAlt), vx[j] + vnx[j] * off - r, vy[j] + vny[j] * off - r, r * 2, r * 2);
+  });
+
+  // 2) Delicate looping spun-sugar silk threads
+  if (n >= 2) {
+    for (let strand = 0; strand < 4; strand++) {
+      const freq = 0.095 + strand * 0.032;
+      const amp = (4.4 + strand * 1.9) * sizeMul * penK;
+      const phase = seed * 0.03 + strand * 1.7;
+      const midCol = vc[Math.floor(n / 2)];
+      const silkCol = strand === 0
+        ? [255, 255, 255]
+        : strand === 1
+          ? rvMix(midCol, [255, 255, 255], 0.62)
+          : strand === 2
+            ? rvMix(midCol, [255, 214, 238], 0.45)
+            : rvMix(midCol, [212, 236, 255], 0.5);
+      c.save();
+      c.lineCap = c.lineJoin = 'round';
+      c.strokeStyle = rvRgba(silkCol, strand === 0 ? 0.68 : 0.48);
+      c.lineWidth = Math.max(0.55, (strand === 0 ? 0.85 : 1.15) * sizeMul * penK);
+      c.beginPath();
+      for (let i = 0; i < n; i++) {
+        const wave = Math.sin(va[i] * freq + phase) + 0.42 * Math.cos(va[i] * freq * 1.9 + strand * 2.3);
+        const off = wave * amp * (0.45 + 0.55 * vw[i]);
+        const x = vx[i] + vnx[i] * off, y = vy[i] + vny[i] * off;
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.stroke();
+      c.restore();
+    }
+  }
+  c.globalAlpha = 1;
+}
+
+// Royal Icing Lace: crisp satin-piped icing spine flanked by scalloped lace loops and tiny piped pearl beads.
+function paintLace(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK } = S;
+  paintShadow(S, 5.4, 0.14, 0.7, 1.8);
+  stampLayers(S);
+
+  const laceStep = 9.2 * sizeMul * penK;
+  const sideOffset = 5.4 * sizeMul * penK;
+
+  // 1) Delicate scalloped lace arches & tiny piped pearl beads along both edges
+  rvWalk(S, laceStep, (j, k) => {
+    const I = vi[j];
+    if (I < 0.05) return;
+    const next = Math.min(n - 1, j + 2), prev = Math.max(0, j - 2);
+    const ang = Math.atan2(vy[next] - vy[prev], vx[next] - vx[prev]);
+    const sc = (0.58 + 0.42 * Math.pow(I, 0.55)) * vw[j] * sizeMul * penK;
+    const icingCol = rvMix(vc[j], [255, 255, 255], 0.62);
+    const icingShade = rvMix(vc[j], [120, 82, 98], 0.28);
+    const loopR = 2.8 * sc;
+    const beadR = 1.45 * sc;
+
+    c.save();
+    c.translate(vx[j], vy[j]);
+    c.rotate(ang);
+    [-1, 1].forEach((dir) => {
+      const ly = dir * sideOffset * vw[j];
+      // Scalloped lace loop shadow
+      c.globalAlpha = 0.22 * I;
+      c.strokeStyle = `rgb(${icingShade[0]},${icingShade[1]},${icingShade[2]})`;
+      c.lineWidth = Math.max(0.8, 1.2 * sc);
+      c.beginPath();
+      c.arc(0, ly * 0.56 + 0.9, loopR, dir > 0 ? 0 : Math.PI, dir > 0 ? Math.PI : Math.PI * 2);
+      c.stroke();
+
+      // Crisp piped lace arch
+      c.globalAlpha = 0.92 * I;
+      c.strokeStyle = `rgb(${icingCol[0]},${icingCol[1]},${icingCol[2]})`;
+      c.lineWidth = Math.max(0.75, 1.05 * sc);
+      c.beginPath();
+      c.arc(0, ly * 0.56, loopR, dir > 0 ? 0 : Math.PI, dir > 0 ? Math.PI : Math.PI * 2);
+      c.stroke();
+
+      // Tiny piped pearl bead perched at the tip of every scallop
+      const bx = 0, by = ly * 0.56 + dir * (loopR + beadR * 0.65);
+      c.globalAlpha = 0.22 * I;
+      c.fillStyle = `rgb(${icingShade[0]},${icingShade[1]},${icingShade[2]})`;
+      c.beginPath(); c.arc(bx + 0.4, by + 0.9, beadR, 0, Math.PI * 2); c.fill();
+
+      c.globalAlpha = 0.96 * I;
+      c.fillStyle = `rgb(${icingCol[0]},${icingCol[1]},${icingCol[2]})`;
+      c.beginPath(); c.arc(bx, by, beadR, 0, Math.PI * 2); c.fill();
+
+      c.globalAlpha = 0.92 * I;
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(bx - beadR * 0.3, by - beadR * 0.32, Math.max(0.35, beadR * 0.34), 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+  });
+
+  // 2) Crisp satin center highlight on the main icing spine
+  if (n >= 2) {
+    c.save();
+    c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+    c.lineWidth = Math.max(0.8, 1.35 * sizeMul * penK);
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = vx[i] - 0.5 * sizeMul, y = vy[i] - 0.8 * sizeMul;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    c.restore();
+  }
+  c.globalAlpha = 1;
+}
+
+// Cream Soda: sparkling translucent fizzy soda with a creamy vanilla foam crest and rising effervescent carbonation bubbles.
+function paintCreamSoda(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  // 1) Translucent jewel-soda glow on paper
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.04) continue;
+    const r = 9.0 * sizeMul * penK * vw[i];
+    c.globalAlpha = 0.25 * Math.pow(I, 0.78);
+    c.drawImage(reviewSprite(RV_SOFT, vc[i]), vx[i] + 1.0 * sizeMul - r, vy[i] + 2.8 * sizeMul - r * 0.85, r * 2, r * 1.7);
+  }
+  stampLayers(S);
+
+  // 2) Creamy vanilla ice-cream foam crest floating softly along the upper rim
+  rvWalk(S, 6.2 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.05) return;
+    const r = (2.8 + 2.1 * rvHash(seed + k * 3.1)) * sizeMul * penK * vw[j];
+    const x = vx[j] + (rvHash(seed + k * 1.7) - 0.5) * 2.2 * sizeMul;
+    const y = vy[j] - (3.6 + 1.4 * rvHash(seed + k * 4.3)) * sizeMul * penK * vw[j];
+    c.globalAlpha = 0.82 * Math.pow(I, 0.7);
+    c.drawImage(reviewSprite(RV_SOFT, [255, 253, 246]), x - r * 1.35, y - r * 1.15, r * 2.7, r * 2.3);
+  });
+
+  // 3) Wet sparkling soda specular
+  paintHighlights(S, { bodyR: 8.0, specR: 1.45, specA: 0.9, softK: 3.4, softA: 0.22, backA: 0.24 });
+
+  // 4) Effervescent carbonation bubbles (inside the soda & fizzing gently upward!)
+  rvWalk(S, 8.8 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.05 || rvHash(seed + k * 2.9) > 0.78) return;
+    const rising = rvHash(seed + k * 6.1) > 0.45;
+    const offX = (rvHash(seed + k * 4.7) - 0.5) * 9.5 * sizeMul * penK;
+    const offY = rising
+      ? -(4.5 + 8.5 * rvHash(seed + k * 8.3)) * sizeMul * penK
+      : (rvHash(seed + k * 8.3) - 0.5) * 7.5 * sizeMul * penK;
+    const x = vx[j] + offX, y = vy[j] + offY;
+    const r = (1.1 + 1.85 * Math.pow(rvHash(seed + k * 5.3), 1.3)) * sizeMul * penK;
+
+    // Translucent bubble fill
+    c.globalAlpha = (rising ? 0.34 : 0.42) * I;
+    c.fillStyle = `rgb(${rvMix(vc[j], [255, 255, 255], 0.76)})`;
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+
+    // Crisp bubble rim
+    c.globalAlpha = (rising ? 0.72 : 0.84) * I;
+    c.strokeStyle = 'rgba(255, 255, 255, 0.95)';
+    c.lineWidth = Math.max(0.55, 0.7 * sizeMul);
+    c.stroke();
+
+    // Bright pinpoint glint
+    c.globalAlpha = 0.95 * I;
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(x - r * 0.34, y - r * 0.34, Math.max(0.38, r * 0.28), 0, Math.PI * 2); c.fill();
+  });
+  c.globalAlpha = 1;
+}
+
+// Gold-Leaf Glaze: patisserie mirror-glaze ribbon adorned with organic torn flakes of shimmering 24K metallic gold leaf.
+function paintGoldLeaf(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.2, 0.22, 1.1, 2.8);
+  stampLayers(S);
+
+  // 1) Silky mirror-glaze fluid reflection band
+  paintHighlights(S, { bodyR: 7.4, specR: 1.5, specA: 0.92, softK: 3.6, softA: 0.22, backA: 0.24 });
+
+  // 2) Organic torn metallic 24K gold-leaf foil flakes
+  rvWalk(S, 11.5 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.06 || rvHash(seed + k * 2.3) > 0.72) return;
+    const sc = (0.55 + 0.45 * Math.pow(I, 0.55)) * vw[j] * sizeMul * penK;
+    const rad = (2.4 + 3.4 * Math.pow(rvHash(seed + k * 5.7), 1.3)) * sc;
+    const off = (rvHash(seed + k * 3.9) - 0.5) * 7.8 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    const rot = rvHash(seed + k * 7.1) * Math.PI * 2;
+    const verts = 5 + Math.floor(rvHash(seed + k * 1.9) * 3);
+
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.beginPath();
+    for (let v = 0; v < verts; v++) {
+      const a = (v / verts) * Math.PI * 2;
+      const rr = rad * (0.52 + 0.68 * rvHash(seed + k * 11.3 + v * 3.7));
+      const px = Math.cos(a) * rr * 1.25, py = Math.sin(a) * rr * 0.78;
+      if (v === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+
+    // Metallic 24K gold foil linear gradient (deep antique gold -> bright gold -> champagne flash)
+    const gg = c.createLinearGradient(-rad, -rad, rad, rad);
+    gg.addColorStop(0, '#fff7cc');
+    gg.addColorStop(0.38, '#f7c948');
+    gg.addColorStop(0.74, '#c78a1a');
+    gg.addColorStop(1, '#ffe88c');
+    c.globalAlpha = 0.94 * Math.pow(I, 0.65);
+    c.fillStyle = gg;
+    c.fill();
+
+    // Crisp metallic foil crinkle edge
+    c.globalAlpha = 0.85 * Math.pow(I, 0.7);
+    c.strokeStyle = 'rgba(255, 250, 220, 0.92)';
+    c.lineWidth = Math.max(0.45, 0.6 * sizeMul);
+    c.stroke();
+    c.restore();
+
+    // Occasional tiny metallic gold speck nearby
+    if (rvHash(seed + k * 9.7) > 0.55) {
+      const sx = x + (rvHash(k * 4.1) - 0.5) * rad * 2.8;
+      const sy = y + (rvHash(k * 6.3) - 0.5) * rad * 2.8;
+      c.globalAlpha = 0.85 * I;
+      c.fillStyle = '#ffe278';
+      c.beginPath(); c.arc(sx, sy, Math.max(0.5, 0.8 * sizeMul), 0, Math.PI * 2); c.fill();
+    }
   });
   c.globalAlpha = 1;
 }
@@ -2831,6 +3452,14 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     case 'marble': paintMarble(S); break;
     case 'boba': paintBoba(S); break;
     case 'tiramisu': paintTiramisu(S); break;
+    case 'brulee': paintBrulee(S); break;
+    case 'candy': paintCandy(S); break;
+    case 'waffle': paintWaffle(S); break;
+    case 'tanghulu': paintTanghulu(S); break;
+    case 'cotton': paintCotton(S); break;
+    case 'lace': paintLace(S); break;
+    case 'creamsoda': paintCreamSoda(S); break;
+    case 'goldleaf': paintGoldLeaf(S); break;
     default: stampLayers(S);
   }
   ctx.globalAlpha = 1; ctx.restore();
@@ -4714,20 +5343,250 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       });
       document.getElementById('toolPenBtn').addEventListener('click', () => { state.tool = 'pen'; scheduleBrushDockRender(); });
       document.getElementById('toolEraserBtn').addEventListener('click', () => { state.tool = 'eraser'; scheduleBrushDockRender(); });
-      document.getElementById('undoBtn').addEventListener('click', () => {
+      const performUndo = ({ deferSave = false } = {}) => {
         if (state.mode === 'tree') {
-          if (state.treeStrokes.length) {
-            state.treeStrokes.pop(); saveState(); renderTreeInkCanvas();
-          }
-          return;
+          if (!state.treeStrokes.length) return false;
+          state.treeStrokes.pop();
+          renderTreeInkCanvas();
+          if (!deferSave) saveState();
+          return true;
         }
         const card = activeCard();
+        if (!card) return false;
         const arr = state.isFlipped ? card.backStrokes : card.frontStrokes;
-        if (arr.length) {
-          arr.pop();
+        if (!arr.length) return false;
+        arr.pop();
+        if (deferSave) {
+          const side = state.isFlipped ? 'back' : 'front';
+          renderCardToCanvas(document.getElementById(side + 'Canvas'), card, side);
+        } else {
           saveState();
           syncFlipView();
         }
+        return true;
+      };
+
+      let undoHoldTimer = null;
+      let undoRepeatTimer = null;
+      let undoHoldDirty = false;
+      let undoHoldCount = 0;
+
+      const stopContinuousUndo = () => {
+        if (undoHoldTimer) { clearTimeout(undoHoldTimer); undoHoldTimer = null; }
+        if (undoRepeatTimer) { clearTimeout(undoRepeatTimer); undoRepeatTimer = null; }
+        if (undoHoldDirty) {
+          undoHoldDirty = false;
+          saveState();
+        }
+        undoHoldCount = 0;
+      };
+
+      const scheduleUndoRepeatStep = () => {
+        const delay = undoHoldCount < 4 ? 115 : undoHoldCount < 10 ? 85 : 65;
+        undoRepeatTimer = setTimeout(() => {
+          undoRepeatTimer = null;
+          if (!performUndo({ deferSave: true })) {
+            stopContinuousUndo();
+            return;
+          }
+          undoHoldDirty = true;
+          undoHoldCount++;
+          showToast(`실행 취소 (${undoHoldCount}획)`);
+          scheduleUndoRepeatStep();
+        }, delay);
+      };
+
+      // 실행취소 버튼: 짧게 누르면 1회, 길게 누르면 연속 실행취소
+      const undoBtn = document.getElementById('undoBtn');
+      undoBtn.style.touchAction = 'manipulation';
+      undoBtn.style.webkitUserSelect = 'none';
+      undoBtn.style.webkitTouchCallout = 'none';
+      let undoPointerActive = false;
+      let undoPointerId = null;
+      let lastUndoPointerAt = 0;
+
+      const releaseUndoBtn = (e) => {
+        if (!undoPointerActive) return;
+        if (e && undoPointerId != null && e.pointerId != null && e.pointerId !== undoPointerId) return;
+        undoPointerActive = false;
+        undoPointerId = null;
+        stopContinuousUndo();
+      };
+
+      undoBtn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault();
+        stopContinuousUndo();
+        undoPointerActive = true;
+        undoPointerId = e.pointerId;
+        lastUndoPointerAt = Date.now();
+        try { undoBtn.setPointerCapture(e.pointerId); } catch (_) {}
+        if (performUndo({ deferSave: true })) {
+          undoHoldDirty = true;
+          undoHoldCount = 1;
+          undoHoldTimer = setTimeout(() => {
+            undoHoldTimer = null;
+            if (!undoPointerActive) return;
+            if (performUndo({ deferSave: true })) {
+              undoHoldDirty = true;
+              undoHoldCount++;
+              showToast(`실행 취소 (${undoHoldCount}획)`);
+              scheduleUndoRepeatStep();
+            }
+          }, 360);
+        }
+      });
+      undoBtn.addEventListener('pointerup', releaseUndoBtn);
+      undoBtn.addEventListener('pointercancel', releaseUndoBtn);
+      undoBtn.addEventListener('lostpointercapture', releaseUndoBtn);
+      undoBtn.addEventListener('contextmenu', (e) => e.preventDefault());
+      undoBtn.addEventListener('click', () => {
+        if (Date.now() - lastUndoPointerAt < 450) return;
+        performUndo({ deferSave: false });
+      });
+
+      // iPad 두 손가락 동시 터치: 짧게 탁 누르면 1회 실행취소, 길게 누르면 연속 실행취소
+      const canTwoFingerUndo = () => {
+        if (document.body.classList.contains('nav-open') || document.getElementById('tarot')) return false;
+        if (state.mode === 'flip') return true;
+        if (state.mode === 'tree' && state.treeDrawMode) return true;
+        return false;
+      };
+      const isIgnoredUndoTarget = (target) => {
+        if (!target || !(target instanceof Element)) return false;
+        return !!target.closest('button, input, textarea, select, label, a, #brushDock, #top, #drawer, #tarot');
+      };
+
+      const twoFinger = {
+        firstFingerAt: 0,
+        firstId: null,
+        firstX: 0,
+        firstY: 0,
+        armed: false,
+        armedAt: 0,
+        held: false,
+        waitAllUp: false,
+        starts: new Map()
+      };
+
+      const cancelTwoFinger = (waitAllUp = false) => {
+        if (twoFinger.held) stopContinuousUndo();
+        else if (undoHoldTimer) { clearTimeout(undoHoldTimer); undoHoldTimer = null; }
+        twoFinger.armed = false;
+        twoFinger.held = false;
+        twoFinger.starts.clear();
+        if (waitAllUp) twoFinger.waitAllUp = true;
+      };
+
+      document.addEventListener('touchstart', (e) => {
+        if (!canTwoFingerUndo()) {
+          if (twoFinger.armed || twoFinger.held) cancelTwoFinger(false);
+          return;
+        }
+        const allTouches = Array.from(e.touches || []);
+        const hasStylus = allTouches.some(t => t.touchType === 'stylus');
+        const fingers = allTouches.filter(t => t.touchType !== 'stylus');
+
+        if (hasStylus || fingers.length > 2) {
+          cancelTwoFinger(true);
+          return;
+        }
+        if (twoFinger.waitAllUp) return;
+
+        const now = performance.now();
+        if (fingers.length === 1) {
+          twoFinger.firstFingerAt = now;
+          twoFinger.firstId = fingers[0].identifier;
+          twoFinger.firstX = fingers[0].clientX;
+          twoFinger.firstY = fingers[0].clientY;
+          return;
+        }
+        if (fingers.length === 2) {
+          if (fingers.some(t => isIgnoredUndoTarget(t.target))) {
+            cancelTwoFinger(true);
+            return;
+          }
+          const delta = twoFinger.firstFingerAt ? (now - twoFinger.firstFingerAt) : 0;
+          if (delta > 220) {
+            cancelTwoFinger(true);
+            return;
+          }
+          const firstStill = fingers.find(t => t.identifier === twoFinger.firstId);
+          if (firstStill && Math.hypot(firstStill.clientX - twoFinger.firstX, firstStill.clientY - twoFinger.firstY) > 20) {
+            cancelTwoFinger(true);
+            return;
+          }
+          e.preventDefault();
+          stopContinuousUndo();
+          twoFinger.armed = true;
+          twoFinger.armedAt = now;
+          twoFinger.held = false;
+          twoFinger.starts.clear();
+          fingers.forEach(t => twoFinger.starts.set(t.identifier, { x: t.clientX, y: t.clientY }));
+
+          undoHoldTimer = setTimeout(() => {
+            undoHoldTimer = null;
+            if (!twoFinger.armed) return;
+            twoFinger.held = true;
+            if (performUndo({ deferSave: true })) {
+              undoHoldDirty = true;
+              undoHoldCount = 1;
+              showToast(`실행 취소 (${undoHoldCount}획)`);
+              scheduleUndoRepeatStep();
+            }
+          }, 380);
+        }
+      }, { passive: false });
+
+      document.addEventListener('touchmove', (e) => {
+        if (!twoFinger.armed) return;
+        const fingers = Array.from(e.touches || []).filter(t => t.touchType !== 'stylus');
+        if (fingers.length !== 2) {
+          cancelTwoFinger(true);
+          return;
+        }
+        for (const t of fingers) {
+          const s = twoFinger.starts.get(t.identifier);
+          if (s && Math.hypot(t.clientX - s.x, t.clientY - s.y) > 20) {
+            cancelTwoFinger(true);
+            return;
+          }
+        }
+        e.preventDefault();
+      }, { passive: false });
+
+      const finishTwoFinger = (e) => {
+        const fingers = Array.from(e.touches || []).filter(t => t.touchType !== 'stylus');
+        if (twoFinger.armed && fingers.length < 2) {
+          const wasHeld = twoFinger.held;
+          const elapsed = performance.now() - twoFinger.armedAt;
+          if (wasHeld) {
+            stopContinuousUndo();
+          } else {
+            if (undoHoldTimer) { clearTimeout(undoHoldTimer); undoHoldTimer = null; }
+            if (e.type === 'touchend' && elapsed <= 380) {
+              if (performUndo({ deferSave: false })) {
+                showToast('실행 취소');
+              }
+            }
+          }
+          twoFinger.armed = false;
+          twoFinger.held = false;
+          twoFinger.starts.clear();
+          twoFinger.waitAllUp = fingers.length > 0;
+        }
+        if (fingers.length === 0) {
+          twoFinger.firstFingerAt = 0;
+          twoFinger.firstId = null;
+          twoFinger.waitAllUp = false;
+        }
+      };
+
+      document.addEventListener('touchend', finishTwoFinger, { passive: true });
+      document.addEventListener('touchcancel', finishTwoFinger, { passive: true });
+      window.addEventListener('blur', () => {
+        releaseUndoBtn();
+        cancelTwoFinger(false);
       });
       document.getElementById('clearSideBtn').addEventListener('click', () => {
         if (state.mode === 'tree') {
