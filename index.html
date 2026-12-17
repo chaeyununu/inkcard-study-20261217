@@ -1324,6 +1324,38 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
     crumb: { label: "Cookie", kind: "crumb", life: 2400, taper: [0.5, 0.5], speedW: 0.06, layers: [
       { R: 8.2, stops: [[0, 0], [0.5, 0], [0.72, 0.66], [0.93, 0.74], [1, 0]],      stride: 1, white: 0, mix: [[94, 50, 22], 0.62] },
       { R: 6.4, stops: [[0, 0.92], [0.84, 0.88], [0.97, 0.42], [1, 0]],             stride: 1, white: 0.08, mix: [[226, 172, 98], 0.16] }
+    ] },
+    daylight: { label: "Daylight", kind: "daylight", life: 2100, taper: [0.42, 0.56], speedW: 0.08, alphaPow: 0.68, layers: [
+      { R: 21,  stops: [[0, 0.11], [0.45, 0.06], [0.82, 0.015], [1, 0]], stride: 3, white: 0.52 },
+      { R: 8.5, stops: [[0, 0.44], [0.68, 0.28], [0.94, 0.08], [1, 0]],  stride: 1, white: 0.28 },
+      { R: 2.5, stops: [[0, 0.88], [0.72, 0.68], [1, 0]],                stride: 1, white: 0.86 }
+    ] },
+    glassline: { label: "Glassline", kind: "glassline", life: 2000, taper: [0.35, 0.6], speedW: 0.06, alphaPow: 0.76, layers: [
+      { R: 7.4, stops: [[0, 0], [0.54, 0], [0.78, 0.42], [0.94, 0.52], [1, 0]], stride: 1, white: 0.12, mix: [[44, 58, 78], 0.28] },
+      { R: 6.0, stops: [[0, 0.26], [0.72, 0.22], [0.95, 0.14], [1, 0]],         stride: 1, white: 0.55 },
+      { R: 2.0, stops: [[0, 0.72], [0.75, 0.4], [1, 0]],                        stride: 1, white: 0.92 }
+    ] },
+    trace: { label: "Trace", kind: "trace", life: 1800, taper: [0.78, 0.35], speedW: 0.02, alphaPow: 0.48, layers: [
+      { R: 10.5, stops: [[0, 0.12], [0.55, 0.05], [1, 0]], stride: 3, white: 0.1 },
+      { R: 3.4,  stops: [[0, 0.68], [0.66, 0.36], [1, 0]], stride: 1, white: 0.18 },
+      { R: 1.45, stops: [[0, 0.98], [0.8, 0.9], [1, 0]],   stride: 1, white: 0.74 }
+    ] },
+    macaron: { label: "Macaron", kind: "macaron", life: 2300, taper: [0.5, 0.5], speedW: 0.04, layers: [
+      { R: 8.8, stops: [[0, 0.94], [0.82, 0.9], [0.96, 0.46], [1, 0]], stride: 1, white: 0.18, mix: [[180, 125, 132], 0.08] }
+    ] },
+    honeycomb: { label: "Honeycomb", kind: "honeycomb", life: 2400, taper: [0.46, 0.55], speedW: 0.06, layers: [
+      { R: 9.2, stops: [[0, 0], [0.52, 0], [0.76, 0.46], [0.94, 0.58], [1, 0]], stride: 1, white: 0, mix: [[110, 62, 16], 0.46] },
+      { R: 7.6, stops: [[0, 0.8], [0.78, 0.72], [0.95, 0.32], [1, 0]],          stride: 1, white: 0.08, mix: [[240, 186, 84], 0.24] }
+    ] },
+    marble: { label: "Marble", kind: "marble", life: 2400, taper: [0.5, 0.5], speedW: 0.08, layers: [
+      { R: 8.8, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]], stride: 1, white: 0.32 }
+    ] },
+    boba: { label: "Boba", kind: "boba", life: 2400, taper: [0.48, 0.52], speedW: 0.05, layers: [
+      { R: 10.0, stops: [[0, 0.22], [0.68, 0.14], [1, 0]],              stride: 2, white: 0.36 },
+      { R: 8.0,  stops: [[0, 0.84], [0.82, 0.76], [0.96, 0.36], [1, 0]], stride: 1, white: 0.22, mix: [[212, 182, 152], 0.2] }
+    ] },
+    tiramisu: { label: "Tiramisu", kind: "tiramisu", life: 2400, taper: [0.48, 0.52], speedW: 0.05, layers: [
+      { R: 8.8, stops: [[0, 0.94], [0.82, 0.9], [0.96, 0.44], [1, 0]], stride: 1, white: 0.38, mix: [[235, 218, 194], 0.22] }
     ] }
 };
 Object.entries(REVIEW_BRUSHES).forEach(([id, brush]) => brush.layers.forEach((layer, index) => { layer.id = `${id}${index}`; }));
@@ -2226,6 +2258,284 @@ function paintSorbet(S) {
 }
 
 
+// Daylight: airy sunlit beam with a warm-white upper glow and delicate floating dust motes.
+function paintDaylight(S) {
+  stampLayers(S);
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  const soft = reviewSprite(RV_SOFT, [255, 250, 232]);
+  const spec = reviewSprite(RV_SPEC, [255, 255, 255]);
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.04) continue;
+    const dot = vnx[i] * -0.58 + vny[i] * -0.76;
+    const off = dot * 3.8 * sizeMul * penK * vw[i];
+    const r = (4.8 + 2.4 * Math.abs(dot)) * sizeMul * penK * vw[i];
+    c.globalAlpha = 0.26 * Math.pow(I, 0.72);
+    c.drawImage(soft, vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
+  }
+  rvWalk(S, 13 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.06 || rvHash(seed + k * 3.7) > 0.62) return;
+    const side = (rvHash(seed + k * 5.9) - 0.5) * 18 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * side, y = vy[j] + vny[j] * side;
+    const r = (1.1 + 1.9 * rvHash(k * 2.1 + seed)) * sizeMul * penK;
+    c.globalAlpha = (0.38 + 0.48 * rvHash(k * 8.3)) * Math.pow(I, 0.65);
+    c.drawImage(spec, x - r, y - r, r * 2, r * 2);
+    if (rvHash(k * 4.9 + seed) > 0.78) {
+      const hr = r * 2.4;
+      c.globalAlpha *= 0.42;
+      c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[j], [255, 252, 236], 0.58)), x - hr, y - hr, hr * 2, hr * 2);
+    }
+  });
+  c.globalAlpha = 1;
+}
+
+// Glassline: crisp frosted/clear glass filament with refractive edges and a cool specular ridge.
+function paintGlassline(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  if (n < 2) { stampLayers(S); return; }
+  paintShadow(S, 6.2, 0.08, 0.8, 1.9);
+  stampLayers(S);
+  const R = 5.4 * sizeMul * penK;
+  const strokeEdge = (sign, color, alpha, widthMul) => {
+    c.save();
+    c.lineCap = c.lineJoin = 'round';
+    c.strokeStyle = color;
+    c.lineWidth = Math.max(0.75, widthMul * sizeMul * penK);
+    c.globalAlpha = alpha;
+    c.beginPath();
+    for (let i = 0; i < n; i++) {
+      const off = sign * R * vw[i];
+      const x = vx[i] + vnx[i] * off, y = vy[i] + vny[i] * off;
+      if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+    }
+    c.stroke();
+    c.restore();
+  };
+  strokeEdge(-0.72, 'rgba(255,255,255,0.92)', 0.72, 1.05);
+  strokeEdge(0.76, rvRgba(rvMix(vc[Math.floor(n / 2)], [42, 62, 92], 0.45), 0.7), 0.34, 0.85);
+  paintHighlights(S, { bodyR: 5.8, specR: 1.35, specA: 0.96, softK: 2.8, softA: 0.22, backA: 0.28 });
+  rvWalk(S, 42 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.1 || rvHash(seed + k * 6.1) > 0.48) return;
+    const r = (2.2 + 2.4 * rvHash(k * 3.1 + seed)) * sizeMul * penK;
+    drawPersistentPrism(c, vx[j] + vnx[j] * -R * 0.45, vy[j] + vny[j] * -R * 0.45, r, rvMix(vc[j], [255, 255, 255], 0.55), 0.52 * I, seed + k);
+  });
+  c.globalAlpha = 1;
+}
+
+// Trace: precision light-table guide line with razor-sharp core and subtle calibration nodes.
+function paintTrace(S) {
+  stampLayers(S);
+  const { c, n, vx, vy, vnx, vny, vi, vc, sizeMul, penK, seed } = S;
+  if (n < 2) return;
+  c.save();
+  c.lineCap = c.lineJoin = 'round';
+  c.strokeStyle = rvRgba(rvMix(vc[0], [255, 255, 255], 0.78), 0.92);
+  c.lineWidth = Math.max(0.85, 1.15 * sizeMul * penK);
+  c.beginPath();
+  c.moveTo(vx[0], vy[0]);
+  for (let i = 1; i < n; i++) c.lineTo(vx[i], vy[i]);
+  c.stroke();
+  c.restore();
+  const spec = reviewSprite(RV_SPEC, [255, 255, 255]);
+  rvWalk(S, 24 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.08) return;
+    const r = Math.max(1.2, 2.1 * sizeMul * penK * (0.55 + 0.45 * I));
+    c.globalAlpha = 0.72 * I;
+    c.strokeStyle = rvRgba(vc[j], 0.85);
+    c.lineWidth = Math.max(0.7, 0.9 * sizeMul * penK);
+    c.beginPath();
+    c.arc(vx[j], vy[j], r * 1.15, 0, Math.PI * 2);
+    c.stroke();
+    c.globalAlpha = 0.92 * I;
+    c.drawImage(spec, vx[j] - r, vy[j] - r, r * 2, r * 2);
+    if (k % 2 === 0) {
+      const tick = 4.2 * sizeMul * penK;
+      c.globalAlpha = 0.42 * I;
+      c.strokeStyle = rvRgba(rvMix(vc[j], [255, 255, 255], 0.45), 0.9);
+      c.lineWidth = Math.max(0.6, 0.75 * sizeMul * penK);
+      c.beginPath();
+      c.moveTo(vx[j] + vnx[j] * (r * 1.5), vy[j] + vny[j] * (r * 1.5));
+      c.lineTo(vx[j] + vnx[j] * (r * 1.5 + tick), vy[j] + vny[j] * (r * 1.5 + tick));
+      c.stroke();
+    }
+  });
+  c.globalAlpha = 1;
+}
+
+// Macaron: matte-satin pastel dome with a ruffled "pied" (foot) and soft cream filling edge.
+function paintMacaron(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.2, 0.14, 1.0, 2.8);
+  rvWalk(S, 4.6 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.04) return;
+    const rad = (2.2 + 1.6 * rvHash(seed + k * 2.9)) * sizeMul * penK * vw[j];
+    const footOff = 5.4 * sizeMul * penK * vw[j];
+    const x = vx[j] + vnx[j] * footOff * 0.15, y = vy[j] + footOff;
+    c.globalAlpha = 0.76 * Math.pow(I, 0.7);
+    c.fillStyle = `rgb(${rvMix(vc[j], [255, 246, 236], 0.48)})`;
+    c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill();
+    if (k % 2 === 0) {
+      c.globalAlpha = 0.62 * Math.pow(I, 0.7);
+      c.fillStyle = `rgb(${rvMix(vc[j], [120, 74, 68], 0.24)})`;
+      c.beginPath(); c.arc(x, y + rad * 0.42, rad * 0.45, 0, Math.PI * 2); c.fill();
+    }
+  });
+  stampLayers(S);
+  const soft = reviewSprite(RV_SOFT, [255, 255, 255]);
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.04) continue;
+    const r = 3.8 * sizeMul * penK * vw[i];
+    c.globalAlpha = 0.22 * Math.pow(I, 0.75);
+    c.drawImage(soft, vx[i] - 1.2 * sizeMul - r, vy[i] - 2.6 * sizeMul - r, r * 2, r * 2);
+  }
+  rvWalk(S, 7.2 * sizeMul * penK, (j, k) => {
+    if (rvHash(seed + k * 4.3) > 0.36) return;
+    const I = vi[j];
+    if (I < 0.06) return;
+    const off = (rvHash(k * 2.1 + seed) - 0.5) * 9.5 * sizeMul * penK;
+    c.globalAlpha = 0.32 * Math.pow(I, 0.7);
+    c.fillStyle = `rgb(${rvMix(vc[j], [150, 108, 92], 0.45)})`;
+    c.beginPath(); c.arc(vx[j] + vnx[j] * off, vy[j] + vny[j] * off, 0.55 + 0.55 * rvHash(k * 7.1), 0, Math.PI * 2); c.fill();
+  });
+  c.globalAlpha = 1;
+}
+
+// Honeycomb: warm amber honey body stamped with crisp hexagonal honeycomb cells and glossy rim light.
+function paintHoneycomb(S) {
+  const { c, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.0, 0.16, 1.0, 2.5);
+  stampLayers(S);
+  rvWalk(S, 9.2 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.05) return;
+    const r = (4.2 + 1.5 * rvHash(seed + k * 1.9)) * sizeMul * penK * (0.55 + 0.45 * Math.pow(I, 0.55)) * vw[j];
+    const off = (rvHash(seed + k * 3.7) - 0.5) * 3.4 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    const toneVar = rvHash(seed + k * 5.1);
+    const cellCol = toneVar > 0.5 ? rvMix(vc[j], [255, 224, 128], 0.36) : rvMix(vc[j], [166, 98, 22], 0.28);
+    const rimCol = rvMix(vc[j], [116, 62, 12], 0.62);
+    c.save();
+    c.translate(x, y);
+    c.rotate((rvHash(seed + k * 2.3) - 0.5) * 0.25);
+    c.beginPath();
+    for (let s = 0; s < 6; s++) {
+      const a = (Math.PI / 3) * s + Math.PI / 6;
+      const px = Math.cos(a) * r, py = Math.sin(a) * r;
+      if (s === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.globalAlpha = 0.78 * Math.pow(I, 0.68);
+    c.fillStyle = `rgb(${cellCol})`;
+    c.fill();
+    c.globalAlpha = 0.72 * Math.pow(I, 0.68);
+    c.strokeStyle = `rgb(${rimCol})`;
+    c.lineWidth = Math.max(0.75, 1.05 * sizeMul * penK);
+    c.stroke();
+    c.globalAlpha = 0.58 * Math.pow(I, 0.7);
+    c.strokeStyle = 'rgba(255,250,224,0.88)';
+    c.lineWidth = Math.max(0.55, 0.72 * sizeMul * penK);
+    c.beginPath();
+    c.moveTo(-r * 0.55, -r * 0.2); c.lineTo(0, -r * 0.58); c.lineTo(r * 0.42, -r * 0.32);
+    c.stroke();
+    c.restore();
+  });
+  paintHighlights(S, { bodyR: 7.4, specR: 1.3, specA: 0.76, softK: 3.0, softA: 0.14, backA: 0.14 });
+  c.globalAlpha = 1;
+}
+
+// Marble Cream: swirled buttercream with flowing organic ribbons of milk white and rich cocoa-tinted color.
+function paintMarble(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.2, 0.12, 0.9, 2.4);
+  stampLayers(S);
+  const R = 7.4 * sizeMul * penK;
+  for (let strand = 0; strand < 3; strand++) {
+    for (let i = 0; i < n; i++) {
+      const I = vi[i];
+      if (I < 0.04) continue;
+      const phase = va[i] * (0.065 + strand * 0.018) + strand * 2.1 + seed * 0.01;
+      const off = Math.sin(phase) * R * (0.48 - strand * 0.06) * vw[i];
+      const q = rvNoise(va[i] / 18 + strand * 3.1, seed + 11 + strand * 5);
+      const r = (1.7 + 1.6 * q) * sizeMul * penK * vw[i];
+      const col = strand === 0
+        ? rvMix(vc[i], [255, 255, 255], 0.82)
+        : strand === 1
+          ? rvMix(vc[i], [92, 52, 58], 0.46)
+          : rvMix(vc[i], [255, 224, 210], 0.34);
+      c.globalAlpha = (strand === 1 ? 0.52 : 0.62) * Math.pow(I, 0.72);
+      c.drawImage(reviewSprite(RV_SOFT, col), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
+    }
+  }
+  paintHighlights(S, { bodyR: 7.2, specR: 1.25, specA: 0.52, softK: 3.0, softA: 0.12, backA: 0.12 });
+  c.globalAlpha = 1;
+}
+
+// Boba Milk Tea: creamy milk-tea swipe with glossy chewy tapioca pearls nestled along the stroke.
+function paintBoba(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.2, 0.12, 1.0, 2.5);
+  stampLayers(S);
+  const caramel = reviewSprite(RV_SOFT, rvMix(vc[Math.floor(n / 2)], [146, 86, 42], 0.52));
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.05) continue;
+    const off = Math.sin(va[i] * 0.08 + seed * 0.02) * 3.8 * sizeMul * penK * vw[i];
+    const r = 2.6 * sizeMul * penK * vw[i];
+    c.globalAlpha = 0.28 * Math.pow(I, 0.72);
+    c.drawImage(caramel, vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
+  }
+  rvWalk(S, 14.5 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.06 || rvHash(seed + k * 3.3) > 0.78) return;
+    const r = (3.1 + 1.9 * rvHash(seed + k * 1.7)) * sizeMul * penK * (0.65 + 0.35 * Math.pow(I, 0.5));
+    const off = (rvHash(seed + k * 5.7) - 0.5) * 6.2 * sizeMul * penK;
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    const pearlCol = rvMix(vc[j], [34, 18, 12], 0.84);
+    rvStamp(c, rvSphere(pearlCol), x, y, r, 0, Math.min(1, 0.94 * Math.pow(I, 0.65)));
+    c.globalAlpha = 0.85 * Math.pow(I, 0.7);
+    c.fillStyle = 'rgba(255,248,236,0.92)';
+    c.beginPath();
+    c.arc(x - r * 0.32, y - r * 0.34, Math.max(0.75, r * 0.22), 0, Math.PI * 2);
+    c.fill();
+  });
+  paintHighlights(S, { bodyR: 7.4, specR: 1.2, specA: 0.62, softK: 3.1, softA: 0.14, backA: 0.12 });
+  c.globalAlpha = 1;
+}
+
+// Tiramisu: velvety mascarpone cream over an espresso edge, generously dusted with matte cocoa powder.
+function paintTiramisu(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  paintShadow(S, 8.4, 0.16, 1.0, 2.8);
+  const espresso = reviewSprite(RV_SOFT, [64, 38, 26]);
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.04) continue;
+    const r = 6.2 * sizeMul * penK * vw[i];
+    c.globalAlpha = 0.42 * Math.pow(I, 0.75);
+    c.drawImage(espresso, vx[i] - r, vy[i] + 3.2 * sizeMul * penK - r, r * 2, r * 2);
+  }
+  stampLayers(S);
+  const cocoaTones = [[92, 50, 32], [68, 36, 22], [116, 66, 40]];
+  rvWalk(S, 2.9 * sizeMul * penK, (j, k) => {
+    const I = vi[j];
+    if (I < 0.04 || rvHash(seed + k * 2.1) > 0.68) return;
+    const off = (rvHash(seed + k * 4.7) - 0.5) * 14.5 * sizeMul * penK * vw[j];
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off;
+    const col = cocoaTones[Math.floor(rvHash(seed + k * 6.9) * cocoaTones.length)];
+    c.globalAlpha = (0.36 + 0.48 * rvHash(k * 3.1 + seed)) * Math.pow(I, 0.7);
+    c.fillStyle = `rgb(${col[0]},${col[1]},${col[2]})`;
+    c.beginPath();
+    c.arc(x, y, (0.55 + 0.95 * rvHash(k * 8.3 + seed)) * sizeMul, 0, Math.PI * 2);
+    c.fill();
+  });
+  c.globalAlpha = 1;
+}
+
 function buildPath(pts, i0, i1, spacing, arcBase) {
   const vx = review.vx, vy = review.vy, vt = review.vt, vl = review.vl, vs = review.vs, va = review.va, vnx = review.vnx, vny = review.vny;
   vx.length = vy.length = vt.length = vl.length = vs.length = va.length = vnx.length = vny.length = 0;
@@ -2391,6 +2701,14 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     case 'slash': paintSlash(S); break;
     case 'magma': paintMagma(S); break;
     case 'chrome': paintChrome(S); break;
+    case 'daylight': paintDaylight(S); break;
+    case 'glassline': paintGlassline(S); break;
+    case 'trace': paintTrace(S); break;
+    case 'macaron': paintMacaron(S); break;
+    case 'honeycomb': paintHoneycomb(S); break;
+    case 'marble': paintMarble(S); break;
+    case 'boba': paintBoba(S); break;
+    case 'tiramisu': paintTiramisu(S); break;
     default: stampLayers(S);
   }
   ctx.globalAlpha = 1; ctx.restore();
