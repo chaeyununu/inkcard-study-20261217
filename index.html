@@ -205,7 +205,21 @@
     #workspace input[class*="bg-white/"] { background: #fff !important; color: #30323a !important; border-color: #d9dce2 !important; }
     #workspace input::placeholder { color: #92959e !important; }
     #workspace .paper-card [class*="text-white"] { color: #555963 !important; }
-    #brushDock { padding-top: 7px; padding-bottom: 10px; }
+    #viewFlip { max-width: 1460px; }
+    #viewFlip .flip-perspective { max-height: min(82vh, 940px); }
+    #viewFlip .paper-card { border-radius: 30px; }
+    #brushDock {
+      position: fixed; z-index: 60; left: 50%; bottom: max(10px, env(safe-area-inset-bottom));
+      width: min(1200px, calc(100vw - 18px)); padding: 0;
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transform: translate(-50%, 16px);
+      transition: opacity .18s ease, transform .18s ease, visibility .18s ease;
+    }
+    #brushDock.is-visible { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); }
+    #brushDock .studio-chrome { max-height: min(38vh, 250px); overflow: hidden; }
+    body.brush-dock-visible #viewFlip { padding-bottom: min(18vh, 136px); }
+    body.brush-dock-visible #viewFlip .flip-perspective { max-height: min(66vh, 760px); }
+    body.brush-dock-visible #viewTree { padding-bottom: min(18vh, 136px); }
     #brushDock .studio-chrome { border-color: rgba(53,60,72,.1); box-shadow: 0 8px 24px rgba(51,57,67,.09), inset 0 1px #fff; }
     #brushList { min-height: 50px; padding: 5px 5px 7px; }
     #colorPalette { min-height: 38px; padding: 7px 7px; }
@@ -241,6 +255,31 @@
     .color-dot.is-active::after { content: ""; position: absolute; inset: -4px; border: 2px solid #df785e; border-radius: inherit; pointer-events: none; }
     .tree-tool-btn[aria-pressed="true"] { color: #b95042; background: #fff0ea; border-color: #f0c6b7; }
     .tree-tool-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+    /* A dedicated review room for flipping one large card or browsing the whole deck. */
+    #viewReview { max-width: 1380px; }
+    .review-style-btn, .review-filter-btn { border: 1px solid transparent; color: #666a74; transition: .16s ease; }
+    .review-style-btn[aria-pressed="true"] { color: #8e4638; background: #fff; border-color: #f0c7b9; box-shadow: 0 3px 12px rgba(75,58,55,.09); }
+    .review-filter-btn[aria-pressed="true"] { color: #fff; background: #333641; border-color: #333641; }
+    .review-focus-perspective { width: min(100%, 1080px); height: min(64vh, 760px); min-height: 280px; perspective: 1800px; }
+    .review-focus-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .62s cubic-bezier(.22,1,.36,1); }
+    .review-focus-inner.is-flipped { transform: rotateY(180deg); }
+    .review-face { position: absolute; inset: 0; overflow: hidden; border-radius: 30px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .review-face.review-face-back { transform: rotateY(180deg); }
+    .review-tile { perspective: 1400px; }
+    .review-tile-stage { position: relative; height: clamp(250px, 34vh, 380px); cursor: pointer; }
+    .review-tile-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .58s cubic-bezier(.22,1,.36,1); }
+    .review-tile-inner.is-flipped { transform: rotateY(180deg); }
+    .review-tile-face { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+    .review-tile-face.review-face-back { transform: rotateY(180deg); }
+    .review-ink-preview { display: block; width: 100%; height: 100%; pointer-events: none; }
+    #reviewSpreadGrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); }
+    @media (max-width: 768px) {
+      #viewFlip .flip-perspective { max-height: min(80vh, 720px); }
+      body.brush-dock-visible #viewFlip .flip-perspective { max-height: min(60vh, 560px); }
+      .review-focus-perspective { height: min(58vh, 620px); min-height: 250px; }
+      .review-tile-stage { height: clamp(240px, 32vh, 320px); }
+    }
 
     @media (max-width: 768px) {
       #brushDock .studio-chrome { padding: 8px; }
@@ -282,6 +321,10 @@
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14"/></svg>
           플립 카드
         </button>
+        <button data-mode="review" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7.5A8.5 8.5 0 0 1 19.8 5L21 7"/><path d="M21 3v4h-4"/><path d="M20 16.5A8.5 8.5 0 0 1 4.2 19L3 17"/><path d="M3 21v-4h4"/><path d="M8 12h8"/></svg>
+          복습 라운지
+        </button>
         <button data-mode="mask" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="9" width="18" height="6" rx="1"/><path d="M7 9l2 6M15 9l2 6"/></svg>
           가림막 퀴즈
@@ -298,9 +341,9 @@
 
       <!-- Quick Actions -->
       <div class="flex items-center gap-1.5 shrink-0">
-        <button id="toggleDockBtn" title="브러시 도구함 접기/펼치기" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white/80 hover:bg-white border border-black/10 text-neutral-700 transition flex items-center gap-1">
+        <button id="toggleDockBtn" title="펜 도구 열기/고정하기" aria-pressed="false" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white/80 hover:bg-white border border-black/10 text-neutral-700 transition flex items-center gap-1">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7-6-4.6h7.6z"/></svg>
-          <span class="hide-sm">브러시</span>
+          <span class="hide-sm">펜 도구</span>
         </button>
         <button id="newCardTopBtn" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-neutral-900 hover:bg-neutral-800 text-white shadow-sm transition flex items-center gap-1">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
@@ -314,9 +357,9 @@
   <main id="workspace" class="relative flex-1 min-h-0 flex flex-col items-center justify-center px-3 py-2 overflow-hidden">
 
     <!-- ==================== MODE 1: FLIP CARD ==================== -->
-    <section id="viewFlip" class="w-full h-full max-w-[1180px] flex flex-col items-center justify-between gap-2 min-h-0">
+    <section id="viewFlip" class="w-full h-full max-w-[1460px] flex flex-col items-center justify-between gap-2 min-h-0">
       <!-- Card meta bar -->
-      <div class="w-full max-w-[920px] flex items-center justify-between gap-2 px-1 shrink-0">
+      <div class="w-full max-w-[1260px] flex items-center justify-between gap-2 px-1 shrink-0">
         <div class="flex items-center gap-2 min-w-0 flex-1">
           <span id="cardIndexBadge" class="px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold shrink-0">1 / 1</span>
           <input id="cardTitleInput" type="text" placeholder="단원이나 카드 제목..." class="bg-white/10 hover:bg-white/15 focus:bg-white/95 focus:text-neutral-900 text-white placeholder-white/55 text-[12px] font-semibold px-3 py-1 rounded-full outline-none border border-white/15 transition w-full max-w-[280px]" />
@@ -331,13 +374,13 @@
       </div>
 
       <!-- Huge 3D Flip Card Stage -->
-      <div class="relative flex-1 min-h-0 w-full max-w-[920px] flex items-center justify-center">
+      <div class="relative flex-1 min-h-0 w-full max-w-[1320px] flex items-center justify-center px-0 xl:px-12">
         <!-- Prev arrow -->
-        <button id="prevCardBtn" class="hidden sm:flex absolute -left-14 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition border border-white/15">
+        <button id="prevCardBtn" class="hidden 2xl:flex absolute -left-14 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition border border-white/15">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
         </button>
 
-        <div class="flip-perspective w-full h-full max-h-[600px]">
+        <div class="flip-perspective w-full h-full">
           <div id="flipInner" class="flip-inner">
             <!-- FRONT FACE -->
             <div class="flip-face paper-card flex flex-col">
@@ -346,7 +389,7 @@
                   <span class="w-2 h-2 rounded-full bg-[#ff684e]"></span>
                   <span class="text-[11px] font-bold tracking-wide text-neutral-500">앞면 · 개념 / 암기 포인트 / 힌트</span>
                 </div>
-                <span class="text-[10px] font-medium text-neutral-400">마우스 · 터치 · 스타일러스로 자유롭게 필기하세요</span>
+                  <span class="text-[10px] font-medium text-neutral-400">Apple Pencil로 필기 · 손가락 입력은 무시돼요</span>
               </div>
               <div id="frontCanvasWrap" class="relative flex-1 min-h-0 w-full paper-lines">
                 <canvas id="frontCanvas" class="draw-canvas"></canvas>
@@ -372,20 +415,20 @@
         </div>
 
         <!-- Next arrow -->
-        <button id="nextCardBtn" class="hidden sm:flex absolute -right-14 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition border border-white/15">
+        <button id="nextCardBtn" class="hidden 2xl:flex absolute -right-14 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition border border-white/15">
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
 
       <!-- Bottom Card Controls (Flip & Self-grading) -->
-      <div class="w-full max-w-[920px] flex items-center justify-between gap-2 px-1 shrink-0 flex-wrap">
+      <div class="w-full max-w-[1260px] flex items-center justify-between gap-2 px-1 shrink-0 flex-wrap">
         <div class="flex items-center gap-2">
-          <button id="prevCardBtnMobile" class="sm:hidden px-3 py-1.5 rounded-xl bg-white/15 text-white text-[12px] font-bold">이전</button>
+          <button id="prevCardBtnMobile" class="2xl:hidden px-3 py-1.5 rounded-xl bg-white/15 text-white text-[12px] font-bold">이전</button>
           <button id="flipBtn" class="px-4 py-1.5 rounded-xl bg-white text-neutral-900 hover:bg-neutral-100 text-[12px] font-extrabold shadow-md transition flex items-center gap-1.5">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
             카드 뒤집기
           </button>
-          <button id="nextCardBtnMobile" class="sm:hidden px-3 py-1.5 rounded-xl bg-white/15 text-white text-[12px] font-bold">다음</button>
+          <button id="nextCardBtnMobile" class="2xl:hidden px-3 py-1.5 rounded-xl bg-white/15 text-white text-[12px] font-bold">다음</button>
         </div>
 
         <!-- Progress bar -->
@@ -478,10 +521,81 @@
       </div>
     </section>
 
+    <!-- ==================== MODE 5: REVIEW LOUNGE ==================== -->
+    <section id="viewReview" class="hidden w-full h-full max-w-[1380px] flex-col gap-3 min-h-0 overflow-hidden">
+      <div class="flex items-center justify-between gap-3 shrink-0">
+        <div>
+          <div class="text-[9px] font-extrabold tracking-[.16em] text-[#c17c69]">INKCARD REVIEW ROOM</div>
+          <h2 class="mt-1 text-[20px] font-extrabold tracking-tight text-neutral-800">복습 라운지</h2>
+          <p class="mt-1 text-[11px] text-neutral-500">한 장씩 집중하거나, 카드를 펼쳐 보며 내 필기로 다시 떠올려요.</p>
+        </div>
+        <div id="reviewStats" class="hidden sm:flex items-center gap-2 text-[10px] font-bold text-neutral-500"></div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 flex-wrap shrink-0">
+        <div class="flex items-center gap-1 rounded-2xl border border-white/75 bg-white/65 p-1 shadow-sm">
+          <button data-review-style="focus" aria-pressed="true" class="review-style-btn px-3 py-2 rounded-xl text-[11px] font-bold">한 장씩</button>
+          <button data-review-style="mix" aria-pressed="false" class="review-style-btn px-3 py-2 rounded-xl text-[11px] font-bold">무작위 덱</button>
+          <button data-review-style="spread" aria-pressed="false" class="review-style-btn px-3 py-2 rounded-xl text-[11px] font-bold">한눈에 펼치기</button>
+        </div>
+        <div class="flex items-center gap-1 overflow-x-auto slim-scroll rounded-2xl border border-white/75 bg-white/55 p-1">
+          <button data-review-filter="all" aria-pressed="true" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">전체</button>
+          <button data-review-filter="learning" aria-pressed="false" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">학습 중</button>
+          <button data-review-filter="again" aria-pressed="false" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">다시 볼 카드</button>
+          <button data-review-filter="known" aria-pressed="false" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">알고 있어요</button>
+        </div>
+      </div>
+
+      <div id="reviewFocusPanel" class="flex flex-1 min-h-0 flex-col items-center justify-between gap-2">
+        <div class="w-full max-w-[1080px] flex items-center justify-between gap-2 px-1 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="reviewCounter" class="rounded-full bg-white/75 px-3 py-1 text-[10px] font-extrabold text-neutral-600">1 / 1</span>
+            <span id="reviewCardTitle" class="truncate text-[12px] font-bold text-neutral-700">제목 없는 카드</span>
+          </div>
+          <span id="reviewSideLabel" class="rounded-full bg-[#fff0ea] px-3 py-1 text-[10px] font-bold text-[#a35445] shrink-0">앞면 · 질문</span>
+        </div>
+
+        <div class="review-focus-perspective shrink-0">
+          <div id="reviewFlipInner" class="review-focus-inner">
+            <div class="review-face paper-card flex flex-col">
+              <div class="flex items-center justify-between px-5 py-3 border-b border-black/[0.06] shrink-0">
+                <span class="text-[11px] font-bold tracking-wide text-neutral-500">앞면 · 개념 / 암기 포인트 / 힌트</span>
+                <span class="text-[10px] font-medium text-neutral-400">내가 쓴 필기를 떠올려 보세요</span>
+              </div>
+              <div class="reviewFrontWrap relative flex-1 min-h-0 w-full paper-lines"><canvas id="reviewFrontCanvas" class="review-ink-preview"></canvas></div>
+            </div>
+            <div class="review-face review-face-back paper-card flex flex-col">
+              <div class="flex items-center justify-between px-5 py-3 border-b border-black/[0.06] shrink-0 bg-amber-50/40">
+                <span class="text-[11px] font-bold tracking-wide text-neutral-500">뒷면 · 핵심 답 / 설명 / 예시</span>
+                <span class="text-[10px] font-medium text-neutral-400">기억한 내용을 확인해요</span>
+              </div>
+              <div class="reviewBackWrap relative flex-1 min-h-0 w-full paper-lines"><canvas id="reviewBackCanvas" class="review-ink-preview"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="w-full max-w-[1080px] flex items-center justify-between gap-2 flex-wrap shrink-0">
+          <div class="flex items-center gap-1.5">
+            <button id="reviewPrevBtn" class="rounded-xl border border-white/80 bg-white/70 px-3.5 py-2 text-[11px] font-bold text-neutral-600">이전</button>
+            <button id="reviewFlipBtn" class="rounded-xl bg-neutral-900 px-4 py-2 text-[11px] font-extrabold text-white shadow-sm">카드 뒤집기</button>
+            <button id="reviewNextBtn" class="rounded-xl border border-white/80 bg-white/70 px-3.5 py-2 text-[11px] font-bold text-neutral-600">다음</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="reviewAgainBtn" class="rounded-xl border border-[#ff684e]/25 bg-[#ff684e]/10 px-3.5 py-2 text-[11px] font-bold text-[#a94335]">다시 볼래요</button>
+            <button id="reviewKnownBtn" class="rounded-xl border border-[#22be96]/25 bg-[#22be96]/10 px-3.5 py-2 text-[11px] font-bold text-[#14745f]">알고 있어요</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="reviewSpreadPanel" class="hidden flex-1 min-h-0 overflow-y-auto slim-scroll pr-1">
+        <div id="reviewSpreadGrid" class="grid gap-4 content-start pb-5"></div>
+      </div>
+    </section>
+
   </main>
 
   <!-- ==================== COLLAPSIBLE BRUSH DOCK (Review 3.0 Style) ==================== -->
-  <footer id="brushDock" class="relative z-40 px-3 pb-2.5 pt-1 flex justify-center shrink-0">
+  <footer id="brushDock" aria-hidden="true" class="px-3 pb-2.5 pt-1 flex justify-center">
     <div class="studio-chrome rounded-2xl px-3 py-2 w-full max-w-[1200px] flex flex-col gap-2">
       <!-- Row 1: Tool actions + Shelves + Size -->
       <div class="flex items-center justify-between gap-2 flex-wrap">
@@ -588,7 +702,7 @@
        2. APP STATE
        ===================================================================== */
     const state = {
-      mode: 'flip', // flip | mask | grid | tree
+      mode: 'flip', // flip | review | mask | grid | tree
       cards: [],
       activeIndex: 0,
       isFlipped: false,
@@ -598,13 +712,20 @@
       brush: 'laser',
       colorId: 'coral',
       size: 'm',
-      dockOpen: true,
+      dockOpen: false,
+      dockAutoTimer: null,
       // Mask mode state
       maskSide: 'front',
       maskAddMode: true,
       // Grid state
       gridFilter: 'all',
       gridQuery: '',
+      reviewStyle: 'focus',
+      reviewFilter: 'all',
+      reviewIndex: 0,
+      reviewFlipped: false,
+      reviewOrder: [],
+      reviewTileFlips: {},
       // Editable concept tree + persistent laser annotations
       concepts: [],
       selectedConceptId: null,
@@ -655,6 +776,51 @@
       el.classList.remove('is-hidden');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => el.classList.add('is-hidden'), 1900);
+    }
+
+    function showBrushDock() {
+      if (!['flip', 'tree'].includes(state.mode)) return;
+      clearTimeout(state.dockAutoTimer);
+      const dock = document.getElementById('brushDock');
+      dock.classList.add('is-visible');
+      dock.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('brush-dock-visible');
+    }
+
+    function hideBrushDock(force = false) {
+      if (state.dockOpen && !force && ['flip', 'tree'].includes(state.mode)) return;
+      clearTimeout(state.dockAutoTimer);
+      const dock = document.getElementById('brushDock');
+      dock.classList.remove('is-visible');
+      dock.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('brush-dock-visible');
+    }
+
+    function scheduleBrushDockHide() {
+      if (state.dockOpen) return;
+      clearTimeout(state.dockAutoTimer);
+      state.dockAutoTimer = setTimeout(() => {
+        const dock = document.getElementById('brushDock');
+        if (!dock.matches(':hover') && !dock.contains(document.activeElement)) hideBrushDock(true);
+      }, 1500);
+    }
+
+    function isPenNearDrawingSurface(event) {
+      const selectors = state.mode === 'tree' ? ['#treeWorkspace'] : state.mode === 'flip' ? ['#frontCanvasWrap', '#backCanvasWrap'] : [];
+      return selectors.some(selector => {
+        const element = document.querySelector(selector);
+        if (!element) return false;
+        const rect = element.getBoundingClientRect();
+        const margin = 56;
+        return event.clientX >= rect.left - margin && event.clientX <= rect.right + margin
+          && event.clientY >= rect.top - margin && event.clientY <= rect.bottom + margin;
+      });
+    }
+
+    function handlePenProximity(event) {
+      if (event.pointerType !== 'pen' || event.buttons !== 0 || !['flip', 'tree'].includes(state.mode)) return;
+      if (isPenNearDrawingSurface(event)) showBrushDock();
+      else if (!event.target.closest?.('#brushDock, #toggleDockBtn')) scheduleBrushDockHide();
     }
 
     function uid() {
@@ -2301,7 +2467,8 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       };
 
       canvas.addEventListener('pointerdown', (e) => {
-        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        if (e.pointerType !== 'pen') return;
+        if (e.button !== 0) return;
         e.preventDefault();
         try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* Older embedded browsers may omit pointer capture. */ }
         drawing = true;
@@ -2371,7 +2538,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       };
 
       canvas.addEventListener('pointermove', (e) => {
-        if (!drawing || !currentStroke) return;
+        if (e.pointerType !== 'pen' || !drawing || !currentStroke) return;
         e.preventDefault();
         if (!collectPointerSamples(e)) return;
         const pos = getPos(e);
@@ -2565,6 +2732,165 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         const cv = el.querySelector('canvas');
         requestAnimationFrame(() => renderCardToCanvas(cv, card, 'front'));
       });
+    }
+
+    function getReviewQueue() {
+      const cards = state.cards.map((card, index) => ({ card, index }))
+        .filter(({ card }) => state.reviewFilter === 'all' || card.status === state.reviewFilter);
+      if (state.reviewStyle !== 'mix' || !state.reviewOrder.length) return cards;
+      const order = new Map(state.reviewOrder.map((id, index) => [id, index]));
+      return cards.sort((a, b) => (order.get(a.card.id) ?? 999999) - (order.get(b.card.id) ?? 999999));
+    }
+
+    function shuffleReviewQueue() {
+      const pool = state.cards.filter(card => state.reviewFilter === 'all' || card.status === state.reviewFilter).map(card => card.id);
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [pool[i], pool[j]] = [pool[j], pool[i]];
+      }
+      state.reviewOrder = pool;
+      state.reviewIndex = 0;
+      state.reviewFlipped = false;
+    }
+
+    function reviewStatusLabel(status) {
+      return status === 'known' ? '알고 있어요' : status === 'again' ? '다시 볼 카드' : '학습 중';
+    }
+
+    function rateReviewCard(cardId, status) {
+      const card = state.cards.find(item => item.id === cardId);
+      if (!card) return;
+      card.status = status;
+      saveState();
+      renderReview();
+      showToast(status === 'known' ? '암기 완료로 표시했습니다' : '다시 볼 카드로 표시했습니다');
+    }
+
+    function renderReviewFocus(queue) {
+      const empty = !queue.length;
+      const focus = document.getElementById('reviewFocusPanel');
+      if (empty) {
+        document.getElementById('reviewCounter').textContent = '0 / 0';
+        document.getElementById('reviewCardTitle').textContent = '이 분류에는 카드가 없어요';
+        document.getElementById('reviewSideLabel').textContent = '카드를 추가해 주세요';
+        document.getElementById('reviewFlipInner').classList.remove('is-flipped');
+        ['reviewFrontCanvas', 'reviewBackCanvas'].forEach(id => {
+          const canvas = document.getElementById(id);
+          canvas.getContext('2d')?.clearRect(0, 0, canvas.width, canvas.height);
+        });
+        return;
+      }
+      state.reviewIndex = Math.max(0, Math.min(state.reviewIndex, queue.length - 1));
+      const { card } = queue[state.reviewIndex];
+      const title = card.title.trim() || '제목 없는 카드';
+      document.getElementById('reviewCounter').textContent = `${state.reviewIndex + 1} / ${queue.length}`;
+      document.getElementById('reviewCardTitle').textContent = title;
+      document.getElementById('reviewSideLabel').textContent = state.reviewFlipped ? `뒷면 · ${reviewStatusLabel(card.status)}` : `앞면 · ${reviewStatusLabel(card.status)}`;
+      document.getElementById('reviewFlipInner').classList.toggle('is-flipped', state.reviewFlipped);
+      document.querySelectorAll('.reviewFrontWrap, .reviewBackWrap').forEach(el => el.classList.toggle('paper-lines', state.showLines));
+      requestAnimationFrame(() => {
+        renderCardToCanvas(document.getElementById('reviewFrontCanvas'), card, 'front');
+        renderCardToCanvas(document.getElementById('reviewBackCanvas'), card, 'back');
+      });
+    }
+
+    function makeReviewTileFace(card, side) {
+      const isBack = side === 'back';
+      const face = document.createElement('div');
+      face.className = `review-tile-face paper-card${isBack ? ' review-face-back' : ''}`;
+      const head = document.createElement('div');
+      head.className = `flex items-center justify-between gap-2 px-4 py-2.5 border-b border-black/[0.06] shrink-0${isBack ? ' bg-amber-50/40' : ''}`;
+      const title = document.createElement('span');
+      title.className = 'truncate text-[11px] font-bold text-neutral-700';
+      title.textContent = card.title.trim() || '제목 없는 카드';
+      const sideLabel = document.createElement('span');
+      sideLabel.className = 'shrink-0 text-[9px] font-bold text-neutral-400';
+      sideLabel.textContent = isBack ? '뒷면 · 답' : '앞면 · 질문';
+      head.append(title, sideLabel);
+      const wrap = document.createElement('div');
+      wrap.className = `relative flex-1 min-h-0 w-full${state.showLines ? ' paper-lines' : ''}`;
+      const canvas = document.createElement('canvas');
+      canvas.className = 'review-ink-preview';
+      wrap.appendChild(canvas);
+      face.append(head, wrap);
+      requestAnimationFrame(() => renderCardToCanvas(canvas, card, side));
+      return face;
+    }
+
+    function renderReviewSpread(queue) {
+      const grid = document.getElementById('reviewSpreadGrid');
+      grid.innerHTML = '';
+      if (!queue.length) {
+        const empty = document.createElement('div');
+        empty.className = 'col-span-full flex min-h-[260px] flex-col items-center justify-center rounded-3xl border border-dashed border-[#d9d8d4] bg-white/55 text-center';
+        const title = document.createElement('h3');
+        title.className = 'text-[15px] font-extrabold text-neutral-700';
+        title.textContent = '이 분류에는 카드가 없어요';
+        const hint = document.createElement('p');
+        hint.className = 'mt-2 text-[11px] text-neutral-500';
+        hint.textContent = '다른 복습 분류를 선택하거나 새 카드를 만들어 보세요.';
+        empty.append(title, hint);
+        grid.appendChild(empty);
+        return;
+      }
+
+      queue.forEach(({ card, index }, queueIndex) => {
+        const tile = document.createElement('article');
+        tile.className = 'review-tile rounded-[28px] border border-white/80 bg-white/55 p-2 shadow-[0_12px_32px_rgba(48,54,63,.08)]';
+        const stage = document.createElement('button');
+        stage.type = 'button';
+        stage.className = 'review-tile-stage block w-full border-0 bg-transparent p-0 text-left';
+        stage.setAttribute('aria-label', `${card.title.trim() || '제목 없는 카드'} 앞면과 뒷면 뒤집기`);
+        stage.setAttribute('aria-pressed', String(Boolean(state.reviewTileFlips[card.id])));
+        const inner = document.createElement('div');
+        inner.className = `review-tile-inner${state.reviewTileFlips[card.id] ? ' is-flipped' : ''}`;
+        inner.append(makeReviewTileFace(card, 'front'), makeReviewTileFace(card, 'back'));
+        stage.appendChild(inner);
+        stage.addEventListener('click', () => {
+          state.reviewTileFlips[card.id] = !state.reviewTileFlips[card.id];
+          inner.classList.toggle('is-flipped', state.reviewTileFlips[card.id]);
+          stage.setAttribute('aria-pressed', String(state.reviewTileFlips[card.id]));
+        });
+
+        const footer = document.createElement('div');
+        footer.className = 'flex items-center justify-between gap-2 px-2 pt-2.5';
+        const status = document.createElement('span');
+        status.className = `truncate text-[10px] font-bold ${card.status === 'known' ? 'text-emerald-700' : card.status === 'again' ? 'text-[#b94d3c]' : 'text-amber-700'}`;
+        status.textContent = `${queueIndex + 1}. ${reviewStatusLabel(card.status)}`;
+        const actions = document.createElement('div');
+        actions.className = 'flex shrink-0 items-center gap-1';
+        const again = document.createElement('button');
+        again.type = 'button';
+        again.className = 'rounded-lg bg-[#fff0ea] px-2.5 py-1.5 text-[9px] font-bold text-[#a35445]';
+        again.textContent = '다시';
+        again.addEventListener('click', () => rateReviewCard(card.id, 'again'));
+        const known = document.createElement('button');
+        known.type = 'button';
+        known.className = 'rounded-lg bg-[#e7f7f1] px-2.5 py-1.5 text-[9px] font-bold text-[#18755f]';
+        known.textContent = '기억';
+        known.addEventListener('click', () => rateReviewCard(card.id, 'known'));
+        actions.append(again, known);
+        footer.append(status, actions);
+        tile.append(stage, footer);
+        grid.appendChild(tile);
+      });
+    }
+
+    function renderReview() {
+      const total = state.cards.length;
+      const again = state.cards.filter(card => card.status === 'again').length;
+      const known = state.cards.filter(card => card.status === 'known').length;
+      const stats = document.getElementById('reviewStats');
+      stats.textContent = `${total}장 · 다시 ${again}장 · 암기 ${known}장`;
+      document.querySelectorAll('.review-style-btn').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.reviewStyle === state.reviewStyle)));
+      document.querySelectorAll('.review-filter-btn').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.reviewFilter === state.reviewFilter)));
+      const isSpread = state.reviewStyle === 'spread';
+      document.getElementById('reviewFocusPanel').classList.toggle('hidden', isSpread);
+      document.getElementById('reviewFocusPanel').classList.toggle('flex', !isSpread);
+      document.getElementById('reviewSpreadPanel').classList.toggle('hidden', !isSpread);
+      const queue = getReviewQueue();
+      if (isSpread) renderReviewSpread(queue);
+      else renderReviewFocus(queue);
     }
 
     function getConcept(id) {
@@ -2821,13 +3147,19 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       document.getElementById('viewGrid').classList.toggle('flex', mode === 'grid');
       document.getElementById('viewTree').classList.toggle('hidden', mode !== 'tree');
       document.getElementById('viewTree').classList.toggle('flex', mode === 'tree');
+      document.getElementById('viewReview').classList.toggle('hidden', mode !== 'review');
+      document.getElementById('viewReview').classList.toggle('flex', mode === 'review');
 
-      document.getElementById('brushDock').classList.toggle('hidden', !['flip', 'tree'].includes(mode) || !state.dockOpen);
+      const canDrawHere = ['flip', 'tree'].includes(mode);
+      document.getElementById('toggleDockBtn').classList.toggle('hidden', !canDrawHere);
+      if (!canDrawHere || !state.dockOpen) hideBrushDock(true);
+      else showBrushDock();
 
       if (mode === 'flip') requestAnimationFrame(syncFlipView);
       if (mode === 'mask') requestAnimationFrame(renderMaskView);
       if (mode === 'grid') renderGrid();
       if (mode === 'tree') requestAnimationFrame(renderConceptTree);
+      if (mode === 'review') requestAnimationFrame(renderReview);
     }
 
     function addNewCard() {
@@ -2861,10 +3193,19 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
 
       document.getElementById('toggleDockBtn').addEventListener('click', () => {
         state.dockOpen = !state.dockOpen;
-        document.getElementById('brushDock').classList.toggle('hidden', !state.dockOpen || !['flip', 'tree'].includes(state.mode));
+        document.getElementById('toggleDockBtn').setAttribute('aria-pressed', String(state.dockOpen));
+        if (state.dockOpen) showBrushDock();
+        else hideBrushDock(true);
         if (state.mode === 'flip') requestAnimationFrame(syncFlipView);
         if (state.mode === 'tree') requestAnimationFrame(renderTreeInkCanvas);
       });
+
+      window.addEventListener('pointermove', handlePenProximity, { passive: true, capture: true });
+      const brushDock = document.getElementById('brushDock');
+      brushDock.addEventListener('pointerenter', () => clearTimeout(state.dockAutoTimer));
+      brushDock.addEventListener('pointerleave', scheduleBrushDockHide);
+      brushDock.addEventListener('focusin', () => clearTimeout(state.dockAutoTimer));
+      brushDock.addEventListener('focusout', scheduleBrushDockHide);
 
       document.getElementById('newCardTopBtn').addEventListener('click', addNewCard);
 
@@ -3025,6 +3366,49 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         renderGrid();
       });
 
+      document.querySelectorAll('.review-style-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          state.reviewStyle = button.dataset.reviewStyle;
+          state.reviewIndex = 0;
+          state.reviewFlipped = false;
+          if (state.reviewStyle === 'mix') shuffleReviewQueue();
+          renderReview();
+        });
+      });
+      document.querySelectorAll('.review-filter-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          state.reviewFilter = button.dataset.reviewFilter;
+          state.reviewIndex = 0;
+          state.reviewFlipped = false;
+          state.reviewTileFlips = {};
+          if (state.reviewStyle === 'mix') shuffleReviewQueue();
+          renderReview();
+        });
+      });
+      const stepReview = delta => {
+        const queue = getReviewQueue();
+        if (!queue.length) return;
+        state.reviewIndex = (state.reviewIndex + delta + queue.length) % queue.length;
+        state.reviewFlipped = false;
+        renderReviewFocus(queue);
+      };
+      document.getElementById('reviewPrevBtn').addEventListener('click', () => stepReview(-1));
+      document.getElementById('reviewNextBtn').addEventListener('click', () => stepReview(1));
+      document.getElementById('reviewFlipBtn').addEventListener('click', () => {
+        const queue = getReviewQueue();
+        if (!queue.length) return;
+        state.reviewFlipped = !state.reviewFlipped;
+        renderReviewFocus(queue);
+      });
+      document.getElementById('reviewAgainBtn').addEventListener('click', () => {
+        const card = getReviewQueue()[state.reviewIndex]?.card;
+        if (card) rateReviewCard(card.id, 'again');
+      });
+      document.getElementById('reviewKnownBtn').addEventListener('click', () => {
+        const card = getReviewQueue()[state.reviewIndex]?.card;
+        if (card) rateReviewCard(card.id, 'known');
+      });
+
       // Editable concept tree
       document.getElementById('treeAddRootBtn').addEventListener('click', () => addConcept());
       document.getElementById('treeEmptyAddBtn').addEventListener('click', () => addConcept());
@@ -3056,9 +3440,16 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       // Keyboard shortcuts
       window.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-        if (e.code === 'Space' && state.mode === 'flip') {
+        if (e.code === 'Space' && (state.mode === 'flip' || (state.mode === 'review' && state.reviewStyle !== 'spread'))) {
           e.preventDefault();
-          doFlip();
+          if (state.mode === 'flip') doFlip();
+          else document.getElementById('reviewFlipBtn').click();
+        } else if (state.mode === 'review' && state.reviewStyle !== 'spread' && e.key === 'ArrowLeft') {
+          e.preventDefault();
+          document.getElementById('reviewPrevBtn').click();
+        } else if (state.mode === 'review' && state.reviewStyle !== 'spread' && e.key === 'ArrowRight') {
+          e.preventDefault();
+          document.getElementById('reviewNextBtn').click();
         } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && ['flip', 'tree'].includes(state.mode)) {
           e.preventDefault();
           document.getElementById('undoBtn').click();
@@ -3070,6 +3461,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         if (state.mode === 'flip') syncFlipView();
         if (state.mode === 'mask') renderMaskView();
         if (state.mode === 'tree') renderTreeInkCanvas();
+        if (state.mode === 'review') renderReview();
       });
       ro.observe(document.getElementById('workspace'));
     }
