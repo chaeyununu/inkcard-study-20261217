@@ -423,7 +423,7 @@ html body.nav-open>header#drawer{transform:none;visibility:visible}
 #top button{height:38px;min-width:38px;border-radius:12px;font-weight:700}
 #menuBtn{background:#fff;font-size:18px}#top #toggleDockBtn{margin-left:auto}
 #workspace{padding:2px 10px 6px!important}
-#deckStrip,#focusWriteBtn,#tarotBtn,#viewFlip .flip-face>div:first-child,#viewMask .paper-card>div:first-child,#maskDrawToggleBtn,#maskDrawToggleBtn~span,#viewMask span.text-white\/40{display:none!important}
+#deckStrip,#focusWriteBtn,#viewFlip .flip-face>div:first-child,#viewMask .paper-card>div:first-child,#maskDrawToggleBtn,#maskDrawToggleBtn~span,#viewMask span.text-white\/40{display:none!important}
 #viewFlip,#viewMask,#viewGrid,#viewTree{max-width:none!important}
 #viewFlip>div,#viewFlip .flip-perspective{max-width:none!important;max-height:none!important}
 #masteryText,#progressBarFill{opacity:.9}
@@ -438,7 +438,7 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
 .bd-card canvas{display:block;width:100%;aspect-ratio:var(--surface,16/10)}
 .bd-name{display:flex;gap:8px;align-items:center;padding:10px 14px;font-weight:700;color:#1f2340;background:color-mix(in srgb,var(--h) 12%,#fff)}
 .bd-name i{width:10px;height:10px;border-radius:9px;background:#ffae2b}.known i{background:#1fbf9c}.again i{background:#ff6b81}
-#viewGrid::after{content:"좌우로 흔들면 섞여요";font-size:11px;text-align:center;color:#8a4a68}
+#viewGrid::after{content:"카드를 누르거나 좌우로 쓸어 실제 덱 순서를 섞어 보세요";font-size:11px;text-align:center;color:#8a4a68}
 #viewTree{gap:8px}.mm-bar{display:flex;gap:10px;align-items:center}
 .mm-ink{width:28px;height:28px;border-radius:99px;border:3px solid #fff}.mm-ink.on{outline:2px solid #1f2340}
 .mm-root{margin-left:auto;padding:8px 16px;border-radius:12px;background:#e0648f;color:#fff;font-weight:700}
@@ -450,6 +450,80 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
 .mm-node canvas{width:100%;height:100%;touch-action:pan-x pan-y;cursor:crosshair}
 .mm-node button{position:absolute;width:28px;height:28px;border-radius:99px;background:#fff;border:1px solid var(--h);font-weight:700;line-height:1}
 .mm-add{right:-14px;top:32px}.mm-undo{right:22px;top:-12px}.mm-del{right:-10px;top:-12px}
+
+/* Freeform concept studio */
+#viewTree{gap:10px!important}
+#treeWorkspace{position:relative!important;isolation:isolate;overflow:auto!important;overscroll-behavior:contain;background-color:#fbfcff!important;background-image:radial-gradient(#d8dced 1px,transparent 1px)!important;background-size:24px 24px!important;touch-action:pan-x pan-y;cursor:grab}
+#treeWorkspace:active{cursor:grabbing}
+.tree-plane{position:relative;flex:none;width:2400px;height:1500px}
+.tree-world{position:absolute;inset:0 auto auto 0;width:2400px;height:1500px;transform-origin:0 0;background-image:radial-gradient(rgba(122,134,170,.15) 1px,transparent 1px);background-size:24px 24px}
+#treeLinks{position:absolute;inset:0;width:2400px;height:1500px;z-index:1;overflow:visible;pointer-events:none}
+#treeRoots{position:absolute;inset:0;z-index:2;display:block;width:2400px;height:1500px;min-width:0;min-height:0;padding:0;pointer-events:auto}
+.tree-link-path{fill:none;stroke:#b7c0d5;stroke-width:3;stroke-linecap:round;opacity:.86}
+.tree-link-path.manual{stroke:#df6c9b;stroke-width:3.5;stroke-dasharray:9 8;filter:drop-shadow(0 2px 3px rgba(194,78,128,.18));pointer-events:stroke;cursor:pointer}
+.tree-node{position:absolute!important;z-index:2;width:248px;min-height:142px;padding:13px!important;border:1px solid rgba(255,255,255,.95)!important;border-radius:19px!important;background:linear-gradient(145deg,rgba(255,255,255,.99),rgba(250,247,255,.97))!important;box-shadow:0 12px 28px -17px rgba(68,58,107,.36),inset 0 0 0 1px rgba(170,156,214,.14)!important;transition:box-shadow .16s,border-color .16s,filter .16s;user-select:none;touch-action:none}
+.tree-node:hover{z-index:4;transform:none!important;box-shadow:0 16px 32px -17px rgba(68,58,107,.42),inset 0 0 0 1px rgba(170,156,214,.25)!important}
+.tree-node.is-selected{border-color:#bd8de9!important;box-shadow:0 0 0 3px rgba(174,129,225,.18),0 16px 32px -17px rgba(68,58,107,.42)!important}
+.tree-node.is-link-source{border-color:#e9689c!important;box-shadow:0 0 0 4px rgba(233,104,156,.19),0 16px 32px -17px rgba(115,55,87,.32)!important}
+.tree-node-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tree-node-level{color:#8d7fa5;font-size:9px;font-weight:850;letter-spacing:.1em}
+.tree-node-actions{display:flex;align-items:center;gap:4px}
+.tree-node-action{width:25px;height:25px;border:1px solid #ece6f5;border-radius:9px;color:#786992;background:#fff;font-size:14px;font-weight:800;line-height:1;cursor:pointer}
+.tree-node-action:hover{background:#f6efff;color:#9c5fd1}
+.tree-node-action.is-danger{color:#d56a83}
+.tree-drag-handle{cursor:grab;touch-action:none}
+.tree-drag-handle:active{cursor:grabbing}
+.tree-node-input{width:100%;min-height:34px;padding:6px 8px;border:1px solid #ece9f2;border-radius:10px;outline:0;color:#302c3b;background:#fff;font:750 13px/1.35 'Noto Sans KR',sans-serif;user-select:text;touch-action:manipulation}
+.tree-node-input:focus{border-color:#c99ce5;box-shadow:0 0 0 3px rgba(193,153,225,.15)}
+.tree-node-summary{width:100%;height:42px;resize:none;margin-top:7px;padding:6px 8px;border:1px solid transparent;border-radius:9px;outline:0;color:#716b7e;background:rgba(244,241,249,.7);font:500 10px/1.45 'Noto Sans KR',sans-serif;user-select:text;touch-action:pan-y}
+.tree-node-summary:focus{border-color:#dfcaef;background:#fff}
+.tree-node.is-link-target{cursor:crosshair}
+.tree-node.is-link-target:hover{filter:saturate(1.08)}
+.tree-node.is-moving{z-index:20!important;box-shadow:0 24px 42px -15px rgba(68,58,107,.42)!important}
+.tree-ink-canvas,.tree-live-canvas{position:absolute!important;inset:0 auto auto 0;z-index:3;width:2400px;height:1500px;pointer-events:none;touch-action:none}
+.tree-live-canvas{z-index:4}
+.tree-workspace.is-drawing .tree-ink-canvas{pointer-events:auto;cursor:crosshair}
+.tree-workspace.is-drawing{cursor:crosshair}
+.tree-workspace.is-drawing #treeRoots{pointer-events:none}
+.tree-empty{position:absolute;z-index:6;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 40px));padding:30px;text-align:center;border:1px dashed #d7d8e8;border-radius:20px;background:rgba(255,255,255,.94);box-shadow:0 14px 36px rgba(45,52,64,.08)}
+.tree-empty[hidden]{display:none}
+.tree-zoom-control{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #e9e5ef;border-radius:12px;background:rgba(255,255,255,.92)}
+.tree-zoom-control button{min-width:27px;height:26px;border:0;border-radius:8px;background:transparent;color:#5f5970;font-size:13px;font-weight:800;cursor:pointer}
+.tree-zoom-control button:hover{background:#f6efff;color:#8d54bd}
+.tree-zoom-control output{min-width:42px;text-align:center;color:#716a7e;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums}
+#treeLinkToggleBtn[aria-pressed="true"]{background:#fff0f6!important;border-color:#efbfd5!important;color:#b94778!important}
+#treeDrawToggleBtn[aria-pressed="true"]{background:#f1eafe!important;border-color:#d8c2f0!important;color:#8050ae!important}
+#brushDock[data-shelf="light"] .brush-item.is-active{border-color:#54bde5;background:linear-gradient(180deg,#fff,#effaff);box-shadow:0 4px 12px rgba(50,160,204,.16),inset 0 0 0 1px #fff}
+#brushDock[data-shelf="light"] .brush-item.is-active .brush-name{color:#2786ad}
+#brushDock[data-shelf="light"] .color-dot.is-active::after{border-color:#42add4}
+#brushDock[data-shelf="sweet"] .brush-item.is-active{border-color:#e492b4;background:linear-gradient(180deg,#fff,#fff3f8);box-shadow:0 4px 12px rgba(204,100,145,.14),inset 0 0 0 1px #fff}
+#brushDock[data-shelf="sweet"] .brush-item.is-active .brush-name{color:#b64d7b}
+#brushDock[data-shelf="sweet"] .color-dot.is-active::after{border-color:#dc78a0}
+#brushDock[data-shelf="light"] #shelfTabs{background:linear-gradient(135deg,#e7f8ff,#f3edff)}
+#brushDock[data-shelf="sweet"] #shelfTabs{background:linear-gradient(135deg,#fff0f5,#fff6df)}
+@media(max-width:768px){.tree-plane{width:2400px;height:1500px}.tree-zoom-control{order:4}.tree-zoom-control button{height:30px;min-width:30px}}
+
+/* Jewel-like recall masks: a tactile foil seal with a soft reveal state. */
+#maskLayer .mask-tape{display:flex!important;align-items:center;justify-content:center;overflow:hidden!important;border:1px solid rgba(255,255,255,.96)!important;border-radius:15px!important;background:linear-gradient(145deg,#fff6fb 0%,#f5dff2 20%,#dcb8ee 48%,#b991dc 76%,#ead7fa 100%)!important;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),inset 0 -5px 10px rgba(106,66,143,.14),0 8px 20px -10px rgba(102,63,130,.5)!important;transition:opacity .22s ease,transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease!important;isolation:isolate}
+#maskLayer .mask-tape::before{content:'';position:absolute;inset:4px;border:1px solid rgba(255,255,255,.5);border-radius:10px;background:repeating-linear-gradient(115deg,rgba(255,255,255,.1) 0 7px,transparent 7px 15px);pointer-events:none;z-index:-1}
+#maskLayer .mask-tape:nth-child(4n+2){background:linear-gradient(145deg,#fff7ef,#ffe0c4 26%,#f8af9c 68%,#ffd7c7)!important}
+#maskLayer .mask-tape:nth-child(4n+3){background:linear-gradient(145deg,#f4fffb,#c8f0e3 28%,#86d4c2 72%,#d3f7e9)!important}
+#maskLayer .mask-tape:nth-child(4n){background:linear-gradient(145deg,#f6f9ff,#d6e4ff 28%,#a4b5f2 72%,#e1e8ff)!important}
+#maskLayer .mask-tape>span.mask-copy{display:flex!important;align-items:center;justify-content:center;max-width:100%;padding:3px 10px;border:1px solid rgba(255,255,255,.58);border-radius:999px;background:rgba(255,255,255,.42);color:#5e4c70!important;font-size:clamp(8px,1.2vw,11px)!important;font-weight:850;letter-spacing:.04em;white-space:nowrap;text-shadow:0 1px 0 rgba(255,255,255,.55);pointer-events:none}
+#maskLayer .mask-tape.is-revealed{opacity:.2!important;transform:translateY(-3px) scale(.985)!important;background:rgba(255,255,255,.25)!important;border:1.5px dashed #b58dcc!important;box-shadow:none!important;backdrop-filter:blur(2px)}
+#maskLayer .mask-tape.is-revealed::before{opacity:0}
+#maskLayer .mask-tape .mask-del-btn{top:3px!important;right:3px!important;display:grid!important;place-items:center;opacity:0;background:rgba(55,41,68,.82)!important;color:#fff!important;border:1px solid rgba(255,255,255,.72);width:22px;height:22px;z-index:3}
+#maskLayer .mask-tape:hover .mask-del-btn,#maskLayer .mask-del-btn:focus-visible{opacity:1}
+@media(max-width:768px){#maskLayer .mask-del-btn{opacity:.88;transform:scale(.82)}}
+
+/* Denser, tangible board shuffle and layered tarot card backs. */
+.bd-card{position:relative;box-shadow:0 9px 0 -4px rgba(96,48,75,.08),0 14px 28px -18px rgba(87,44,75,.38);transform-origin:center 65%;touch-action:pan-y}
+.bd-card::before{content:'';position:absolute;inset:7px 7px auto auto;width:22px;height:22px;border-radius:50%;background:linear-gradient(145deg,#fff,#f1d9e9);box-shadow:0 2px 5px rgba(101,62,91,.12);opacity:.82;pointer-events:none}
+.bd-card.is-grabbed{z-index:8;box-shadow:0 22px 38px -16px rgba(87,44,75,.42);cursor:grabbing}
+#tarot .tc{border-radius:14px;background:radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.95) 0 2px,rgba(255,255,255,.18) 3px 5px,transparent 6px),repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 1px,transparent 1px 7px),linear-gradient(145deg,#fff7fb,#f1d8ed 34%,#c792c7 72%,#854b8e)!important;border:1px solid rgba(255,255,255,.94)!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.52),inset 0 0 0 5px rgba(164,109,164,.72),inset 0 -12px 18px rgba(86,44,91,.14),0 8px 18px rgba(45,24,49,.26)!important;touch-action:none;user-select:none}
+#tarot .tc::before{content:'✦';position:absolute;inset:0;display:grid;place-items:center;color:rgba(255,255,255,.92);font:28px 'Gowun Batang',serif;text-shadow:0 1px 10px rgba(106,49,113,.36);pointer-events:none}
+#tarot .tc::after{content:'';position:absolute;inset:12px;border:1px solid rgba(255,255,255,.55);border-radius:9px;pointer-events:none}
+#tarot .tc.is-held{cursor:grabbing;filter:brightness(1.08);box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px rgba(164,109,164,.72),0 22px 40px rgba(40,20,42,.36)!important}
 </style></head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -648,7 +722,8 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
           <button data-filter="known" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">알고 있어요</button>
         </div>
         <div class="flex items-center gap-2">
-          <button id="tarotBtn" class="map-btn on">타로 섞기</button>
+          <button id="gridShuffleBtn" class="map-btn on" type="button">⤨ 덱 섞기</button>
+          <button id="tarotBtn" class="map-btn">🃏 한 장 뽑기</button>
           <input id="gridSearchInput" type="text" placeholder="제목/태그 검색..." class="bg-white/12 focus:bg-white text-white focus:text-neutral-900 placeholder-white/55 text-[12px] px-3.5 py-1.5 rounded-full outline-none border border-white/15 w-[180px] sm:w-[220px] transition" />
         </div>
       </div>
@@ -660,26 +735,38 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       <div class="flex items-center justify-between gap-3 flex-wrap shrink-0">
         <div>
           <h2 class="mt-1 text-[17px] font-extrabold tracking-tight text-neutral-800">개념을 가지처럼 연결해요</h2>
-          <p class="mt-1 text-[10px] text-neutral-500">노드를 선택해 이름을 고치고, 상위·하위 개념을 추가하세요. 레이저로 관계도 함께 표시할 수 있어요.</p>
+          <p class="mt-1 text-[10px] text-neutral-500">개념 상자를 자유롭게 옮기고, 선으로 잇고, 카드와 같은 레이저 펜으로 메모하세요.</p>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <button id="treeAddRootBtn" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-bold">＋ 큰 개념</button>
           <button id="treeAddChildBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-[11px] font-bold" disabled>＋ 하위 개념</button>
           <button id="treeAddSiblingBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-[11px] font-bold" disabled>＋ 같은 단계</button>
           <button id="treeDeleteBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-rose-700 text-[11px] font-bold" disabled>삭제</button>
-          <button id="treeDrawToggleBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-[11px] font-bold" aria-pressed="false">✧ 레이저 메모</button>
+          <button id="treeLinkToggleBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-[11px] font-bold" aria-pressed="false">⤳ 선 연결</button>
+          <button id="treeDrawToggleBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-[11px] font-bold" aria-pressed="false">✧ 레이저 필기</button>
+          <div class="tree-zoom-control" aria-label="개념 트리 확대 조절">
+            <button id="treeZoomOutBtn" type="button" aria-label="축소">−</button>
+            <output id="treeZoomLabel">100%</output>
+            <button id="treeZoomInBtn" type="button" aria-label="확대">＋</button>
+            <button id="treeFitBtn" type="button" title="전체 개념 보기">맞춤</button>
+          </div>
         </div>
       </div>
       <div id="treeWorkspace" class="tree-workspace flex-1 min-h-0 w-full overflow-auto slim-scroll rounded-[24px] border border-white/80 bg-white/65 shadow-[0_18px_45px_rgba(49,56,68,.08)]">
-        <div id="treeRoots" class="tree-roots"></div>
+        <div id="treePlane" class="tree-plane">
+          <div id="treeWorld" class="tree-world">
+            <svg id="treeLinks" class="tree-links" viewBox="0 0 2400 1500" aria-hidden="true"></svg>
+            <div id="treeRoots" class="tree-roots"></div>
+            <canvas id="treeInkCanvas" class="tree-ink-canvas"></canvas>
+            <canvas id="treeLiveCanvas" class="tree-live-canvas"></canvas>
+          </div>
+        </div>
         <div id="treeEmptyState" class="tree-empty" hidden>
           <div class="text-[26px] text-[#df8d73]">⌘</div>
           <h3 class="mt-2 text-[15px] font-extrabold text-neutral-800">아직 개념이 없어요</h3>
-          <p class="mt-1 text-[11px] leading-5 text-neutral-500">큰 개념부터 만들고, 하위 개념과 레이저 메모로 관계를 정리해 보세요.</p>
+          <p class="mt-1 text-[11px] leading-5 text-neutral-500">개념 상자를 옮겨 배치하고, 연결선과 레이저 필기로 생각을 펼쳐 보세요.</p>
           <button id="treeEmptyAddBtn" class="mt-4 px-4 py-2 rounded-xl bg-[#e8896c] hover:bg-[#dc795c] text-white text-[11px] font-bold">첫 개념 만들기</button>
         </div>
-        <canvas id="treeInkCanvas" class="tree-ink-canvas"></canvas>
-        <canvas id="treeLiveCanvas" class="tree-live-canvas"></canvas>
       </div>
     </section>
 
@@ -826,6 +913,9 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { id: 'comet',   name: 'Comet',   shelf: 'light', label: '코멧' },
       { id: 'veil',    name: 'Veil',    shelf: 'light', label: '베일' },
       { id: 'ribbon',  name: 'Ribbon',  shelf: 'light', label: '리본' },
+      { id: 'aurora',  name: 'Aurora',  shelf: 'light', label: '오로라' },
+      { id: 'prism',   name: 'Prism',   shelf: 'light', label: '프리즘' },
+      { id: 'orbit',   name: 'Orbit',   shelf: 'light', label: '오비트' },
       { id: 'ink',     name: 'Ink',     shelf: 'light', label: '잉크' },
       // Shine
       { id: 'glitter',  name: 'Glitter',  shelf: 'shine', label: '글리터' },
@@ -840,6 +930,9 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { id: 'mallow',  name: 'Mallow',  shelf: 'sweet', label: '마시멜로' },
       { id: 'ganache', name: 'Ganache', shelf: 'sweet', label: '가나슈' },
       { id: 'matcha',  name: 'Matcha',  shelf: 'sweet', label: '말차' },
+      { id: 'syrup',   name: 'Syrup',   shelf: 'sweet', label: '시럽' },
+      { id: 'sprinkle',name: 'Sprinkle',shelf: 'sweet', label: '스프링클' },
+      { id: 'sorbet',  name: 'Sorbet',  shelf: 'sweet', label: '소르베' },
       // Game
       { id: 'aura',   name: 'Aura',   shelf: 'game', label: '오라' },
       { id: 'slash',  name: 'Slash',  shelf: 'game', label: '슬래시' },
@@ -849,27 +942,45 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
 
     const COLORS = [
       // Classic
-      { id: 'coral',   hex: '#ff684e', label: '코랄' },
-      { id: 'rose',    hex: '#e95486', label: '로즈' },
-      { id: 'amber',   hex: '#f4a020', label: '앰버' },
-      { id: 'mint',    hex: '#22be96', label: '민트' },
-      { id: 'sky',     hex: '#3c8cfa', label: '스카이' },
-      { id: 'violet',  hex: '#8c64ee', label: '바이올렛' },
-      { id: 'graphite',hex: '#40424e', label: '그래파이트' },
+      { id: 'coral',   hex: '#ff684e', label: '코랄', shelves: ['light','shine','game'] },
+      { id: 'rose',    hex: '#e95486', label: '로즈', shelves: ['light','shine','game'] },
+      { id: 'amber',   hex: '#f4a020', label: '앰버', shelves: ['light','shine','game'] },
+      { id: 'mint',    hex: '#22be96', label: '민트', shelves: ['light','shine','game'] },
+      { id: 'sky',     hex: '#3c8cfa', label: '스카이', shelves: ['light','shine','game'] },
+      { id: 'violet',  hex: '#8c64ee', label: '바이올렛', shelves: ['light','shine','game'] },
+      { id: 'graphite',hex: '#40424e', label: '그래파이트', shelves: ['light','shine','game'] },
+      { id: 'icebeam', hex: '#70e8ff', label: '아이스빔', shelves: ['light'] },
+      { id: 'volt',    hex: '#c9ff4a', label: '볼트 라임', shelves: ['light'] },
+      { id: 'ultraviolet', hex: '#b45bff', label: '울트라 바이올렛', shelves: ['light'] },
+      { id: 'neonmint',hex: '#65ffc3', label: '네온 민트', shelves: ['light'] },
+      { id: 'bluehour',grad: ['#6cf4ff','#728cff','#d77aff'], label: '블루아워', shelves: ['light'] },
+      { id: 'sunflare',grad: ['#fff36c','#ff8d48','#ff4f8b'], label: '선플레어', shelves: ['light'] },
+      { id: 'auroraflow',grad: ['#6bffd5','#67c9ff','#b28aff','#ff8fcf'], label: '오로라 플로우', shelves: ['light'] },
       // Milky / Sweet
-      { id: 'nude',    hex: '#e8b0b0', label: '누드' },
-      { id: 'strawb',  hex: '#ffc2d0', label: '딸기크림' },
-      { id: 'biscuit', hex: '#d29856', label: '비스킷' },
-      { id: 'grape',   hex: '#945cd2', label: '포도젤리' },
-      { id: 'mallowc', hex: '#fae8dc', label: '마시멜로' },
-      { id: 'ganachec',hex: '#482a20', label: '가나슈' },
-      { id: 'matchac', hex: '#9cb872', label: '말차' },
+      { id: 'nude',    hex: '#e8b0b0', label: '누드', shelves: ['sweet'] },
+      { id: 'strawb',  hex: '#ffc2d0', label: '딸기크림', shelves: ['sweet'] },
+      { id: 'biscuit', hex: '#d29856', label: '비스킷', shelves: ['sweet'] },
+      { id: 'grape',   hex: '#945cd2', label: '포도젤리', shelves: ['sweet'] },
+      { id: 'mallowc', hex: '#fae8dc', label: '마시멜로', shelves: ['sweet'] },
+      { id: 'ganachec',hex: '#482a20', label: '가나슈', shelves: ['sweet'] },
+      { id: 'matchac', hex: '#9cb872', label: '말차', shelves: ['sweet'] },
+      { id: 'peachmac',hex: '#ffbd9e', label: '피치 마카롱', shelves: ['sweet'] },
+      { id: 'lychee',  hex: '#ff9fc6', label: '리치 로즈', shelves: ['sweet'] },
+      { id: 'blueberry',hex:'#91a9ff', label: '블루베리 밀크', shelves: ['sweet'] },
+      { id: 'pistachio',hex:'#bce29a', label: '피스타치오', shelves: ['sweet'] },
+      { id: 'lemoncurd',hex:'#ffe88a', label: '레몬 커드', shelves: ['sweet'] },
+      { id: 'milktea', hex: '#bd9475', label: '밀크티', shelves: ['sweet'] },
+      { id: 'lavendermousse',hex:'#c9a8ef', label: '라벤더 무스', shelves: ['sweet'] },
+      { id: 'cottoncandy',grad:['#ffb8d7','#ffe7a3','#c8eeff'], label: '솜사탕', shelves: ['sweet'] },
+      { id: 'sorbetmix',grad:['#ffb9a1','#ffe79c','#a8e5ca','#b5caff'], label: '과일 소르베', shelves: ['sweet'] },
       // Flowing Gradients
-      { id: 'iris',  grad: ['#ff5e8a', '#ffd056', '#3ee6a8', '#4fa0ff', '#a864ff'], label: '아이리스' },
-      { id: 'holo',  grad: ['#ffb7e2', '#c8e4ff', '#d6ffdb', '#fff0b8'], label: '홀로' },
-      { id: 'flame', grad: ['#ffe055', '#ff8c24', '#ff3344'], label: '플레임' },
-      { id: 'pearlg',grad: ['#f7f3ff', '#ffdff2', '#dff8ff', '#fff7e8'], label: '펄' },
+      { id: 'iris',  grad: ['#ff5e8a', '#ffd056', '#3ee6a8', '#4fa0ff', '#a864ff'], label: '아이리스', shelves: ['light','shine','game'] },
+      { id: 'holo',  grad: ['#ffb7e2', '#c8e4ff', '#d6ffdb', '#fff0b8'], label: '홀로', shelves: ['light','shine','game'] },
+      { id: 'flame', grad: ['#ffe055', '#ff8c24', '#ff3344'], label: '플레임', shelves: ['light','shine','game'] },
+      { id: 'pearlg',grad: ['#f7f3ff', '#ffdff2', '#dff8ff', '#fff7e8'], label: '펄', shelves: ['sweet'] },
     ];
+
+    const colorsForShelf = shelf => COLORS.filter(color => !color.shelves || color.shelves.includes(shelf));
 
     const SIZE_MAP = { s: 4, m: 7.5, l: 13 };
 
@@ -903,9 +1014,12 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       reviewTileFlips: {},
       // Editable concept tree + persistent laser annotations
       concepts: [],
+      conceptLinks: [],
       selectedConceptId: null,
       treeStrokes: [],
       treeDrawMode: false,
+      treeLinkMode: false,
+      treeZoom: 0.82,
     };
 
     /* =====================================================================
@@ -993,8 +1107,10 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
           shelf: state.shelf,
           showLines: state.showLines,
           concepts: state.concepts,
+          conceptLinks: state.conceptLinks,
           selectedConceptId: state.selectedConceptId,
-          treeStrokes: state.treeStrokes
+          treeStrokes: state.treeStrokes,
+          treeZoom: state.treeZoom
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {
@@ -1031,9 +1147,35 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
           state.widthGain = Math.max(0.55, Math.min(1.65, Number(parsed.widthGain) || 1));
           state.shelf = ['light', 'shine', 'sweet', 'game'].includes(parsed.shelf) ? parsed.shelf : 'light';
           if (typeof parsed.showLines === 'boolean') state.showLines = parsed.showLines;
-          state.concepts = Array.isArray(parsed.concepts) ? parsed.concepts.filter(node => node && typeof node.id === 'string').map(node => ({ id: node.id, parentId: typeof node.parentId === 'string' ? node.parentId : null, title: typeof node.title === 'string' ? node.title : '', ink: Array.isArray(node.ink) ? node.ink : [] })) : [];
+          state.concepts = Array.isArray(parsed.concepts) ? parsed.concepts.filter(node => node && typeof node.id === 'string').map((node, index) => ({
+            ...node,
+            id: node.id,
+            parentId: typeof node.parentId === 'string' ? node.parentId : null,
+            title: typeof node.title === 'string' ? node.title : '',
+            summary: typeof node.summary === 'string' ? node.summary : '',
+            x: Number.isFinite(Number(node.x)) ? Number(node.x) : 150 + (index % 5) * 310,
+            y: Number.isFinite(Number(node.y)) ? Number(node.y) : 130 + Math.floor(index / 5) * 220,
+            ink: Array.isArray(node.ink) ? node.ink : []
+          })) : [];
+          state.conceptLinks = Array.isArray(parsed.conceptLinks) ? parsed.conceptLinks.filter(link => link && typeof link.from === 'string' && typeof link.to === 'string') : [];
           state.selectedConceptId = parsed.selectedConceptId || null;
           state.treeStrokes = Array.isArray(parsed.treeStrokes) ? parsed.treeStrokes : [];
+          let migratedConceptInk = false;
+          state.concepts.forEach(node => {
+            if (!Array.isArray(node.ink) || !node.ink.length) return;
+            node.ink.forEach((oldStroke, strokeIndex) => {
+              const points = (Array.isArray(oldStroke?.p) ? oldStroke.p : []).filter(point => Array.isArray(point) && point.length >= 2).map((point,index) => ({
+                x: ((Number(node.x)||0) + Number(point[0])*230) / 2400,
+                y: ((Number(node.y)||0) + Number(point[1])*96) / 1500,
+                pressure: .62,
+                time: index*16
+              }));
+              if (points.length) state.treeStrokes.push({ tool:'pen',brush:'laser',colorId:COLORS.find(color=>color.hex===oldStroke?.c)?.id || 'graphite',size:'s',widthGain:1,seed:strokeIndex+41,pts:points });
+            });
+            node.ink = []; migratedConceptInk = true;
+          });
+          state.treeZoom = Math.max(0.45, Math.min(1.45, Number(parsed.treeZoom) || 0.82));
+          if (migratedConceptInk) saveState();
         } else {
           state.cards = [createBlankCard()];
         }
@@ -1088,6 +1230,21 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { R: 5.4, stops: [[0, 0.62], [0.6, 0.55], [0.9, 0.2], [1, 0]],    stride: 1, white: 0 },
       { R: 2.2, stops: [[0, 0.7], [0.6, 0.4], [1, 0]],                  stride: 1, white: 0.6 }
     ] },
+    aurora: { label: "Aurora", kind: "aurora", life: 2300, taper: [0.45, 0.55], speedW: 0.12, layers: [
+      { R: 18, stops: [[0, 0.16], [0.55, 0.1], [1, 0]], stride: 3, white: 0 },
+      { R: 8, stops: [[0, 0.26], [0.72, 0.2], [1, 0]], stride: 1, white: 0.12 },
+      { R: 2.2, stops: [[0, 0.78], [0.82, 0.62], [1, 0]], stride: 1, white: 0.72 }
+    ] },
+    prism: { label: "Prism", kind: "prism", life: 1900, taper: [0.28, 0.7], speedW: 0.08,
+      flare: { shape: "prism", every: 28, prob: 0.72, size: [4, 10], life: 800, spread: 0.8 }, layers: [
+      { R: 15, stops: [[0, 0.1], [0.65, 0.055], [1, 0]], stride: 3, white: 0 },
+      { R: 4.8, stops: [[0, 0.42], [0.7, 0.28], [1, 0]], stride: 1, white: 0.52 }
+    ] },
+    orbit: { label: "Orbit", kind: "orbit", life: 2100, taper: [0.35, 0.58], speedW: 0,
+      flare: { shape: "dot", every: 56, prob: 0.76, size: [2, 4], life: 700, spread: 1 }, layers: [
+      { R: 8, stops: [[0, 0.1], [0.7, 0.045], [1, 0]], stride: 3, white: 0 },
+      { R: 1.6, stops: [[0, 0.48], [0.8, 0.24], [1, 0]], stride: 1, white: 0.72 }
+    ] },
     glitter: { label: "Glitter", kind: "glitter", life: 2000, taper: [0.5, 0.5], speedW: 0.05, layers: [
       { R: 12,  stops: [[0, 0.05], [0.45, 0.03], [0.8, 0.008], [1, 0]], stride: 3, white: 0 },
       { R: 5.4, stops: [[0, 0.5], [0.75, 0.45], [0.95, 0.16], [1, 0]],   stride: 1, white: 0.08, mix: [[70, 18, 52], 0.1] }
@@ -1129,6 +1286,20 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       { R: 13,   stops: [[0, 0.26], [0.6, 0.18], [1, 0]],                           stride: 2, white: 0.62 },
       { R: 8.2,  stops: [[0, 0.7], [0.72, 0.62], [0.94, 0.16], [1, 0]],             stride: 1, white: 0.02 },
       { R: 4.2,  stops: [[0, 0.4], [1, 0]],                                          stride: 1, white: 0, mix: [[56, 88, 38], 0.4] }
+    ] },
+    syrup: { label: "Syrup", kind: "syrup", life: 2300, taper: [0.46, 0.56], speedW: 0.08, layers: [
+      { R: 11, stops: [[0, 0.18], [0.54, 0.1], [1, 0]], stride: 2, white: 0, mix: [[65, 34, 28], 0.16] },
+      { R: 7.2, stops: [[0, 0.62], [0.78, 0.5], [1, 0]], stride: 1, white: 0.22 },
+      { R: 3.2, stops: [[0, 0.68], [0.84, 0.5], [1, 0]], stride: 1, white: 0.92 }
+    ] },
+    sprinkle: { label: "Sprinkle", kind: "sprinkle", life: 2200, taper: [0.48, 0.5], speedW: 0.03, layers: [
+      { R: 11, stops: [[0, 0.2], [0.72, 0.12], [1, 0]], stride: 2, white: 0.36 },
+      { R: 7, stops: [[0, 0.88], [0.88, 0.76], [1, 0]], stride: 1, white: 0.2, mix: [[255, 245, 235], 0.22] }
+    ] },
+    sorbet: { label: "Sorbet", kind: "sorbet", life: 2400, taper: [0.5, 0.48], speedW: 0.04, layers: [
+      { R: 17, stops: [[0, 0.16], [0.58, 0.1], [1, 0]], stride: 3, white: 0.8 },
+      { R: 10, stops: [[0, 0.42], [0.75, 0.32], [1, 0]], stride: 1, white: 0.4 },
+      { R: 4, stops: [[0, 0.4], [0.85, 0.26], [1, 0]], stride: 1, white: 0.88 }
     ] },
     aura: { label: "Aura", kind: "aura", life: 1500, taper: [0.2, 1], speedW: 0, alphaPow: 0.9, layers: [
       { R: 22,  stops: [[0, 0.09], [0.4, 0.05], [0.8, 0.012], [1, 0]],              stride: 3, white: 0,    fade: 0.7, taper: [0.3, 0.8] },
@@ -1918,6 +2089,136 @@ function paintChrome(S) {
   c.globalAlpha = 1;
 }
 
+// Aurora: three pressure-sensitive light veils, with a chromatic center ribbon.
+function paintAurora(S) {
+  stampLayers(S);
+  const { c, n, vx, vy, va, vnx, vny, vi, vc, sizeMul, penK, pal, seed } = S;
+  if (n < 1) return;
+  const spectrum = pal.grad || [[100,255,211],[110,205,255],[175,137,255],[255,137,207]];
+  const at = (i, strand) => {
+    const wave = Math.sin(va[i] / (31 + strand * 5) + seed * 0.01 + strand * 2.2);
+    const offset = wave * (4.2 + strand * 2.1) * sizeMul * penK;
+    return [vx[i] + vnx[i] * offset, vy[i] + vny[i] * offset];
+  };
+  for (let strand = 0; strand < 3; strand++) {
+    const a = at(0, strand), b = at(n - 1, strand), g = c.createLinearGradient(a[0], a[1], b[0] + 1, b[1] + 1);
+    for (let i = 0; i < spectrum.length; i++) g.addColorStop(i / (spectrum.length - 1), rvRgba(spectrum[i], strand === 0 ? 0.22 : strand === 1 ? 0.46 : 0.72));
+    c.save(); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = g;
+    c.shadowColor = rvRgba(spectrum[(strand + 1) % spectrum.length], 0.72);
+    c.shadowBlur = (strand === 0 ? 13 : strand === 1 ? 7 : 2.5) * sizeMul;
+    c.lineWidth = (strand === 0 ? 12 : strand === 1 ? 5.2 : 1.6) * sizeMul * penK;
+    c.beginPath();
+    for (let i = 0; i < n; i++) { const p = at(i, strand); if (!i) c.moveTo(p[0],p[1]); else c.lineTo(p[0],p[1]); }
+    c.stroke(); c.restore();
+  }
+  const spec = reviewSprite(RV_SPEC, [255,255,255]);
+  rvWalk(S, 31 * sizeMul * penK, (j,k) => {
+    const I = vi[j]; if (I < 0.08) return;
+    const r = (2.2 + rvHash(seed + k * 2.3) * 3.4) * sizeMul * penK;
+    c.globalAlpha = 0.28 + 0.48 * I;
+    c.drawImage(spec, vx[j] + vnx[j] * r * 1.8 - r, vy[j] + vny[j] * r * 1.8 - r, r * 2, r * 2);
+  });
+  c.globalAlpha = 1;
+}
+
+// Prism: a clear beam with individually cut facets and little chromatic refractions.
+function paintPrism(S) {
+  stampLayers(S);
+  const { c, n, vx, vy, va, vnx, vny, vi, vc, sizeMul, penK, seed } = S;
+  rvWalk(S, 26 * sizeMul * penK, (j,k) => {
+    const I = vi[j]; if (I < 0.06) return;
+    const r = (4.5 + 4.4 * rvHash(seed + k * 7.1)) * sizeMul * penK * (0.55 + I * 0.45);
+    const x = vx[j] + vnx[j] * (rvHash(k + 4) - 0.5) * 7 * sizeMul;
+    const y = vy[j] + vny[j] * (rvHash(k + 9) - 0.5) * 7 * sizeMul;
+    c.globalAlpha = 0.54 + I * 0.35;
+    drawPersistentPrism(c, x, y, r, vc[j], 0.9, seed + k);
+    if (k % 3 === 0) {
+      c.save(); c.translate(x + vnx[j] * r * 1.7, y + vny[j] * r * 1.7); c.rotate(Math.atan2(vy[Math.min(n-1,j+1)]-vy[j], vx[Math.min(n-1,j+1)]-vx[j]) + 0.7);
+      c.fillStyle = rvRgba(rvMix(vc[j],[255,255,255],0.65),0.68); c.beginPath(); c.moveTo(0,-r*.42); c.lineTo(r*.72,0); c.lineTo(0,r*.42); c.lineTo(-r*.72,0); c.closePath(); c.fill(); c.restore();
+    }
+    rvAdd(x,y,r*2.4);
+  });
+  c.globalAlpha = 1;
+  paintGlints(S, S.brush.flare);
+}
+
+// Orbit: a delicate trail of tiny planets with rings, not a glitter line.
+function paintOrbit(S) {
+  stampLayers(S);
+  const { c, n, vx, vy, va, vi, vc, sizeMul, penK, seed } = S;
+  rvWalk(S, 35 * sizeMul * penK, (j,k) => {
+    const I = vi[j]; if (I < 0.05) return;
+    const r = (3.4 + 3.1 * rvHash(seed + k * 11.7)) * sizeMul * penK;
+    const x = vx[j], y = vy[j], rot = rvHash(k * 3.9) * Math.PI;
+    c.save(); c.translate(x,y); c.rotate(rot); c.scale(1,0.48);
+    c.globalAlpha = 0.48 * I; c.strokeStyle = rvRgba(rvMix(vc[j],[255,255,255],0.55),0.9); c.lineWidth = Math.max(0.7,r*0.12);
+    c.beginPath(); c.ellipse(0,0,r*2.4,r*1.15,0,0,Math.PI*2); c.stroke(); c.restore();
+    rvStamp(c, rvSphere(vc[j]), x, y, r, 0, 0.72 * I);
+    const a = rot + 1.25, sx = x + Math.cos(a)*r*2.1, sy = y + Math.sin(a)*r*1.1;
+    c.globalAlpha = 0.72 * I; c.fillStyle = '#fff'; c.beginPath(); c.arc(sx,sy,Math.max(.8,r*.18),0,Math.PI*2); c.fill();
+    rvAdd(x,y,r*3.2);
+  });
+  c.globalAlpha = 1;
+  paintGlints(S,S.brush.flare);
+}
+
+// Syrup: a dense translucent body, wet highlights, and occasional hanging drops.
+function paintSyrup(S) {
+  paintShadow(S, 8.4, 0.19, 1.2, 3.2);
+  stampLayers(S);
+  paintHighlights(S,{bodyR:8.2,specR:1.65,specA:0.94,softK:3.1,softA:0.19,backA:0.18});
+  const { c, n, vx, vy, va, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  rvWalk(S, 48 * sizeMul * penK, (j,k) => {
+    const I=vi[j]; if(I<0.12||rvHash(seed+k*5.3)<0.38)return;
+    const r=(3.4+3.6*rvHash(k*1.8+seed))*sizeMul*penK*(.55+I*.45);
+    const lean=(rvHash(k*2.7)-.5)*r*.8, drop=r*(1.35+rvHash(k*9.1)*1.1);
+    c.globalAlpha=.38*I; c.drawImage(reviewSprite(RV_SOFT,vc[j]),vx[j]+lean-r*1.2,vy[j]+drop-r*.7,r*2.4,r*1.4);
+    rvStamp(c,rvSphere(vc[j]),vx[j]+lean,vy[j]+drop,r*.78,0,.82*I);
+    c.globalAlpha=.76*I; c.fillStyle='rgba(255,255,255,.85)'; c.beginPath(); c.arc(vx[j]+lean-r*.22,vy[j]+drop-r*.2,Math.max(.7,r*.12),0,Math.PI*2); c.fill();
+    rvAdd(vx[j],vy[j]+drop,r*2.4);
+  });
+  c.globalAlpha=1;
+}
+
+// Sprinkle: a soft icing line carrying small hand-placed candy rods with varied angles and colors.
+function paintSprinkle(S) {
+  paintShadow(S,7.5,.1,.6,2.1); stampLayers(S);
+  const {c,n,vx,vy,va,vi,vc,seed,sizeMul,penK}=S;
+  const candy=[[255,91,130],[255,199,72],[64,190,160],[103,142,255],[199,115,218],[255,255,255],[255,141,93]];
+  rvWalk(S,17.5*sizeMul*penK,(j,k)=>{
+    const I=vi[j]; if(I<.08)return;
+    const next=Math.min(n-1,j+2),prev=Math.max(0,j-2),angle=Math.atan2(vy[next]-vy[prev],vx[next]-vx[prev])+(rvHash(seed+k*2.8)-.5)*1.65;
+    const len=(4.2+rvHash(k*5.2+seed)*3.4)*sizeMul*penK*(.5+I*.5),thick=Math.max(1.2,1.8*sizeMul*penK);
+    const col=candy[Math.floor(rvHash(k*9.4+seed)*candy.length)],x=vx[j],y=vy[j];
+    c.save();c.translate(x,y);c.rotate(angle);c.globalAlpha=.25*I;c.strokeStyle='#704d5e';c.lineWidth=thick+1.1;c.lineCap='round';c.beginPath();c.moveTo(-len/2,1);c.lineTo(len/2,1);c.stroke();
+    const g=c.createLinearGradient(0,-thick,0,thick);g.addColorStop(0,rvRgba(rvMix(col,[255,255,255],.58),.98));g.addColorStop(.5,rvRgba(col,.98));g.addColorStop(1,rvRgba(rvMix(col,[70,42,60],.16),.96));
+    c.globalAlpha=.9*I;c.strokeStyle=g;c.lineWidth=thick;c.beginPath();c.moveTo(-len/2,0);c.lineTo(len/2,0);c.stroke();
+    c.globalAlpha=.68*I;c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=Math.max(.45,thick*.24);c.beginPath();c.moveTo(-len*.28,-thick*.22);c.lineTo(len*.16,-thick*.22);c.stroke();c.restore();
+  });
+  c.globalAlpha=1;
+}
+
+// Sorbet: a matte, airy frozen swipe with tiny crystalline flakes instead of a wet gloss.
+function paintSorbet(S) {
+  stampLayers(S);
+  const {c,n,vx,vy,va,vnx,vny,vi,vc,sizeMul,penK,seed}=S;
+  rvWalk(S,6.2*sizeMul*penK,(j,k)=>{
+    const I=vi[j];if(I<.04)return;
+    const r=(5.4+rvHash(seed+k*1.7)*4.2)*sizeMul*penK;
+    c.globalAlpha=.11*Math.pow(I,.7);c.drawImage(reviewSprite(RV_SOFT,rvMix(vc[j],[255,255,255],.46)),vx[j]-r,vy[j]-r,r*2,r*2);
+  });
+  rvWalk(S,24*sizeMul*penK,(j,k)=>{
+    const I=vi[j];if(I<.08)return;
+    const r=(2.1+rvHash(k*4.8+seed)*2.6)*sizeMul*penK,side=(rvHash(k*8.1)-.5)*8*sizeMul;
+    const x=vx[j]+vnx[j]*side,y=vy[j]+vny[j]*side;
+    c.save();c.translate(x,y);c.rotate(rvHash(k*2.3)*Math.PI);c.globalAlpha=.48*I;c.strokeStyle=rvRgba(rvMix(vc[j],[255,255,255],.8),.9);c.lineWidth=Math.max(.65,r*.2);c.lineCap='round';
+    c.beginPath();for(let arm=0;arm<6;arm++){const a=arm*Math.PI/3;c.moveTo(0,0);c.lineTo(Math.cos(a)*r,Math.sin(a)*r);}c.stroke();
+    for(let arm=0;arm<6;arm++){const a=arm*Math.PI/3;c.beginPath();c.arc(Math.cos(a)*r,Math.sin(a)*r,Math.max(.5,r*.12),0,Math.PI*2);c.fillStyle='#fff';c.fill();}
+    c.restore();rvAdd(x,y,r*2.5);
+  });
+  c.globalAlpha=1;
+}
+
 
 function buildPath(pts, i0, i1, spacing, arcBase) {
   const vx = review.vx, vy = review.vy, vt = review.vt, vl = review.vl, vs = review.vs, va = review.va, vnx = review.vnx, vny = review.vny;
@@ -2074,6 +2375,12 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     case 'puff': paintPuff(S); break;
     case 'ganache': paintGanache(S); break;
     case 'matcha': paintMatcha(S); break;
+    case 'aurora': paintAurora(S); break;
+    case 'prism': paintPrism(S); break;
+    case 'orbit': paintOrbit(S); break;
+    case 'syrup': paintSyrup(S); break;
+    case 'sprinkle': paintSprinkle(S); break;
+    case 'sorbet': paintSorbet(S); break;
     case 'aura': paintAura(S); break;
     case 'slash': paintSlash(S); break;
     case 'magma': paintMagma(S); break;
@@ -2743,11 +3050,11 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     /* =====================================================================
        6. INTERACTIVE DRAWING SETUP (CARDS & TREE)
        ===================================================================== */
-    function renderLiveStroke(canvas, stroke) {
+    function renderLiveStroke(canvas, stroke, maxDpr = 2) {
       if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const pixelWidth = Math.round(w * dpr), pixelHeight = Math.round(h * dpr);
       if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
         canvas.width = pixelWidth;
@@ -2774,7 +3081,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         drawingRenderFrame = requestAnimationFrame(() => {
           drawingRenderFrame = 0;
           try {
-            renderLiveStroke(liveCanvas, currentStroke);
+            renderLiveStroke(liveCanvas, currentStroke, side === 'tree' ? 1.25 : 2);
           } catch (error) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
@@ -2944,7 +3251,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         } catch (error) {
           reportRendererError(`Final stroke render failed: ${side}`, error);
         } finally {
-          renderLiveStroke(liveCanvas, null);
+          renderLiveStroke(liveCanvas, null, side === 'tree' ? 1.25 : 2);
         }
         saveState();
       };
@@ -3033,9 +3340,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         el.style.width = (m.w * 100) + '%';
         el.style.height = (m.h * 100) + '%';
         el.innerHTML = `
-          <span class="text-[11px] font-extrabold text-amber-900/80 pointer-events-none">${m.revealed ? '클릭하여 가리기' : '탭하여 확인'}</span>
+          <span class="mask-copy"></span>
           <button title="삭제" class="mask-del-btn absolute -top-2 -right-2 w-5 h-5 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center shadow">×</button>
         `;
+        el.querySelector('.mask-copy').textContent = m.revealed ? '✧ 확인했어요' : (m.label || '기억을 꺼내봐요');
         el.addEventListener('click', (e) => {
           if (e.target.closest('.mask-del-btn')) {
             e.stopPropagation();
@@ -3134,6 +3442,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       filtered.forEach(({ card, index }) => {
         const el = document.createElement('div');
         el.className = 'bd-card ' + card.status;
+        el.dataset.cardId = card.id;
         el.style.setProperty('--h', ['#ff6b81','#ffae2b','#1fbf9c','#4d7cfe','#9b6dff'][index % 5]);
         el.innerHTML = '<canvas></canvas><div class="bd-name"><i></i><span></span></div>';
         el.querySelector('span').textContent = card.title || index + 1;
@@ -3147,6 +3456,45 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         requestAnimationFrame(() => renderCardToCanvas(cv, card, 'front'));
       });
     }
+
+    function shuffleBoardCards() {
+      if (state.cards.length < 2) { showToast('카드를 두 장 이상 만들면 섞을 수 있어요'); return; }
+      const container = document.getElementById('gridContainer');
+      const oldRects = new Map([...container.querySelectorAll('.bd-card')].map(card => [card.dataset.cardId,card.getBoundingClientRect()]));
+      const activeId = activeCard()?.id;
+      const cut = Math.max(1,Math.min(state.cards.length-1,Math.round(state.cards.length*(.39+Math.random()*.22))));
+      const left = state.cards.slice(0,cut), right = state.cards.slice(cut), mixed = [];
+      let l=0,r=0,lane=Math.random()<.5?0:1;
+      while(l<left.length||r<right.length){
+        for(const side of lane===0?[0,1]:[1,0]){
+          const source=side===0?left:right,at=side===0?l:r,remaining=source.length-at;
+          if(remaining<=0)continue;
+          const count=Math.min(remaining,1+(Math.random()*3|0));
+          for(let k=0;k<count;k++){if(side===0)mixed.push(left[l++]);else mixed.push(right[r++]);}
+        }
+        lane=1-lane;
+      }
+      state.cards = mixed;
+      state.activeIndex = Math.max(0,state.cards.findIndex(card=>card.id===activeId));
+      saveState();
+      renderGrid();
+      requestAnimationFrame(() => {
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        container.querySelectorAll('.bd-card').forEach((card,index)=>{
+          const old = oldRects.get(card.dataset.cardId); if(!old)return;
+          const now = card.getBoundingClientRect(), dx=old.left-now.left, dy=old.top-now.top;
+          if(reduce){card.style.transform='none';return;}
+          const animation=card.animate([
+            { transform:`translate(${dx}px,${dy}px) rotate(${(index%2?1:-1)*3.2}deg) scale(.965)`, boxShadow:'0 24px 36px -16px rgba(87,44,75,.34)' },
+            { transform:`translate(${dx*.32}px,${dy*.32}px) rotate(${(index%2?-1:1)*1.1}deg) scale(1.015)`, offset:.68 },
+            { transform:'translate(0,0) rotate(0) scale(1)', boxShadow:'' }
+          ],{duration:460+(index%4)*32,delay:(index%5)*16,easing:'cubic-bezier(.2,.72,.25,1)',fill:'both'});
+          animation.onfinish=()=>animation.cancel();
+        });
+      });
+      showToast('두 패킷을 한 장씩 섞었어요');
+    }
+    window.inkcardShuffleCards = shuffleBoardCards;
 
     function getReviewQueue() {
       const cards = state.cards.map((card, index) => ({ card, index }))
@@ -3311,126 +3659,123 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       return state.concepts.find(node => node.id === id) || null;
     }
 
+    const TREE_WORLD_W = 2400, TREE_WORLD_H = 1500, TREE_NODE_W = 248, TREE_NODE_H = 142;
+    let treeLinkSource = null;
+
     function updateConceptControls() {
-      if (!document.getElementById('treeAddChildBtn')) return;
       const selected = getConcept(state.selectedConceptId);
       document.getElementById('treeAddChildBtn').disabled = !selected;
       document.getElementById('treeAddSiblingBtn').disabled = !selected;
       document.getElementById('treeDeleteBtn').disabled = !selected;
       const drawButton = document.getElementById('treeDrawToggleBtn');
       drawButton.setAttribute('aria-pressed', String(state.treeDrawMode));
-      drawButton.textContent = state.treeDrawMode ? '✧ 레이저 그리기 켜짐' : '✧ 레이저 메모';
+      drawButton.textContent = state.treeDrawMode ? '✧ 레이저 필기 중' : '✧ 레이저 필기';
+      const linkButton = document.getElementById('treeLinkToggleBtn');
+      linkButton.setAttribute('aria-pressed', String(state.treeLinkMode));
+      linkButton.textContent = state.treeLinkMode ? '⤳ 연결할 개념 선택' : '⤳ 선 연결';
       document.getElementById('treeWorkspace').classList.toggle('is-drawing', state.treeDrawMode);
       document.getElementById('treeInkCanvas').classList.toggle('cursor-eraser', state.tool === 'eraser');
+      document.getElementById('treeZoomLabel').textContent = `${Math.round(state.treeZoom * 100)}%`;
+      document.querySelectorAll('.tree-node').forEach(node => {
+        node.classList.toggle('is-selected', node.dataset.conceptId === state.selectedConceptId);
+        node.classList.toggle('is-link-source', node.dataset.conceptId === treeLinkSource);
+        node.classList.toggle('is-link-target', state.treeLinkMode);
+      });
     }
 
-    function renderConceptBranch(node, level) {
-      const branch = document.createElement('div');
-      branch.className = level ? 'tree-branch tree-child-branch' : 'tree-branch';
-      const card = document.createElement('div');
+    function makeConceptNode(node, index) {
+      const card = document.createElement('article');
       card.className = 'tree-node' + (node.id === state.selectedConceptId ? ' is-selected' : '');
       card.dataset.conceptId = node.id;
+      card.style.left = `${Math.max(24, Number(node.x) || 150)}px`;
+      card.style.top = `${Math.max(24, Number(node.y) || 130)}px`;
 
-      const top = document.createElement('div');
-      top.className = 'tree-node-top';
-      const levelLabel = document.createElement('span');
-      levelLabel.className = 'tree-node-level';
-      levelLabel.textContent = level === 0 ? 'MAIN IDEA' : `LEVEL ${level + 1}`;
-      const add = document.createElement('button');
-      add.type = 'button';
-      add.className = 'tree-node-add';
-      add.dataset.addChild = node.id;
-      add.title = '하위 개념 추가';
-      add.setAttribute('aria-label', '하위 개념 추가');
-      add.textContent = '+';
-      top.append(levelLabel, add);
+      const top = document.createElement('div'); top.className = 'tree-node-top';
+      const label = document.createElement('span'); label.className = 'tree-node-level';
+      label.textContent = node.parentId && getConcept(node.parentId) ? 'CONNECTED IDEA' : `CORE IDEA ${String(index + 1).padStart(2,'0')}`;
+      const actions = document.createElement('div'); actions.className = 'tree-node-actions';
+      const drag = document.createElement('button'); drag.type = 'button'; drag.className = 'tree-node-action tree-drag-handle'; drag.textContent = '⠿'; drag.title = '개념 상자 이동'; drag.setAttribute('aria-label','개념 상자 이동');
+      const add = document.createElement('button'); add.type = 'button'; add.className = 'tree-node-action'; add.textContent = '+'; add.title = '하위 개념 추가'; add.setAttribute('aria-label','하위 개념 추가'); add.dataset.addChild = node.id;
+      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'tree-node-action is-danger'; remove.textContent = '×'; remove.title = '개념 삭제'; remove.setAttribute('aria-label','개념 삭제'); remove.dataset.deleteConcept = node.id;
+      actions.append(drag,add,remove); top.append(label,actions);
 
-      const input = document.createElement('input');
-      input.className = 'tree-node-input';
-      input.dataset.conceptInput = node.id;
-      input.value = node.title;
-      input.placeholder = level === 0 ? '큰 개념을 입력하세요' : '개념을 입력하세요';
-      input.setAttribute('aria-label', '개념 이름');
-      card.append(top, input);
-      branch.appendChild(card);
+      const input = document.createElement('input'); input.className = 'tree-node-input';
+      input.dataset.conceptInput = node.id; input.value = node.title || ''; input.placeholder = '개념 이름'; input.setAttribute('aria-label','개념 이름');
+      const summary = document.createElement('textarea'); summary.className = 'tree-node-summary';
+      summary.dataset.conceptSummary = node.id; summary.value = node.summary || ''; summary.placeholder = '핵심 설명을 한 줄로 적어요'; summary.setAttribute('aria-label','개념 설명');
+      card.append(top,input,summary);
+      return card;
+    }
 
-      const children = state.concepts.filter(child => child.parentId === node.id);
-      if (children.length) {
-        const row = document.createElement('div');
-        row.className = 'tree-children';
-        children.forEach(child => row.appendChild(renderConceptBranch(child, level + 1)));
-        branch.appendChild(row);
-      }
-      return branch;
+    function renderTreeLinks() {
+      const svg = document.getElementById('treeLinks');
+      if (!svg) return;
+      svg.replaceChildren();
+      const links = [];
+      state.concepts.forEach(node => { if (getConcept(node.parentId)) links.push({ from: node.parentId, to: node.id, kind: 'parent' }); });
+      state.conceptLinks.forEach(link => {
+        if (getConcept(link.from) && getConcept(link.to) && !links.some(edge => edge.from === link.from && edge.to === link.to)) links.push({ ...link, kind: 'manual' });
+      });
+      const ns = 'http://www.w3.org/2000/svg';
+      links.forEach(link => {
+        const from = getConcept(link.from), to = getConcept(link.to); if (!from || !to) return;
+        const x1 = (Number(from.x) || 150) + TREE_NODE_W, y1 = (Number(from.y) || 130) + TREE_NODE_H * .5;
+        const x2 = Number(to.x) || 150, y2 = (Number(to.y) || 130) + TREE_NODE_H * .5;
+        const bend = Math.max(58, Math.abs(x2 - x1) * .46);
+        const path = document.createElementNS(ns,'path');
+        path.setAttribute('d',`M ${x1} ${y1} C ${x1+bend} ${y1}, ${x2-bend} ${y2}, ${x2} ${y2}`);
+        path.setAttribute('class',`tree-link-path${link.kind === 'manual' ? ' manual' : ''}`);
+        if (link.kind === 'manual') { path.dataset.from=link.from; path.dataset.to=link.to; path.setAttribute('aria-label','선 클릭하여 연결 해제'); }
+        svg.appendChild(path);
+      });
     }
 
     function renderTreeInkCanvas() {
       const canvas = document.getElementById('treeInkCanvas');
-      const workspace = document.getElementById('treeWorkspace');
-      if (!canvas || !workspace) return;
-      const width = Math.max(workspace.clientWidth, workspace.scrollWidth);
-      const height = Math.max(workspace.clientHeight, workspace.scrollHeight);
-      canvas.style.width = `${width}px`;
-      canvas.style.height = `${height}px`;
+      if (!canvas) return;
+      const width = TREE_WORLD_W, height = TREE_WORLD_H, dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+      canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
       const liveCanvas = document.getElementById('treeLiveCanvas');
-      if (liveCanvas) {
-        liveCanvas.style.width = `${width}px`;
-        liveCanvas.style.height = `${height}px`;
-      }
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-      }
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, width, height);
-      state.treeStrokes.forEach(stroke => renderStroke(ctx, stroke, width, height));
+      if (liveCanvas) { liveCanvas.style.width = `${width}px`; liveCanvas.style.height = `${height}px`; }
+      if (canvas.width !== Math.round(width*dpr) || canvas.height !== Math.round(height*dpr)) { canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr); }
+      const ctx = canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
+      state.treeStrokes.forEach(stroke => renderStroke(ctx,stroke,width,height));
     }
 
-    const INKS=['#1f2340','#e8486f','#2f6bff','#0e9f7f'], HUES=['#ff6b81','#ffae2b','#1fbf9c','#4d7cfe','#9b6dff'];
-    let treeInk=INKS[0];
-    function paintPad(cv,node){
-      const w=cv.clientWidth,h=cv.clientHeight,d=window.devicePixelRatio||1,c=cv.getContext('2d');
-      cv.width=w*d;cv.height=h*d;c.setTransform(d,0,0,d,0,0);c.lineCap=c.lineJoin='round';c.lineWidth=2.6;
-      (node.ink||[]).forEach(s=>{c.strokeStyle=s.c;c.beginPath();s.p.forEach((q,i)=>c[i?'lineTo':'moveTo'](q[0]*w,q[1]*h));c.stroke();});
-      if(!node.ink?.length&&node.title){c.fillStyle=INKS[0];c.font='700 17px Pretendard,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(node.title,w/2,h/2,w-20);}
-    }
-    function makePad(node,hue){
-      const box=document.createElement('div');box.className='mm-node';box.style.setProperty('--h',hue);
-      const cv=document.createElement('canvas');cv.setAttribute('aria-label',node.title||'개념 필기칸');
-      let s=null;
-      const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height];};
-      cv.addEventListener('touchstart',e=>{if(e.touches[0].touchType==='stylus')e.preventDefault();},{passive:false});
-      cv.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();cv.setPointerCapture(e.pointerId);s={c:treeInk,p:[at(e),at(e)]};(node.ink||=[]).push(s);paintPad(cv,node);};
-      cv.onpointermove=e=>{if(s){s.p.push(at(e));paintPad(cv,node);}};
-      cv.onpointerup=cv.onpointercancel=()=>{if(s){s=null;saveState();}};
-      const btn=(cls,text,label,fn)=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.setAttribute('aria-label',label);b.onclick=fn;box.append(b);};
-      box.append(cv);
-      btn('mm-add','＋','하위 개념 추가',()=>addConcept(node.id));
-      btn('mm-undo','↶','한 획 취소',()=>{node.ink?.pop();saveState();paintPad(cv,node);});
-      btn('mm-del','×','개념 삭제',()=>{state.selectedConceptId=node.id;deleteSelectedConcept();});
-      requestAnimationFrame(()=>paintPad(cv,node));
-      return box;
-    }
     function renderConceptTree() {
-      const host=document.getElementById('viewTree');
-      const kids=id=>state.concepts.filter(n=>n.parentId===id);
-      const branch=(n,hue,depth)=>{
-        const li=document.createElement('li');li.append(makePad(n,hue));
-        const k=kids(n.id);
-        if(k.length){const ul=document.createElement('ul');ul.style.setProperty('--h',hue);k.forEach((c,i)=>ul.append(branch(c,depth?hue:HUES[i%5],depth+1)));li.append(ul);}
-        return li;
-      };
-      const bar=document.createElement('div');bar.className='mm-bar';
-      INKS.forEach(c=>{const b=document.createElement('button');b.className='mm-ink'+(c===treeInk?' on':'');b.style.background=c;b.setAttribute('aria-label','펜 색');b.onclick=()=>{treeInk=c;bar.querySelectorAll('.mm-ink').forEach(x=>x.classList.toggle('on',x===b));};bar.append(b);});
-      const add=document.createElement('button');add.className='mm-root';add.textContent='＋ 개념';add.onclick=()=>addConcept();bar.append(add);
-      const wrap=document.createElement('div');wrap.className='mm-scroll';
-      const ul=document.createElement('ul');ul.className='mm';
-      state.concepts.filter(n=>!n.parentId||!getConcept(n.parentId)).forEach((n,i)=>ul.append(branch(n,HUES[(i+4)%5],0)));
-      wrap.append(ul);
-      const old=host.querySelector('.mm-scroll'),x=old?.scrollLeft||0,y=old?.scrollTop||0;
-      host.replaceChildren(bar,wrap);wrap.scrollLeft=x;wrap.scrollTop=y;
+      const roots = document.getElementById('treeRoots');
+      const world = document.getElementById('treeWorld');
+      const plane = document.getElementById('treePlane');
+      const workspace = document.getElementById('treeWorkspace');
+      if (!roots || !world || !plane || !workspace) return;
+      const zoom = Math.max(.45,Math.min(1.45,Number(state.treeZoom)||.82)); state.treeZoom = zoom;
+      roots.replaceChildren(...state.concepts.map(makeConceptNode));
+      document.getElementById('treeEmptyState').hidden = state.concepts.length > 0;
+      world.style.transform = `scale(${zoom})`;
+      plane.style.width = `${TREE_WORLD_W*zoom}px`; plane.style.height = `${TREE_WORLD_H*zoom}px`;
+      renderTreeLinks(); renderTreeInkCanvas(); updateConceptControls();
+    }
+
+    function setTreeZoom(value) {
+      const workspace = document.getElementById('treeWorkspace');
+      const oldZoom = state.treeZoom || .82;
+      const centerX = (workspace.scrollLeft + workspace.clientWidth/2) / oldZoom;
+      const centerY = (workspace.scrollTop + workspace.clientHeight/2) / oldZoom;
+      state.treeZoom = Math.max(.45,Math.min(1.45,value));
+      renderConceptTree();
+      workspace.scrollLeft = Math.max(0,centerX*state.treeZoom-workspace.clientWidth/2);
+      workspace.scrollTop = Math.max(0,centerY*state.treeZoom-workspace.clientHeight/2);
+      saveState();
+    }
+
+    function fitConceptTree() {
+      const workspace = document.getElementById('treeWorkspace');
+      if (!state.concepts.length) { setTreeZoom(.82); workspace.scrollTo(0,0); return; }
+      const minX = Math.min(...state.concepts.map(n => Number(n.x)||0)), minY = Math.min(...state.concepts.map(n => Number(n.y)||0));
+      const maxX = Math.max(...state.concepts.map(n => (Number(n.x)||0)+TREE_NODE_W)), maxY = Math.max(...state.concepts.map(n => (Number(n.y)||0)+TREE_NODE_H));
+      const scale = Math.min(1.12,(workspace.clientWidth-80)/Math.max(1,maxX-minX),(workspace.clientHeight-80)/Math.max(1,maxY-minY));
+      setTreeZoom(Math.max(.45,Math.min(1.12,scale)));
+      workspace.scrollTo({left:Math.max(0,minX*state.treeZoom-38),top:Math.max(0,minY*state.treeZoom-38),behavior:'smooth'});
     }
 
     function selectConcept(id) {
@@ -3441,11 +3786,16 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     }
 
     function addConcept(parentId = null) {
-      const node = { id: uid(), parentId, title: '' };
+      const siblings = state.concepts.filter(node => node.parentId === parentId);
+      const parent = getConcept(parentId);
+      const node = parent
+        ? { id: uid(), parentId, title: '', summary: '', x: Math.min(TREE_WORLD_W-TREE_NODE_W-30,(Number(parent.x)||150)+340), y: Math.min(TREE_WORLD_H-TREE_NODE_H-30,(Number(parent.y)||130)+siblings.length*176) }
+        : { id: uid(), parentId: null, title: '', summary: '', x: 150+(siblings.length%3)*330, y: 130+Math.floor(siblings.length/3)*230 };
       state.concepts.push(node);
       state.selectedConceptId = node.id;
       saveState();
       renderConceptTree();
+      requestAnimationFrame(() => document.querySelector(`[data-concept-input="${node.id}"]`)?.focus());
     }
 
     function deleteSelectedConcept() {
@@ -3462,6 +3812,8 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       const childCount = removeIds.size - 1;
       if (childCount && !window.confirm(`하위 개념 ${childCount}개도 함께 삭제할까요?`)) return;
       state.concepts = state.concepts.filter(node => !removeIds.has(node.id));
+      state.conceptLinks = state.conceptLinks.filter(link => !removeIds.has(link.from) && !removeIds.has(link.to));
+      if (removeIds.has(treeLinkSource)) treeLinkSource = null;
       state.selectedConceptId = getConcept(selected.parentId)?.id || null;
       saveState();
       renderConceptTree();
@@ -3472,6 +3824,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
        9. BRUSH DOCK UI & THUMBNAIL PREVIEWS
        ===================================================================== */
     function renderBrushDock() {
+      document.getElementById('brushDock').dataset.shelf = state.shelf;
       // Shelf tabs
       document.querySelectorAll('.shelf-btn').forEach(btn => {
         const active = btn.dataset.shelf === state.shelf;
@@ -3550,7 +3903,13 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       // Colors
       const pal = document.getElementById('colorPalette');
       pal.innerHTML = '';
-      COLORS.forEach(c => {
+      const shelfColors = colorsForShelf(state.shelf);
+      if (!shelfColors.some(c => c.id === state.colorId) && shelfColors[0]) {
+        state.colorId = shelfColors[0].id;
+        saveState();
+      }
+      pal.setAttribute('aria-label', `${state.shelf === 'sweet' ? 'Sweet' : state.shelf === 'light' ? 'Light' : state.shelf} 색상 팔레트`);
+      shelfColors.forEach(c => {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.title = c.label;
@@ -3746,6 +4105,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
 
     function setMode(mode) {
       if (mode !== 'flip') { document.body.classList.remove('focus-write'); const f = document.getElementById('focusWriteBtn'); f.textContent = '크게 쓰기'; f.setAttribute('aria-pressed', false); }
+      if (mode !== 'tree') { state.treeDrawMode = false; state.treeLinkMode = false; treeLinkSource = null; }
       const flipCanvas = document.querySelector('#viewFlip canvas');
       const fr = flipCanvas?.getBoundingClientRect();
       if (fr && fr.width > 200 && fr.height > 150) {
@@ -3771,7 +4131,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       document.getElementById('viewReview').classList.toggle('hidden', mode !== 'review');
       document.getElementById('viewReview').classList.toggle('flex', mode === 'review');
 
-      const canDrawHere = ['flip'].includes(mode);
+      const canDrawHere = ['flip','tree'].includes(mode);
       document.getElementById('toggleDockBtn').classList.toggle('hidden', !canDrawHere);
       if (!canDrawHere || !state.dockOpen) hideBrushDock(true);
       else showBrushDock();
@@ -3986,6 +4346,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         state.gridQuery = e.target.value;
         renderGrid();
       });
+      document.getElementById('gridShuffleBtn').addEventListener('click', shuffleBoardCards);
 
       document.querySelectorAll('.review-style-btn').forEach(button => {
         button.addEventListener('click', () => {
@@ -4043,20 +4404,85 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       document.getElementById('treeDeleteBtn').addEventListener('click', deleteSelectedConcept);
       document.getElementById('treeDrawToggleBtn').addEventListener('click', () => {
         state.treeDrawMode = !state.treeDrawMode;
+        if (state.treeDrawMode) { state.treeLinkMode = false; treeLinkSource = null; state.dockOpen = true; document.getElementById('toggleDockBtn').setAttribute('aria-pressed','true'); showBrushDock(); }
         updateConceptControls();
       });
+      document.getElementById('treeLinkToggleBtn').addEventListener('click', () => {
+        state.treeLinkMode = !state.treeLinkMode;
+        state.treeDrawMode = false;
+        treeLinkSource = null;
+        updateConceptControls();
+        showToast(state.treeLinkMode ? '첫 개념 상자와 연결할 상자를 차례로 눌러요' : '선 연결을 마쳤어요');
+      });
+      document.getElementById('treeZoomOutBtn').addEventListener('click', () => setTreeZoom(state.treeZoom - .1));
+      document.getElementById('treeZoomInBtn').addEventListener('click', () => setTreeZoom(state.treeZoom + .1));
+      document.getElementById('treeFitBtn').addEventListener('click', fitConceptTree);
       document.getElementById('treeRoots').addEventListener('click', (e) => {
         const addButton = e.target.closest('[data-add-child]');
         if (addButton) { e.stopPropagation(); addConcept(addButton.dataset.addChild); return; }
+        const deleteButton = e.target.closest('[data-delete-concept]');
+        if (deleteButton) { e.stopPropagation(); selectConcept(deleteButton.dataset.deleteConcept); deleteSelectedConcept(); return; }
         const node = e.target.closest('.tree-node');
-        if (node) selectConcept(node.dataset.conceptId);
+        if (!node) return;
+        const id = node.dataset.conceptId;
+        if (state.treeLinkMode) {
+          if (!treeLinkSource) { treeLinkSource = id; state.selectedConceptId = id; updateConceptControls(); showToast('이제 이어질 개념 상자를 눌러요'); return; }
+          if (treeLinkSource === id) { treeLinkSource = null; updateConceptControls(); return; }
+          const exists = state.conceptLinks.some(link => link.from === treeLinkSource && link.to === id)
+            || state.concepts.some(item => item.id === id && item.parentId === treeLinkSource);
+          if (!exists) state.conceptLinks.push({ from: treeLinkSource, to: id });
+          else showToast('두 개념은 이미 연결되어 있어요');
+          state.selectedConceptId = id; state.treeLinkMode = false; treeLinkSource = null;
+          saveState(); renderConceptTree(); return;
+        }
+        selectConcept(id);
+      });
+      document.getElementById('treeLinks').addEventListener('click', (e) => {
+        const path = e.target.closest('.tree-link-path.manual'); if (!path) return;
+        state.conceptLinks = state.conceptLinks.filter(link => !(link.from === path.dataset.from && link.to === path.dataset.to));
+        saveState(); renderTreeLinks(); showToast('개념 연결을 해제했어요');
       });
       document.getElementById('treeRoots').addEventListener('input', (e) => {
-        const input = e.target.closest('[data-concept-input]');
+        const input = e.target.closest('[data-concept-input],[data-concept-summary]');
         if (!input) return;
-        const node = getConcept(input.dataset.conceptInput);
-        if (node) { node.title = input.value; saveState(); }
+        const node = getConcept(input.dataset.conceptInput || input.dataset.conceptSummary);
+        if (node) {
+          if (input.dataset.conceptInput) node.title = input.value;
+          else node.summary = input.value;
+          saveState();
+        }
       });
+      let treeDrag = null;
+      const roots = document.getElementById('treeRoots');
+      roots.addEventListener('pointerdown', (e) => {
+        if (state.treeDrawMode || state.treeLinkMode || e.button !== 0 || e.target.closest('input,textarea') || (e.target.closest('button') && !e.target.closest('.tree-drag-handle'))) return;
+        const card = e.target.closest('.tree-node'); if (!card) return;
+        const node = getConcept(card.dataset.conceptId); if (!node) return;
+        treeDrag = { id: node.id, card, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, x: Number(node.x)||0, y: Number(node.y)||0, moved: false };
+        selectConcept(node.id);
+        card.classList.add('is-moving');
+        try { card.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault();
+      });
+      roots.addEventListener('pointermove', (e) => {
+        if (!treeDrag || e.pointerId !== treeDrag.pointerId) return;
+        const dx=(e.clientX-treeDrag.startX)/state.treeZoom, dy=(e.clientY-treeDrag.startY)/state.treeZoom;
+        if (Math.hypot(dx,dy)>2) treeDrag.moved=true;
+        if (!treeDrag.moved) return;
+        const node=getConcept(treeDrag.id); if (!node) return;
+        node.x=Math.max(0,Math.min(TREE_WORLD_W-TREE_NODE_W,treeDrag.x+dx));
+        node.y=Math.max(0,Math.min(TREE_WORLD_H-TREE_NODE_H,treeDrag.y+dy));
+        treeDrag.card.style.left=`${node.x}px`; treeDrag.card.style.top=`${node.y}px`;
+        renderTreeLinks();
+      });
+      const finishTreeDrag = (e) => {
+        if (!treeDrag || (e?.pointerId != null && e.pointerId !== treeDrag.pointerId)) return;
+        treeDrag.card.classList.remove('is-moving');
+        if (treeDrag.moved) { saveState(); renderTreeLinks(); }
+        treeDrag = null;
+      };
+      roots.addEventListener('pointerup', finishTreeDrag);
+      roots.addEventListener('pointercancel', finishTreeDrag);
 
       // Keyboard shortcuts
       window.addEventListener('keydown', (e) => {
@@ -4112,14 +4538,9 @@ const nav=v=>{document.body.classList.toggle('nav-open',v);setTimeout(()=>dispat
 $('menuBtn').onclick=()=>nav(true);sc.onclick=()=>nav(false);
 $('modeNav').addEventListener('click',()=>nav(false));
 addEventListener('keydown',e=>{if(e.key==='Escape')nav(false);});
-// 보드에서 좌우로 흔들어 섞기
+// 보드에서 좌우로 덱을 쓸어도 실제 카드 순서를 패킷 리플 셔플로 바꿔요.
 const g=$('gridContainer');let x=null,dir=0,n=0,t=0,block=0;
-function shuffle(){
-  const c=[...g.querySelectorAll('.bd-card')],from=new Map(c.map(e=>[e,e.getBoundingClientRect()]));
-  for(let i=c.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[c[i],c[j]]=[c[j],c[i]];}
-  c.forEach(e=>g.append(e));
-  c.forEach(e=>{const a=from.get(e),b=e.getBoundingClientRect();e.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:`translate(${(a.left-b.left)/2}px,${(a.top-b.top)/2}px) rotate(${Math.random()*16-8}deg)`},{transform:'none'}],{duration:matchMedia('(prefers-reduced-motion:reduce)').matches?0:550,easing:'ease-out'});});
-}
+function shuffle(){window.inkcardShuffleCards?.();}
 g.addEventListener('pointerdown',e=>{x=e.clientX;dir=n=0;t=Date.now();});
 g.addEventListener('pointermove',e=>{if(x===null)return;const d=e.clientX-x;if(Math.abs(d)<30)return;const s=Math.sign(d);if(dir&&s!==dir)n++;dir=s;x=e.clientX;if(Date.now()-t>1200){n=0;t=Date.now();}if(n>=2){n=0;x=null;block=Date.now();shuffle();}});
 addEventListener('pointerup',()=>x=null);addEventListener('pointercancel',()=>x=null);
