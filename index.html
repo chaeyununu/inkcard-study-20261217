@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --desk-bg: #eef0f2;
@@ -298,7 +298,121 @@
     @media (max-width: 768px) {
       .hide-sm { display: none; }
     }
+
+/* ===== clean-up layer (펜 바 제외) ===== */
+:root{--desk-bg:#f3f4f6;--line:#e3e5e9}
+body{background:var(--desk-bg)}
+.studio-chrome{box-shadow:none;border:1px solid var(--line);background:#fff}
+#workspace h2{font-size:20px;letter-spacing:-.02em}
+#workspace h2+p{font-size:12px}
+#reviewSpreadGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:20px}
+.review-tile{border-radius:16px!important;box-shadow:none!important;background:#fff!important;border:1px solid var(--line)!important}
+.review-tile-stage{height:auto!important;aspect-ratio:var(--surface,16/10)}
+.review-tile-face{border-radius:10px}
+#viewMap input,#viewMap textarea{user-select:text;width:100%;background:transparent;border:1px solid transparent;border-radius:8px;padding:4px 6px}
+#viewMap input:hover,#viewMap textarea{border-color:var(--line)}
+.map-btn{font-size:12px;font-weight:700;padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;white-space:nowrap}
+.map-btn.on{background:#25262c;color:#fff}
+.map-unit{display:grid;grid-template-columns:300px 1fr;gap:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin-left:22px;position:relative}
+.map-unit::before{content:'';position:absolute;left:-14px;top:30px;width:14px;border-top:2px solid #c9ccd3}
+.map-unit::after{content:'';position:absolute;left:-14px;top:-12px;bottom:-1px;border-left:2px solid #c9ccd3}
+.map-unit:last-child::after{bottom:auto;height:44px}
+.map-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;align-content:start}
+.map-card{border:1px solid var(--line);border-top:3px solid #c9ccd3;border-radius:10px;overflow:hidden;background:#fffdf9}
+.map-card.known{border-top-color:#22be96}.map-card.again{border-top-color:#ff684e}
+.map-card canvas{display:block;width:100%;aspect-ratio:var(--surface,16/10);cursor:pointer}
+.map-card div{display:flex;justify-content:space-between;gap:4px;padding:4px 8px;font-size:11px;font-weight:700}
+@media(max-width:768px){.map-unit{grid-template-columns:1fr}}
+
+/* ===== 노트 인덱스 리디자인 (#brushDock 제외) ===== */
+:root{--desk-bg:#f5f6fa;--navy:#171d33;--blue:#3552f2;--line:#dfe2ec}
+body{background:var(--desk-bg)!important;font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',sans-serif}
+body>header{background:var(--navy);padding:10px!important}
+body>header .studio-chrome{background:transparent;border:0;padding:0!important}
+body>header .studio-chrome div{color:#fff}
+#modeNav{background:transparent!important}
+#modeNav .mode-btn{color:#aab2d0!important;background:transparent!important;box-shadow:none!important;font-size:14px;gap:10px}
+#modeNav .mode-btn[aria-current]{background:var(--desk-bg)!important;color:var(--navy)!important}
+#newCardTopBtn{background:var(--blue)!important;color:#fff!important}
+#toggleDockBtn{background:#fff!important;color:var(--navy)!important}
+@media(min-width:900px){
+ body{display:grid!important;grid-template-columns:216px minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+ body>header{grid-column:1;grid-row:1/3;padding:20px 0 20px 14px!important;display:block!important}
+ body>header .studio-chrome{height:100%;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;flex-wrap:nowrap!important;gap:28px!important;border-radius:0}
+ #modeNav{flex-direction:column;align-items:stretch!important;overflow:visible!important;padding:0!important;gap:4px!important}
+ #modeNav .mode-btn{padding:12px 14px!important;border-radius:12px 0 0 12px!important;text-align:left}
+ #newCardTopBtn,#toggleDockBtn{justify-content:center;padding:11px!important;font-size:13px!important}
+ body>header .studio-chrome>div:last-child{margin-top:auto;flex-direction:column;align-items:stretch;padding-right:14px;gap:8px}
+ #workspace{grid-column:2;grid-row:1;padding:20px 28px 10px!important}
+ #brushDock{grid-column:2;grid-row:2;min-width:0}
+}
+#workspace h2{font-size:26px!important;font-weight:800;color:var(--navy)}
+#workspace [class*="text-[9px]"],#workspace [class*="text-[10px]"],#workspace [class*="text-[11px]"]{font-size:12.5px!important}
+#workspace button:not(.review-tile-stage){border-radius:9px!important}
+#workspace [class*="shadow"]{box-shadow:none!important}
+#workspace [class*="rounded-[2"],#workspace [class*="rounded-3xl"]{border-radius:14px!important;border-color:var(--line)!important}
+#workspace .bg-neutral-900{background:var(--blue)!important}
+#workspace .paper-card{background-image:none!important;background-color:#fff;border:1px solid var(--line);box-shadow:0 14px 34px -22px rgba(23,29,51,.45)!important}
+.map-btn{border-color:var(--line)}.map-btn.on{background:var(--blue);border-color:var(--blue)}
+#mapSubjects{border-bottom:2px solid var(--navy);gap:2px}
+#mapSubjects .map-btn{border-radius:10px 10px 0 0!important;border-bottom:0;padding:10px 20px}
+#mapSubjects .map-btn.on{background:var(--navy);border-color:var(--navy)}
+.map-unit{border-left:5px solid var(--blue);padding:18px;gap:22px}
+.map-unit::before,.map-unit::after{border-color:var(--blue)}
+.map-unit input:first-child{font-size:20px}
+.map-unit textarea{background:#f5f6fa;font-size:13px;line-height:1.6}
+.map-unit progress{accent-color:var(--blue)}
+
+/* ===== 핑크 유리 타로 테마 (#brushDock 제외) ===== */
+:root{--navy:#6b2d4d;--blue:#e0648f;--line:rgba(224,100,143,.24);--desk-bg:#fde9f0;--glass:rgba(255,255,255,.52);--gold:#c9a26b}
+body{background:radial-gradient(circle at 12% 8%,#fff 0,transparent 34%),radial-gradient(circle at 88% 90%,#f7b8cf 0,transparent 42%),#fde4ed!important}
+body>header{background:var(--glass)!important;backdrop-filter:blur(22px);border-right:1px solid #fff}
+body>header .studio-chrome{background:transparent;border:0;box-shadow:none}
+body>header .studio-chrome div{color:var(--navy)}
+#modeNav .mode-btn{color:#9a5f7a!important}
+#modeNav .mode-btn[aria-current]{background:linear-gradient(180deg,#fff,#ffd3e2)!important;color:var(--navy)!important;box-shadow:inset 0 1px 0 #fff,0 6px 16px -8px #d8628c!important}
+#workspace h2,.map-unit input:first-child{font-family:'Gowun Batang',serif}
+#workspace .bg-neutral-900,#newCardTopBtn,.map-btn.on,#mapSubjects .map-btn.on{background:linear-gradient(180deg,#f7a1bf 0,#e0648f 52%,#c94a78 100%)!important;color:#fff!important;border-color:#fff;box-shadow:inset 0 2px 1px rgba(255,255,255,.6),0 8px 16px -10px #a8305c!important}
+#workspace button:not(.review-tile-stage){border-radius:999px!important}
+#mapSubjects{border-color:var(--line)}
+.map-unit,.map-card,.review-tile,#workspace [class*="rounded-[2"],#workspace [class*="rounded-3xl"]{background:var(--glass)!important;backdrop-filter:blur(16px);border-color:#fff!important}
+.map-unit{border-left:1px solid #fff}
+#workspace>section{position:relative;z-index:1}
+#workspace::before,#workspace::after{content:'';position:absolute;pointer-events:none;width:90px;height:120px;background:conic-gradient(from 20deg,#fff,#ffb9d0,#f3e1ff,#fff6fb,#ee86ac,#fff);clip-path:polygon(50% 0,100% 30%,80% 82%,50% 100%,18% 80%,0 28%);opacity:.7}
+#workspace::before{top:6%;right:2%;transform:rotate(18deg)}
+#workspace::after{bottom:4%;left:1.5%;transform:rotate(-22deg) scale(.7)}
+#workspace .paper-card{border:1px solid #fff;box-shadow:0 24px 50px -28px rgba(168,48,92,.55)!important}
+#viewFlip .paper-card{background-color:rgba(255,253,254,.9);border-radius:28px!important}
+#viewFlip .flip-face::after{content:'';position:absolute;inset:7px;border:1px solid var(--gold);outline:1px solid rgba(201,162,107,.35);outline-offset:3px;border-radius:22px;pointer-events:none}
+#viewFlip .flip-perspective{max-height:none!important}
+#deckStrip{display:flex;gap:8px;overflow-x:auto;width:100%;flex-shrink:0;padding:2px 4px}
+#deckStrip button{flex:0 0 108px;height:54px;border-radius:30px 30px 8px 8px!important;background:var(--glass);border:1px solid var(--gold);color:var(--navy);font-size:11px;padding:4px 8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-family:'Gowun Batang',serif}
+#deckStrip button.on{background:linear-gradient(180deg,#fff,#ffc9dc);box-shadow:inset 0 0 0 2px #fff}
+#gridContainer{counter-reset:arcana}
+#gridContainer>.paper-card{counter-increment:arcana;border-radius:110px 110px 16px 16px!important;padding:30px 8px 8px;border:1px solid var(--gold)!important;outline:5px solid rgba(255,255,255,.75);position:relative}
+#gridContainer>.paper-card::before{content:counter(arcana,upper-roman) " ◆";position:absolute;top:9px;left:0;right:0;text-align:center;font:700 12px 'Gowun Batang',serif;color:var(--gold)}
+body.focus-write>header,body.focus-write #deckStrip{display:none!important}
+body.focus-write{grid-template-columns:0 minmax(0,1fr)!important}
+body.focus-write #viewFlip{max-width:none}
+
+/* ===== 가림막: 핑크 보석 유리 ===== */
+.mask-tape{border:1px solid #fff!important;border-radius:14px!important;background:linear-gradient(160deg,rgba(255,255,255,.95) 0,#ffd0e0 30%,#f08fb1 75%,#ffc4d8 100%)!important;box-shadow:inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 0 4px rgba(201,162,107,.7),0 10px 22px -10px rgba(168,48,92,.6)!important;overflow:visible}
+.mask-tape>span{font-size:0!important}.mask-tape>span::after{content:'◆';font-size:16px;color:#fff;text-shadow:0 0 8px #c94a78}
+.mask-tape.is-revealed{background:rgba(255,214,228,.14)!important;box-shadow:none!important;border:1.5px dashed #e0648f!important}
+/* ===== 타로 섞기 ===== */
+#tarot{position:fixed;inset:0;z-index:80;background:radial-gradient(circle at 50% 40%,#8d3f68,#3a1530 75%);touch-action:none;overflow:hidden;user-select:none}
+#tarot .tc{position:absolute;left:50%;top:50%;width:84px;height:134px;margin:-67px 0 0 -42px;border-radius:12px;border:1px solid #f4d9a6;background:radial-gradient(circle at 50% 50%,#fff 0 4px,#ffb3cd 5px 13px,transparent 14px),repeating-conic-gradient(from 0deg,rgba(255,255,255,.16) 0 10deg,transparent 10deg 20deg),linear-gradient(160deg,#f7a1bf,#b83c70);box-shadow:inset 0 0 0 4px #8d2f58,inset 0 0 0 5px #f4d9a6,0 8px 18px rgba(0,0,0,.35);transition:transform .55s cubic-bezier(.2,.8,.2,1);cursor:grab}
+#tarot .bar{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:10px;z-index:200}
+#tarot .hint{position:absolute;top:20px;width:100%;text-align:center;color:#ffe3ee;font:14px 'Gowun Batang',serif}
+#tarot button.ui{padding:10px 20px;border-radius:99px;background:linear-gradient(#fff,#ffd3e2);color:#6b2d4d;font-weight:700;font-size:13px}
+#tarot .reveal{position:absolute;left:50%;top:47%;width:min(86vw,520px);transform:translate(-50%,-50%);z-index:150;background:#fffafc;border:1px solid #f4d9a6;outline:5px solid rgba(255,255,255,.5);border-radius:26px;padding:18px;text-align:center;box-shadow:0 0 80px #ff9fc4;animation:turn .8s cubic-bezier(.2,.8,.2,1)}
+#tarot .reveal canvas{display:block;width:100%;aspect-ratio:var(--surface,16/10);margin:10px 0}
+#tarot .dust{position:absolute;width:7px;height:7px;background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);pointer-events:none;animation:dust .8s forwards;z-index:120}
+@keyframes turn{from{transform:translate(-50%,-50%) perspective(900px) rotateY(180deg) scale(.3);opacity:0}}
+@keyframes dust{to{transform:translateY(24px) scale(0) rotate(90deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){#tarot *{transition:none!important;animation-duration:.01s!important}}
   </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -342,6 +456,7 @@
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v5M12 9H6v5M12 9h6v5M6 14v5M18 14v5" stroke-linecap="round"/><circle cx="12" cy="3" r="1.5"/><circle cx="6" cy="15" r="1.5"/><circle cx="18" cy="15" r="1.5"/><circle cx="6" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
           개념 트리
         </button>
+      <button data-mode="map" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4v16h6M4 10h6M14 7h6v6h-6zM14 17h6"/></svg>공부 맵</button>
       </nav>
 
       <!-- Quick Actions -->
@@ -363,6 +478,7 @@
 
     <!-- ==================== MODE 1: FLIP CARD ==================== -->
     <section id="viewFlip" class="w-full h-full max-w-[1460px] flex flex-col items-center justify-between gap-2 min-h-0">
+      <div id="deckStrip" aria-label="카드 덱"></div>
       <!-- Card meta bar -->
       <div class="w-full max-w-[1260px] flex items-center justify-between gap-2 px-1 shrink-0">
         <div class="flex items-center gap-2 min-w-0 flex-1">
@@ -371,7 +487,8 @@
           <span id="cardSideBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ff684e]/90 text-white shrink-0">앞면 (질문)</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="toggleLinesBtn" title="줄노트 가이드 토글" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 transition">줄노트</button>
+          <button id="focusWriteBtn" class="map-btn" aria-pressed="false">크게 쓰기</button>
+            <button id="toggleLinesBtn" title="줄노트 가이드 토글" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 transition">줄노트</button>
           <button id="deleteCardBtn" title="현재 카드 삭제" class="p-1.5 rounded-full bg-white/10 hover:bg-red-500/80 text-white/80 hover:text-white transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
           </button>
@@ -494,6 +611,7 @@
           <button data-filter="known" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">알고 있어요</button>
         </div>
         <div class="flex items-center gap-2">
+          <button id="tarotBtn" class="map-btn on">타로 섞기</button>
           <input id="gridSearchInput" type="text" placeholder="제목/태그 검색..." class="bg-white/12 focus:bg-white text-white focus:text-neutral-900 placeholder-white/55 text-[12px] px-3.5 py-1.5 rounded-full outline-none border border-white/15 w-[180px] sm:w-[220px] transition" />
         </div>
       </div>
@@ -504,7 +622,6 @@
     <section id="viewTree" class="hidden w-full h-full max-w-[1200px] flex-col gap-3 min-h-0 overflow-hidden">
       <div class="flex items-center justify-between gap-3 flex-wrap shrink-0">
         <div>
-          <div class="text-[9px] font-extrabold tracking-[.16em] text-neutral-400">STRUCTURE YOUR NOTES</div>
           <h2 class="mt-1 text-[17px] font-extrabold tracking-tight text-neutral-800">개념을 가지처럼 연결해요</h2>
           <p class="mt-1 text-[10px] text-neutral-500">노드를 선택해 이름을 고치고, 상위·하위 개념을 추가하세요. 레이저로 관계도 함께 표시할 수 있어요.</p>
         </div>
@@ -529,11 +646,19 @@
       </div>
     </section>
 
+    <section id="viewMap" class="hidden w-full h-full max-w-[1200px] flex-col gap-3 min-h-0">
+      <div class="flex items-end justify-between gap-2 flex-wrap shrink-0">
+        <div><h2 class="font-extrabold">공부 맵</h2><p class="text-neutral-500">과목 → 단원 → 메모와 카드 순서로 정리해요.</p></div>
+        <button id="mapAddBtn" class="map-btn on">단원 추가</button>
+      </div>
+      <div id="mapSubjects" class="flex gap-2 overflow-x-auto shrink-0"></div>
+      <div id="mapBody" class="flex-1 min-h-0 overflow-y-auto slim-scroll flex flex-col gap-3 pb-6"></div>
+    </section>
+
     <!-- ==================== MODE 5: REVIEW LOUNGE ==================== -->
     <section id="viewReview" class="hidden w-full h-full max-w-[1380px] flex-col gap-3 min-h-0 overflow-hidden">
       <div class="flex items-center justify-between gap-3 shrink-0">
         <div>
-          <div class="text-[9px] font-extrabold tracking-[.16em] text-[#c17c69]">INKCARD REVIEW ROOM</div>
           <h2 class="mt-1 text-[20px] font-extrabold tracking-tight text-neutral-800">복습 라운지</h2>
           <p class="mt-1 text-[11px] text-neutral-500">한 장씩 집중하거나, 카드를 펼쳐 보며 내 필기로 다시 떠올려요.</p>
         </div>
@@ -1883,7 +2008,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     const a = pts[rawIndex], b = pts[Math.min(rawIndex + 1, pts.length - 1)];
     const t = b.t > a.t ? Math.max(0, Math.min(1, (time - a.t) / (b.t - a.t))) : 0;
     const pressure = a.pressure + (b.pressure - a.pressure) * t;
-    const intensity = 0.36 + pressure * 0.64;
+    const intensity = brushId === 'sparkle' ? 0.36 + pressure * 0.64 : 0.2 + pressure * 1.15;
     const speedWidth = 1 + (brush.speedW || 0) * (0.5 - Math.min(1, review.vs[i] / 1.6));
     review.vi.push(intensity);
     review.vw.push(Math.max(0.35, speedWidth * (0.55 + Math.pow(pressure, 0.85))));
@@ -1992,14 +2117,69 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       ctx.restore();
     }
 
+    function penRibbon(stroke, w, h, size) {
+      // 필압 → 굵기. 앞에서부터만 보정해서 이미 쓴 부분은 두께가 변하지 않음
+      let r = null;
+      const P = stroke.pts.map(p => {
+        const target = size * (0.22 + 1.45 * Math.pow(laserPointPressure(p), 0.9)) / 2;
+        r = r === null ? target : r + (target - r) * 0.35;
+        return { x: p.x * w, y: p.y * h, r };
+      });
+      // 점 사이를 곡선으로 촘촘히 채움
+      const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, r: (a.r + b.r) / 2 });
+      const out = [P[0]];
+      for (let i = 1; i < P.length; i++) {
+        const from = out[out.length - 1], c = P[i], to = i < P.length - 1 ? mid(P[i], P[i + 1]) : P[i];
+        const n = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 1.5));
+        for (let k = 1; k <= n; k++) {
+          const t = k / n, u = 1 - t;
+          out.push({ x: u * u * from.x + 2 * u * t * c.x + t * t * to.x, y: u * u * from.y + 2 * u * t * c.y + t * t * to.y, r: from.r * u + to.r * t });
+        }
+      }
+      return out;
+    }
+
+    // 전체를 한 번에 칠해 겹침 마디가 생기지 않음
+    function fillRibbon(ctx, pts, scale) {
+      ctx.beginPath();
+      pts.forEach((b, i) => {
+        const br = Math.max(0.5, b.r * scale);
+        ctx.moveTo(b.x + br, b.y);
+        ctx.arc(b.x, b.y, br, 0, Math.PI * 2);
+        if (!i) return;
+        const a = pts[i - 1], ar = Math.max(0.5, a.r * scale);
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        if (!len) return;
+        const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+        ctx.moveTo(a.x - nx * ar, a.y - ny * ar);
+        ctx.lineTo(b.x - nx * br, b.y - ny * br);
+        ctx.lineTo(b.x + nx * br, b.y + ny * br);
+        ctx.lineTo(a.x + nx * ar, a.y + ny * ar);
+        ctx.closePath();
+      });
+      ctx.fill();
+    }
+
     function renderStudyLaser(ctx, stroke, w, h) {
-      const points = stroke.pts || [];
-      if (!points.length) return;
-      const size = laserStrokeWidth(stroke);
-      const colorObj = getColorObj(stroke.colorId);
+      if (!stroke.pts?.length) return;
+      const size = laserStrokeWidth(stroke), color = getColorObj(stroke.colorId);
+      const main = color.grad?.[0] || color.hex || '#ff684e';
+      const pts = penRibbon(stroke, w, h, size);
+      let ink = main;
+      if (color.grad?.length > 1) {
+        const xs = pts.map(p => p.x);
+        ink = ctx.createLinearGradient(Math.min(...xs), 0, Math.max(...xs) + 1, 0);
+        color.grad.forEach((c, i) => ink.addColorStop(i / (color.grad.length - 1), c));
+      }
       ctx.save();
-      if (points.length === 1) drawLaserDot(ctx, stroke, points[0], w, h, size, colorObj);
-      else for (let i = 1; i < points.length; i++) drawLaserSegment(ctx, points[i - 1], points[i], i, points.length - 1, w, h, size, colorObj);
+      ctx.fillStyle = ink;
+      ctx.shadowColor = main;
+      ctx.shadowBlur = stroke.brush === 'ink' ? 0 : size * 1.1;
+      fillRibbon(ctx, pts, 1);
+      if (stroke.brush !== 'ink') {
+        ctx.shadowBlur = 0; ctx.globalAlpha = 0.72; ctx.fillStyle = '#fff';
+        fillRibbon(ctx, pts, 0.26);
+      }
       ctx.restore();
     }
 
@@ -2034,7 +2214,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     }
 
     function renderStroke(ctx, stroke, w, h) {
-      if (stroke.tool !== 'eraser' && (stroke.brush || 'laser') === 'laser') {
+      if (stroke.tool !== 'eraser' && ['laser', 'ink'].includes(stroke.brush || 'laser')) {
         renderStudyLaser(ctx, stroke, w, h);
         return;
       }
@@ -2584,9 +2764,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       };
 
       const paintChangedStroke = (firstNewPoint) => {
-        if (currentStroke?.tool === 'pen' && currentStroke.brush === 'laser') {
-          paintLiveStudyLaser(liveCanvas, currentStroke, firstNewPoint);
-        } else scheduleDrawingRender();
+        scheduleDrawingRender();
       };
 
       const touchSample = (touch, timeStamp) => ({
@@ -2664,13 +2842,12 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
           const speed = Math.hypot(dx, dy) / dt;
           // Keep only a small amount of smoothing so the line feels calm without trailing the Pencil.
           const tau = 5 + 18 * Math.exp(-speed * 1.1);
-          const isStudyLaser = currentStroke.tool === 'pen' && currentStroke.brush === 'laser';
           const blend = includeTiny && sample === event ? 1 : 1 - Math.exp(-dt / tau);
-          const sx = isStudyLaser || (includeTiny && sample === event) ? pos.x : filterState.x + (pos.x - filterState.x) * blend;
-          const sy = isStudyLaser || (includeTiny && sample === event) ? pos.y : filterState.y + (pos.y - filterState.y) * blend;
+          const sx = (includeTiny && sample === event) ? pos.x : filterState.x + (pos.x - filterState.x) * blend;
+          const sy = (includeTiny && sample === event) ? pos.y : filterState.y + (pos.y - filterState.y) * blend;
           const rawPressure = getPressure(sample);
-          const pressureBlend = 1 - Math.exp(-dt / 7);
-          const pressure = isStudyLaser ? rawPressure : filterState.pressure + (rawPressure - filterState.pressure) * pressureBlend;
+          const pressureBlend = 1 - Math.exp(-dt / 14);
+          const pressure = filterState.pressure + (rawPressure - filterState.pressure) * pressureBlend;
           const prev = currentStroke.pts[currentStroke.pts.length - 1];
           const cssDistance = Math.hypot((sx - prev.x) * canvas.clientWidth, (sy - prev.y) * canvas.clientHeight);
           if (cssDistance >= 0.14 || (includeTiny && cssDistance >= 0.025)) {
@@ -3020,7 +3197,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       canvas.className = 'review-ink-preview';
       wrap.appendChild(canvas);
       face.append(head, wrap);
-      requestAnimationFrame(() => renderCardToCanvas(canvas, card, side));
+      requestAnimationFrame(() => renderCardScaled(canvas, card, side));
       return face;
     }
 
@@ -3331,7 +3508,27 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     /* =====================================================================
        10. VIEW SYNC & NAVIGATION
        ===================================================================== */
+    function renderDeck() {
+      const deck = document.getElementById('deckStrip');
+      deck.replaceChildren(...state.cards.map((c, i) => {
+        const b = document.createElement('button');
+        b.textContent = `${c.status === 'known' ? '◆' : '◇'} ${c.title.trim() || i + 1 + '번 카드'}`;
+        b.className = i === state.activeIndex ? 'on' : '';
+        b.onclick = () => { state.activeIndex = i; state.isFlipped = false; saveState(); setMode('flip'); };
+        return b;
+      }));
+    }
+    document.getElementById('focusWriteBtn').addEventListener('click', e => {
+      const on = document.body.classList.toggle('focus-write');
+      e.currentTarget.textContent = on ? '원래 크기' : '크게 쓰기';
+      e.currentTarget.setAttribute('aria-pressed', on);
+      requestAnimationFrame(syncFlipView);
+    });
+    document.getElementById('cardTitleInput').addEventListener('change', () => renderDeck());
+    window.addEventListener('resize', () => { if (state.mode === 'flip') syncFlipView(); });
+
     function syncFlipView() {
+      renderDeck();
       const card = activeCard();
       if (!card) return;
       document.getElementById('cardIndexBadge').textContent = `${state.activeIndex + 1} / ${state.cards.length}`;
@@ -3353,10 +3550,152 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       renderCardToCanvas(document.getElementById('backCanvas'), card, 'back');
     }
 
+    function openTarot() {
+      if (!state.cards.length) return;
+      const root = document.createElement('div'); root.id = 'tarot';
+      root.innerHTML = '<div class="hint">손가락이나 펜으로 휘저어 섞고, 끌리는 한 장을 눌러 뽑으세요</div><div class="bar"><button class="ui" data-a="shuffle">섞기</button><button class="ui" data-a="fan">펼치기</button><button class="ui" data-a="close">닫기</button></div>';
+      document.body.appendChild(root);
+      const count = Math.min(40, Math.max(18, state.cards.length));
+      const order = state.cards.map((_, i) => i).sort(() => Math.random() - .5);
+      const deck = Array.from({ length: count }, (_, i) => {
+        const el = document.createElement('div'); el.className = 'tc'; root.appendChild(el);
+        return { el, card: state.cards[order[i % order.length]], x: 0, y: 0, r: 0 };
+      });
+      const place = (d, x, y, r, delay = 0) => { Object.assign(d, { x, y, r }); d.el.style.transitionDelay = delay + 'ms'; d.el.style.transform = `translate(${x}px,${y}px) rotate(${r}deg)`; };
+      const rand = n => (Math.random() - .5) * n;
+      const scatter = () => deck.forEach((d, i) => place(d, rand(innerWidth * .62), rand(innerHeight * .46), rand(180), i * 8));
+      let timers = [];
+      const shuffle = () => {
+        timers.forEach(clearTimeout); root.querySelector('.reveal')?.remove();
+        deck.sort(() => Math.random() - .5);
+        deck.forEach((d, i) => { d.el.style.zIndex = i; place(d, (i % 2 ? 1 : -1) * 95, -i * .5, (i % 2 ? 9 : -9), i * 6); });
+        timers = [setTimeout(() => deck.forEach((d, i) => place(d, 0, -i * .8, rand(4), i * 28)), 700), setTimeout(scatter, 2500)];
+      };
+      const fan = () => { timers.forEach(clearTimeout); const span = Math.min(innerWidth * .8, 760);
+        deck.forEach((d, i) => { const t = i / (count - 1) - .5; d.el.style.zIndex = i; place(d, t * span, t * t * 220 - 30, t * 55, i * 12); }); };
+      const reveal = d => {
+        root.querySelector('.reveal')?.remove();
+        const box = document.createElement('div'); box.className = 'reveal';
+        const title = document.createElement('div'); title.textContent = d.card.title.trim() || '제목 없는 카드'; title.style.font = "700 18px 'Gowun Batang',serif";
+        const canvas = document.createElement('canvas');
+        const open = document.createElement('button'); open.className = 'ui'; open.textContent = '이 카드 펼쳐 쓰기';
+        open.onclick = () => { close(); state.activeIndex = state.cards.indexOf(d.card); state.isFlipped = false; saveState(); setMode('flip'); };
+        box.append(title, canvas, open); box.style.animation = 'none'; root.appendChild(box);
+        renderCardScaled(canvas, d.card, 'front'); box.style.animation = '';
+      };
+      let drag = null;
+      root.onpointerdown = e => { if (e.target.closest('.bar,.reveal')) return; root.querySelector('.reveal')?.remove();
+        drag = { x: e.clientX, y: e.clientY, moved: 0, hit: deck.find(d => d.el === e.target) }; root.setPointerCapture(e.pointerId); };
+      root.onpointermove = e => {
+        if (!drag) return;
+        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+        Object.assign(drag, { x: e.clientX, y: e.clientY, moved: drag.moved + Math.hypot(dx, dy) });
+        if (drag.moved < 8) return;
+        timers.forEach(clearTimeout);
+        const px = e.clientX - innerWidth / 2, py = e.clientY - innerHeight / 2;
+        deck.forEach(d => { const near = 1 - Math.hypot(d.x - px, d.y - py) / 130; if (near > 0) place(d, d.x + dx * near * 1.3 + rand(6), d.y + dy * near * 1.3 + rand(6), d.r + (dx - dy) * near * .4); });
+        if (Math.random() < .5) { const s = document.createElement('i'); s.className = 'dust'; s.style.left = e.clientX + rand(40) + 'px'; s.style.top = e.clientY + rand(40) + 'px'; root.appendChild(s); setTimeout(() => s.remove(), 800); }
+      };
+      root.onpointerup = () => { if (drag?.hit && drag.moved < 8) reveal(drag.hit); drag = null; };
+      root.onpointercancel = () => { drag = null; };
+      const onKey = e => { e.stopPropagation(); if (e.key === 'Escape') close(); };
+      const close = () => { timers.forEach(clearTimeout); window.removeEventListener('keydown', onKey, true); root.remove(); };
+      window.addEventListener('keydown', onKey, true);
+      root.querySelector('.bar').onclick = e => ({ shuffle, fan, close })[e.target.dataset.a]?.();
+      requestAnimationFrame(shuffle);
+    }
+    document.getElementById('tarotBtn').addEventListener('click', openTarot);
+
+    const MAP_KEY = 'inkcard_map_v1';
+    let studyMap = { units: [], subject: null };
+    try { const m = JSON.parse(localStorage.getItem(MAP_KEY)); if (m && Array.isArray(m.units)) studyMap = m; } catch (e) {}
+    const saveMap = () => { try { localStorage.setItem(MAP_KEY, JSON.stringify(studyMap)); } catch (e) { showMapError(); } };
+    const showMapError = () => { document.querySelector('#viewMap p').textContent = '저장 공간이 부족해 맵을 저장하지 못했어요.'; };
+    let surface = { w: 960, h: 600 };
+
+    // 원래 필기 크기로 그린 뒤 통째로 축소해야 글씨 굵기와 빛 번짐이 뭉치지 않음
+    function renderCardScaled(canvas, card, side) {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      const off = document.createElement('canvas');
+      off.style.cssText = `position:fixed;left:-9999px;top:0;width:${surface.w}px;height:${surface.h}px`;
+      document.body.appendChild(off);
+      renderCardToCanvas(off, card, side);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = r.width * dpr; canvas.height = r.height * dpr;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(off, 0, 0, canvas.width, canvas.height);
+      off.remove();
+    }
+
+    const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+    const field = (tag, unit, key, placeholder, cls = '') => el(tag, { value: unit[key] || '', placeholder, className: cls, rows: 3,
+      oninput: e => { unit[key] = e.target.value; saveMap(); }, onchange: () => { if (key === 'subject') { studyMap.subject = unit.subject; saveMap(); renderStudyMap(); } } });
+
+    function mapCardTile(card, unit) {
+      const canvas = el('canvas', { onclick: () => { state.activeIndex = state.cards.indexOf(card); state.isFlipped = false; setMode('flip'); } });
+      const select = el('select', { onchange: e => {
+        studyMap.units.forEach(u => u.cardIds = u.cardIds.filter(id => id !== card.id));
+        studyMap.units.find(u => u.id === e.target.value)?.cardIds.push(card.id);
+        saveMap(); renderStudyMap(); } },
+        el('option', { value: '' }, '미분류'),
+        ...studyMap.units.map(u => el('option', { value: u.id }, `${u.subject || '과목'} · ${u.title || '새 단원'}`)));
+      select.value = unit?.id || '';
+      select.style.maxWidth = '100%';
+      requestAnimationFrame(() => renderCardScaled(canvas, card, 'front'));
+      return el('article', { className: `map-card ${card.status}` }, canvas,
+        el('div', {}, el('span', { className: 'truncate' }, card.title || '제목 없는 카드')), el('div', {}, select));
+    }
+
+    function renderStudyMap() {
+      const subjects = [...new Set(studyMap.units.map(u => u.subject || '과목 미정'))];
+      if (!subjects.includes(studyMap.subject)) studyMap.subject = subjects[0] || null;
+      document.getElementById('mapSubjects').replaceChildren(...subjects.map(s => el('button', {
+        className: `map-btn${s === studyMap.subject ? ' on' : ''}`, onclick: () => { studyMap.subject = s; saveMap(); renderStudyMap(); } }, s)));
+      const rows = studyMap.units.filter(u => (u.subject || '과목 미정') === studyMap.subject).map(unit => {
+        const cards = state.cards.filter(c => unit.cardIds.includes(c.id));
+        const known = cards.filter(c => c.status === 'known').length;
+        const del = el('button', { className: 'map-btn' }, '단원 삭제');
+        del.onclick = () => { if (del.dataset.ok) { studyMap.units = studyMap.units.filter(u => u !== unit); saveMap(); renderStudyMap(); } else { del.dataset.ok = 1; del.textContent = '한 번 더 누르면 삭제'; } };
+        return el('div', { className: 'map-unit shrink-0' },
+          el('div', { className: 'flex flex-col gap-2 text-[12px]' },
+            field('input', unit, 'title', '단원 이름', 'text-[16px] font-extrabold'),
+            field('input', unit, 'subject', '과목 이름'),
+            field('textarea', unit, 'summary', '핵심 정리'),
+            field('textarea', unit, 'question', '헷갈리는 점, 다시 볼 것'),
+            el('progress', { max: cards.length || 1, value: known, className: 'w-full h-2' }),
+            el('span', {}, `카드 ${cards.length}장 중 ${known}장 기억`), del),
+          cards.length ? el('div', { className: 'map-cards' }, ...cards.map(c => mapCardTile(c, unit)))
+            : el('p', { className: 'text-[12px] text-neutral-500' }, '아래 미분류 카드에서 이 단원을 선택해 담아 보세요.'));
+      });
+      const assigned = new Set(studyMap.units.flatMap(u => u.cardIds));
+      const loose = state.cards.filter(c => !assigned.has(c.id));
+      if (!rows.length) rows.push(el('p', { className: 'text-[13px] text-neutral-500' }, '단원 추가를 눌러 첫 과목과 단원을 만들어 보세요.'));
+      if (loose.length) rows.push(el('h3', { className: 'mt-3 text-[14px] font-extrabold' }, `미분류 카드 ${loose.length}장`),
+        el('div', { className: 'map-cards shrink-0' }, ...loose.map(c => mapCardTile(c))));
+      document.getElementById('mapBody').replaceChildren(...rows);
+    }
+    document.getElementById('mapAddBtn').addEventListener('click', () => {
+      studyMap.units.push({ id: uid(), subject: studyMap.subject === '과목 미정' ? '' : studyMap.subject || '', title: '', summary: '', question: '', cardIds: [] });
+      saveMap(); renderStudyMap();
+    });
+
     function setMode(mode) {
+      if (mode !== 'flip') { document.body.classList.remove('focus-write'); const f = document.getElementById('focusWriteBtn'); f.textContent = '크게 쓰기'; f.setAttribute('aria-pressed', false); }
+      const flipCanvas = document.querySelector('#viewFlip canvas');
+      const fr = flipCanvas?.getBoundingClientRect();
+      if (fr && fr.width > 200 && fr.height > 150) {
+        surface = { w: fr.width, h: fr.height };
+        document.documentElement.style.setProperty('--surface', `${fr.width}/${fr.height}`);
+      }
+      document.getElementById('viewMap').classList.toggle('hidden', mode !== 'map');
+      document.getElementById('viewMap').classList.toggle('flex', mode === 'map');
+      if (mode === 'map') requestAnimationFrame(renderStudyMap);
       state.mode = mode;
       document.querySelectorAll('.mode-btn').forEach(b => {
         const active = b.dataset.mode === mode;
+        b.toggleAttribute('aria-current', active);
         b.className = `mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap transition flex items-center gap-1.5 ${active ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-600 hover:text-neutral-900'}`;
       });
       document.getElementById('viewFlip').classList.toggle('hidden', mode !== 'flip');
