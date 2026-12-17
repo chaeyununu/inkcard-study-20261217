@@ -1928,7 +1928,116 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       console.error(key, error);
     }
 
+    function laserPointPressure(point) {
+      const pressure = Number(point?.pressure);
+      return Number.isFinite(pressure) ? Math.max(0.04, Math.min(1, pressure)) : 0.52;
+    }
+
+    function laserStrokeWidth(stroke) {
+      const widthGain = Math.max(0.55, Math.min(1.65, Number(stroke.widthGain) || 1));
+      const originalLaserSizes = { s: 4, m: 9, l: 13 };
+      return (originalLaserSizes[stroke.size] || 9) * widthGain;
+    }
+
+    function drawLaserDot(ctx, stroke, point, w, h, size, colorObj) {
+      const pressure = laserPointPressure(point);
+      const factor = .36 + pressure * .64;
+      const x = point.x * w, y = point.y * h;
+      const passes = [
+        { color: colorObj.grad?.[0] || colorObj.hex || '#ff684e', width: size * 2.35, alpha: 0.48, glow: size * 2.3 },
+        { color: colorObj.grad?.[0] || colorObj.hex || '#ff684e', width: size * 1.12, alpha: 0.96, glow: size * 0.76 },
+        { color: '#fff8ed', width: Math.max(1.35, size * 0.24), alpha: 0.83, glow: size * 0.35 }
+      ];
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const pass of passes) {
+        ctx.globalAlpha = pass.alpha;
+        ctx.fillStyle = pass.color;
+        ctx.shadowColor = pass.color;
+        ctx.shadowBlur = pass.glow;
+        const radius = Math.max(0.9, pass.width * factor) / 2;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawLaserSegment(ctx, a, b, index, count, w, h, size, colorObj) {
+      const pressure = (laserPointPressure(a) + laserPointPressure(b)) * 0.5;
+      const factor = .36 + pressure * .64;
+      const x1 = a.x * w, y1 = a.y * h, x2 = b.x * w, y2 = b.y * h;
+      const t = count > 1 ? index / (count - 1) : 0;
+      const ink = sampleStrokeColor(colorObj, t, ctx, x1, y1, x2, y2);
+      const passes = [
+        { color: ink, width: size * 2.35, alpha: 0.48, glow: size * 2.3 },
+        { color: ink, width: size * 1.12, alpha: 0.96, glow: size * 0.76 },
+        { color: '#fff8ed', width: Math.max(1.35, size * 0.24), alpha: 0.83, glow: size * 0.35 }
+      ];
+      ctx.save();
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      for (const pass of passes) {
+        ctx.globalAlpha = pass.alpha;
+        ctx.strokeStyle = pass.color;
+        ctx.lineWidth = Math.max(0.9, pass.width * factor);
+        ctx.shadowColor = pass.color;
+        ctx.shadowBlur = pass.glow;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function renderStudyLaser(ctx, stroke, w, h) {
+      const points = stroke.pts || [];
+      if (!points.length) return;
+      const size = laserStrokeWidth(stroke);
+      const colorObj = getColorObj(stroke.colorId);
+      ctx.save();
+      if (points.length === 1) drawLaserDot(ctx, stroke, points[0], w, h, size, colorObj);
+      else for (let i = 1; i < points.length; i++) drawLaserSegment(ctx, points[i - 1], points[i], i, points.length - 1, w, h, size, colorObj);
+      ctx.restore();
+    }
+
+    function paintLiveStudyLaser(canvas, stroke, firstNewPoint = 0) {
+      if (!canvas || !stroke?.pts?.length) return;
+      const rect = canvas.getBoundingClientRect();
+      const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelWidth = Math.round(w * dpr), pixelHeight = Math.round(h * dpr);
+      const resized = canvas.width !== pixelWidth || canvas.height !== pixelHeight;
+      if (resized) {
+        canvas.width = pixelWidth;
+        canvas.height = pixelHeight;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const size = laserStrokeWidth(stroke);
+      const colorObj = getColorObj(stroke.colorId);
+      const points = stroke.pts;
+      if (resized) {
+        ctx.clearRect(0, 0, w, h);
+        renderStudyLaser(ctx, stroke, w, h);
+        return;
+      }
+      if (firstNewPoint <= 0) drawLaserDot(ctx, stroke, points[0], w, h, size, colorObj);
+      for (let i = Math.max(1, firstNewPoint); i < points.length; i++) {
+        drawLaserSegment(ctx, points[i - 1], points[i], i, points.length - 1, w, h, size, colorObj);
+      }
+      if (firstNewPoint >= points.length && firstNewPoint > 0) {
+        drawLaserDot(ctx, stroke, points[points.length - 1], w, h, size, colorObj);
+      }
+    }
+
     function renderStroke(ctx, stroke, w, h) {
+      if (stroke.tool !== 'eraser' && (stroke.brush || 'laser') === 'laser') {
+        renderStudyLaser(ctx, stroke, w, h);
+        return;
+      }
       const materialBrushId = ({ dazzling: 'dazzle', lipoil: 'gloss', pearl: 'glossy', cookie: 'crumb', mallow: 'puff' })[stroke.brush] || stroke.brush || 'laser';
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
@@ -2437,6 +2546,8 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       const canvas = document.getElementById(canvasId);
       const liveCanvas = document.getElementById(side === 'tree' ? 'treeLiveCanvas' : `${side}LiveCanvas`);
       let drawing = false;
+      let inputSource = null;
+      let activeTouchId = null;
       let currentStroke = null;
       let filterState = null;
       let drawingRenderFrame = 0;
@@ -2472,12 +2583,39 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         };
       };
 
-      canvas.addEventListener('pointerdown', (e) => {
-        if (e.pointerType !== 'pen') return;
-        if (e.button !== 0) return;
-        e.preventDefault();
-        try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* Older embedded browsers may omit pointer capture. */ }
+      const paintChangedStroke = (firstNewPoint) => {
+        if (currentStroke?.tool === 'pen' && currentStroke.brush === 'laser') {
+          paintLiveStudyLaser(liveCanvas, currentStroke, firstNewPoint);
+        } else scheduleDrawingRender();
+      };
+
+      const touchSample = (touch, timeStamp) => ({
+        pointerType: 'pen', pointerId: touch.identifier,
+        clientX: touch.clientX, clientY: touch.clientY,
+        pressure: Number.isFinite(Number(touch.force)) ? Number(touch.force) : 0.52,
+        timeStamp: Number.isFinite(timeStamp) ? timeStamp : performance.now()
+      });
+
+      const startDrawing = (e, source, touchId = null) => {
+        if (source === 'pointer' && (e.pointerType !== 'pen' || e.button !== 0)) return;
+        if (drawing) {
+          // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
+          if (source === 'touch' && inputSource === 'pointer') {
+            e.preventDefault?.();
+            inputSource = 'touch';
+            activeTouchId = touchId;
+            const firstNewPoint = currentStroke.pts.length;
+            if (collectPointerSamples(e, true)) paintChangedStroke(firstNewPoint);
+          }
+          return;
+        }
+        e.preventDefault?.();
+        if (source === 'pointer') {
+          try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* Older embedded browsers may omit pointer capture. */ }
+        }
         drawing = true;
+        inputSource = source;
+        activeTouchId = touchId;
         const pos = getPos(e);
         const pressure = getPressure(e);
         const time = eventTime(e);
@@ -2491,17 +2629,21 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
           pts: [{ x: pos.x, y: pos.y, pressure, time }]
         };
         filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time };
-        if (state.tool === 'pen' && side !== 'tree') spawnSpark(side, pos.px, pos.py);
-        scheduleDrawingRender();
-      });
+        paintChangedStroke(0);
+        if (state.tool === 'pen' && currentStroke.brush !== 'laser' && side !== 'tree') spawnSpark(side, pos.px, pos.py);
+      };
+
+      canvas.addEventListener('pointerdown', event => startDrawing(event, 'pointer'));
 
       const collectPointerSamples = (event, includeTiny = false) => {
         if (!drawing || !currentStroke || !filterState) return false;
         let events = [];
-        try {
-          const coalesced = event.getCoalescedEvents?.();
-          if (coalesced && coalesced.length) events = coalesced;
-        } catch (_) { /* Use the dispatched pointer sample when coalesced events are unavailable. */ }
+        if (!includeTiny) {
+          try {
+            const coalesced = event.getCoalescedEvents?.();
+            if (coalesced && coalesced.length) events = coalesced;
+          } catch (_) { /* Use the dispatched pointer sample when coalesced events are unavailable. */ }
+        }
         events = [...events, event]
           .filter(sample => sample && (sample.pointerId == null || sample.pointerId === event.pointerId)
             && (sample.pointerType == null || sample.pointerType === 'pen'))
@@ -2522,12 +2664,13 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
           const speed = Math.hypot(dx, dy) / dt;
           // Keep only a small amount of smoothing so the line feels calm without trailing the Pencil.
           const tau = 5 + 18 * Math.exp(-speed * 1.1);
+          const isStudyLaser = currentStroke.tool === 'pen' && currentStroke.brush === 'laser';
           const blend = includeTiny && sample === event ? 1 : 1 - Math.exp(-dt / tau);
-          const sx = filterState.x + (pos.x - filterState.x) * blend;
-          const sy = filterState.y + (pos.y - filterState.y) * blend;
+          const sx = isStudyLaser || (includeTiny && sample === event) ? pos.x : filterState.x + (pos.x - filterState.x) * blend;
+          const sy = isStudyLaser || (includeTiny && sample === event) ? pos.y : filterState.y + (pos.y - filterState.y) * blend;
           const rawPressure = getPressure(sample);
           const pressureBlend = 1 - Math.exp(-dt / 7);
-          const pressure = filterState.pressure + (rawPressure - filterState.pressure) * pressureBlend;
+          const pressure = isStudyLaser ? rawPressure : filterState.pressure + (rawPressure - filterState.pressure) * pressureBlend;
           const prev = currentStroke.pts[currentStroke.pts.length - 1];
           const cssDistance = Math.hypot((sx - prev.x) * canvas.clientWidth, (sy - prev.y) * canvas.clientHeight);
           if (cssDistance >= 0.14 || (includeTiny && cssDistance >= 0.025)) {
@@ -2546,20 +2689,27 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         return moved;
       };
 
-      canvas.addEventListener('pointermove', (e) => {
-        if (e.pointerType !== 'pen' || !drawing || !currentStroke) return;
-        e.preventDefault();
+      const moveDrawing = (e, source) => {
+        if (source !== inputSource || !drawing || !currentStroke) return;
+        e.preventDefault?.();
+        const firstNewPoint = currentStroke.pts.length;
         if (!collectPointerSamples(e)) return;
         const pos = getPos(e);
-        if (state.tool === 'pen' && side !== 'tree') spawnSpark(side, pos.px, pos.py);
-        scheduleDrawingRender();
+        if (state.tool === 'pen' && currentStroke.brush !== 'laser' && side !== 'tree') spawnSpark(side, pos.px, pos.py);
+        paintChangedStroke(firstNewPoint);
+      };
+
+      canvas.addEventListener('pointermove', event => {
+        if (event.pointerType === 'pen') moveDrawing(event, 'pointer');
       });
 
-      const endDraw = (e) => {
-        if (!drawing) return;
-        collectPointerSamples(e, true);
+      const endDraw = (e, source) => {
+        if (!drawing || source !== inputSource) return;
+        if (e) collectPointerSamples(e, true);
         const completedStroke = currentStroke;
         drawing = false;
+        inputSource = null;
+        activeTouchId = null;
         currentStroke = null;
         filterState = null;
         if (drawingRenderFrame) {
@@ -2584,9 +2734,46 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         }
         saveState();
       };
-      canvas.addEventListener('pointerup', endDraw);
-      canvas.addEventListener('pointercancel', endDraw);
-      canvas.addEventListener('lostpointercapture', endDraw);
+      canvas.addEventListener('pointerup', event => endDraw(event, 'pointer'));
+      canvas.addEventListener('pointercancel', event => endDraw(event, 'pointer'));
+      canvas.addEventListener('lostpointercapture', event => endDraw(event, 'pointer'));
+
+      const findTrackedTouch = (event) => {
+        if (activeTouchId == null) return null;
+        const changed = Array.from(event.changedTouches || []);
+        const touches = Array.from(event.touches || []);
+        return changed.find(touch => touch.identifier === activeTouchId)
+          || touches.find(touch => touch.identifier === activeTouchId)
+          || null;
+      };
+
+      // iPad Safari can report Apple Pencil as a stylus TouchEvent with denser
+      // move samples than PointerEvents. Finger touches never enter this path.
+      canvas.addEventListener('touchstart', event => {
+        const stylus = Array.from(event.changedTouches || []).find(touch => touch.touchType === 'stylus');
+        if (!stylus) return;
+        event.preventDefault();
+        startDrawing(touchSample(stylus, event.timeStamp), 'touch', stylus.identifier);
+      }, { passive: false });
+      canvas.addEventListener('touchmove', event => {
+        if (inputSource !== 'touch') return;
+        const touch = findTrackedTouch(event);
+        if (!touch) return;
+        event.preventDefault();
+        moveDrawing(touchSample(touch, event.timeStamp), 'touch');
+      }, { passive: false });
+      canvas.addEventListener('touchend', event => {
+        if (inputSource !== 'touch') return;
+        const touch = findTrackedTouch(event);
+        if (touch) endDraw(touchSample(touch, event.timeStamp), 'touch');
+        else endDraw(null, 'touch');
+      }, { passive: false });
+      canvas.addEventListener('touchcancel', event => {
+        if (inputSource !== 'touch') return;
+        const touch = findTrackedTouch(event);
+        if (touch) endDraw(touchSample(touch, event.timeStamp), 'touch');
+        else endDraw(null, 'touch');
+      }, { passive: false });
     }
 
     /* =====================================================================
