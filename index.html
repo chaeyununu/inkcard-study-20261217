@@ -744,6 +744,100 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
   }
 </style>
 
+
+<style id="patch-fixes">
+/* Sidebar and top action strip: one predictable responsive layout. */
+html body > header#drawer {
+  position: fixed !important; inset: 0 auto 0 0 !important;
+  width: min(272px,82vw) !important; height: 100dvh !important;
+  padding: max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom)) !important;
+  display:flex !important; flex-direction:column !important; gap:12px !important;
+  background:rgba(255,253,249,.96) !important; backdrop-filter:blur(18px) !important;
+  -webkit-backdrop-filter:blur(18px) !important; border-right:1px solid rgba(35,38,46,.08) !important;
+  box-shadow:0 18px 48px rgba(28,30,38,.16) !important;
+  transform:translateX(-105%) !important; transition:transform .24s cubic-bezier(.22,1,.36,1) !important;
+  z-index:900 !important; overflow-y:auto !important;
+}
+html body.nav-open > header#drawer { transform:translateX(0) !important; }
+html body > header#drawer .studio-chrome, html body > header#drawer #modeNav {
+  display:flex !important; flex-direction:column !important; align-items:stretch !important; gap:6px !important;
+  background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important;
+}
+html body > header#drawer .mode-btn { width:100% !important; justify-content:flex-start !important; padding:10px 12px !important; border-radius:12px !important; }
+html body > #top {
+  position:relative; display:flex; align-items:center; gap:8px;
+  padding:max(8px,env(safe-area-inset-top)) 12px 8px;
+  background:rgba(255,253,249,.9); backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(35,38,46,.07); z-index:600;
+}
+html body > #top #menuBtn {
+  width:36px; height:36px; border-radius:10px; border:1px solid rgba(35,38,46,.1);
+  background:#fff; font-size:17px; font-weight:700; color:#262932;
+}
+html body > #scrim { position:fixed; inset:0; background:rgba(18,22,30,.28); opacity:0; pointer-events:none; transition:opacity .22s ease; z-index:850; }
+html body.nav-open > #scrim { opacity:1; pointer-events:auto; }
+
+/* Tree: viewport-sized drawing layers + a transformable world camera. */
+#treeWorkspace { position:relative !important; overflow:hidden !important; touch-action:none !important; cursor:grab; }
+#treeWorkspace.is-panning { cursor:grabbing; }
+#treeWorkspace.is-drawing { cursor:crosshair; }
+#treePlane { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; overflow:visible !important; pointer-events:none !important; }
+#treeWorld { position:absolute !important; left:0 !important; top:0 !important; width:2400px !important; height:1500px !important; transform-origin:0 0 !important; overflow:visible !important; pointer-events:none !important; will-change:transform; }
+#treeLinks,#treeRoots { overflow:visible !important; pointer-events:none !important; }
+#treeLinks .tree-link-path.manual { pointer-events:stroke !important; cursor:pointer; }
+#treeRoots { display:block !important; width:2400px !important; height:1500px !important; min-width:0 !important; min-height:0 !important; padding:0 !important; }
+#treeRoots .tree-node { pointer-events:auto !important; min-height:142px; height:auto !important; }
+#treeInkCanvas,#treeLiveCanvas { position:absolute !important; inset:0 !important; left:0 !important; top:0 !important; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; }
+#treeInkCanvas { z-index:20 !important; pointer-events:none; }
+#treeLiveCanvas { z-index:21 !important; pointer-events:none; }
+#treeWorkspace.is-drawing #treeInkCanvas { pointer-events:auto !important; }
+#treeWorkspace.is-drawing #treeRoots { pointer-events:none !important; }
+#treeEmptyState { z-index:30; }
+
+/* Reusable card links in concept nodes. */
+.tree-linked-chip { margin-top:8px; display:flex; align-items:center; gap:7px; padding:5px 7px; border-radius:10px; border:1px solid rgba(35,38,46,.1); background:rgba(248,246,242,.92); cursor:pointer; }
+.tree-linked-chip:hover { background:#fff; border-color:rgba(232,137,108,.55); }
+.tree-linked-meta { min-width:0; flex:1; display:flex; flex-direction:column; gap:1px; }
+.tree-linked-title { font-size:11px; font-weight:700; color:#24262e; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tree-linked-status { font-size:9px; font-weight:700; color:#6b7280; }
+.tree-linked-status.known { color:#18755f; }
+.tree-linked-status.again { color:#b94d3c; }
+.tree-linked-unlink { width:18px; height:18px; border-radius:999px; background:rgba(0,0,0,.08); color:#333; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+#treeCardPicker { position:fixed; inset:0; z-index:1200; display:none; align-items:center; justify-content:center; background:rgba(20,22,30,.36); backdrop-filter:blur(6px); padding:16px; }
+#treeCardPicker.is-open { display:flex; }
+.tcp-panel { width:min(520px,100%); max-height:min(78vh,620px); display:flex; flex-direction:column; gap:10px; padding:16px; border-radius:20px; background:#fffdf9; box-shadow:0 24px 64px rgba(18,22,30,.24); }
+.tcp-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px; overflow-y:auto; padding:2px; }
+.tcp-item { display:flex; align-items:center; gap:8px; padding:8px; border-radius:12px; border:1px solid rgba(35,38,46,.1); background:#fff; text-align:left; cursor:pointer; }
+.tcp-item:hover { border-color:#e8896c; background:#fff7f4; }
+
+/* Review room: swipe feedback and review-specific masks. */
+.review-focus-perspective { position:relative; touch-action:pan-y; }
+.review-focus-perspective.is-swiping { transition:none !important; }
+.review-swipe-stamp { position:absolute; top:20px; z-index:40; padding:7px 14px; border-radius:12px; font-size:13px; font-weight:800; letter-spacing:-.01em; border:2.5px solid currentColor; background:rgba(255,255,255,.92); opacity:0; pointer-events:none; box-shadow:0 10px 24px rgba(0,0,0,.12); }
+.review-swipe-stamp.is-known { left:20px; color:#168066; transform:rotate(-10deg); }
+.review-swipe-stamp.is-again { right:20px; color:#c44a38; transform:rotate(10deg); }
+.review-mask-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; margin-bottom:10px; }
+.review-mask-toolbar button { padding:5px 10px; border-radius:999px; font-size:11px; font-weight:700; border:1px solid rgba(35,38,46,.12); background:rgba(255,255,255,.9); color:#323640; }
+.review-mask-toolbar button[aria-pressed="true"] { background:#f4a020; border-color:#e08d0e; color:#1f1b16; }
+.review-mask-hint { width:100%; text-align:center; font-size:10px; font-weight:600; color:#6b7280; }
+.reviewFrontWrap,.reviewBackWrap { position:relative; }
+.review-mask-layer { position:absolute; inset:0; z-index:15; pointer-events:none; }
+.review-mask-layer.is-add-mode { pointer-events:auto; cursor:crosshair; touch-action:none; }
+.review-mask-layer .mask-tape { position:absolute; pointer-events:auto; border-radius:8px; background:linear-gradient(145deg,#f3e8ff,#e4d4fc 55%,#d6c2fa); border:1px solid rgba(255,255,255,.92); box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 18px -10px rgba(68,44,118,.35); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:800; color:#655276; user-select:none; touch-action:none; cursor:pointer; }
+.review-mask-layer .mask-tape.is-revealed { background:rgba(255,255,255,.25); border-style:dashed; color:rgba(92,81,108,.6); box-shadow:none; }
+.review-mask-preview { position:absolute; border:2px dashed #e08d0e; background:rgba(244,160,32,.25); border-radius:6px; pointer-events:none; z-index:16; }
+
+/* Do not allow the floating tool dock to shrink the note surface. */
+body.brush-dock-visible #viewFlip,body.brush-dock-visible #viewTree { padding-bottom:0 !important; }
+body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important; }
+#brushDock { position:fixed !important; top:calc(54px + env(safe-area-inset-top,0px)) !important; bottom:auto !important; left:50% !important; width:min(760px,calc(100vw - 20px)) !important; z-index:950 !important; }
+#brushDock .studio-chrome { max-height:min(46vh,300px) !important; overflow:auto !important; }
+@media(max-width:768px) { #treeWorld { transform-origin:0 0 !important; } .review-mask-toolbar { gap:4px; } .review-mask-toolbar button { padding:5px 8px; } }
+</style>
+<style id="large-deck-performance">
+/* Large-deck navigation stays compact: only a local window of cards is mounted. */
+#deckStrip > span { flex: 0 0 auto; }
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1302,6 +1396,9 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       treeDrawMode: false,
       treeLinkMode: false,
       treeZoom: 0.82,
+      treePanX: 0,
+      treePanY: 0,
+      reviewMaskMode: false,
     };
 
     /* =====================================================================
@@ -1401,14 +1498,12 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       }
     }
 
-    function loadState() {
+    function applySavedState(parsed) {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
+        if (!parsed || typeof parsed !== 'object') {
           state.cards = [createBlankCard()];
           return;
         }
-        const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.cards)) {
           const demos = new Set(['물리학 · 운동에너지 공식', '영어 어휘 · Ephemeral']);
           state.cards = parsed.cards
@@ -1458,15 +1553,216 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
             });
             node.ink = []; migratedConceptInk = true;
           });
-          state.treeZoom = Math.max(0.45, Math.min(2.2, Number(parsed.treeZoom) || 0.82));
+          state.treeZoom = Math.max(0.15, Math.min(4.0, Number(parsed.treeZoom) || 0.82));
+          state.treePanX = Number.isFinite(Number(parsed.treePanX)) ? Number(parsed.treePanX) : 0;
+          state.treePanY = Number.isFinite(Number(parsed.treePanY)) ? Number(parsed.treePanY) : 0;
+          state.reviewMaskMode = Boolean(parsed.reviewMaskMode);
           if (migratedConceptInk) saveState();
         } else {
           state.cards = [createBlankCard()];
         }
       } catch (e) {
+        console.warn('Saved state hydration failed:', e);
         state.cards = [createBlankCard()];
       }
     }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        applySavedState(raw ? JSON.parse(raw) : null);
+      } catch (e) {
+        console.warn('Legacy localStorage load failed:', e);
+        state.cards = [createBlankCard()];
+      }
+    }
+
+
+    /* ================================================================
+       NON-BLOCKING PERSISTENCE
+       - Brush renderers and brush effect definitions are intentionally untouched.
+       - State snapshots are written asynchronously after a short idle debounce.
+       ================================================================ */
+    const DB_NAME = 'InkCardStudioDB';
+    const DB_STORE = 'kv';
+    const DB_STATE_KEY = 'app_state';
+    const DB_MAP_KEY = 'study_map';
+    let inkDbPromise = null;
+    let isHydrated = false;
+    let stateSaveTimer = 0;
+    let mapSaveTimer = 0;
+    let stateSaveInFlight = false;
+    let stateSaveQueued = false;
+
+    function openInkDB() {
+      if (inkDbPromise) return inkDbPromise;
+      inkDbPromise = new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) { reject(new Error('IndexedDB unavailable')); return; }
+        const request = indexedDB.open(DB_NAME, 1);
+        request.onupgradeneeded = () => {
+          const db = request.result;
+          if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE);
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('IndexedDB open failed'));
+      }).catch(error => { inkDbPromise = null; throw error; });
+      return inkDbPromise;
+    }
+
+    async function idbGet(key) {
+      const db = await openInkDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const req = tx.objectStore(DB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('IndexedDB read failed'));
+      });
+    }
+
+    async function idbSet(key, value) {
+      const db = await openInkDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        tx.objectStore(DB_STORE).put(value, key);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'));
+        tx.onabort = () => reject(tx.error || new Error('IndexedDB write aborted'));
+      });
+    }
+
+    function buildStatePayload() {
+      return {
+        cards: state.cards,
+        activeIndex: state.activeIndex,
+        isFlipped: state.isFlipped,
+        brush: state.brush,
+        colorId: state.colorId,
+        colorGroup: state.colorGroup,
+        size: state.size,
+        widthGain: state.widthGain,
+        shelf: state.shelf,
+        showLines: state.showLines,
+        concepts: state.concepts,
+        conceptLinks: state.conceptLinks,
+        selectedConceptId: state.selectedConceptId,
+        treeStrokes: state.treeStrokes,
+        treeZoom: state.treeZoom,
+        treePanX: state.treePanX,
+        treePanY: state.treePanY,
+        reviewStyle: state.reviewStyle,
+        reviewFilter: state.reviewFilter,
+        reviewOrder: state.reviewOrder,
+        reviewMaskMode: state.reviewMaskMode
+      };
+    }
+
+    async function flushStateSave() {
+      if (stateSaveTimer) { clearTimeout(stateSaveTimer); stateSaveTimer = 0; }
+      if (!isHydrated) return;
+      if (stateSaveInFlight) { stateSaveQueued = true; return; }
+      stateSaveInFlight = true;
+      stateSaveQueued = false;
+      const payload = buildStatePayload();
+      try {
+        await idbSet(DB_STATE_KEY, payload);
+      } catch (error) {
+        console.warn('IndexedDB state save fallback:', error);
+        // This slower fallback runs only when IndexedDB is unavailable.
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); }
+        catch (_) { showToast?.('저장 공간이 부족해 백업에 실패했어요'); }
+      } finally {
+        stateSaveInFlight = false;
+        if (stateSaveQueued) flushStateSave();
+      }
+    }
+
+    function saveState() {
+      if (!isHydrated) return;
+      if (stateSaveTimer) clearTimeout(stateSaveTimer);
+      stateSaveTimer = setTimeout(() => {
+        stateSaveTimer = 0;
+        const run = () => { flushStateSave(); };
+        if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 700 });
+        else run();
+      }, 520);
+    }
+
+    async function flushMapSave() {
+      if (mapSaveTimer) { clearTimeout(mapSaveTimer); mapSaveTimer = 0; }
+      if (!isHydrated) return;
+      try { await idbSet(DB_MAP_KEY, studyMap); }
+      catch (error) {
+        console.warn('IndexedDB map save fallback:', error);
+        try { localStorage.setItem(MAP_KEY, JSON.stringify(studyMap)); }
+        catch (_) { showMapError?.(); }
+      }
+    }
+
+    function saveMap() {
+      if (!isHydrated) return;
+      if (mapSaveTimer) clearTimeout(mapSaveTimer);
+      mapSaveTimer = setTimeout(() => {
+        mapSaveTimer = 0;
+        const run = () => { flushMapSave(); };
+        if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 700 });
+        else run();
+      }, 450);
+    }
+
+    async function loadAllFromStorage() {
+      try {
+        let savedState = null;
+        let savedMap = null;
+        try {
+          savedState = await idbGet(DB_STATE_KEY);
+          savedMap = await idbGet(DB_MAP_KEY);
+        } catch (dbError) {
+          console.warn('IndexedDB unavailable, loading legacy localStorage:', dbError);
+        }
+
+        if (savedState) {
+          applySavedState(savedState);
+        } else {
+          // First-run migration: preserve the existing localStorage deck verbatim.
+          loadState();
+          const legacyRaw = localStorage.getItem(STORAGE_KEY);
+          if (legacyRaw) {
+            try { await idbSet(DB_STATE_KEY, buildStatePayload()); }
+            catch (migrationError) { console.warn('State migration deferred:', migrationError); }
+          }
+        }
+
+        if (savedMap && Array.isArray(savedMap.units)) {
+          studyMap = savedMap;
+        } else {
+          try {
+            const rawMap = localStorage.getItem(MAP_KEY);
+            const parsedMap = rawMap ? JSON.parse(rawMap) : null;
+            if (parsedMap && Array.isArray(parsedMap.units)) {
+              studyMap = parsedMap;
+              try { await idbSet(DB_MAP_KEY, studyMap); }
+              catch (migrationError) { console.warn('Map migration deferred:', migrationError); }
+            }
+          } catch (_) { /* Use the empty map when no valid legacy map exists. */ }
+        }
+      } catch (error) {
+        console.warn('Storage hydration fallback:', error);
+        loadState();
+      } finally {
+        isHydrated = true;
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushStateSave();
+        flushMapSave();
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      flushStateSave();
+      flushMapSave();
+    });
 
     const activeCard = () => state.cards[state.activeIndex] || state.cards[0];
 
@@ -5789,16 +6085,31 @@ function renderStroke(ctx, stroke, w, h) {
       ctx.restore();
     }
 
+    const cardCanvasRenderCache = new WeakMap();
+
+    function cardCanvasRenderKey(card, side, w, h, dpr) {
+      const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
+      const last = strokes[strokes.length - 1] || null;
+      return { card, strokes, count: strokes.length, last, lastPointCount: last?.pts?.length || 0, side, w, h, dpr };
+    }
+
+    function sameCardCanvasKey(a, b) {
+      return Boolean(a && b && a.card === b.card && a.strokes === b.strokes && a.count === b.count
+        && a.last === b.last && a.lastPointCount === b.lastPointCount && a.side === b.side
+        && a.w === b.w && a.h === b.h && a.dpr === b.dpr);
+    }
+
     function renderCardToCanvas(canvas, card, side, options = {}) {
       if (!canvas || !card) return;
       const rect = canvas.getBoundingClientRect();
-      // clientWidth/clientHeight ignore active 3D CSS flip/scale transforms (prevents blurry reveal cards)
       const w = Math.max(1, canvas.clientWidth || Math.round(rect.width));
       const h = Math.max(1, canvas.clientHeight || Math.round(rect.height));
       const maxDpr = options.highRes ? 3 : 2;
       const dpr = Math.min(Math.max(window.devicePixelRatio || 1, options.minDpr || 1), maxDpr);
-      const pxW = Math.round(w * dpr);
-      const pxH = Math.round(h * dpr);
+      const pxW = Math.round(w * dpr), pxH = Math.round(h * dpr);
+      const key = cardCanvasRenderKey(card, side, w, h, dpr);
+      const prior = cardCanvasRenderCache.get(canvas);
+      if (canvas.width === pxW && canvas.height === pxH && sameCardCanvasKey(prior, key)) return;
       if (canvas.width !== pxW || canvas.height !== pxH) {
         canvas.width = pxW;
         canvas.height = pxH;
@@ -5807,15 +6118,46 @@ function renderStroke(ctx, stroke, w, h) {
       ctx.save();
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-
       drawCardStructure(ctx, w, h, side);
-
       const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
-      for (const s of strokes) {
-        renderStroke(ctx, s, w, h);
-      }
+      for (const stroke of strokes) renderStroke(ctx, stroke, w, h);
       ctx.restore();
+      cardCanvasRenderCache.set(canvas, key);
     }
+
+
+    function appendCardStrokeToCanvas(canvas, card, side, stroke) {
+      if (!canvas || !card || !stroke) return false;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(1, canvas.clientWidth || Math.round(rect.width));
+      const height = Math.max(1, canvas.clientHeight || Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pixelWidth = Math.round(width * dpr);
+      const pixelHeight = Math.round(height * dpr);
+      const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
+      const previous = cardCanvasRenderCache.get(canvas);
+      const previousLast = strokes.length > 1 ? strokes[strokes.length - 2] : null;
+      const canAppend = canvas.width === pixelWidth && canvas.height === pixelHeight
+        && previous && previous.card === card && previous.strokes === strokes
+        && previous.side === side && previous.w === width && previous.h === height
+        && previous.dpr === dpr && previous.count === strokes.length - 1
+        && previous.last === previousLast
+        && previous.lastPointCount === (previousLast?.pts?.length || 0);
+
+      if (!canAppend) {
+        renderCardToCanvas(canvas, card, side);
+        return false;
+      }
+
+      const context = canvas.getContext('2d');
+      context.save();
+      context.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderStroke(context, stroke, width, height);
+      context.restore();
+      cardCanvasRenderCache.set(canvas, cardCanvasRenderKey(card, side, width, height, dpr));
+      return true;
+    }
+
 
     /* =====================================================================
        5. REAL-TIME SHIMMER FX (Fades while stroke stays permanent)
@@ -5957,7 +6299,8 @@ function renderStroke(ctx, stroke, w, h) {
         drawingRenderFrame = requestAnimationFrame(() => {
           drawingRenderFrame = 0;
           try {
-            renderLiveStroke(liveCanvas, currentStroke, side === 'tree' ? 1.25 : 2);
+            if (side === 'tree') renderTreeLiveCanvas(currentStroke);
+            else renderLiveStroke(liveCanvas, currentStroke, 2);
           } catch (error) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
@@ -5974,13 +6317,14 @@ function renderStroke(ctx, stroke, w, h) {
 
       const getPos = (e) => {
         const rect = canvas.getBoundingClientRect();
+        const px = e.clientX - rect.left, py = e.clientY - rect.top;
+        if (side === 'tree') {
+          const zoom = state.treeZoom || 1;
+          return { x: ((px - finiteNum(state.treePanX,0)) / zoom) / TREE_WORLD_W,
+            y: ((py - finiteNum(state.treePanY,0)) / zoom) / TREE_WORLD_H, px, py };
+        }
         const width = Math.max(1, rect.width), height = Math.max(1, rect.height);
-        return {
-          x: Math.max(0, Math.min(1, (e.clientX - rect.left) / width)),
-          y: Math.max(0, Math.min(1, (e.clientY - rect.top) / height)),
-          px: e.clientX - rect.left,
-          py: e.clientY - rect.top
-        };
+        return { x: Math.max(0,Math.min(1,px/width)), y: Math.max(0,Math.min(1,py/height)), px, py };
       };
 
       const paintChangedStroke = (firstNewPoint) => {
@@ -5995,6 +6339,7 @@ function renderStroke(ctx, stroke, w, h) {
       });
 
       const startDrawing = (e, source, touchId = null) => {
+        if (side === 'tree' && !state.treeDrawMode) return;
         if (source === 'pointer' && (e.pointerType !== 'pen' || e.button !== 0)) return;
         if (drawing) {
           // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
@@ -6061,8 +6406,10 @@ function renderStroke(ctx, stroke, w, h) {
           const now = performance.now();
           if (!Number.isFinite(time) || time > now + 8 || now - time > 120) time = Math.max(filterState.time + 0.5, now);
           const dt = Math.max(0.5, Math.min(48, time - filterState.time));
-          const dx = (pos.x - filterState.rawX) * canvas.clientWidth;
-          const dy = (pos.y - filterState.rawY) * canvas.clientHeight;
+          const scaleW = side === 'tree' ? TREE_WORLD_W * (state.treeZoom || 1) : canvas.clientWidth;
+          const scaleH = side === 'tree' ? TREE_WORLD_H * (state.treeZoom || 1) : canvas.clientHeight;
+          const dx = (pos.x - filterState.rawX) * scaleW;
+          const dy = (pos.y - filterState.rawY) * scaleH;
           const speed = Math.hypot(dx, dy) / dt;
           // Keep only a small amount of smoothing so the line feels calm without trailing the Pencil.
           const tau = 5 + 18 * Math.exp(-speed * 1.1);
@@ -6073,7 +6420,7 @@ function renderStroke(ctx, stroke, w, h) {
           const pressureBlend = 1 - Math.exp(-dt / 14);
           const pressure = filterState.pressure + (rawPressure - filterState.pressure) * pressureBlend;
           const prev = currentStroke.pts[currentStroke.pts.length - 1];
-          const cssDistance = Math.hypot((sx - prev.x) * canvas.clientWidth, (sy - prev.y) * canvas.clientHeight);
+          const cssDistance = Math.hypot((sx - prev.x) * scaleW, (sy - prev.y) * scaleH);
           if (cssDistance >= 0.14 || (includeTiny && cssDistance >= 0.025)) {
             currentStroke.pts.push({ x: sx, y: sy, pressure, time });
             moved = true;
@@ -6117,21 +6464,23 @@ function renderStroke(ctx, stroke, w, h) {
           cancelAnimationFrame(drawingRenderFrame);
           drawingRenderFrame = 0;
         }
+        let completedCard = null;
         if (completedStroke?.pts?.length) {
           if (side === 'tree') state.treeStrokes.push(completedStroke);
           else {
-            const card = activeCard();
-            if (side === 'front') card.frontStrokes.push(completedStroke);
-            else card.backStrokes.push(completedStroke);
+            completedCard = activeCard();
+            if (side === 'front') completedCard.frontStrokes.push(completedStroke);
+            else completedCard.backStrokes.push(completedStroke);
           }
         }
         try {
           if (side === 'tree') renderTreeInkCanvas();
-          else renderCardToCanvas(canvas, activeCard(), side);
+          else if (completedCard && completedStroke?.pts?.length) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
         } catch (error) {
           reportRendererError(`Final stroke render failed: ${side}`, error);
         } finally {
-          renderLiveStroke(liveCanvas, null, side === 'tree' ? 1.25 : 2);
+          if (side === 'tree') renderTreeLiveCanvas(null);
+          else renderLiveStroke(liveCanvas, null, 2);
         }
         saveState();
       };
@@ -6177,63 +6526,13 @@ function renderStroke(ctx, stroke, w, h) {
       }, { passive: false });
     }
 
-    function attachTreePinchZoom() {
-      const workspace = document.getElementById('treeWorkspace');
-      const world = document.getElementById('treeWorld');
-      const plane = document.getElementById('treePlane');
-      if (!workspace || !world || !plane) return;
-      let pinch = null;
 
-      const nonStylusTouches = (event) => Array.from(event.touches || []).filter(touch => touch.touchType !== 'stylus');
-      workspace.addEventListener('touchstart', (event) => {
-        const fingers = nonStylusTouches(event);
-        if (fingers.length !== 2) { pinch = null; return; }
-        const [a, b] = fingers;
-        const midpoint = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
-        const rect = workspace.getBoundingClientRect();
-        const zoom = state.treeZoom || .82;
-        pinch = {
-          distance: Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY)),
-          zoom,
-          anchorX: (midpoint.x - rect.left + workspace.scrollLeft) / zoom,
-          anchorY: (midpoint.y - rect.top + workspace.scrollTop) / zoom
-        };
-      }, { passive: true });
-
-      workspace.addEventListener('touchmove', (event) => {
-        if (!pinch) return;
-        const fingers = nonStylusTouches(event);
-        if (fingers.length !== 2) { pinch = null; return; }
-        event.preventDefault();
-        const [a, b] = fingers;
-        const midpoint = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
-        const rect = workspace.getBoundingClientRect();
-        const distance = Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY));
-        const nextZoom = Math.max(.45, Math.min(2.2, pinch.zoom * (distance / pinch.distance)));
-        state.treeZoom = nextZoom;
-        world.style.transform = `scale(${nextZoom})`;
-        plane.style.width = `${TREE_WORLD_W * nextZoom}px`;
-        plane.style.height = `${TREE_WORLD_H * nextZoom}px`;
-        workspace.scrollLeft = Math.max(0, pinch.anchorX * nextZoom - (midpoint.x - rect.left));
-        workspace.scrollTop = Math.max(0, pinch.anchorY * nextZoom - (midpoint.y - rect.top));
-        document.getElementById('treeZoomLabel').textContent = `${Math.round(nextZoom * 100)}%`;
-      }, { passive: false });
-
-      const finish = () => {
-        if (!pinch) return;
-        pinch = null;
-        renderTreeInkCanvas();
-        saveState();
-      };
-      workspace.addEventListener('touchend', finish, { passive: true });
-      workspace.addEventListener('touchcancel', finish, { passive: true });
-    }
 
     /* =====================================================================
        7. MASKING TAPE CLOZE QUIZ
        ===================================================================== */
     function renderMaskView() {
-      state.maskAddMode = true;
+      if (typeof state.maskAddMode !== 'boolean') state.maskAddMode = true;
       const card = activeCard();
       if (!card) return;
       document.getElementById('maskCardLabel').textContent = `${card.title || '제목 없음'} (${state.maskSide === 'front' ? '앞면' : '뒷면'})`;
@@ -6350,6 +6649,39 @@ function renderStroke(ctx, stroke, w, h) {
     const BOARD_STATUS_LABEL = { learning: '학습 중', again: '다시 볼래요', known: '알고 있어요' };
     let boardDragId = null;
 
+    const lazyCanvasObservers = {
+      grid: null,
+      review: null,
+      map: null,
+      picker: null
+    };
+
+    function observeLazyCanvas(canvas, render, root = null, bucket = 'grid') {
+      if (!canvas) return;
+      if (!('IntersectionObserver' in window)) {
+        requestAnimationFrame(render);
+        return;
+      }
+      if (!lazyCanvasObservers[bucket]) {
+        lazyCanvasObservers[bucket] = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const task = entry.target.__inkCardLazyRender;
+            if (task) {
+              entry.target.__inkCardLazyRender = null;
+              task();
+            }
+            lazyCanvasObservers[bucket].unobserve(entry.target);
+          });
+        }, { root, rootMargin: '320px 0px', threshold: 0.01 });
+      }
+      canvas.__inkCardLazyRender = render;
+      lazyCanvasObservers[bucket].observe(canvas);
+    }
+
+    const GRID_BATCH_SIZE = 72;
+    let gridRenderLimit = GRID_BATCH_SIZE;
+
     function getFilteredBoardCards() {
       const q = state.gridQuery.trim().toLowerCase();
       return state.cards.map((card, index) => ({ card, index })).filter(({ card }) => {
@@ -6361,10 +6693,9 @@ function renderStroke(ctx, stroke, w, h) {
 
     function renderGrid() {
       const container = document.getElementById('gridContainer');
-      container.innerHTML = '';
+      container.replaceChildren();
       const filtered = getFilteredBoardCards();
-
-      if (filtered.length === 0) {
+      if (!filtered.length) {
         const empty = document.createElement('div');
         empty.className = 'col-span-full flex flex-col items-center justify-center text-center py-14';
         const message = document.createElement('p');
@@ -6379,41 +6710,39 @@ function renderStroke(ctx, stroke, w, h) {
         return;
       }
 
-      filtered.forEach(({ card, index }) => {
-        const el = document.createElement('div');
-        el.className = 'bd-card ' + card.status;
-        el.dataset.cardId = card.id;
-        el.draggable = true;
-        const accent = BOARD_ACCENTS[index % BOARD_ACCENTS.length];
-        el.style.setProperty('--h', accent);
-        el.innerHTML = '<canvas></canvas><div class="bd-name"><button type="button" class="bd-status-btn" title="상태 변경"><i></i><span></span></button><span class="bd-title"></span><span class="bd-drag-handle" title="드래그해 순서 변경">⋮⋮</span></div>';
-        el.querySelector('.bd-title').textContent = card.title || `카드 ${index + 1}`;
-        const statusBtn = el.querySelector('.bd-status-btn');
+      const visibleItems = filtered.slice(0, Math.min(filtered.length, gridRenderLimit));
+      visibleItems.forEach(({ card, index }) => {
+        const item = document.createElement('div');
+        item.className = 'bd-card ' + card.status;
+        item.dataset.cardId = card.id;
+        item.draggable = true;
+        item.style.setProperty('--h', BOARD_ACCENTS[index % BOARD_ACCENTS.length]);
+        item.innerHTML = '<canvas></canvas><div class="bd-name"><button type="button" class="bd-status-btn" title="상태 변경"><i></i><span></span></button><span class="bd-title"></span><span class="bd-drag-handle" title="드래그해 순서 변경">⋮⋮</span></div>';
+        item.querySelector('.bd-title').textContent = card.title || `카드 ${index + 1}`;
+        const statusBtn = item.querySelector('.bd-status-btn');
         statusBtn.querySelector('span').textContent = BOARD_STATUS_LABEL[card.status] || '학습 중';
-
-        statusBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
+        statusBtn.addEventListener('click', event => {
+          event.stopPropagation();
           const next = BOARD_STATUS_ORDER[(BOARD_STATUS_ORDER.indexOf(card.status) + 1) % BOARD_STATUS_ORDER.length];
           card.status = next;
           saveState();
           renderGrid();
           showToast(`상태를 '${BOARD_STATUS_LABEL[next]}'로 바꿨어요`);
         });
-
-        el.addEventListener('dragstart', (e) => {
+        item.addEventListener('dragstart', event => {
           boardDragId = card.id;
-          el.classList.add('is-dragging-card');
-          e.dataTransfer?.setData('text/plain', card.id);
+          item.classList.add('is-dragging-card');
+          event.dataTransfer?.setData('text/plain', card.id);
         });
-        el.addEventListener('dragover', (e) => {
+        item.addEventListener('dragover', event => {
           if (!boardDragId || boardDragId === card.id) return;
-          e.preventDefault();
-          el.classList.add('is-drop-target');
+          event.preventDefault();
+          item.classList.add('is-drop-target');
         });
-        el.addEventListener('dragleave', () => el.classList.remove('is-drop-target'));
-        el.addEventListener('drop', (e) => {
-          e.preventDefault();
-          el.classList.remove('is-drop-target');
+        item.addEventListener('dragleave', () => item.classList.remove('is-drop-target'));
+        item.addEventListener('drop', event => {
+          event.preventDefault();
+          item.classList.remove('is-drop-target');
           if (!boardDragId || boardDragId === card.id) return;
           const fromIdx = state.cards.findIndex(c => c.id === boardDragId);
           const toIdx = state.cards.findIndex(c => c.id === card.id);
@@ -6426,22 +6755,37 @@ function renderStroke(ctx, stroke, w, h) {
           renderGrid();
           showToast('카드 순서를 옮겼어요');
         });
-        el.addEventListener('dragend', () => {
+        item.addEventListener('dragend', () => {
           boardDragId = null;
-          container.querySelectorAll('.bd-card').forEach(n => n.classList.remove('is-dragging-card', 'is-drop-target'));
+          container.querySelectorAll('.bd-card').forEach(node => node.classList.remove('is-dragging-card', 'is-drop-target'));
         });
-
-        el.addEventListener('click', (e) => {
-          if (e.target.closest('.bd-status-btn,.bd-drag-handle')) return;
+        item.addEventListener('click', event => {
+          if (event.target.closest('.bd-status-btn,.bd-drag-handle')) return;
           state.activeIndex = index;
           state.isFlipped = false;
           setMode('flip');
         });
-        container.appendChild(el);
-        const cv = el.querySelector('canvas');
-        requestAnimationFrame(() => renderCardToCanvas(cv, card, 'front'));
+        container.appendChild(item);
+        const cv = item.querySelector('canvas');
+        observeLazyCanvas(cv, () => renderCardToCanvas(cv, card, 'front'), container, 'grid');
       });
+
+      if (visibleItems.length < filtered.length) {
+        const more = document.createElement('div');
+        more.className = 'col-span-full flex justify-center py-4';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'map-btn';
+        button.textContent = `다음 ${Math.min(GRID_BATCH_SIZE, filtered.length - visibleItems.length)}장 더 표시 (${visibleItems.length}/${filtered.length})`;
+        button.addEventListener('click', () => {
+          gridRenderLimit = Math.min(filtered.length, gridRenderLimit + GRID_BATCH_SIZE);
+          renderGrid();
+        });
+        more.appendChild(button);
+        container.appendChild(more);
+      }
     }
+
 
     let isBoardShuffling = false;
     function shuffleBoardCards() {
@@ -6541,14 +6885,29 @@ function renderStroke(ctx, stroke, w, h) {
       return status === 'known' ? '알고 있어요' : status === 'again' ? '다시 볼 카드' : '학습 중';
     }
 
-    function rateReviewCard(cardId, status) {
+    let lastReviewSwipe = null;
+
+    function rateReviewCard(cardId, status, { advance = false } = {}) {
       const card = state.cards.find(item => item.id === cardId);
       if (!card) return;
+      const prevStatus = card.status;
+      const prevIndex = state.reviewIndex;
+      const queueLength = getReviewQueue().length;
+      lastReviewSwipe = { cardId, prevStatus, prevIndex };
       card.status = status;
+      if (advance && state.reviewStyle !== 'spread') {
+        const nextQueue = getReviewQueue();
+        if (nextQueue.length) state.reviewIndex = (state.reviewIndex + 1) % nextQueue.length;
+        else state.reviewIndex = 0;
+        state.reviewFlipped = false;
+      } else if (queueLength && state.reviewIndex >= queueLength) {
+        state.reviewIndex = Math.max(0, queueLength - 1);
+      }
       saveState();
       renderReview();
-      showToast(status === 'known' ? '암기 완료로 표시했습니다' : '다시 볼 카드로 표시했습니다');
+      showToast(status === 'known' ? '암기 완료로 분류했어요' : '다시 볼 카드로 분류했어요');
     }
+
 
     function renderReviewFocus(queue) {
       const empty = !queue.length;
@@ -6575,6 +6934,7 @@ function renderStroke(ctx, stroke, w, h) {
       requestAnimationFrame(() => {
         renderCardToCanvas(document.getElementById('reviewFrontCanvas'), card, 'front');
         renderCardToCanvas(document.getElementById('reviewBackCanvas'), card, 'back');
+        renderReviewMasks(card);
       });
     }
 
@@ -6595,11 +6955,14 @@ function renderStroke(ctx, stroke, w, h) {
       wrap.className = `relative flex-1 min-h-0 w-full${state.showLines ? ' paper-lines' : ''}`;
       const canvas = document.createElement('canvas');
       canvas.className = 'review-ink-preview';
+      canvas.dataset.side = side;
       wrap.appendChild(canvas);
       face.append(head, wrap);
-      requestAnimationFrame(() => renderCardScaled(canvas, card, side));
       return face;
     }
+
+
+    let reviewSpreadLimit = 48;
 
     function renderReviewSpread(queue) {
       const grid = document.getElementById('reviewSpreadGrid');
@@ -6618,7 +6981,8 @@ function renderStroke(ctx, stroke, w, h) {
         return;
       }
 
-      queue.forEach(({ card, index }, queueIndex) => {
+      const visibleQueue = queue.slice(0, reviewSpreadLimit);
+      visibleQueue.forEach(({ card, index }, queueIndex) => {
         const tile = document.createElement('article');
         tile.className = 'review-tile rounded-[28px] border border-white/80 bg-white/55 p-2 shadow-[0_12px_32px_rgba(48,54,63,.08)]';
         const stage = document.createElement('button');
@@ -6657,6 +7021,278 @@ function renderStroke(ctx, stroke, w, h) {
         footer.append(status, actions);
         tile.append(stage, footer);
         grid.appendChild(tile);
+        tile.querySelectorAll('canvas.review-ink-preview').forEach(canvas => {
+          const side = canvas.dataset.side;
+          observeLazyCanvas(canvas, () => renderCardScaled(canvas, card, side, { minDpr: 1 }), grid, 'review');
+        });
+      });
+      if (visibleQueue.length < queue.length) {
+        const more = document.createElement('div');
+        more.className = 'col-span-full flex justify-center py-4';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'px-4 py-2 rounded-full border border-black/10 bg-white text-[12px] font-bold text-neutral-700';
+        button.textContent = `카드 ${visibleQueue.length}장 더 보기 (${queue.length - visibleQueue.length}장 남음)`;
+        button.addEventListener('click', () => {
+          reviewSpreadLimit += 48;
+          renderReviewSpread(queue);
+        });
+        more.appendChild(button);
+        grid.appendChild(more);
+      }
+    }
+
+    function ensureReviewEnhancementUI() {
+      const focus = document.getElementById('reviewFocusPanel');
+      const stage = document.querySelector('.review-focus-perspective');
+      if (!focus || !stage) return null;
+      let toolbar = document.getElementById('reviewMaskToolbar');
+      if (!toolbar) {
+        toolbar = document.createElement('div');
+        toolbar.id = 'reviewMaskToolbar';
+        toolbar.className = 'review-mask-toolbar';
+        toolbar.innerHTML = `
+          <button type="button" data-rm="toggle" aria-pressed="false">가림막 그리기</button>
+          <button type="button" data-rm="fill">영역 채우기</button>
+          <button type="button" data-rm="hide">모두 가리기</button>
+          <button type="button" data-rm="show">모두 열기</button>
+          <button type="button" data-rm="clear">지우기</button>
+          <button type="button" data-rm="undo">되돌리기</button>
+          <span class="review-mask-hint" id="reviewModeHint">← 다시 볼 카드 · 좌우로 밀어 분류 · 알고 있어요 →</span>`;
+        stage.parentElement.insertBefore(toolbar, stage);
+        toolbar.addEventListener('click', event => {
+          const action = event.target.closest('button')?.dataset.rm;
+          if (!action) return;
+          if (action === 'undo') {
+            if (!lastReviewSwipe) { showToast('되돌릴 분류가 없어요'); return; }
+            const oldCard = state.cards.find(item => item.id === lastReviewSwipe.cardId);
+            if (oldCard) oldCard.status = lastReviewSwipe.prevStatus;
+            state.reviewIndex = lastReviewSwipe.prevIndex;
+            lastReviewSwipe = null;
+            saveState(); renderReview(); showToast('직전 분류를 되돌렸어요');
+            return;
+          }
+          const card = getReviewQueue()[state.reviewIndex]?.card;
+          if (!card) return;
+          const key = state.reviewFlipped ? 'backMasks' : 'frontMasks';
+          card[key] = card[key] || [];
+          if (action === 'toggle') {
+            state.reviewMaskMode = !state.reviewMaskMode;
+            syncReviewMaskToolbar();
+            renderReviewMasks(card);
+          } else if (action === 'fill') {
+            const zones = state.reviewFlipped
+              ? [{x:.04,y:.08,w:.92,h:.16,label:'01 핵심 답'},{x:.04,y:.34,w:.92,h:.32,label:'02 내 말로 설명'},{x:.04,y:.76,w:.92,h:.21,label:'03 예시 · 연결'}]
+              : [{x:.04,y:.08,w:.92,h:.31,label:'01 개념 · 질문'},{x:.04,y:.49,w:.92,h:.22,label:'02 암기 포인트'},{x:.04,y:.81,w:.92,h:.16,label:'03 힌트'}];
+            let added = 0;
+            zones.forEach(zone => {
+              const cy = zone.y + zone.h / 2;
+              const covered = card[key].some(mask => cy >= mask.y && cy <= mask.y + mask.h && mask.w > .45);
+              if (!covered) { card[key].push({ ...zone, revealed: false }); added++; }
+            });
+            if (!added) card[key].forEach(mask => { mask.revealed = false; });
+            saveState(); renderReviewMasks(card);
+            showToast(added ? `가림막 ${added}개를 채웠어요` : '기존 가림막을 모두 닫았어요');
+          } else if (action === 'hide' || action === 'show') {
+            card[key].forEach(mask => { mask.revealed = action === 'show'; });
+            saveState(); renderReviewMasks(card);
+          } else if (action === 'clear') {
+            card[key] = [];
+            saveState(); renderReviewMasks(card);
+            showToast('현재 면의 가림막을 지웠어요');
+          }
+        });
+      }
+      if (!stage.querySelector('.review-swipe-stamp')) {
+        const known = document.createElement('div');
+        known.className = 'review-swipe-stamp is-known'; known.textContent = '✓ 알고 있어요';
+        const again = document.createElement('div');
+        again.className = 'review-swipe-stamp is-again'; again.textContent = '↺ 다시 볼 카드';
+        stage.append(known, again);
+      }
+      ['front','back'].forEach(side => {
+        const selector = side === 'front' ? '.reviewFrontWrap' : '.reviewBackWrap';
+        const wrap = document.querySelector(selector);
+        if (wrap && !wrap.querySelector(`.review-mask-layer[data-side="${side}"]`)) {
+          const layer = document.createElement('div');
+          layer.className = 'review-mask-layer';
+          layer.dataset.side = side;
+          wrap.appendChild(layer);
+        }
+      });
+      syncReviewMaskToolbar();
+      return { stage, toolbar };
+    }
+
+    function syncReviewMaskToolbar() {
+      const enabled = Boolean(state.reviewMaskMode);
+      const button = document.querySelector('#reviewMaskToolbar [data-rm="toggle"]');
+      if (button) {
+        button.setAttribute('aria-pressed', String(enabled));
+        button.textContent = enabled ? '가림막 그리기 ON' : '가림막 그리기';
+      }
+      const hint = document.getElementById('reviewModeHint');
+      if (hint) hint.textContent = enabled
+        ? '드래그해 가림막을 만들고, 기존 씰은 끌어 이동하거나 탭해 열어요'
+        : '← 다시 볼 카드 · 좌우로 밀어 분류 · 알고 있어요 →';
+    }
+
+    function renderReviewMasks(card) {
+      ensureReviewEnhancementUI();
+      if (!card) return;
+      ['front','back'].forEach(side => {
+        const layer = document.querySelector(`.review-mask-layer[data-side="${side}"]`);
+        if (!layer) return;
+        layer.classList.toggle('is-add-mode', Boolean(state.reviewMaskMode));
+        layer.replaceChildren();
+        const key = side === 'front' ? 'frontMasks' : 'backMasks';
+        const masks = card[key] || (card[key] = []);
+        masks.forEach((mask, index) => {
+          const element = document.createElement('div');
+          element.className = 'mask-tape' + (mask.revealed ? ' is-revealed' : '');
+          element.style.left = `${mask.x * 100}%`; element.style.top = `${mask.y * 100}%`;
+          element.style.width = `${mask.w * 100}%`; element.style.height = `${mask.h * 100}%`;
+          const copy = document.createElement('span');
+          copy.textContent = mask.revealed ? '✧ 확인됨' : (mask.label || '탭하여 확인');
+          const remove = document.createElement('button');
+          remove.type = 'button'; remove.className = 'mask-del-btn absolute -top-2 -right-2 w-5 h-5 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center shadow';
+          remove.textContent = '×'; remove.title = '삭제';
+          remove.addEventListener('click', event => {
+            event.stopPropagation();
+            masks.splice(index, 1); saveState(); renderReviewMasks(card);
+          });
+          element.append(copy, remove);
+          let move = null;
+          element.addEventListener('pointerdown', event => {
+            if (event.target.closest('.mask-del-btn')) return;
+            event.stopPropagation();
+            move = { id:event.pointerId, x:event.clientX, y:event.clientY, ox:mask.x, oy:mask.y, moved:false };
+            try { element.setPointerCapture(event.pointerId); } catch (_) {}
+          });
+          element.addEventListener('pointermove', event => {
+            if (!move || event.pointerId !== move.id || !state.reviewMaskMode) return;
+            const rect = layer.getBoundingClientRect();
+            const dx = (event.clientX - move.x) / Math.max(1, rect.width);
+            const dy = (event.clientY - move.y) / Math.max(1, rect.height);
+            if (Math.hypot(event.clientX-move.x,event.clientY-move.y) > 6) move.moved = true;
+            if (!move.moved) return;
+            mask.x = Math.max(0, Math.min(1-mask.w, move.ox + dx));
+            mask.y = Math.max(0, Math.min(1-mask.h, move.oy + dy));
+            element.style.left = `${mask.x*100}%`; element.style.top = `${mask.y*100}%`;
+          });
+          const finishMove = event => {
+            if (!move || event.pointerId !== move.id) return;
+            const moved = move.moved; move = null;
+            if (moved) saveState();
+            else { mask.revealed = !mask.revealed; saveState(); renderReviewMasks(card); }
+          };
+          element.addEventListener('pointerup', finishMove);
+          element.addEventListener('pointercancel', finishMove);
+          layer.appendChild(element);
+        });
+      });
+    }
+
+    function setupReviewEnhancements() {
+      const ui = ensureReviewEnhancementUI();
+      if (!ui) return;
+      const { stage } = ui;
+      if (stage.dataset.enhancementsReady === 'true') return;
+      stage.dataset.enhancementsReady = 'true';
+      const stampKnown = stage.querySelector('.review-swipe-stamp.is-known');
+      const stampAgain = stage.querySelector('.review-swipe-stamp.is-again');
+      let swipe = null;
+      let animating = false;
+      const reset = smooth => {
+        stage.classList.toggle('is-swiping', !smooth);
+        stage.style.transition = smooth ? 'transform .24s cubic-bezier(.22,1,.36,1)' : 'none';
+        stage.style.transform = '';
+        if (stampKnown) stampKnown.style.opacity = '0';
+        if (stampAgain) stampAgain.style.opacity = '0';
+      };
+      stage.addEventListener('pointerdown', event => {
+        if (animating || state.reviewMaskMode || event.pointerType === 'pen' || event.button !== 0) return;
+        if (event.target.closest('.mask-tape,button,input,textarea')) return;
+        if (!getReviewQueue().length) return;
+        swipe = { id:event.pointerId, x:event.clientX, y:event.clientY, active:false };
+      });
+      stage.addEventListener('pointermove', event => {
+        if (!swipe || event.pointerId !== swipe.id) return;
+        const dx = event.clientX - swipe.x, dy = event.clientY - swipe.y;
+        if (!swipe.active) {
+          if (Math.hypot(dx,dy) < 12) return;
+          if (Math.abs(dy) > Math.abs(dx)*1.15) { swipe = null; return; }
+          swipe.active = true; stage.classList.add('is-swiping');
+          try { stage.setPointerCapture(event.pointerId); } catch (_) {}
+        }
+        event.preventDefault();
+        stage.style.transform = `translate3d(${dx.toFixed(1)}px,${(-Math.abs(dx)*.06).toFixed(1)}px,0) rotate(${Math.max(-14,Math.min(14,dx*.045)).toFixed(2)}deg)`;
+        const strength = Math.max(0,Math.min(1,(Math.abs(dx)-24)/72));
+        if (stampKnown) stampKnown.style.opacity = dx > 0 ? String(strength) : '0';
+        if (stampAgain) stampAgain.style.opacity = dx < 0 ? String(strength) : '0';
+      });
+      const finishSwipe = event => {
+        if (!swipe || event.pointerId !== swipe.id) return;
+        const dx = event.clientX - swipe.x, active = swipe.active; swipe = null;
+        if (!active) return;
+        if (Math.abs(dx) > 85) {
+          const card = getReviewQueue()[state.reviewIndex]?.card;
+          if (!card) { reset(true); return; }
+          animating = true;
+          stage.classList.remove('is-swiping');
+          stage.style.transition = 'transform .22s ease-out';
+          stage.style.transform = `translate3d(${dx>0?'125%':'-125%'},-24px,0) rotate(${dx>0?15:-15}deg)`;
+          setTimeout(() => {
+            rateReviewCard(card.id, dx > 0 ? 'known' : 'again', { advance:true });
+            reset(false); animating = false;
+          }, 210);
+        } else reset(true);
+      };
+      stage.addEventListener('pointerup', finishSwipe);
+      stage.addEventListener('pointercancel', finishSwipe);
+
+      ['front','back'].forEach(side => {
+        const layer = document.querySelector(`.review-mask-layer[data-side="${side}"]`);
+        if (!layer || layer.dataset.drawReady === 'true') return;
+        layer.dataset.drawReady = 'true';
+        let draw = null;
+        const preview = document.createElement('div');
+        preview.className = 'review-mask-preview hidden';
+        layer.parentElement.appendChild(preview);
+        layer.addEventListener('pointerdown', event => {
+          if (!state.reviewMaskMode || event.target.closest('.mask-tape')) return;
+          event.stopPropagation();
+          const rect = layer.getBoundingClientRect();
+          draw = { id:event.pointerId, x:event.clientX-rect.left, y:event.clientY-rect.top, w:rect.width, h:rect.height };
+          preview.classList.remove('hidden');
+          preview.style.left = `${draw.x}px`; preview.style.top = `${draw.y}px`;
+          preview.style.width = '0px'; preview.style.height = '0px';
+          try { layer.setPointerCapture(event.pointerId); } catch (_) {}
+        });
+        layer.addEventListener('pointermove', event => {
+          if (!draw || event.pointerId !== draw.id) return;
+          const rect = layer.getBoundingClientRect();
+          const x = Math.max(0,Math.min(rect.width,event.clientX-rect.left));
+          const y = Math.max(0,Math.min(rect.height,event.clientY-rect.top));
+          preview.style.left = `${Math.min(draw.x,x)}px`; preview.style.top = `${Math.min(draw.y,y)}px`;
+          preview.style.width = `${Math.abs(x-draw.x)}px`; preview.style.height = `${Math.abs(y-draw.y)}px`;
+        });
+        const finishDraw = event => {
+          if (!draw || event.pointerId !== draw.id) return;
+          const width = parseFloat(preview.style.width), height = parseFloat(preview.style.height);
+          const left = parseFloat(preview.style.left), top = parseFloat(preview.style.top);
+          preview.classList.add('hidden');
+          const card = getReviewQueue()[state.reviewIndex]?.card;
+          if (card && width > 20 && height > 16) {
+            const key = side === 'front' ? 'frontMasks' : 'backMasks';
+            card[key] = card[key] || [];
+            card[key].push({ x:left/draw.w, y:top/draw.h, w:width/draw.w, h:height/draw.h, revealed:false });
+            saveState(); renderReviewMasks(card); showToast('가림막이 추가됐어요');
+          }
+          draw = null;
+        };
+        layer.addEventListener('pointerup', finishDraw);
+        layer.addEventListener('pointercancel', finishDraw);
       });
     }
 
@@ -6682,165 +7318,323 @@ function renderStroke(ctx, stroke, w, h) {
     }
 
     const TREE_WORLD_W = 2400, TREE_WORLD_H = 1500, TREE_NODE_W = 248, TREE_NODE_H = 142;
+    const TREE_ZOOM_MIN = 0.15, TREE_ZOOM_MAX = 4.0;
     let treeLinkSource = null;
+    let treeInkRaf = 0;
+    let treeCardPickerTargetId = null;
+    const treeStrokeBoundsCache = new WeakMap();
+    const finiteNum = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 
-    function updateConceptControls() {
-      const selected = getConcept(state.selectedConceptId);
-      document.getElementById('treeAddChildBtn').disabled = !selected;
-      document.getElementById('treeAddSiblingBtn').disabled = !selected;
-      document.getElementById('treeDeleteBtn').disabled = !selected;
-      const drawButton = document.getElementById('treeDrawToggleBtn');
-      drawButton.setAttribute('aria-pressed', String(state.treeDrawMode));
-      drawButton.textContent = state.treeDrawMode ? '✧ 레이저 필기 중' : '✧ 레이저 필기';
-      const linkButton = document.getElementById('treeLinkToggleBtn');
-      linkButton.setAttribute('aria-pressed', String(state.treeLinkMode));
-      linkButton.textContent = state.treeLinkMode ? '⤳ 연결할 개념 선택' : '⤳ 선 연결';
-      document.getElementById('treeWorkspace').classList.toggle('is-drawing', state.treeDrawMode);
-      document.getElementById('treeInkCanvas').classList.toggle('cursor-eraser', state.tool === 'eraser');
-      document.getElementById('treeZoomLabel').textContent = `${Math.round(state.treeZoom * 100)}%`;
-      document.querySelectorAll('.tree-node').forEach(node => {
-        node.classList.toggle('is-selected', node.dataset.conceptId === state.selectedConceptId);
-        node.classList.toggle('is-link-source', node.dataset.conceptId === treeLinkSource);
-        node.classList.toggle('is-link-target', state.treeLinkMode);
-      });
+    function getTreeStrokeBounds(stroke) {
+      if (!stroke?.pts?.length) return null;
+      let bounds = treeStrokeBoundsCache.get(stroke);
+      if (bounds && bounds.len === stroke.pts.length) return bounds;
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const point of stroke.pts) {
+        const x = point.x * TREE_WORLD_W, y = point.y * TREE_WORLD_H;
+        minX = Math.min(minX,x); minY = Math.min(minY,y);
+        maxX = Math.max(maxX,x); maxY = Math.max(maxY,y);
+      }
+      bounds = { minX,minY,maxX,maxY,len:stroke.pts.length };
+      treeStrokeBoundsCache.set(stroke,bounds);
+      return bounds;
     }
 
-    function makeConceptNode(node, index) {
-      const card = document.createElement('article');
-      card.className = 'tree-node' + (node.id === state.selectedConceptId ? ' is-selected' : '');
-      card.dataset.conceptId = node.id;
-      card.style.left = `${Math.max(24, Number(node.x) || 150)}px`;
-      card.style.top = `${Math.max(24, Number(node.y) || 130)}px`;
+    function ensureTreeCanvasLayers() {
+      const workspace = document.getElementById('treeWorkspace');
+      const ink = document.getElementById('treeInkCanvas');
+      const live = document.getElementById('treeLiveCanvas');
+      if (!workspace || !ink) return null;
+      // Keep the drawing surfaces viewport-sized. The world camera is applied in canvas space.
+      if (ink.parentElement !== workspace) workspace.appendChild(ink);
+      if (live && live.parentElement !== workspace) workspace.appendChild(live);
+      return { workspace, ink, live };
+    }
 
-      const top = document.createElement('div'); top.className = 'tree-node-top';
-      const label = document.createElement('span'); label.className = 'tree-node-level';
-      label.textContent = node.parentId && getConcept(node.parentId) ? 'CONNECTED IDEA' : `CORE IDEA ${String(index + 1).padStart(2,'0')}`;
-      const actions = document.createElement('div'); actions.className = 'tree-node-actions';
-      const drag = document.createElement('button'); drag.type = 'button'; drag.className = 'tree-node-action tree-drag-handle'; drag.textContent = '⠿'; drag.title = '개념 상자 이동'; drag.setAttribute('aria-label','개념 상자 이동');
-      const add = document.createElement('button'); add.type = 'button'; add.className = 'tree-node-action'; add.textContent = '+'; add.title = '하위 개념 추가'; add.setAttribute('aria-label','하위 개념 추가'); add.dataset.addChild = node.id;
-      const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'tree-node-action is-danger'; remove.textContent = '×'; remove.title = '개념 삭제'; remove.setAttribute('aria-label','개념 삭제'); remove.dataset.deleteConcept = node.id;
-      actions.append(drag,add,remove); top.append(label,actions);
+    function scheduleTreeInkRedraw() {
+      if (treeInkRaf) return;
+      treeInkRaf = requestAnimationFrame(() => { treeInkRaf = 0; renderTreeInkCanvas(); });
+    }
 
-      const input = document.createElement('input'); input.className = 'tree-node-input';
-      input.dataset.conceptInput = node.id; input.value = node.title || ''; input.placeholder = '개념 이름'; input.setAttribute('aria-label','개념 이름');
-      const summary = document.createElement('textarea'); summary.className = 'tree-node-summary';
-      summary.dataset.conceptSummary = node.id; summary.value = node.summary || ''; summary.placeholder = '핵심 설명을 한 줄로 적어요'; summary.setAttribute('aria-label','개념 설명');
-      card.append(top,input,summary);
-      return card;
+    function applyTreeCameraTransform({ immediateInk = false } = {}) {
+      const world = document.getElementById('treeWorld');
+      state.treeZoom = Math.max(TREE_ZOOM_MIN,Math.min(TREE_ZOOM_MAX,finiteNum(state.treeZoom,.82)));
+      state.treePanX = finiteNum(state.treePanX,0);
+      state.treePanY = finiteNum(state.treePanY,0);
+      if (world) world.style.transform = `translate3d(${state.treePanX.toFixed(1)}px,${state.treePanY.toFixed(1)}px,0) scale(${state.treeZoom})`;
+      const label = document.getElementById('treeZoomLabel');
+      if (label) label.textContent = `${Math.round(state.treeZoom*100)}%`;
+      if (immediateInk) renderTreeInkCanvas(); else scheduleTreeInkRedraw();
+    }
+
+    function renderTreeInkCanvas() {
+      const layers = ensureTreeCanvasLayers();
+      if (!layers) return;
+      const { workspace, ink } = layers;
+      const width = Math.max(1,workspace.clientWidth), height = Math.max(1,workspace.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio||1,2);
+      const pxW = Math.round(width*dpr), pxH = Math.round(height*dpr);
+      if (ink.width !== pxW || ink.height !== pxH) { ink.width=pxW; ink.height=pxH; }
+      ink.style.width = `${width}px`; ink.style.height = `${height}px`;
+      const ctx = ink.getContext('2d');
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
+      const zoom = state.treeZoom || .82, panX = finiteNum(state.treePanX,0), panY = finiteNum(state.treePanY,0);
+      const pad = 140 / Math.max(TREE_ZOOM_MIN,zoom);
+      const minX = (-panX/zoom)-pad, minY=(-panY/zoom)-pad;
+      const maxX = ((width-panX)/zoom)+pad, maxY=((height-panY)/zoom)+pad;
+      ctx.save(); ctx.translate(panX,panY); ctx.scale(zoom,zoom);
+      for (const stroke of (state.treeStrokes||[])) {
+        const bb = getTreeStrokeBounds(stroke);
+        if (bb && (bb.maxX<minX || bb.minX>maxX || bb.maxY<minY || bb.minY>maxY)) continue;
+        renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H);
+      }
+      ctx.restore();
+    }
+
+    function renderTreeLiveCanvas(stroke) {
+      const layers = ensureTreeCanvasLayers();
+      if (!layers?.live) return;
+      const { workspace, live } = layers;
+      const width = Math.max(1,workspace.clientWidth), height = Math.max(1,workspace.clientHeight);
+      const dpr = Math.min(window.devicePixelRatio||1,2);
+      const pxW=Math.round(width*dpr),pxH=Math.round(height*dpr);
+      if (live.width!==pxW || live.height!==pxH) { live.width=pxW; live.height=pxH; }
+      live.style.width=`${width}px`; live.style.height=`${height}px`;
+      const ctx=live.getContext('2d');
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
+      if (!stroke) return;
+      ctx.save(); ctx.translate(finiteNum(state.treePanX,0),finiteNum(state.treePanY,0)); ctx.scale(state.treeZoom||.82,state.treeZoom||.82);
+      renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H); ctx.restore();
     }
 
     function renderTreeLinks() {
-      const svg = document.getElementById('treeLinks');
-      if (!svg) return;
+      const svg=document.getElementById('treeLinks'); if(!svg)return;
       svg.replaceChildren();
-      const links = [];
-      state.concepts.forEach(node => { if (getConcept(node.parentId)) links.push({ from: node.parentId, to: node.id, kind: 'parent' }); });
-      state.conceptLinks.forEach(link => {
-        if (getConcept(link.from) && getConcept(link.to) && !links.some(edge => edge.from === link.from && edge.to === link.to)) links.push({ ...link, kind: 'manual' });
-      });
-      const ns = 'http://www.w3.org/2000/svg';
-      links.forEach(link => {
-        const from = getConcept(link.from), to = getConcept(link.to); if (!from || !to) return;
-        const x1 = (Number(from.x) || 150) + TREE_NODE_W, y1 = (Number(from.y) || 130) + TREE_NODE_H * .5;
-        const x2 = Number(to.x) || 150, y2 = (Number(to.y) || 130) + TREE_NODE_H * .5;
-        const bend = Math.max(58, Math.abs(x2 - x1) * .46);
-        const path = document.createElementNS(ns,'path');
+      const edges=[];
+      state.concepts.forEach(node=>{if(getConcept(node.parentId))edges.push({from:node.parentId,to:node.id,kind:'parent'});});
+      state.conceptLinks.forEach(link=>{if(getConcept(link.from)&&getConcept(link.to)&&!edges.some(e=>e.from===link.from&&e.to===link.to))edges.push({...link,kind:'manual'});});
+      const ns='http://www.w3.org/2000/svg';
+      edges.forEach(edge=>{
+        const from=getConcept(edge.from),to=getConcept(edge.to);if(!from||!to)return;
+        const fromEl=document.querySelector(`.tree-node[data-concept-id="${from.id}"]`);
+        const toEl=document.querySelector(`.tree-node[data-concept-id="${to.id}"]`);
+        const fh=fromEl?.offsetHeight||TREE_NODE_H, th=toEl?.offsetHeight||TREE_NODE_H;
+        const fx=finiteNum(from.x,150),fy=finiteNum(from.y,130),tx=finiteNum(to.x,150),ty=finiteNum(to.y,130);
+        const reverse=tx+TREE_NODE_W<fx;
+        const x1=reverse?fx:fx+TREE_NODE_W,y1=fy+fh*.5;
+        const x2=reverse?tx+TREE_NODE_W:tx,y2=ty+th*.5;
+        const bend=Math.max(58,Math.abs(x2-x1)*.46)*(reverse?-1:1);
+        const path=document.createElementNS(ns,'path');
         path.setAttribute('d',`M ${x1} ${y1} C ${x1+bend} ${y1}, ${x2-bend} ${y2}, ${x2} ${y2}`);
-        path.setAttribute('class',`tree-link-path${link.kind === 'manual' ? ' manual' : ''}`);
-        if (link.kind === 'manual') { path.dataset.from=link.from; path.dataset.to=link.to; path.setAttribute('aria-label','선 클릭하여 연결 해제'); }
+        path.setAttribute('class',`tree-link-path${edge.kind==='manual'?' manual':''}`);
+        if(edge.kind==='manual'){path.dataset.from=edge.from;path.dataset.to=edge.to;path.setAttribute('aria-label','선 클릭하여 연결 해제');}
         svg.appendChild(path);
       });
     }
 
-    function renderTreeInkCanvas() {
-      const canvas = document.getElementById('treeInkCanvas');
-      if (!canvas) return;
-      const width = TREE_WORLD_W, height = TREE_WORLD_H, dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-      canvas.style.width = `${width}px`; canvas.style.height = `${height}px`;
-      const liveCanvas = document.getElementById('treeLiveCanvas');
-      if (liveCanvas) { liveCanvas.style.width = `${width}px`; liveCanvas.style.height = `${height}px`; }
-      if (canvas.width !== Math.round(width*dpr) || canvas.height !== Math.round(height*dpr)) { canvas.width = Math.round(width*dpr); canvas.height = Math.round(height*dpr); }
-      const ctx = canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
-      state.treeStrokes.forEach(stroke => renderStroke(ctx,stroke,width,height));
+    function ensureTreeCardPickerUI() {
+      let modal=document.getElementById('treeCardPicker'); if(modal)return modal;
+      modal=document.createElement('div'); modal.id='treeCardPicker';
+      modal.innerHTML=`<div class="tcp-panel" role="dialog" aria-label="기존 카드 연결">
+        <div class="flex items-center justify-between gap-2"><strong class="text-[14px] font-extrabold text-neutral-900">기존 카드 연결</strong><button type="button" data-tcp-close class="px-2.5 py-1 rounded-lg bg-neutral-100 text-[11px] font-bold">닫기</button></div>
+        <input type="search" id="tcpSearch" placeholder="카드 제목 검색..." class="w-full rounded-xl border border-black/10 px-3 py-2 text-[12px]"><div id="tcpList" class="tcp-list"></div></div>`;
+      document.body.appendChild(modal);
+      modal.addEventListener('click',event=>{if(event.target===modal||event.target.closest('[data-tcp-close]'))modal.classList.remove('is-open');});
+      modal.querySelector('#tcpSearch').addEventListener('input',()=>{treeCardPickerLimit=TREE_CARD_PICKER_BATCH;renderTreeCardPickerList();});
+      return modal;
+    }
+
+    const TREE_CARD_PICKER_BATCH = 80;
+    let treeCardPickerLimit = TREE_CARD_PICKER_BATCH;
+
+    function renderTreeCardPickerList() {
+      const modal=ensureTreeCardPickerUI(), query=(modal.querySelector('#tcpSearch').value||'').trim().toLowerCase(), list=modal.querySelector('#tcpList');
+      list.replaceChildren();
+      const matches=state.cards.filter(card=>!query||(card.title||'').toLowerCase().includes(query));
+      const visibleMatches=matches.slice(0,treeCardPickerLimit);
+      if(!matches.length){const p=document.createElement('p');p.className='col-span-full py-6 text-center text-[12px] text-neutral-500';p.textContent='연결할 수 있는 카드가 없어요.';list.appendChild(p);return;}
+      visibleMatches.forEach(card=>{
+        const button=document.createElement('button');button.type='button';button.className='tcp-item';
+        const title=document.createElement('span');title.className='truncate text-[12px] font-bold';title.textContent=card.title?.trim()||'제목 없는 카드';
+        const status=document.createElement('small');status.className='text-[10px] text-neutral-500';status.textContent=reviewStatusLabel(card.status);
+        const meta=document.createElement('span');meta.className='min-w-0 flex flex-col';meta.append(title,status);button.append(meta);
+        button.addEventListener('click',()=>{
+          let node=treeCardPickerTargetId?getConcept(treeCardPickerTargetId):null;
+          if(!node){
+            const ws=document.getElementById('treeWorkspace'),zoom=state.treeZoom||.82;
+            const x=((ws.clientWidth/2)-state.treePanX)/zoom-TREE_NODE_W/2;
+            const y=((ws.clientHeight/2)-state.treePanY)/zoom-TREE_NODE_H/2;
+            node={id:uid(),parentId:state.selectedConceptId||null,title:card.title||'',summary:'',x,y,cardId:card.id};
+            state.concepts.push(node);state.selectedConceptId=node.id;
+          }else{node.cardId=card.id;if(!node.title?.trim()&&card.title?.trim())node.title=card.title;}
+          saveState();renderConceptTree();modal.classList.remove('is-open');showToast('카드를 개념 상자에 연결했어요');
+        });
+        list.appendChild(button);
+      });
+      if(visibleMatches.length<matches.length){
+        const more=document.createElement('button');more.type='button';more.className='tcp-item';
+        more.textContent=`더 보기 (${visibleMatches.length}/${matches.length})`;
+        more.addEventListener('click',()=>{treeCardPickerLimit+=TREE_CARD_PICKER_BATCH;renderTreeCardPickerList();});
+        list.appendChild(more);
+      }
+    }
+
+    function openTreeCardPicker(nodeId=null) {
+      treeCardPickerTargetId=nodeId;treeCardPickerLimit=TREE_CARD_PICKER_BATCH;const modal=ensureTreeCardPickerUI();modal.querySelector('#tcpSearch').value='';renderTreeCardPickerList();modal.classList.add('is-open');
+    }
+
+    function ensureTreeCardToolbarBtn() {
+      const add=document.getElementById('treeAddRootBtn');if(!add||document.getElementById('treeLinkCardBtn'))return;
+      const btn=document.createElement('button');btn.id='treeLinkCardBtn';btn.type='button';btn.className=add.className;btn.textContent='🃏 기존 카드 가져오기';btn.addEventListener('click',()=>openTreeCardPicker(null));add.insertAdjacentElement('afterend',btn);
+    }
+
+    function makeConceptNode(node,index) {
+      const element=document.createElement('article');element.className='tree-node'+(node.id===state.selectedConceptId?' is-selected':'');element.dataset.conceptId=node.id;
+      element.style.left=`${finiteNum(node.x,150)}px`;element.style.top=`${finiteNum(node.y,130)}px`;
+      const top=document.createElement('div');top.className='tree-node-top';
+      const label=document.createElement('span');label.className='tree-node-level';label.textContent=node.parentId&&getConcept(node.parentId)?'CONNECTED IDEA':`CORE IDEA ${String(index+1).padStart(2,'0')}`;
+      const actions=document.createElement('div');actions.className='tree-node-actions';
+      const drag=document.createElement('button');drag.type='button';drag.className='tree-node-action tree-drag-handle';drag.textContent='⠿';drag.title='개념 상자 이동';drag.setAttribute('aria-label','개념 상자 이동');
+      const link=document.createElement('button');link.type='button';link.className='tree-node-action';link.textContent='🃏';link.title='기존 카드 연결';link.dataset.linkCard=node.id;
+      const add=document.createElement('button');add.type='button';add.className='tree-node-action';add.textContent='+';add.title='하위 개념 추가';add.dataset.addChild=node.id;
+      const remove=document.createElement('button');remove.type='button';remove.className='tree-node-action is-danger';remove.textContent='×';remove.title='개념 삭제';remove.dataset.deleteConcept=node.id;
+      actions.append(drag,link,add,remove);top.append(label,actions);
+      const input=document.createElement('input');input.className='tree-node-input';input.dataset.conceptInput=node.id;input.value=node.title||'';input.placeholder='개념 이름';
+      const summary=document.createElement('textarea');summary.className='tree-node-summary';summary.dataset.conceptSummary=node.id;summary.value=node.summary||'';summary.placeholder='핵심 설명을 한 줄로 적어요';
+      element.append(top,input,summary);
+      const linked=node.cardId?state.cards.find(card=>card.id===node.cardId):null;
+      if(linked){
+        const chip=document.createElement('div');chip.className='tree-linked-chip';chip.title='눌러서 연결된 카드 열기';
+        const meta=document.createElement('div');meta.className='tree-linked-meta';
+        const title=document.createElement('span');title.className='tree-linked-title';title.textContent=linked.title?.trim()||'제목 없는 카드';
+        const status=document.createElement('span');status.className=`tree-linked-status ${linked.status||'learning'}`;status.textContent=reviewStatusLabel(linked.status);meta.append(title,status);
+        const unlink=document.createElement('button');unlink.type='button';unlink.className='tree-linked-unlink';unlink.textContent='×';unlink.title='카드 연결 해제';
+        unlink.addEventListener('click',event=>{event.stopPropagation();node.cardId=null;saveState();renderConceptTree();});
+        chip.append(meta,unlink);
+        chip.addEventListener('click',event=>{if(event.target.closest('.tree-linked-unlink'))return;event.stopPropagation();const index=state.cards.indexOf(linked);if(index>=0){state.activeIndex=index;state.isFlipped=false;setMode('flip');}});
+        element.appendChild(chip);
+      }
+      return element;
     }
 
     function renderConceptTree() {
-      const roots = document.getElementById('treeRoots');
-      const world = document.getElementById('treeWorld');
-      const plane = document.getElementById('treePlane');
-      const workspace = document.getElementById('treeWorkspace');
-      if (!roots || !world || !plane || !workspace) return;
-      const zoom = Math.max(.45,Math.min(2.2,Number(state.treeZoom)||.82)); state.treeZoom = zoom;
+      const roots=document.getElementById('treeRoots'),workspace=document.getElementById('treeWorkspace');
+      if(!roots||!workspace)return;
+      ensureTreeCardToolbarBtn();ensureTreeCanvasLayers();
       roots.replaceChildren(...state.concepts.map(makeConceptNode));
-      document.getElementById('treeEmptyState').hidden = state.concepts.length > 0;
-      world.style.transform = `scale(${zoom})`;
-      plane.style.width = `${TREE_WORLD_W*zoom}px`; plane.style.height = `${TREE_WORLD_H*zoom}px`;
-      renderTreeLinks(); renderTreeInkCanvas(); updateConceptControls();
+      document.getElementById('treeEmptyState').hidden=state.concepts.length>0;
+      applyTreeCameraTransform({immediateInk:true});renderTreeLinks();updateConceptControls();
     }
 
-    function setTreeZoom(value) {
-      const workspace = document.getElementById('treeWorkspace');
-      const oldZoom = state.treeZoom || .82;
-      const centerX = (workspace.scrollLeft + workspace.clientWidth/2) / oldZoom;
-      const centerY = (workspace.scrollTop + workspace.clientHeight/2) / oldZoom;
-      state.treeZoom = Math.max(.45,Math.min(2.2,value));
-      renderConceptTree();
-      workspace.scrollLeft = Math.max(0,centerX*state.treeZoom-workspace.clientWidth/2);
-      workspace.scrollTop = Math.max(0,centerY*state.treeZoom-workspace.clientHeight/2);
-      saveState();
+    function setTreeZoom(value,anchorX=null,anchorY=null) {
+      const workspace=document.getElementById('treeWorkspace');
+      const old=Math.max(TREE_ZOOM_MIN,state.treeZoom||.82), next=Math.max(TREE_ZOOM_MIN,Math.min(TREE_ZOOM_MAX,value));
+      const sx=anchorX??workspace.clientWidth/2,sy=anchorY??workspace.clientHeight/2;
+      const wx=(sx-finiteNum(state.treePanX,0))/old,wy=(sy-finiteNum(state.treePanY,0))/old;
+      state.treeZoom=next;state.treePanX=sx-wx*next;state.treePanY=sy-wy*next;
+      applyTreeCameraTransform();saveState();
     }
 
     function fitConceptTree() {
-      const workspace = document.getElementById('treeWorkspace');
-      if (!state.concepts.length) { setTreeZoom(.82); workspace.scrollTo(0,0); return; }
-      const minX = Math.min(...state.concepts.map(n => Number(n.x)||0)), minY = Math.min(...state.concepts.map(n => Number(n.y)||0));
-      const maxX = Math.max(...state.concepts.map(n => (Number(n.x)||0)+TREE_NODE_W)), maxY = Math.max(...state.concepts.map(n => (Number(n.y)||0)+TREE_NODE_H));
-      const scale = Math.min(1.12,(workspace.clientWidth-80)/Math.max(1,maxX-minX),(workspace.clientHeight-80)/Math.max(1,maxY-minY));
-      setTreeZoom(Math.max(.45,Math.min(1.12,scale)));
-      workspace.scrollTo({left:Math.max(0,minX*state.treeZoom-38),top:Math.max(0,minY*state.treeZoom-38),behavior:'smooth'});
+      const workspace=document.getElementById('treeWorkspace'),points=[];
+      state.concepts.forEach(node=>{const x=finiteNum(node.x,0),y=finiteNum(node.y,0);points.push([x,y],[x+TREE_NODE_W,y+TREE_NODE_H]);});
+      (state.treeStrokes||[]).forEach(stroke=>{const bb=getTreeStrokeBounds(stroke);if(bb)points.push([bb.minX,bb.minY],[bb.maxX,bb.maxY]);});
+      if(!points.length){state.treeZoom=.82;state.treePanX=0;state.treePanY=0;applyTreeCameraTransform({immediateInk:true});saveState();return;}
+      const minX=Math.min(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1]));
+      const maxX=Math.max(...points.map(p=>p[0])),maxY=Math.max(...points.map(p=>p[1]));
+      const bw=Math.max(100,maxX-minX),bh=Math.max(100,maxY-minY);
+      const scale=Math.max(TREE_ZOOM_MIN,Math.min(1.5,(workspace.clientWidth-96)/bw,(workspace.clientHeight-96)/bh));
+      state.treeZoom=scale;state.treePanX=(workspace.clientWidth-bw*scale)/2-minX*scale;state.treePanY=(workspace.clientHeight-bh*scale)/2-minY*scale;
+      applyTreeCameraTransform({immediateInk:true});saveState();
     }
 
     function selectConcept(id) {
-      state.selectedConceptId = id;
-      document.querySelectorAll('.tree-node').forEach(node => node.classList.toggle('is-selected', node.dataset.conceptId === id));
-      updateConceptControls();
-      saveState();
+      state.selectedConceptId=id;
+      document.querySelectorAll('.tree-node').forEach(node=>node.classList.toggle('is-selected',node.dataset.conceptId===id));
+      updateConceptControls();saveState();
     }
 
-    function addConcept(parentId = null) {
-      const siblings = state.concepts.filter(node => node.parentId === parentId);
-      const parent = getConcept(parentId);
-      const node = parent
-        ? { id: uid(), parentId, title: '', summary: '', x: Math.min(TREE_WORLD_W-TREE_NODE_W-30,(Number(parent.x)||150)+340), y: Math.min(TREE_WORLD_H-TREE_NODE_H-30,(Number(parent.y)||130)+siblings.length*176) }
-        : { id: uid(), parentId: null, title: '', summary: '', x: 150+(siblings.length%3)*330, y: 130+Math.floor(siblings.length/3)*230 };
-      state.concepts.push(node);
-      state.selectedConceptId = node.id;
-      saveState();
-      renderConceptTree();
-      requestAnimationFrame(() => document.querySelector(`[data-concept-input="${node.id}"]`)?.focus());
+    function addConcept(parentId=null) {
+      const siblings=state.concepts.filter(node=>node.parentId===parentId),parent=getConcept(parentId),ws=document.getElementById('treeWorkspace');
+      const zoom=state.treeZoom||.82;
+      const cx=((ws?.clientWidth||800)/2-finiteNum(state.treePanX,0))/zoom;
+      const cy=((ws?.clientHeight||500)/2-finiteNum(state.treePanY,0))/zoom;
+      const node=parent
+        ? {id:uid(),parentId,title:'',summary:'',cardId:null,x:finiteNum(parent.x,cx)+340,y:finiteNum(parent.y,cy)+siblings.length*190}
+        : {id:uid(),parentId:null,title:'',summary:'',cardId:null,x:cx-TREE_NODE_W/2+(siblings.length%3)*310,y:cy-TREE_NODE_H/2+Math.floor(siblings.length/3)*210};
+      state.concepts.push(node);state.selectedConceptId=node.id;saveState();renderConceptTree();
+      requestAnimationFrame(()=>document.querySelector(`[data-concept-input="${node.id}"]`)?.focus());
     }
 
     function deleteSelectedConcept() {
-      const selected = getConcept(state.selectedConceptId);
-      if (!selected) return;
-      const removeIds = new Set([selected.id]);
-      let changed = true;
-      while (changed) {
-        changed = false;
-        state.concepts.forEach(node => {
-          if (removeIds.has(node.parentId) && !removeIds.has(node.id)) { removeIds.add(node.id); changed = true; }
-        });
-      }
-      const childCount = removeIds.size - 1;
-      if (childCount && !window.confirm(`하위 개념 ${childCount}개도 함께 삭제할까요?`)) return;
-      state.concepts = state.concepts.filter(node => !removeIds.has(node.id));
-      state.conceptLinks = state.conceptLinks.filter(link => !removeIds.has(link.from) && !removeIds.has(link.to));
-      if (removeIds.has(treeLinkSource)) treeLinkSource = null;
-      state.selectedConceptId = getConcept(selected.parentId)?.id || null;
-      saveState();
-      renderConceptTree();
-      showToast('선택한 개념을 삭제했습니다');
+      const selected=getConcept(state.selectedConceptId);if(!selected)return;
+      const removeIds=new Set([selected.id]);let changed=true;
+      while(changed){changed=false;state.concepts.forEach(node=>{if(removeIds.has(node.parentId)&&!removeIds.has(node.id)){removeIds.add(node.id);changed=true;}});}
+      const childCount=removeIds.size-1;
+      if(childCount&&!window.confirm(`하위 개념 ${childCount}개도 함께 삭제할까요?`))return;
+      state.concepts=state.concepts.filter(node=>!removeIds.has(node.id));
+      state.conceptLinks=state.conceptLinks.filter(link=>!removeIds.has(link.from)&&!removeIds.has(link.to));
+      if(removeIds.has(treeLinkSource))treeLinkSource=null;
+      state.selectedConceptId=getConcept(selected.parentId)?.id||null;
+      saveState();renderConceptTree();showToast('선택한 개념을 삭제했습니다');
     }
+
+    function updateConceptControls() {
+      const selected=getConcept(state.selectedConceptId);
+      document.getElementById('treeAddChildBtn').disabled=!selected;
+      document.getElementById('treeAddSiblingBtn').disabled=!selected;
+      document.getElementById('treeDeleteBtn').disabled=!selected;
+      const draw=document.getElementById('treeDrawToggleBtn');draw.setAttribute('aria-pressed',String(state.treeDrawMode));draw.textContent=state.treeDrawMode?'✧ 레이저 필기 중':'✧ 레이저 필기';
+      const link=document.getElementById('treeLinkToggleBtn');link.setAttribute('aria-pressed',String(state.treeLinkMode));link.textContent=state.treeLinkMode?'⤳ 연결할 개념 선택':'⤳ 선 연결';
+      document.getElementById('treeWorkspace').classList.toggle('is-drawing',state.treeDrawMode);
+      document.getElementById('treeInkCanvas').classList.toggle('cursor-eraser',state.tool==='eraser');
+      document.getElementById('treeZoomLabel').textContent=`${Math.round((state.treeZoom||.82)*100)}%`;
+      document.querySelectorAll('.tree-node').forEach(node=>{
+        node.classList.toggle('is-selected',node.dataset.conceptId===state.selectedConceptId);
+        node.classList.toggle('is-link-source',node.dataset.conceptId===treeLinkSource);
+        node.classList.toggle('is-link-target',state.treeLinkMode);
+      });
+    }
+
+    function attachTreePinchZoom() {
+      const workspace=document.getElementById('treeWorkspace');if(!workspace)return;
+      let pinch=null,pan=null;
+      const fingers=event=>Array.from(event.touches||[]).filter(touch=>touch.touchType!=='stylus');
+      workspace.addEventListener('touchstart',event=>{
+        const list=fingers(event);if(list.length!==2){pinch=null;return;}
+        const [a,b]=list,rect=workspace.getBoundingClientRect();
+        const midX=(a.clientX+b.clientX)/2-rect.left,midY=(a.clientY+b.clientY)/2-rect.top,zoom=state.treeZoom||.82;
+        pinch={active:false,distance:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)),midX,midY,zoom,anchorX:(midX-state.treePanX)/zoom,anchorY:(midY-state.treePanY)/zoom};
+      },{passive:true});
+      workspace.addEventListener('touchmove',event=>{
+        if(!pinch)return;const list=fingers(event);if(list.length!==2){pinch=null;return;}
+        const [a,b]=list,rect=workspace.getBoundingClientRect(),midX=(a.clientX+b.clientX)/2-rect.left,midY=(a.clientY+b.clientY)/2-rect.top;
+        const distance=Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY));
+        if(!pinch.active){if(Math.abs(distance-pinch.distance)<10&&Math.hypot(midX-pinch.midX,midY-pinch.midY)<10)return;pinch.active=true;}
+        event.preventDefault();const zoom=Math.max(TREE_ZOOM_MIN,Math.min(TREE_ZOOM_MAX,pinch.zoom*(distance/pinch.distance)));
+        state.treeZoom=zoom;state.treePanX=midX-pinch.anchorX*zoom;state.treePanY=midY-pinch.anchorY*zoom;applyTreeCameraTransform();
+      },{passive:false});
+      const finishPinch=()=>{if(!pinch)return;const moved=pinch.active;pinch=null;if(moved){renderTreeInkCanvas();saveState();}};
+      workspace.addEventListener('touchend',finishPinch,{passive:true});workspace.addEventListener('touchcancel',finishPinch,{passive:true});
+      workspace.addEventListener('pointerdown',event=>{
+        if(event.pointerType==='pen'||event.button!==0||pinch)return;
+        if(event.target.closest('.tree-node,.tree-link-path.manual,button,input,textarea,select,label,a,#brushDock'))return;
+        pan={id:event.pointerId,x:event.clientX,y:event.clientY,panX:state.treePanX,panY:state.treePanY,moved:false};
+        workspace.classList.add('is-panning');try{workspace.setPointerCapture(event.pointerId);}catch(_){}
+      });
+      workspace.addEventListener('pointermove',event=>{
+        if(!pan||event.pointerId!==pan.id||pinch)return;
+        const dx=event.clientX-pan.x,dy=event.clientY-pan.y;if(Math.hypot(dx,dy)>2)pan.moved=true;if(!pan.moved)return;
+        state.treePanX=pan.panX+dx;state.treePanY=pan.panY+dy;applyTreeCameraTransform();
+      });
+      const endPan=event=>{if(!pan||(event?.pointerId!=null&&event.pointerId!==pan.id))return;workspace.classList.remove('is-panning');const moved=pan.moved;pan=null;if(moved){renderTreeInkCanvas();saveState();}};
+      workspace.addEventListener('pointerup',endPan);workspace.addEventListener('pointercancel',endPan);
+      workspace.addEventListener('wheel',event=>{
+        if(event.target.closest('textarea,input'))return;event.preventDefault();const rect=workspace.getBoundingClientRect();
+        const factor=Math.exp(-event.deltaY*(event.ctrlKey ? 0.008 : 0.0018));setTreeZoom((state.treeZoom||.82)*factor,event.clientX-rect.left,event.clientY-rect.top);
+      },{passive:false});
+    }
+
 
     /* =====================================================================
        9. BRUSH DOCK UI & THUMBNAIL PREVIEWS
@@ -6959,14 +7753,44 @@ function renderStroke(ctx, stroke, w, h) {
        ===================================================================== */
     function renderDeck() {
       const deck = document.getElementById('deckStrip');
-      deck.replaceChildren(...state.cards.map((c, i) => {
-        const b = document.createElement('button');
-        b.textContent = `${c.status === 'known' ? '◆' : '◇'} ${c.title.trim() || i + 1 + '번 카드'}`;
-        b.className = i === state.activeIndex ? 'on' : '';
-        b.onclick = () => { state.activeIndex = i; state.isFlipped = false; saveState(); setMode('flip'); };
-        return b;
-      }));
+      const total = state.cards.length;
+      if (!deck || !total) { if (deck) deck.replaceChildren(); return; }
+      const radius = 3;
+      const start = Math.max(0, state.activeIndex - radius);
+      const end = Math.min(total, state.activeIndex + radius + 1);
+      const fragment = document.createDocumentFragment();
+      const makeButton = (index, label = null) => {
+        const card = state.cards[index];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label || `${card.status === 'known' ? '◆' : '◇'} ${card.title.trim() || index + 1 + '번 카드'}`;
+        button.className = index === state.activeIndex ? 'on' : '';
+        button.title = `${index + 1} / ${total} · ${card.title.trim() || '제목 없는 카드'}`;
+        button.onclick = () => { state.activeIndex = index; state.isFlipped = false; saveState(); setMode('flip'); };
+        return button;
+      };
+      if (start > 0) {
+        fragment.appendChild(makeButton(0, '처음 1번'));
+        if (start > 1) {
+          const gap = document.createElement('span');
+          gap.className = 'self-center px-1 text-[11px] text-neutral-400';
+          gap.textContent = '…';
+          fragment.appendChild(gap);
+        }
+      }
+      for (let index = start; index < end; index++) fragment.appendChild(makeButton(index));
+      if (end < total) {
+        if (end < total - 1) {
+          const gap = document.createElement('span');
+          gap.className = 'self-center px-1 text-[11px] text-neutral-400';
+          gap.textContent = '…';
+          fragment.appendChild(gap);
+        }
+        fragment.appendChild(makeButton(total - 1, `마지막 ${total}번`));
+      }
+      deck.replaceChildren(fragment);
     }
+
     document.getElementById('focusWriteBtn').addEventListener('click', e => {
       const on = document.body.classList.toggle('focus-write');
       e.currentTarget.textContent = on ? '원래 크기' : '크게 쓰기';
@@ -7237,8 +8061,6 @@ function renderStroke(ctx, stroke, w, h) {
 
     const MAP_KEY = 'inkcard_map_v1';
     let studyMap = { units: [], subject: null };
-    try { const m = JSON.parse(localStorage.getItem(MAP_KEY)); if (m && Array.isArray(m.units)) studyMap = m; } catch (e) {}
-    const saveMap = () => { try { localStorage.setItem(MAP_KEY, JSON.stringify(studyMap)); } catch (e) { showMapError(); } };
     const showMapError = () => { document.querySelector('#viewMap p').textContent = '저장 공간이 부족해 맵을 저장하지 못했어요.'; };
     let surface = { w: 960, h: 600 };
 
@@ -7259,7 +8081,7 @@ function renderStroke(ctx, stroke, w, h) {
         minDpr: options.minDpr || 2
       });
 
-      const maxDpr = options.highRes ? 3 : 2;
+      const maxDpr = options.highRes ? 2 : 1.5;
       const dpr = Math.min(Math.max(window.devicePixelRatio || 1, options.minDpr || 1), maxDpr);
       const pxW = Math.round(w * dpr);
       const pxH = Math.round(h * dpr);
@@ -7290,9 +8112,22 @@ function renderStroke(ctx, stroke, w, h) {
         ...studyMap.units.map(u => el('option', { value: u.id }, `${u.subject || '과목'} · ${u.title || '새 단원'}`)));
       select.value = unit?.id || '';
       select.style.maxWidth = '100%';
-      requestAnimationFrame(() => renderCardScaled(canvas, card, 'front'));
+      observeLazyCanvas(canvas, () => renderCardScaled(canvas, card, 'front', { minDpr: 1 }), document.getElementById('mapBody'), 'map');
       return el('article', { className: `map-card ${card.status}` }, canvas,
         el('div', {}, el('span', { className: 'truncate' }, card.title || '제목 없는 카드')), el('div', {}, select));
+    }
+
+    const MAP_CARD_BATCH = 48;
+    let mapCardLimit = MAP_CARD_BATCH;
+
+    function renderMapCardList(cards, unit = null, extraClass = '') {
+      const wrap = el('div', { className: `map-cards ${extraClass}`.trim() });
+      cards.slice(0, mapCardLimit).forEach(card => wrap.appendChild(mapCardTile(card, unit)));
+      if (cards.length > mapCardLimit) {
+        const more = el('button', { className: 'map-btn', onclick: () => { mapCardLimit += MAP_CARD_BATCH; renderStudyMap(); } }, `더 보기 (${Math.min(mapCardLimit,cards.length)}/${cards.length})`);
+        wrap.appendChild(more);
+      }
+      return wrap;
     }
 
     function renderStudyMap() {
@@ -7300,8 +8135,9 @@ function renderStroke(ctx, stroke, w, h) {
       if (!subjects.includes(studyMap.subject)) studyMap.subject = subjects[0] || null;
       document.getElementById('mapSubjects').replaceChildren(...subjects.map(s => el('button', {
         className: `map-btn${s === studyMap.subject ? ' on' : ''}`, onclick: () => { studyMap.subject = s; saveMap(); renderStudyMap(); } }, s)));
+      const cardById = new Map(state.cards.map(card => [card.id, card]));
       const rows = studyMap.units.filter(u => (u.subject || '과목 미정') === studyMap.subject).map(unit => {
-        const cards = state.cards.filter(c => unit.cardIds.includes(c.id));
+        const cards = unit.cardIds.map(id => cardById.get(id)).filter(Boolean);
         const known = cards.filter(c => c.status === 'known').length;
         const del = el('button', { className: 'map-btn' }, '단원 삭제');
         del.onclick = () => { if (del.dataset.ok) { studyMap.units = studyMap.units.filter(u => u !== unit); saveMap(); renderStudyMap(); } else { del.dataset.ok = 1; del.textContent = '한 번 더 누르면 삭제'; } };
@@ -7317,14 +8153,14 @@ function renderStroke(ctx, stroke, w, h) {
                 el('strong', {}, `${known} / ${cards.length}장 암기`),
                 el('span', {}, cards.length ? '완료한 카드 비율' : '카드를 연결하면 진행률이 보여요'))),
             del),
-          cards.length ? el('div', { className: 'map-cards' }, ...cards.map(c => mapCardTile(c, unit)))
+          cards.length ? renderMapCardList(cards, unit)
             : el('p', { className: 'text-[12px] text-neutral-500' }, '아래 미분류 카드에서 이 단원을 선택해 담아 보세요.'));
       });
       const assigned = new Set(studyMap.units.flatMap(u => u.cardIds));
       const loose = state.cards.filter(c => !assigned.has(c.id));
       if (!rows.length) rows.push(el('p', { className: 'text-[13px] text-neutral-500' }, '단원 추가를 눌러 첫 과목과 단원을 만들어 보세요.'));
       if (loose.length) rows.push(el('h3', { className: 'mt-3 text-[14px] font-extrabold' }, `미분류 카드 ${loose.length}장`),
-        el('div', { className: 'map-cards shrink-0' }, ...loose.map(c => mapCardTile(c))));
+        renderMapCardList(loose, null, 'shrink-0'));
       document.getElementById('mapBody').replaceChildren(...rows);
     }
     document.getElementById('mapAddBtn').addEventListener('click', () => {
@@ -7432,7 +8268,9 @@ function renderStroke(ctx, stroke, w, h) {
           showToast('최소 1장의 카드는 필요합니다');
           return;
         }
+        const removedCardId = state.cards[state.activeIndex]?.id;
         state.cards.splice(state.activeIndex, 1);
+        if (removedCardId) state.concepts.forEach(node => { if (node.cardId === removedCardId) node.cardId = null; });
         state.activeIndex = Math.max(0, state.activeIndex - 1);
         state.isFlipped = false;
         saveState();
@@ -7812,6 +8650,7 @@ function renderStroke(ctx, stroke, w, h) {
       document.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.gridFilter = btn.dataset.filter;
+          gridRenderLimit = GRID_BATCH_SIZE;
           document.querySelectorAll('.filter-btn').forEach(b => {
             b.className = `filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold ${b.dataset.filter === state.gridFilter ? 'bg-white text-neutral-900' : 'bg-white/12 text-white'}`;
           });
@@ -7820,6 +8659,7 @@ function renderStroke(ctx, stroke, w, h) {
       });
       document.getElementById('gridSearchInput').addEventListener('input', (e) => {
         state.gridQuery = e.target.value;
+        gridRenderLimit = GRID_BATCH_SIZE;
         renderGrid();
       });
       document.getElementById('gridShuffleBtn').addEventListener('click', shuffleBoardCards);
@@ -7827,6 +8667,7 @@ function renderStroke(ctx, stroke, w, h) {
       document.querySelectorAll('.review-style-btn').forEach(button => {
         button.addEventListener('click', () => {
           state.reviewStyle = button.dataset.reviewStyle;
+          reviewSpreadLimit = 48;
           state.reviewIndex = 0;
           state.reviewFlipped = false;
           if (state.reviewStyle === 'mix') shuffleReviewQueue();
@@ -7836,6 +8677,7 @@ function renderStroke(ctx, stroke, w, h) {
       document.querySelectorAll('.review-filter-btn').forEach(button => {
         button.addEventListener('click', () => {
           state.reviewFilter = button.dataset.reviewFilter;
+          reviewSpreadLimit = 48;
           state.reviewIndex = 0;
           state.reviewFlipped = false;
           state.reviewTileFlips = {};
@@ -7850,34 +8692,6 @@ function renderStroke(ctx, stroke, w, h) {
         state.reviewFlipped = false;
         renderReviewFocus(queue);
       };
-      const reviewSwipeStage = document.querySelector('.review-focus-perspective');
-      if (reviewSwipeStage) {
-        let reviewDrag = null;
-        reviewSwipeStage.addEventListener('pointerdown', event => {
-          if (event.pointerType === 'pen' || event.button !== 0) return;
-          reviewDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false };
-        });
-        reviewSwipeStage.addEventListener('pointermove', event => {
-          if (!reviewDrag || event.pointerId !== reviewDrag.id) return;
-          const dx = event.clientX - reviewDrag.x, dy = event.clientY - reviewDrag.y;
-          if (!reviewDrag.active) {
-            if (Math.hypot(dx, dy) < 14) return;
-            if (Math.abs(dy) > Math.abs(dx) * 1.15) { reviewDrag = null; return; }
-            reviewDrag.active = true;
-            try { reviewSwipeStage.setPointerCapture(event.pointerId); } catch (_) {}
-          }
-          event.preventDefault();
-        });
-        const finishReviewSwipe = event => {
-          if (!reviewDrag || event.pointerId !== reviewDrag.id) return;
-          const active = reviewDrag.active;
-          const dx = event.clientX - reviewDrag.x;
-          reviewDrag = null;
-          if (active && Math.abs(dx) > 58) stepReview(dx < 0 ? 1 : -1);
-        };
-        reviewSwipeStage.addEventListener('pointerup', finishReviewSwipe);
-        reviewSwipeStage.addEventListener('pointercancel', finishReviewSwipe);
-      }
       document.getElementById('reviewPrevBtn').addEventListener('click', () => stepReview(-1));
       document.getElementById('reviewNextBtn').addEventListener('click', () => stepReview(1));
       document.getElementById('reviewFlipBtn').addEventListener('click', () => {
@@ -7888,11 +8702,11 @@ function renderStroke(ctx, stroke, w, h) {
       });
       document.getElementById('reviewAgainBtn').addEventListener('click', () => {
         const card = getReviewQueue()[state.reviewIndex]?.card;
-        if (card) rateReviewCard(card.id, 'again');
+        if (card) rateReviewCard(card.id, 'again', { advance:true });
       });
       document.getElementById('reviewKnownBtn').addEventListener('click', () => {
         const card = getReviewQueue()[state.reviewIndex]?.card;
-        if (card) rateReviewCard(card.id, 'known');
+        if (card) rateReviewCard(card.id, 'known', { advance:true });
       });
 
       // Editable concept tree
@@ -7908,13 +8722,17 @@ function renderStroke(ctx, stroke, w, h) {
       document.getElementById('treeDeleteBtn').addEventListener('click', deleteSelectedConcept);
       document.getElementById('treeDrawToggleBtn').addEventListener('click', () => {
         state.treeDrawMode = !state.treeDrawMode;
+        state.dockOpen = state.treeDrawMode;
+        document.getElementById('toggleDockBtn')?.setAttribute('aria-pressed',String(state.dockOpen));
         if (state.treeDrawMode) { state.treeLinkMode = false; treeLinkSource = null; showBrushDock(); }
+        else hideBrushDock(true);
         updateConceptControls();
       });
       document.getElementById('treeLinkToggleBtn').addEventListener('click', () => {
         state.treeLinkMode = !state.treeLinkMode;
-        state.treeDrawMode = false;
-        treeLinkSource = null;
+        state.treeDrawMode = false; state.dockOpen = false;
+        document.getElementById('toggleDockBtn')?.setAttribute('aria-pressed','false');
+        hideBrushDock(true); treeLinkSource = null;
         updateConceptControls();
         showToast(state.treeLinkMode ? '첫 개념 상자와 연결할 상자를 차례로 눌러요' : '선 연결을 마쳤어요');
       });
@@ -7922,6 +8740,8 @@ function renderStroke(ctx, stroke, w, h) {
       document.getElementById('treeZoomInBtn').addEventListener('click', () => setTreeZoom(state.treeZoom + .1));
       document.getElementById('treeFitBtn').addEventListener('click', fitConceptTree);
       document.getElementById('treeRoots').addEventListener('click', (e) => {
+        const linkCardButton = e.target.closest('[data-link-card]');
+        if (linkCardButton) { e.stopPropagation(); openTreeCardPicker(linkCardButton.dataset.linkCard); return; }
         const addButton = e.target.closest('[data-add-child]');
         if (addButton) { e.stopPropagation(); addConcept(addButton.dataset.addChild); return; }
         const deleteButton = e.target.closest('[data-delete-concept]');
@@ -7959,7 +8779,7 @@ function renderStroke(ctx, stroke, w, h) {
       let treeDrag = null;
       const roots = document.getElementById('treeRoots');
       roots.addEventListener('pointerdown', (e) => {
-        if (state.treeDrawMode || state.treeLinkMode || e.button !== 0 || e.target.closest('input,textarea') || (e.target.closest('button') && !e.target.closest('.tree-drag-handle'))) return;
+        if (state.treeDrawMode || state.treeLinkMode || e.button !== 0 || e.target.closest('input,textarea,.tree-linked-chip') || (e.target.closest('button') && !e.target.closest('.tree-drag-handle'))) return;
         const card = e.target.closest('.tree-node'); if (!card) return;
         const node = getConcept(card.dataset.conceptId); if (!node) return;
         treeDrag = { id: node.id, card, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, x: Number(node.x)||0, y: Number(node.y)||0, moved: false };
@@ -7974,8 +8794,8 @@ function renderStroke(ctx, stroke, w, h) {
         if (Math.hypot(dx,dy)>2) treeDrag.moved=true;
         if (!treeDrag.moved) return;
         const node=getConcept(treeDrag.id); if (!node) return;
-        node.x=Math.max(0,Math.min(TREE_WORLD_W-TREE_NODE_W,treeDrag.x+dx));
-        node.y=Math.max(0,Math.min(TREE_WORLD_H-TREE_NODE_H,treeDrag.y+dy));
+        node.x=Math.max(-100000,Math.min(100000,treeDrag.x+dx));
+        node.y=Math.max(-100000,Math.min(100000,treeDrag.y+dy));
         treeDrag.card.style.left=`${node.x}px`; treeDrag.card.style.top=`${node.y}px`;
         renderTreeLinks();
       });
@@ -8020,8 +8840,8 @@ function renderStroke(ctx, stroke, w, h) {
     /* =====================================================================
        12. BOOTSTRAP
        ===================================================================== */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
+    window.addEventListener('DOMContentLoaded', async () => {
+      await loadAllFromStorage();
       attachDrawing('frontCanvas', 'front');
       attachDrawing('backCanvas', 'back');
       attachDrawing('treeInkCanvas', 'tree');
@@ -8029,6 +8849,7 @@ function renderStroke(ctx, stroke, w, h) {
       attachTreePinchZoom();
       setupMaskDrawing();
       bindEvents();
+      setupReviewEnhancements();
       renderBrushDock();
       setMode('flip');
     });
