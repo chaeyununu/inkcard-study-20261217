@@ -2147,6 +2147,7 @@ function paintMatcha(S) {
 // energy aura: a white-hot core and a coloured glow, with tongues of energy that lick upward and never repeat
 
 // 퀄리티 업 Sweet 펜 (솜사탕은 index(3) 버전 이식)
+// 퀄리티 업 Sweet 펜 (요청 13종 디테일 업그레이드 / cotton·lace 원본 유지)
 function sweetPro(S){
 const k0=S.kind,T=Math.PI*2,{c,n,vx,vy,vi,vw,va,vc,seed,sizeMul,penK}=S,u=sizeMul*penK;
 if(n<2)return false;
@@ -2154,10 +2155,12 @@ const base=vc[n>>1],mix=(a,b,t)=>rvMix(a,b,t).map(Math.round),rgb=(a,al=1)=>rvRg
 const w=i=>u*Math.min(1,vi[i]*3)*Math.min(1.15,.8+.2*vw[i]);
 const nm=i=>{const a=Math.max(0,i-3),b=Math.min(n-1,i+3),x=vx[b]-vx[a],y=vy[b]-vy[a],l=Math.hypot(x,y)||1;return[-y/l,x/l]};
 const pt=(i,o)=>{const m=nm(i);return[vx[i]+m[0]*o,vy[i]+m[1]*o]};
-const oval=(x,y,a,b,f,r=0)=>{if(a<=0)return;c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,T);c.fill()};
+const oval=(x,y,a,b,f,r=0)=>{if(a<=0||b<=0)return;c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,r,0,T);c.fill()};
 const dot=(x,y,r,f)=>oval(x,y,r,r,f);
 const sh=(x,y,a,b,al=.92)=>oval(x,y,a,b,`rgba(255,255,255,${al})`,-.65);
 const rg=(r,...s)=>{const g=c.createRadialGradient(-r*.3,-r*.35,r*.05,0,0,r*1.08);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g};
+const poly=(p,f,st,lw)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();if(f){c.fillStyle=f;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=lw||1;c.stroke()}};
+const star=(x,y,r,f,p=4,q=.32)=>poly([...Array(p*2)].map((_,i)=>{const a=i*Math.PI/p-Math.PI/2,d=i%2?r*q:r;return[x+Math.cos(a)*d,y+Math.sin(a)*d]}),f);
 const D=(d,f)=>{c.fillStyle=f;c.fill(new Path2D(d))};
 const K=(d,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.stroke(new Path2D(d))};
 const shape=(h,sw)=>{const A=[],B=[],p=new Path2D(),r=i=>h*w(i)*(sw?sw(va[i]/u):1);for(let i=0;i<n;i++){A.push(pt(i,r(i)));B.push(pt(i,-r(i)))}A.concat(B.reverse()).forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));p.closePath();for(const i of[0,n-1]){p.moveTo(vx[i]+r(i),vy[i]);p.arc(vx[i],vy[i],r(i),0,T)}return p};
@@ -2167,45 +2170,158 @@ const line=(o,lw,f,dash=[],wave=0,fq=.05,ph=0)=>{c.strokeStyle=f;c.lineWidth=lw*
 const each=(step,fn,rot=true)=>rvWalk(S,step*u,(i,k)=>{if(vi[i]<.12)return;const m=nm(i);c.save();c.translate(vx[i],vy[i]);if(rot)c.rotate(Math.atan2(-m[0],m[1]));c.scale(w(i),w(i));fn(k,j=>rvHash(seed+k*7.7+j*3.3));c.restore()});
 const clip=(h,fn,sw)=>{c.save();c.clip(shape(h,sw));fn();c.restore()};
 const Q={
+// 원본 유지 (솜사탕)
 cotton(){const cols=[mix(base,[255,185,218],.55),[186,218,255],[224,204,255]],C=sweetPro.puff||(sweetPro.puff={});
  const puff=col=>{const key=col.join();if(C[key])return C[key];const a=document.createElement('canvas');a.width=a.height=128;const g=a.getContext('2d'),blob=(x,y,r,f,al)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,rgb(f,al));q.addColorStop(1,rgb(f,0));g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
   for(let j=0;j<26;j++){const an=rvHash(j*2.1)*T,d=rvHash(j*5.3)*34;blob(64+Math.cos(an)*d,64+Math.sin(an)*d,14+rvHash(j)*14,mix(col,[255,255,255],rvHash(j*9)*.4),.6)}
   blob(48,44,30,[255,255,255],.75);g.lineWidth=.8;for(let j=0;j<150;j++){const an=rvHash(j*3.7)*T,d=rvHash(j*1.9)*48;g.strokeStyle=rgb(mix(col,[255,255,255],rvHash(j*4)),.55);g.beginPath();g.arc(64+Math.cos(an)*d,64+Math.sin(an)*d,4+rvHash(j*8)*10,an-1,an+1.2);g.stroke()}return C[key]=a};
  each(8,(k,h)=>{const t=(k/11|0)%3,r=13+h(1)*6;c.rotate(h(3)*T);c.drawImage(puff(cols[t]),-r,-r+h(2)*7-3.5,r*2,r*2)})},
-syrup(){const C=mix([205,105,18],base,.3),sw=s=>1+.14*Math.sin(s*.05);
- shadow(8,dk(C,.2,.3),sw);fill(8,dk(C,.35,.95),sw);fill(6.6,rgb(C,.95),sw,-.5);fill(4,lt(C,.22,.85),sw,.8);
- line(.42,2.4,'rgba(255,205,105,.8)',[],.08);line(-.45,2.2,'rgba(255,255,255,.95)',[30,9,4,22]);line(-.18,.7,'rgba(255,240,215,.7)',[12,40]);
- each(31,(k,h)=>{const y=h(1)*7-3,r=.5+h(2)*1.2;dot(0,y,r,'rgba(255,220,150,.55)');dot(-r*.3,y-r*.3,r*.4,'#fff')});
- each(96,(k,h)=>{const d=18+h(1)*8;D(`M-4 4Q-1.6 8-1.8 ${d-4}C-5 ${d}-3.6 ${d+5} 0 ${d+5}S5 ${d} 1.8 ${d-4}Q1.6 8 4 4Z`,dk(C,.12,.95));sh(-1.3,d,1,2.3)},false)},
+
+// 1. 시럽 — 투명 광택·유리 하이라이트·미세 기포·점성 방울 업그레이드
+syrup(){const C=mix([205,105,18],base,.34),sw=s=>1+.14*Math.sin(s*.05)+.04*Math.sin(s*.14);
+ shadow(8.6,rgb(C,.24),sw);fill(8.3,dk(C,.42,.92),sw);fill(7.1,rgb(C,.92),sw,-.45);fill(5.0,lt(C,.26,.78),sw,.45);fill(2.8,lt(C,.5,.42),sw,.9);
+ clip(8,()=>{line(.52,2.8,lt(C,.62,.62),[],.11,.06,1);line(-.15,1.6,dk(C,.28,.22),[],.18,.08,3)},sw);
+ line(-.48,2.1,'rgba(255,255,255,.95)',[28,8,5,19]);line(-.24,.75,'rgba(255,248,232,.78)',[14,32]);line(.76,.9,lt(C,.65,.72),[18,22]);
+ each(24,(k,h)=>{const y=h(1)*7.6-3.8,r=.55+h(2)*1.25;dot(0,y,r,'rgba(255,235,195,.36)');c.strokeStyle=dk(C,.4,.42);c.lineWidth=.38;c.beginPath();c.arc(0,y,r,0,T);c.stroke();dot(-r*.34,y-r*.34,r*.38,'#fff')});
+ each(88,(k,h)=>{const d=17+h(1)*10,g=c.createLinearGradient(-4,2,4,d+6);g.addColorStop(0,rgb(C,.92));g.addColorStop(.55,lt(C,.24,.94));g.addColorStop(1,dk(C,.22,.96));
+  c.save();c.shadowColor=rgb(C,.35);c.shadowBlur=5;c.shadowOffsetY=2;
+  D(`M-4.2 3.5Q-1.5 8-1.7 ${d-4}C-5.2 ${d}-3.8 ${d+5.6} 0 ${d+5.6}S5.2 ${d} 1.7 ${d-4}Q1.5 8 4.2 3.5Z`,g);c.restore();
+  K(`M-1 6Q-.9 ${d*.55}-1.4 ${d-1}`,'rgba(255,255,255,.65)',.7);sh(-1.4,d+.4,1.15,2.4,.95);dot(1.3,d+2.6,.7,lt(C,.7,.75))},false)},
+
+// 2. 스프링클 — 입체 크림 아이싱 + 3D 지미·별·하트·메탈릭 드라제
+sprinkle(){const ic=mix(base,[255,255,255],.46),sw=s=>1+.09*Math.sin(s*.16)+.045*Math.sin(s*.37);
+ shadow(10.2,'rgba(120,50,75,.28)',sw);fill(10.2,dk(ic,.16),sw);fill(9.2,rgb(ic),sw,-.65);fill(6.4,lt(ic,.38,.55),sw,-1.2);
+ line(-.56,2.8,'rgba(255,255,255,.68)',[26,11,6,14]);line(.76,1,dk(ic,.12,.38),[22,18]);
+ each(6.2,(k,h)=>{const pal=['#ff4f8b','#ffc928','#3fc9b0','#5b8cff','#ae72e0','#fffaf5','#ff855c','#ff9ec4'],C=pal[(h(4)*pal.length)|0];
+  c.translate(h(2)*4.2-2.1,h(1)*13.2-6.6);c.rotate(h(3)*T);c.shadowColor='rgba(90,25,55,.32)';c.shadowBlur=3;c.shadowOffsetY=1.8;
+  if(k%11==4){dot(0,0,2.25,rg(2.25,'#fffdf5','#ffe299','#c89228','#8a5c10'));c.shadowColor='transparent';sh(-.75,-.75,.8,.55,.95)}
+  else if(k%13==7){star(0,0,3.4,C,5,.48);c.shadowColor='transparent';dot(-.5,-.5,.75,'rgba(255,255,255,.8)')}
+  else if(k%17==2){dot(0,0,1.95,rg(1.95,'#fff','#ffd5e8','#d46b9a'));c.shadowColor='transparent';dot(-.6,-.6,.55,'#fff')}
+  else{const len=6.4+h(5)*2.2,th=2.45+h(6)*.45;c.beginPath();c.roundRect(-len/2,-th/2,len,th,th/2);c.fillStyle=C;c.fill();
+   c.shadowColor='transparent';K(`M${-len*.3} ${th*.28}H${len*.3}`,'rgba(55,15,35,.22)',.75);K(`M${-len*.28} ${-th*.24}H${len*.24}`,'rgba(255,255,255,.82)',.78)}})},
+
+// 3. 소르베 — 샤베트 특유의 보송한 빙결 질감·과즙 결·육각 얼음 결정
+sorbet(){const S0=mix(base,[255,255,255],.22),sw=s=>1+.11*Math.sin(s*.18)+.07*Math.cos(s*.41);
+ shadow(10.4,rgb(S0,.2),sw);fill(10.2,lt(S0,.58,.48),sw);fill(8.6,rgb(S0,.88),sw,-.4);fill(6.0,lt(S0,.38,.78),sw,-.9);
+ clip(9.4,()=>{
+  for(const[o,lw,al,t]of[[-.55,1.8,.62,.72],[-.18,1.2,.48,-.12],[.22,1.6,.56,.62],[.58,1.1,.44,-.18]])line(o,lw,t>0?lt(S0,t,al):dk(S0,-t,al),[],.22,.09,o*4);
+  each(2.8,(k,h)=>{const y=h(1)*17-8.5,r=.45+h(2)*.95;dot(h(3)*3-1.5,y,r,h(4)>.38?'rgba(255,255,255,.72)':dk(S0,.16,.38))});
+ },sw);
+ each(14,(k,h)=>{const x=h(1)*6-3,y=h(2)*15-7.5,r=2.1+h(3)*2.6;c.save();c.translate(x,y);c.rotate(h(4)*Math.PI);
+  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=.72;c.lineCap='round';
+  c.beginPath();for(let a=0;a<6;a++){const an=a*Math.PI/3;c.moveTo(0,0);c.lineTo(Math.cos(an)*r,Math.sin(an)*r)}c.stroke();
+  dot(0,0,r*.28,'rgba(255,255,255,.92)');c.restore()})},
+
+// 4. 마카롱 — 3D 파스텔 쉘·기공 피에(프릴)·도톰한 필링·아몬드 미세 텍스처
+macaron(){each(25,(k,h)=>{const pal=[base,mix(base,[255,232,162],.48),mix(base,[155,222,206],.48)],a=pal[k%3];
+ const fillC=k%3==1?'#fff3dc':k%3==2?'#f6fff8':lt(a,.76);
+ oval(1,3.4,11.6,10.8,'rgba(90,45,55,.18)');
+ // 가운데 도톰한 버터크림 필링
+ c.fillStyle=dk(a,.12,.35);c.beginPath();c.roundRect(-10.4,-2.2,20.8,5.2,2.4);c.fill();
+ c.fillStyle=fillC;c.beginPath();c.roundRect(-10.2,-2.6,20.4,4.8,2.2);c.fill();
+ K('M-7.5-1.1H7.5','rgba(255,255,255,.82)',.9);
+ // 위/아래 꼬끄(쉘) + 피에(발)
+ for(const s of[-1,1]){
+  const g=c.createRadialGradient(-3.5,s*4-3,1,0,s*4,12);g.addColorStop(0,lt(a,.48));g.addColorStop(.55,rgb(a));g.addColorStop(1,dk(a,.22));
+  c.fillStyle=g;c.beginPath();c.ellipse(0,s*3.8,11.2,7.8,0,s<0?Math.PI:0,s<0?T:Math.PI);c.closePath();c.fill();
+  // 바삭한 피에 프릴
+  for(let x=-9.4;x<=9.4;x+=2.35){const r=1.45+rvHash(k*19+x)*.85;dot(x,s*3.45,r,dk(a,.16));dot(x,s*3.15,r*.78,lt(a,.18));if(rvHash(k*31+x)>.5)dot(x+.3,s*3.6,.42,dk(a,.38,.55))}
+ }
+ // 아몬드 파우더 미세 질감 + 보송한 광택
+ for(let j=0;j<5;j++)dot((h(j+1)-.5)*14,-5.5-h(j+6)*4,.38,'rgba(255,255,255,.55)');
+ sh(-4,-7.8,3.6,1.65,.78);dot(-1.2,-9.2,.65,'rgba(255,255,255,.85)')})},
+
+// 5. 허니 — 생꿀 카우스틱 글로우·점성 스월·미세 기포·끈적한 꿀방울
 honeycomb(){const C=mix([244,166,14],base,.15),sw=s=>1+.2*Math.sin(s*.04)+.08*Math.sin(s*.13);
- shadow(10,'rgba(150,75,0,.4)',sw);fill(10,'#a85400',sw);fill(8.8,'#d67c02',sw,-.4);fill(7,rgb(C),sw,-.6);fill(4.2,'#ffc62b',sw,.5);
- clip(10,()=>{each(15,k=>{K('M-8-9C5-6 7 2-3 11','rgba(150,70,0,.38)',3.2);K('M-5-9C8-6 10 2 0 11','rgba(255,222,90,.75)',1.7)});line(.55,2.6,'rgba(255,232,110,.85)',[],.1)},sw);
- line(-.52,2.6,'rgba(255,255,235,.96)',[36,11,5,17]);line(-.22,.8,'rgba(255,255,255,.65)',[9,31]);
- each(82,(k,h)=>{const d=19+h(1)*12,g=c.createLinearGradient(-6,0,6,0);['#b45c00','#ffc52d','#c86e00'].forEach((v,i)=>g.addColorStop(i/2,v));D(`M-7 4C-2 9-2.4 12-2.2 ${d-5}C-7 ${d}-5 ${d+8} 0 ${d+8}S7 ${d} 2.2 ${d-5}C2.4 12 2 9 7 4Z`,g);sh(-2,d+1,1.3,3.2)},false)},
-marble(){const cr=mix([255,246,232],base,.1),V=mix(base,[190,120,85],.25),sw=s=>1+.06*Math.sin(s*.09);
- shadow(12,'rgba(125,85,65,.3)',sw);fill(12,dk(cr,.14),sw);fill(11,rgb(cr),sw,-.6);
- clip(11.5,()=>{[[-.5,6,.5,.25,0],[.4,8,.35,.35,2],[0,2.4,1,.5,4],[.65,1.8,.6,.3,1],[-.7,1,.5,.4,3],[.15,.7,.9,.55,5]].forEach(([o,lw,al,a,ph],j)=>{line(o,lw,j%2?dk(V,.22,al):rgb(V,al),[],a,.035,ph);line(o-.09,lw*.3,'rgba(255,255,255,.8)',[],a,.035,ph)});
-  each(24,k=>K('M-7-12C6-6 7 4-2 12','rgba(255,255,255,.4)',2.5))},sw);
- line(-.62,2,'rgba(255,255,255,.95)',[48,13]);line(.78,1,'rgba(255,255,255,.6)',[20,22])},
+ shadow(10.4,'rgba(165,85,0,.38)',sw);fill(10.2,'#9c4b00',sw);fill(9.0,'#d97d04',sw,-.4);fill(7.3,rgb(C),sw,-.6);fill(4.6,'#ffd147',sw,.45);
+ clip(10,()=>{
+  each(14,k=>{K('M-8-9C5-6 7 2-3 11','rgba(150,70,0,.34)',3);K('M-5-9C8-6 10 2 0 11','rgba(255,232,118,.82)',1.6)});
+  line(.55,2.8,'rgba(255,238,132,.86)',[],.11);line(-.1,1.2,'rgba(182,92,0,.28)',[],.16,.09,2);
+ },sw);
+ line(-.54,2.5,'rgba(255,255,238,.96)',[34,10,5,16]);line(-.24,.85,'rgba(255,255,255,.72)',[10,28]);line(.78,.85,'rgba(255,224,110,.72)',[20,18]);
+ each(26,(k,h)=>{const y=h(1)*9-4.5,r=.65+h(2)*1.2;dot(0,y,r,'rgba(255,244,190,.48)');dot(-r*.3,y-r*.3,r*.38,'#fff')});
+ each(78,(k,h)=>{const d=19+h(1)*12,g=c.createLinearGradient(-6,0,6,d+8);g.addColorStop(0,'#c46800');g.addColorStop(.52,'#ffd145');g.addColorStop(1,'#a85200');
+  c.save();c.shadowColor='rgba(170,88,0,.35)';c.shadowBlur=6;c.shadowOffsetY=2;
+  D(`M-7.2 4C-2 9-2.4 12-2.2 ${d-5}C-7.2 ${d}-5.2 ${d+8.2} 0 ${d+8.2}S7.2 ${d} 2.2 ${d-5}C2.4 12 2 9 7.2 4Z`,g);c.restore();
+  K(`M-1.2 7Q-1 ${d*.55}-1.8 ${d-1}`,'rgba(255,252,226,.78)',.85);sh(-2.1,d+1,1.35,3.3,.95);oval(1.6,d+4.2,1.1,1.8,'rgba(255,226,120,.65)',.4)},false)},
+
+// 6. 마블 크림 — 스패출러 결·다층 마블 베인·실크 크림 광택
+marble(){const cr=mix([255,247,235],base,.1),V=mix(base,[190,120,85],.24),sw=s=>1+.065*Math.sin(s*.09)+.03*Math.cos(s*.21);
+ shadow(12.2,'rgba(125,85,65,.28)',sw);fill(12.2,dk(cr,.16),sw);fill(11.1,rgb(cr),sw,-.6);fill(7.6,'rgba(255,255,255,.55)',sw,-1.1);
+ clip(11.5,()=>{
+  [[-.52,6.2,.48,.26,0],[.42,8.2,.34,.36,2],[0,2.5,.95,.5,4],[.66,1.9,.62,.32,1],[-.72,1.1,.52,.42,3],[.18,.75,.92,.56,5],[-.26,.55,.78,.48,2.6]].forEach(([o,lw,al,a,ph],j)=>{
+   line(o,lw,j%2?dk(V,.24,al):rgb(V,al),[],a,.036,ph);
+   line(o-.1,lw*.32,'rgba(255,255,255,.86)',[],a,.036,ph);
+  });
+  each(20,k=>{K('M-7-12C6-6 7 4-2 12','rgba(255,255,255,.46)',2.4);K('M-5-12C8-6 9 4 0 12',dk(cr,.1,.22),1)});
+ },sw);
+ line(-.64,2.1,'rgba(255,255,255,.96)',[46,12,8,16]);line(-.38,.7,'rgba(255,255,255,.65)',[18,26]);line(.78,1.05,'rgba(255,255,255,.62)',[20,20])},
+
+// 7. 보바 밀크티 — 흑당 타이거 스트라이프 + 쫀득한 3D 타피오카 펄 + 미세 얼음 반사
 boba(){const tea=mix([214,166,118],base,.18);
- shadow(12.5,'rgba(110,65,35,.3)');fill(12.5,dk(tea,.15));fill(11.4,rgb(tea),null,-.5);
- clip(12,()=>{line(-.35,7,'rgba(255,240,218,.75)',[],.3,.045);line(-.6,4,'rgba(255,251,242,.9)',[],.2,.07,2);line(.35,3,'rgba(255,232,205,.55)',[],.35,.05,4)});
- each(10.5,(k,h)=>{const y=(k%2?4:-2.5)+h(1)*3-1.5,r=4.7+h(2)*1.2;c.translate(h(3)*2-1,y);
-  dot(.6,1.8,r*1.08,'rgba(80,35,10,.3)');dot(0,0,r,rg(r,'#7a4630','#3a190c','#120603','#3b1a0c'));
-  c.strokeStyle='rgba(240,150,80,.75)';c.lineWidth=1;c.lineCap='round';c.beginPath();c.arc(0,0,r*.74,.25,1.45);c.stroke();
-  oval(-r*.32,-r*.4,r*.34,r*.21,'rgba(255,255,255,.95)',-.6);dot(r*.1,-r*.58,r*.08,'#fff');if(h(4)>.6)dot(0,0,r,'rgba(214,166,118,.28)')});
- line(-.82,1.4,'rgba(255,255,255,.9)',[34,12])},
-sprinkle(){const ic=mix(base,[255,255,255],.45),sw=s=>1+.09*Math.sin(s*.16)+.05*Math.sin(s*.37);
- shadow(10,'rgba(120,50,75,.3)',sw);fill(10,dk(ic,.13),sw);fill(9,rgb(ic),sw,-.7);line(-.5,3,'rgba(255,255,255,.55)',[24,14]);
- each(6.5,(k,h)=>{const C=['#ff4f8b','#ffc928','#3fc9b0','#5b8cff','#ae72e0','#fffaf5','#ff855c'][(h(4)*7)|0];c.translate(h(2)*4-2,h(1)*13-6.5);c.rotate(h(3)*T);c.shadowColor='rgba(90,25,55,.4)';c.shadowBlur=3;c.shadowOffsetY=2;
-  if(k%9==4){dot(0,0,2.1,rg(2.1,'#fff','#ffe1a3','#b98928'))}else{c.beginPath();c.roundRect(-3.8,-1.35,7.6,2.7,1.35);c.fillStyle=C;c.fill();c.shadowColor='transparent';K('M-2.2-.5H1.6','rgba(255,255,255,.75)',.8)}})},
+ shadow(12.6,'rgba(110,65,35,.28)');fill(12.6,dk(tea,.18));fill(11.5,rgb(tea),null,-.5);
+ clip(12,()=>{
+  line(-.35,7.2,'rgba(255,242,222,.78)',[],.32,.045);
+  line(-.62,4.2,'rgba(255,252,245,.92)',[],.22,.07,2);
+  line(.34,3.2,'rgba(255,232,205,.58)',[],.36,.05,4);
+  // 흑당 시럽 타이거 스트라이프
+  line(.15,2.2,'rgba(102,46,16,.34)',[],.46,.065,1.2);
+  line(-.2,1.3,'rgba(138,68,24,.28)',[],.52,.08,3.6);
+ });
+ each(10.5,(k,h)=>{const y=(k%2?4.1:-2.6)+h(1)*2.8-1.4,r=4.6+h(2)*1.25;c.translate(h(3)*2-1,y);
+  dot(.7,1.9,r*1.1,'rgba(72,32,10,.32)');
+  dot(0,0,r,rg(r,'#8a5036','#3d1a0d','#110502','#46200f'));
+  // 타피오카 펄 하단 반투명 캐러멜 반사광
+  c.strokeStyle='rgba(248,162,92,.82)';c.lineWidth=1.05;c.lineCap='round';c.beginPath();c.arc(0,0,r*.74,.22,1.52);c.stroke();
+  oval(-r*.32,-r*.4,r*.36,r*.22,'rgba(255,255,255,.96)',-.6);dot(r*.12,-r*.58,r*.1,'#fff');
+  if(h(4)>.58)dot(0,0,r,'rgba(222,178,132,.26)')});
+ line(-.84,1.5,'rgba(255,255,255,.92)',[34,10,6,14]);line(.82,.85,'rgba(255,244,225,.55)',[18,22])},
+
+// 8. 롤리팝 — 광택 캔디 스틱 리본 + 4중 나선형 유리광 롤리팝
+candy(){shadow(5.4,'rgba(110,35,65,.24)');fill(5.4,dk(base,.15));fill(4.8,'#fffdfa',null,-.3);
+ clip(4.9,()=>{each(8.5,()=>{poly([[-4.5,-5.2],[-.4,-5.2],[3.8,5.2],[-.3,5.2]],rgb(base));K('M-3.5-4.8L.2 4.8','rgba(255,255,255,.35)',.7)})});
+ line(-.38,1.3,'rgba(255,255,255,.94)',[26,10]);
+ each(60,(k)=>{c.save();c.shadowColor='rgba(105,35,65,.3)';c.shadowBlur=7;c.shadowOffsetY=3.5;
+  dot(0,0,13.6,'#fffdfa');c.restore();
+  c.strokeStyle=lt(base,.35,.7);c.lineWidth=1;c.beginPath();c.arc(0,0,13.2,0,T);c.stroke();
+  c.lineCap='round';const pals=[rgb(base),'#ff6f91','#ffbd3e',lt(base,.28)];
+  for(let j=0;j<4;j++){c.strokeStyle=pals[j];c.lineWidth=2.9;c.beginPath();
+   for(let t=0;t<=1;t+=.04){const a=j*T/4+t*4.2,r=t*11.8;c[t?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}c.stroke();
+   c.strokeStyle='rgba(255,255,255,.45)';c.lineWidth=.8;c.beginPath();
+   for(let t=.12;t<=.95;t+=.06){const a=j*T/4+t*4.2-.08,r=t*11.4;c[t>.15?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}c.stroke()}
+  dot(0,0,13.4,rg(13.4,'rgba(255,255,255,.22)','rgba(255,255,255,0)','rgba(90,25,50,.18)'));
+  sh(-4.2,-6.2,4.4,2.1,.92);dot(4.6,5.2,1.2,'rgba(255,255,255,.72)')})},
+
+// 9. 와플 — 바삭한 구움 테두리·깊은 3D 격자 포켓·광택 시럽 드리즐·녹는 버터 조각
+waffle(){shadow(10.4,'rgba(115,60,15,.32)');fill(10.4,'#a85c18');fill(9.0,'#f2b34e',null,-.4);fill(7.6,'#ffd37e',null,-.9);
+ clip(9.2,()=>{each(9.2,()=>{for(const y of[-4.2,3.7]){
+  c.fillStyle='#9e5512';c.beginPath();c.roundRect(-3.2,y-3.1,6.4,6.2,1.1);c.fill();
+  const g=c.createLinearGradient(-3,y-3,3,y+3);g.addColorStop(0,'#b66918');g.addColorStop(.55,'#df9730');g.addColorStop(1,'#f8c96b');
+  c.fillStyle=g;c.beginPath();c.roundRect(-2.4,y-2.1,5.2,5.0,.8);c.fill();
+  K(`M-2.2 ${y+2.5}H2.5`,'rgba(255,232,168,.72)',.65)}});
+  // 슈가파우더 미세 터치
+  each(5,(k,h)=>dot(h(1)*5-2.5,h(2)*16-8,.3+h(3)*.55,'rgba(255,252,240,.65)'));
+ });
+ // 광택 시럽 드리즐
+ line(0,2.8,dk(base,.12,.84),[],.42,.13);line(-.12,1.0,'rgba(255,248,225,.78)',[18,12],.42,.13);
+ // 녹아내리는 버터 조각
+ each(56,()=>{oval(0,1,8.2,6.4,'rgba(255,214,82,.42)',.25);c.rotate(.28);
+  c.save();c.shadowColor='rgba(120,65,10,.28)';c.shadowBlur=4;c.shadowOffsetY=2;
+  c.fillStyle='#ffe26e';c.beginPath();c.roundRect(-5.2,-4.8,10.4,9.6,1.8);c.fill();c.restore();
+  c.fillStyle='#fff6c2';c.beginPath();c.roundRect(-5.0,-4.6,10.0,3.6,1.4);c.fill();sh(-2,-2.6,2.2,.95,.88)})},
+
+// 10. 탕후루 — 과일 그라데이션·유리 설탕 코팅·크랙 굴절·별빛 하이라이트
 tanghulu(){const F=[[232,24,58],[255,128,20],[255,190,45],[150,205,55],[126,58,150],[232,24,58]].map(a=>mix(a,base,.15));
  const col=i=>{const t=va[i]/u/75,j=Math.floor(t),f=Math.min(1,Math.max(0,(t-j-.3)/.4));return mix(F[j%5],F[(j%5)+1],f)};
  const run=(width,fn,off=0)=>{c.lineCap='round';for(let i=1;i<n;i++){c.strokeStyle=fn(col(i));c.lineWidth=width*w(i);c.beginPath();c.moveTo(...pt(i-1,off*w(i-1)));c.lineTo(...pt(i,off*w(i)));c.stroke()}};
- shadow(11,'rgba(140,25,30,.28)');run(21,a=>dk(a,.3));run(18,a=>rgb(a));run(10,a=>lt(a,.18),1.5);run(3,a=>lt(a,.5),5.5);
- clip(10,()=>each(19,(k,h)=>{c.translate(0,h(1)*12-6);c.rotate(h(2)*T);D('M-7 2L0-6L8 1Z','rgba(255,255,255,.14)');K('M-7 2L0-6','rgba(255,255,255,.5)',.6)}));
- line(-.6,2.8,'rgba(255,255,255,.96)',[44,9,6,18]);line(-.3,.9,'rgba(255,255,255,.75)',[16,34]);line(.8,.8,'rgba(255,235,200,.85)',[26,15]);
- each(43,(k,h)=>{const y=h(1)*18-9,r=2.5+h(2)*3;D(`M0 ${y-r}Q0 ${y} ${r} ${y}Q0 ${y} 0 ${y+r}Q0 ${y}-${r} ${y}Q0 ${y} 0 ${y-r}Z`,'#fff')},false)},
+ shadow(11.4,'rgba(140,25,30,.28)');run(22,a=>dk(a,.34));run(19.2,a=>rgb(a));run(11.5,a=>lt(a,.2),1.4);run(3.8,a=>lt(a,.55),5.4);
+ clip(10.2,()=>{each(16,(k,h)=>{c.translate(0,h(1)*12-6);c.rotate(h(2)*T);
+  D('M-7 2L0-6L8 1Z','rgba(255,255,255,.16)');K('M-7 2L0-6','rgba(255,255,255,.62)',.68);K('M0-6L8 1','rgba(210,242,255,.4)',.5)})});
+ line(-.62,2.9,'rgba(255,255,255,.97)',[42,8,6,16]);line(-.32,.95,'rgba(255,255,255,.8)',[16,30]);line(.82,.9,'rgba(255,240,210,.88)',[24,14]);
+ each(40,(k,h)=>{const y=h(1)*18-9,r=2.8+h(2)*3.2;dot(0,y,r*.9,'rgba(255,255,255,.22)');
+  D(`M0 ${y-r}Q0 ${y} ${r} ${y}Q0 ${y} 0 ${y+r}Q0 ${y}-${r} ${y}Q0 ${y} 0 ${y-r}Z`,'#fff')},false)},
+
+// 원본 유지 (아이싱 레이스)
 lace(){const tint=mix(base,[205,105,140],.45);
  fill(9,lt(tint,.62,.35));
  const draw=(col,dy)=>{c.save();c.translate(0,dy*u);
@@ -2215,22 +2331,53 @@ lace(){const tint=mix(base,[205,105,140],.45);
   each(30,()=>{dot(0,0,7.6,lt(tint,.72,.9));for(let j=0;j<6;j++){c.save();c.rotate(j*T/6);K('M0-2C-5-4-4-9.5 0-8C4-9.5 5-4 0-2',col,1.05);K('M0-3V-6',col,.55);dot(0,-10.4,.8,col);c.restore()}c.strokeStyle=col;c.lineWidth=.9;c.beginPath();c.arc(0,0,2.3,0,T);c.stroke();dot(0,0,1,col)});
   c.restore()};
  draw(rgb(tint,.75),1.1);draw('#fffdfb',0)},
-nougat(){const iv=mix([255,241,212],base,.1),sw=s=>1+.05*Math.sin(s*.21)+.04*Math.sin(s*.57);
- shadow(13,'rgba(125,80,30,.32)',sw);fill(13,'#dfbd84',sw);fill(12,rgb(iv),sw,-.8);
- clip(12,()=>{each(11.5,(k,h)=>{c.translate(h(3)*4-2,(k%2?4.5:-4.5)+h(1)*4-2);c.rotate(h(2)*T);const t=k%5;
-   if(t==0){D('M-5-3Q1-7 5-2T2 5Q-4 6-5-3Z',rg(6,'#ff7f8f','#e02d4f','#a90f35'));oval(0,0,2.2,1.6,'rgba(255,205,200,.85)')}
-   else if(t==1){oval(0,0,5,3.4,rg(5,'#dcea84','#8fae32','#70406a'));oval(.3,.2,2.5,1.5,'#d9e88c')}
-   else if(t==2){D('M-5-2L3-4L5 2L-3 4Z',rg(6,'#ffd45c','#ff9610','#d96500'))}
-   else if(t==3){oval(0,0,6,3.7,'#8d4b20');oval(.3,0,4.8,2.7,rg(5,'#fff3d2','#efcd93','#c99456'))}
-   else{dot(0,0,3.3,rg(3.3,'#c83a63','#8a1238','#520620'))}
-   sh(-1.6,-1.4,1.5,.7,.75)});
-  each(3.7,(k,h)=>dot(h(1)*4-2,h(2)*24-12,.3+h(3)*.6,'rgba(255,255,255,.8)'))},sw);
- line(-.72,2,'rgba(255,255,255,.85)',[34,15])},
+
+// 11. 몽블랑 — 7가닥 입체 밤크림 면발·슈가파우더·글레이즈 보늬밤+금박
 montblanc(){const C=mix([190,132,78],base,.18);
- shadow(11,'rgba(90,50,20,.3)');fill(10,dk(C,.22));
- [[0,.62,0],[2.1,.5,-.15],[4.2,.42,.22],[1,.3,-.4],[5,.25,.5]].forEach(([ph,a,o],j)=>{c.save();c.translate(0,1.2*u);line(o,2.9,dk(C,.42,.8),[],a,.16,ph);c.restore();line(o,2.7,rgb(mix(C,[255,235,200],j*.08)),[],a,.16,ph);c.save();c.translate(0,-.6*u);line(o,.75,'rgba(255,237,204,.85)',[],a,.16,ph);c.restore()});
- each(3.2,(k,h)=>dot(h(1)*3-1.5,h(2)*16-10,.3+h(3)*.75,'rgba(255,255,255,.92)'));
- each(78,()=>{c.shadowColor='rgba(70,30,5,.45)';c.shadowBlur=6;c.shadowOffsetY=4;D('M0-10C6-9 11-3 9 3C7 9-7 9-9 3C-11-3-6-9 0-10Z',rg(11,'#e89a3e','#9a4f16','#552406'));c.shadowColor='transparent';K('M-5 4Q0 7 5 4','rgba(255,200,120,.6)',.9);sh(-3.5,-4.5,3,1.7);D('M2-9C5-15 11-13 11-11C8-8 4-7 2-9Z','#f2c84b')},false)}
+ shadow(11.4,'rgba(85,45,18,.32)');fill(10.2,dk(C,.28));
+ [[0,.62,0],[2.1,.5,-.16],[4.2,.44,.22],[1,.32,-.44],[5,.28,.5],[3.1,.36,-.64],[.8,.32,.66]].forEach(([ph,a,o],j)=>{
+  c.save();c.translate(0,1.25*u);line(o,2.85,dk(C,.46,.82),[],a,.16,ph);c.restore();
+  line(o,2.6,rgb(mix(C,[255,236,204],(j%4)*.08)),[],a,.16,ph);
+  c.save();c.translate(0,-.62*u);line(o,.78,'rgba(255,242,216,.88)',[],a,.16,ph);c.restore();
+ });
+ each(2.9,(k,h)=>dot(h(1)*3.5-1.75,h(2)*17-10.5,.32+h(3)*.8,'rgba(255,253,248,.94)'));
+ each(76,()=>{c.save();c.shadowColor='rgba(65,25,5,.48)';c.shadowBlur=6;c.shadowOffsetY=4;
+  D('M0-10.4C6.4-9.2 11.2-3 9.2 3.2C7 9.2-7 9.2-9.2 3.2C-11.2-3-6.4-9.2 0-10.4Z',rg(11.4,'#f0a648','#9e5016','#4c1f05'));c.restore();
+  D('M-5.2 4.4Q0 7.6 5.2 4.4Q2.6 8.2-2.6 8.2Z','rgba(228,176,112,.58)');
+  K('M-5.2 4.2Q0 7.2 5.2 4.2','rgba(255,214,142,.75)',.95);sh(-3.6,-4.6,3.1,1.75,.94);dot(3.8,1.5,.9,'rgba(255,210,145,.55)');
+  D('M2-9.2C5.2-15.4 11.4-13.2 11.2-10.8C8.2-7.8 4.2-7 2-9.2Z','#f7d154');K('M4-11.4C6.5-12.5 9-12 10.2-11','rgba(255,252,220,.9)',.7)},false)},
+
+// 12. 금박 글레이즈 — 파티세리 미러 글레이즈 + 다면체 24K 금박 조각 & 식용 금가루
+goldleaf(){shadow(8.4,'rgba(42,18,28,.32)');fill(8.4,dk(base,.38,.96));fill(7.2,rgb(base,.96),null,-.45);fill(4.4,lt(base,.24,.45),null,-.9);
+ line(-.58,1.9,'rgba(255,255,255,.92)',[38,10,6,18]);line(-.3,.7,'rgba(255,248,225,.62)',[14,26]);line(.76,.9,lt(base,.55,.55),[22,18]);
+ const foil=['#fff9d6','#f7ce4e','#c98a18','#995f0e','#ffe98f'];
+ each(7.4,(k,h)=>{const y=h(1)*13.5-6.75,rad=2.2+h(2)*3.8,pts=[0,1,2,3,4].map(j=>{const r=rad*(.55+h(j+3)*.65);return[r*Math.cos(j*1.26)*1.2,y+r*Math.sin(j*1.26)*.78]});
+  c.save();c.rotate(h(8)*T);
+  for(let v=0;v<5;v++){poly([[0,y],pts[v],pts[(v+1)%5]],foil[(k+v*2)%5],'rgba(255,252,224,.55)',.35)}
+  c.restore();
+  if(h(9)>.45)dot((h(3)-.5)*11,y+(h(4)-.5)*7,.45+h(5)*.7,'#ffe578');
+  if(k%6==0)star(2.5,y-5.5,4.2,'#fff7c8',4,.28)})},
+
+// 13. 과일 누가 — 폭신한 밀크 누가 바 + 딸기·피스타치오·망고·아몬드·크랜베리 단면 디테일
+nougat(){const iv=mix([255,242,216],base,.1),sw=s=>1+.05*Math.sin(s*.21)+.038*Math.sin(s*.57);
+ shadow(13.2,'rgba(125,80,30,.3)',sw);fill(13.2,'#d9b47a',sw);fill(12.2,rgb(iv),sw,-.75);fill(9.4,'rgba(255,252,242,.55)',sw,-1.2);
+ clip(12.2,()=>{
+  each(10.8,(k,h)=>{c.translate(h(3)*4.2-2.1,(k%2?4.6:-4.6)+h(1)*4-2);c.rotate(h(2)*T);const t=k%5;
+   if(t==0){ // 동결건조 딸기 단면
+    D('M-5.2-3.2Q1-7.4 5.2-2.2T2.2 5.2Q-4.2 6.2-5.2-3.2Z',rg(6.2,'#ff8395','#df2a4e','#9e0c30'));
+    oval(.2,0,2.6,1.8,'rgba(255,218,214,.88)');dot(-1.6,-1.2,.42,'#ffe49e');dot(1.4,1.2,.42,'#ffe49e');dot(2.1,-1.1,.4,'#ffe49e')}
+   else if(t==1){ // 로스팅 피스타치오
+    oval(0,0,5.2,3.5,'#6b3c5e');oval(.15,0,4.5,2.9,rg(4.8,'#e2f28e','#8db032','#5d7d1c'));oval(.4,.1,2.3,1.35,'#e7f59c')}
+   else if(t==2){ // 건망고/살구 큐브
+    D('M-5.2-2.2L3.2-4.2L5.2 2.2L-3.2 4.2Z',rg(6,'#ffdc68','#ff9812','#d66000'));K('M-3.5-1.5L2.4-2.8','rgba(255,248,210,.65)',.7)}
+   else if(t==3){ // 로스팅 아몬드 단면
+    oval(0,0,6.2,3.9,'#86451b');oval(.25,0,5.0,2.9,rg(5.2,'#fff5d8','#eed098','#c48e4e'));K('M-2.2-.6Q0-1.2 2.4-.4','rgba(190,140,86,.35)',.55)}
+   else{ // 건크랜베리
+    dot(0,0,3.5,rg(3.5,'#d43f6b','#8c123a','#4c051d'));oval(.6,.6,1.4,1,'rgba(220,90,125,.35)')}
+   sh(-1.6,-1.4,1.5,.72,.78)});
+  each(3.4,(k,h)=>dot(h(1)*4-2,h(2)*24-12,.32+h(3)*.62,'rgba(255,255,255,.84)'));
+ },sw);
+ line(-.74,2.1,'rgba(255,255,255,.88)',[34,14,6,18])},
 };
 if(!Q[k0])return false;c.save();c.globalAlpha=1;Q[k0]();c.restore();return true;}
 
