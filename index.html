@@ -582,7 +582,169 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
 #deleteCardBtn{order:9;margin-left:8px}
 .paper-card{border-radius:24px!important;box-shadow:0 20px 50px rgba(20,10,30,.22)!important}
 #brushDock .brush-item{border-radius:16px!important}#brushDock #shelfTabs{border-radius:14px!important;padding:4px!important}
-</style></head>
+</style>
+<style id="spec-overrides">
+  /* Floating top brush popover: it overlays the workspace and never resizes the card. */
+  body.brush-dock-visible #viewFlip,
+  body.brush-dock-visible #viewTree { padding-bottom: 0 !important; }
+  body.brush-dock-visible #viewFlip .flip-perspective { max-height: none !important; }
+  #brushDock {
+    position: fixed !important;
+    top: calc(54px + env(safe-area-inset-top, 0px)) !important;
+    bottom: auto !important;
+    left: 50% !important;
+    width: min(760px, calc(100vw - 20px)) !important;
+    padding: 0 !important;
+    transform: translate(-50%, -10px) scale(.985) !important;
+    z-index: 68 !important;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .18s ease, transform .22s cubic-bezier(.22,1,.36,1), visibility .18s ease !important;
+  }
+  #brushDock.is-visible {
+    opacity: 1; visibility: visible; pointer-events: auto;
+    transform: translate(-50%, 0) scale(1) !important;
+  }
+  #brushDock .studio-chrome {
+    max-height: min(46vh, 300px) !important;
+    overflow: hidden !important;
+    padding: 10px 12px !important;
+    border-radius: 20px !important;
+    background: rgba(255,255,255,.94) !important;
+    backdrop-filter: blur(22px) saturate(1.35) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(1.35) !important;
+    border: 1px solid rgba(65,72,91,.12) !important;
+    box-shadow: 0 20px 52px -20px rgba(37,43,59,.3), inset 0 1px 0 #fff !important;
+  }
+  .brush-dock-lower { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); align-items:center; gap:12px; min-width:0; }
+  #brushList { min-width:0; max-width:100%; }
+  #colorPanel { min-width:0; overflow:hidden; }
+  #colorGroups { min-width:0; padding:2px 1px; }
+  .color-group-btn {
+    flex:0 0 auto; padding:5px 8px; border:1px solid transparent; border-radius:999px;
+    color:#89909d; background:#f4f5f8; font:800 8px/1 'Noto Sans KR',sans-serif;
+    letter-spacing:.07em; transition:background .15s,color .15s,border-color .15s;
+  }
+  .color-group-btn.is-active { color:#9c4e70; background:#fff0f5; border-color:#efc7d7; }
+  #colorPalette { min-width:0; max-width:100%; min-height:32px; }
+  #colorPalette .color-dot { width:20px; height:20px; flex-basis:20px; border:1px solid rgba(70,75,90,.14); }
+  #colorPalette .color-dot.is-glitter { box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),0 0 0 1px rgba(76,68,89,.18); }
+  #colorPalette .color-dot.is-active::after { border-color:#d96b91; }
+  #maskLayer .mask-tape {
+    display:flex !important; align-items:center; justify-content:center; overflow:hidden !important;
+    border:1px solid rgba(255,255,255,.94) !important; border-radius:14px !important;
+    background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(255,255,255,0) 48%),linear-gradient(145deg,#f3e8ff 0%,#e4d4fc 55%,#d6c2fa 100%) !important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(139,92,246,.14),0 8px 18px -10px rgba(68,44,118,.34) !important;
+    transition:opacity .22s ease,transform .22s cubic-bezier(.22,1,.36,1),filter .22s ease !important;
+  }
+  #maskLayer .mask-tape:nth-child(4n+2) { background:linear-gradient(145deg,#ffe9ef 0%,#ffd2df 55%,#f9bed0 100%) !important; }
+  #maskLayer .mask-tape:nth-child(4n+3) { background:linear-gradient(145deg,#e5fbf5 0%,#c6f3e7 55%,#a8e8d7 100%) !important; }
+  #maskLayer .mask-tape:nth-child(4n) { background:linear-gradient(145deg,#e8f1ff 0%,#cfe0ff 55%,#b8d0ff 100%) !important; }
+  #maskLayer .mask-tape > span,
+  #maskLayer .mask-tape > .mask-copy,
+  #maskLayer .mask-tape::after { display:none !important; content:none !important; }
+  #maskLayer .mask-tape.is-revealed {
+    opacity:.16 !important; transform:scale(.985) !important;
+    background:rgba(255,255,255,.25) !important;
+    border:1.5px dashed rgba(112,118,140,.55) !important; box-shadow:none !important;
+  }
+  #maskLayer .mask-tape .mask-del-btn { z-index:4; }
+  #viewFlip .flip-perspective { touch-action:pan-y; cursor:grab; }
+  #viewFlip .flip-perspective:active { cursor:grabbing; }
+  .review-focus-perspective { touch-action:pan-y; cursor:grab; }
+  .review-focus-perspective:active { cursor:grabbing; }
+  #viewReview { gap:10px !important; }
+  #viewReview > .flex.items-center.justify-between.gap-2.flex-wrap.shrink-0 { flex-wrap:nowrap !important; min-width:0; }
+  #reviewFocusPanel { justify-content:space-between !important; gap:12px !important; }
+  .review-card-topline { min-height:36px; }
+  .review-nav-btn {
+    display:inline-grid; place-items:center; width:30px; height:28px; border:1px solid #eadce4;
+    border-radius:10px; background:rgba(255,255,255,.85); color:#82536a; font-size:20px; line-height:1;
+  }
+  #reviewFocusControls { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); justify-content:stretch !important; gap:10px !important; }
+  .review-action {
+    min-height:44px; border-radius:14px !important; font:800 12px/1 'Noto Sans KR',sans-serif;
+    transition:transform .15s ease,filter .15s ease; box-shadow:0 5px 14px -10px rgba(50,40,56,.35);
+  }
+  .review-action:active { transform:translateY(1px) scale(.99); }
+  .review-action-again { color:#a94358; background:linear-gradient(180deg,#fff5f6,#ffe7ec); border:1px solid #f3cbd4; }
+  .review-action-flip { color:#fff; background:linear-gradient(180deg,#6d344f,#4b263b); border:1px solid rgba(255,255,255,.6); }
+  .review-action-known { color:#23725d; background:linear-gradient(180deg,#effcf6,#dcf5e9); border:1px solid #c5ead9; }
+  .review-focus-perspective { width:min(100%,1080px); }
+  .map-unit { align-items:stretch; }
+  .map-progress-row { display:flex; align-items:center; gap:12px; padding:8px 2px 4px; }
+  .map-progress-ring {
+    --progress:0deg; width:58px; height:58px; flex:0 0 58px; display:grid; place-items:center;
+    border-radius:50%; background:conic-gradient(#df75a1 var(--progress),#f0e7ed 0);
+    color:#713d55; font:850 12px/1 'Noto Sans KR',sans-serif; font-variant-numeric:tabular-nums;
+    position:relative; isolation:isolate;
+  }
+  .map-progress-ring::before { content:''; position:absolute; inset:6px; z-index:-1; border-radius:50%; background:#fff; box-shadow:inset 0 0 0 1px #f1e6ec; }
+  .map-progress-copy { display:flex; flex-direction:column; gap:4px; color:#6c6873; font-size:11px; }
+  .map-progress-copy strong { color:#54394a; font-size:12px; font-weight:850; }
+  /* Overall studio tone: clean ivory surfaces with restrained rose and slate accents. */
+  :root {
+    --desk-bg:#f4f1eb !important;
+    --navy:#465064 !important;
+    --blue:#c97b96 !important;
+    --line:#e6e1dc !important;
+  }
+  html, body {
+    background:radial-gradient(ellipse at 18% 8%,#fffefa 0%,rgba(255,254,250,.76) 28%,transparent 58%),
+      radial-gradient(circle at 88% 88%,rgba(221,185,198,.18),transparent 38%),#f4f1eb !important;
+    color:#465064;
+  }
+  body>header {
+    background:rgba(250,248,244,.9) !important;
+    border-right:1px solid rgba(103,111,128,.14) !important;
+    backdrop-filter:blur(22px) saturate(1.12);
+    -webkit-backdrop-filter:blur(22px) saturate(1.12);
+  }
+  body>header .studio-chrome { background:transparent !important; }
+  body>header .studio-chrome div { color:#50596b !important; }
+  #modeNav .mode-btn { color:#858b98 !important; }
+  #modeNav .mode-btn[aria-current] {
+    background:linear-gradient(180deg,#fffefa,#f5e9eb) !important;
+    color:#4b5262 !important;
+    box-shadow:inset 0 1px 0 #fff,0 5px 14px -10px rgba(100,74,86,.24) !important;
+  }
+  #newCardTopBtn {
+    background:linear-gradient(180deg,#d99aae,#c97b96) !important;
+    color:#fff !important;
+    border:1px solid rgba(255,255,255,.82) !important;
+    box-shadow:0 7px 16px -12px rgba(143,76,100,.44) !important;
+  }
+  #toggleDockBtn {
+    background:#fffdf8 !important;
+    color:#596172 !important;
+    border:1px solid #e8e2dc !important;
+  }
+  #workspace .paper-card {
+    background-color:#fffdf8 !important;
+    border-color:#e8e2dc !important;
+  }
+  #workspace .studio-chrome {
+    background:rgba(255,253,249,.86) !important;
+    border-color:#e9e3dd !important;
+  }
+  #workspace::before, #workspace::after { opacity:.24 !important; }
+  #brushDock .studio-chrome { background:rgba(255,254,251,.96) !important; }
+  @media(max-width:768px) {
+    #brushDock { top:calc(48px + env(safe-area-inset-top,0px)) !important; width:calc(100vw - 14px) !important; }
+    #brushDock .studio-chrome { padding:8px !important; max-height:min(56vh,380px) !important; }
+    .brush-dock-lower { grid-template-columns:1fr; gap:5px; }
+    #brushList { max-width:calc(100vw - 32px); }
+    #colorGroups { justify-content:flex-start; }
+    #colorPalette { flex-wrap:nowrap; }
+    #viewReview > .flex.items-center.justify-between.gap-2.flex-wrap.shrink-0 { overflow-x:auto; }
+    #viewReview > .flex.items-center.justify-between.gap-2.flex-wrap.shrink-0 > div { flex:0 0 auto; }
+    .review-focus-perspective { height:min(42vh,420px); min-height:220px; }
+    #reviewFocusControls { gap:7px !important; }
+    .review-action { min-height:42px; font-size:11px; }
+    .review-nav-btn { width:27px; height:26px; }
+  }
+</style>
+
+</head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
   <!-- TOP FLOATING TOOLBAR -->
@@ -862,12 +1024,16 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       </div>
 
       <div id="reviewFocusPanel" class="flex flex-1 min-h-0 flex-col items-center justify-between gap-2">
-        <div class="w-full max-w-[1080px] flex items-center justify-between gap-2 px-1 shrink-0">
+        <div class="review-card-topline w-full max-w-[1080px] flex items-center justify-between gap-2 px-1 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
             <span id="reviewCounter" class="rounded-full bg-white/75 px-3 py-1 text-[10px] font-extrabold text-neutral-600">1 / 1</span>
             <span id="reviewCardTitle" class="truncate text-[12px] font-bold text-neutral-700">제목 없는 카드</span>
           </div>
-          <span id="reviewSideLabel" class="rounded-full bg-[#fff0ea] px-3 py-1 text-[10px] font-bold text-[#a35445] shrink-0">앞면 · 질문</span>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="reviewPrevBtn" class="review-nav-btn" type="button" aria-label="이전 카드">‹</button>
+            <span id="reviewSideLabel" class="rounded-full bg-[#fff0ea] px-3 py-1 text-[10px] font-bold text-[#a35445] shrink-0">앞면 · 질문</span>
+            <button id="reviewNextBtn" class="review-nav-btn" type="button" aria-label="다음 카드">›</button>
+          </div>
         </div>
 
         <div class="review-focus-perspective shrink-0">
@@ -889,16 +1055,10 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
           </div>
         </div>
 
-        <div id="reviewFocusControls" class="w-full max-w-[1080px] flex items-center justify-between gap-2 flex-wrap shrink-0">
-          <div class="flex items-center gap-1.5">
-            <button id="reviewPrevBtn" class="rounded-xl border border-white/80 bg-white/70 px-3.5 py-2 text-[11px] font-bold text-neutral-600">이전</button>
-            <button id="reviewFlipBtn" class="rounded-xl bg-neutral-900 px-4 py-2 text-[11px] font-extrabold text-white shadow-sm">카드 뒤집기</button>
-            <button id="reviewNextBtn" class="rounded-xl border border-white/80 bg-white/70 px-3.5 py-2 text-[11px] font-bold text-neutral-600">다음</button>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button id="reviewAgainBtn" class="rounded-xl border border-[#ff684e]/25 bg-[#ff684e]/10 px-3.5 py-2 text-[11px] font-bold text-[#a94335]"><span class="hidden sm:inline">다시 보기</span><span class="sm:hidden">다시</span></button>
-            <button id="reviewKnownBtn" class="rounded-xl border border-[#22be96]/25 bg-[#22be96]/10 px-3.5 py-2 text-[11px] font-bold text-[#14745f]"><span class="hidden sm:inline">외웠어요</span><span class="sm:hidden">기억</span></button>
-          </div>
+        <div id="reviewFocusControls" class="review-action-row w-full max-w-[1080px] grid grid-cols-3 items-center gap-2 shrink-0">
+          <button id="reviewAgainBtn" class="review-action review-action-again" type="button">다시</button>
+          <button id="reviewFlipBtn" class="review-action review-action-flip" type="button">뒤집기</button>
+          <button id="reviewKnownBtn" class="review-action review-action-known" type="button">완료</button>
         </div>
       </div>
 
@@ -944,11 +1104,13 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
         </label>
       </div>
 
-      <!-- Row 2: Live Brush Preview Thumbnails + Colors -->
-      <div class="flex items-center justify-between gap-3 flex-wrap lg:flex-nowrap">
+      <!-- Row 2: Brush previews + grouped 48-colour palette -->
+      <div class="brush-dock-lower">
         <div id="brushList" class="flex items-center gap-1.5 overflow-x-auto slim-scroll py-0.5"></div>
-        <div class="hidden lg:block w-px h-7 bg-black/10 shrink-0"></div>
-        <div id="colorPalette" class="flex items-center gap-1.5 overflow-x-auto slim-scroll py-1 px-0.5"></div>
+        <div id="colorPanel" class="min-w-0 flex flex-col gap-1">
+          <div id="colorGroups" class="flex items-center gap-1 overflow-x-auto slim-scroll" aria-label="색상 그룹"></div>
+          <div id="colorPalette" class="flex items-center gap-1.5 overflow-x-auto slim-scroll py-1 px-0.5" aria-label="색상 팔레트"></div>
+        </div>
       </div>
     </div>
   </footer>
@@ -975,6 +1137,9 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       { id: 'daylight',name: 'Daylight',shelf: 'light', label: '데이라이트' },
       { id: 'glassline',name:'Glassline',shelf:'light', label: '글라스 라인' },
       { id: 'trace',   name: 'Trace',   shelf: 'light', label: '트레이스' },
+      { id: 'starlight', name: 'Starlight', shelf: 'light', label: '스타라이트' },
+      { id: 'neonpulse', name: 'NeonPulse', shelf: 'light', label: '네온 펄스' },
+      { id: 'prismbeam', name: 'PrismBeam', shelf: 'light', label: '프리즘 빔' },
       { id: 'ink',     name: 'Ink',     shelf: 'light', label: '잉크' },
       // Shine
       { id: 'glitter',  name: 'Glitter',  shelf: 'shine', label: '글리터' },
@@ -1007,7 +1172,6 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       { id: 'cotton',   name: 'Cotton',    shelf: 'sweet', label: '솜사탕' },
       { id: 'lace',     name: 'IcingLace', shelf: 'sweet', label: '아이싱 레이스' },
       { id: 'creamsoda',name: 'CreamSoda', shelf: 'sweet', label: '크림 소다' },
-      { id: 'goldleaf', name: 'GoldLeaf',  shelf: 'sweet', label: '금박 글레이즈' },
       { id: 'montblanc',   name: 'MontBlanc',    shelf: 'sweet', label: '몽블랑' },
       { id: 'millefeuille',name: 'MilleFeuille', shelf: 'sweet', label: '밀푀유' },
       { id: 'nougat',      name: 'FruitNougat',  shelf: 'sweet', label: '과일 누가' },
@@ -1023,55 +1187,81 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       { id: 'chrome', name: 'Chrome', shelf: 'game', label: '크롬' },
     ];
 
+    // 48-colour palette: every group is available on every brush shelf.
     const COLORS = [
-      // Classic
-      { id: 'coral',   hex: '#ff684e', label: '코랄', shelves: ['light','shine','game'] },
-      { id: 'rose',    hex: '#e95486', label: '로즈', shelves: ['light','shine','game'] },
-      { id: 'amber',   hex: '#f4a020', label: '앰버', shelves: ['light','shine','game'] },
-      { id: 'mint',    hex: '#22be96', label: '민트', shelves: ['light','shine','game'] },
-      { id: 'sky',     hex: '#3c8cfa', label: '스카이', shelves: ['light','shine','game'] },
-      { id: 'violet',  hex: '#8c64ee', label: '바이올렛', shelves: ['light','shine','game'] },
-      { id: 'graphite',hex: '#40424e', label: '그래파이트', shelves: ['light','shine','game'] },
-      { id: 'icebeam', hex: '#70e8ff', label: '아이스빔', shelves: ['light'] },
-      { id: 'volt',    hex: '#c9ff4a', label: '볼트 라임', shelves: ['light'] },
-      { id: 'ultraviolet', hex: '#b45bff', label: '울트라 바이올렛', shelves: ['light'] },
-      { id: 'neonmint',hex: '#65ffc3', label: '네온 민트', shelves: ['light'] },
-      { id: 'bluehour',grad: ['#6cf4ff','#728cff','#d77aff'], label: '블루아워', shelves: ['light'] },
-      { id: 'sunflare',grad: ['#fff36c','#ff8d48','#ff4f8b'], label: '선플레어', shelves: ['light'] },
-      { id: 'auroraflow',grad: ['#6bffd5','#67c9ff','#b28aff','#ff8fcf'], label: '오로라 플로우', shelves: ['light'] },
-      // Milky / Sweet
-      { id: 'nude',    hex: '#e8b0b0', label: '누드', shelves: ['sweet'] },
-      { id: 'strawb',  hex: '#ffc2d0', label: '딸기크림', shelves: ['sweet'] },
-      { id: 'biscuit', hex: '#d29856', label: '비스킷', shelves: ['sweet'] },
-      { id: 'grape',   hex: '#945cd2', label: '포도젤리', shelves: ['sweet'] },
-      { id: 'mallowc', hex: '#fae8dc', label: '마시멜로', shelves: ['sweet'] },
-      { id: 'ganachec',hex: '#482a20', label: '가나슈', shelves: ['sweet'] },
-      { id: 'matchac', hex: '#9cb872', label: '말차', shelves: ['sweet'] },
-      { id: 'peachmac',hex: '#ffbd9e', label: '피치 마카롱', shelves: ['sweet'] },
-      { id: 'lychee',  hex: '#ff9fc6', label: '리치 로즈', shelves: ['sweet'] },
-      { id: 'blueberry',hex:'#91a9ff', label: '블루베리 밀크', shelves: ['sweet'] },
-      { id: 'pistachio',hex:'#bce29a', label: '피스타치오', shelves: ['sweet'] },
-      { id: 'honeygold',hex:'#f5a623', label: '생꿀 골드', shelves: ['sweet'] },
-      { id: 'caramel',  hex:'#c96e28', label: '번트 카라멜', shelves: ['sweet'] },
-      { id: 'tangerine',hex:'#ff8e47', label: '감귤 탕후루', shelves: ['sweet'] },
-      { id: 'berryjam', hex:'#d93860', label: '베리 루비', shelves: ['sweet'] },
-      { id: 'melonsoda',hex:'#5ce0a8', label: '멜론 소다', shelves: ['sweet'] },
-      { id: 'vanillabean',hex:'#f6e6c4', label: '바닐라 빈', shelves: ['sweet'] },
-      { id: 'lemoncurd',hex:'#ffe88a', label: '레몬 커드', shelves: ['sweet'] },
-      { id: 'milktea', hex: '#bd9475', label: '밀크티', shelves: ['sweet'] },
-      { id: 'lavendermousse',hex:'#c9a8ef', label: '라벤더 무스', shelves: ['sweet'] },
-      { id: 'cottoncandy',grad:['#ffb8d7','#ffe7a3','#c8eeff'], label: '솜사탕', shelves: ['sweet'] },
-      { id: 'sorbetmix',grad:['#ffb9a1','#ffe79c','#a8e5ca','#b5caff'], label: '과일 소르베', shelves: ['sweet'] },
-      { id: 'chestnut',  hex: '#9d6b47', label: '밤크림', shelves: ['sweet'] },
-      { id: 'nougatmilk',hex: '#fff6ea', label: '누가 밀크', shelves: ['sweet'] },
-      // Flowing Gradients
-      { id: 'iris',  grad: ['#ff5e8a', '#ffd056', '#3ee6a8', '#4fa0ff', '#a864ff'], label: '아이리스', shelves: ['light','shine','game'] },
-      { id: 'holo',  grad: ['#ffb7e2', '#c8e4ff', '#d6ffdb', '#fff0b8'], label: '홀로', shelves: ['light','shine','game'] },
-      { id: 'flame', grad: ['#ffe055', '#ff8c24', '#ff3344'], label: '플레임', shelves: ['light','shine','game'] },
-      { id: 'pearlg',grad: ['#f7f3ff', '#ffdff2', '#dff8ff', '#fff7e8'], label: '펄', shelves: ['sweet'] },
+      // Basic · 10
+      { id: 'graphite',  hex: '#2f323d', label: '그래파이트', group: 'basic' },
+      { id: 'midnight',  hex: '#1d2747', label: '미드나잇 네이비', group: 'basic' },
+      { id: 'espresso',  hex: '#4a2c22', label: '에스프레소', group: 'basic' },
+      { id: 'coral',     hex: '#ff644e', label: '코랄', group: 'basic' },
+      { id: 'rose',      hex: '#e94f86', label: '로즈', group: 'basic' },
+      { id: 'crimson',   hex: '#c8234a', label: '크림슨 루비', group: 'basic' },
+      { id: 'amber',     hex: '#f49b1e', label: '앰버', group: 'basic' },
+      { id: 'emerald',   hex: '#19a980', label: '에메랄드', group: 'basic' },
+      { id: 'sky',       hex: '#3684fa', label: '스카이', group: 'basic' },
+      { id: 'violet',    hex: '#845ef7', label: '바이올렛', group: 'basic' },
+
+      // Pastel · 10
+      { id: 'strawb',      hex: '#ffb8cc', label: '딸기우유', group: 'pastel' },
+      { id: 'peachmac',    hex: '#ffc0a3', label: '피치 크림', group: 'pastel' },
+      { id: 'lemoncurd',   hex: '#ffe98a', label: '레몬 커드', group: 'pastel' },
+      { id: 'pistachio',   hex: '#b7e094', label: '피스타치오', group: 'pastel' },
+      { id: 'melonsoda',   hex: '#63e2b7', label: '멜론 소다', group: 'pastel' },
+      { id: 'iceblue',     hex: '#a5d8ff', label: '소다 아이스', group: 'pastel' },
+      { id: 'lavender',    hex: '#cdb4ff', label: '라벤더 무스', group: 'pastel' },
+      { id: 'milktea',     hex: '#c79f80', label: '밀크티 베이지', group: 'pastel' },
+      { id: 'vanillabean', hex: '#f6e7c8', label: '바닐라 빈', group: 'pastel' },
+      { id: 'matchac',     hex: '#8fb164', label: '말차 라떼', group: 'pastel' },
+
+      // Neon · 8
+      { id: 'icebeam',      hex: '#5ce8ff', label: '아이스빔', group: 'neon' },
+      { id: 'neonmint',     hex: '#4dffc3', label: '네온 민트', group: 'neon' },
+      { id: 'volt',         hex: '#c8ff3d', label: '볼트 라임', group: 'neon' },
+      { id: 'hyperpink',    hex: '#ff3ea5', label: '하이퍼 핑크', group: 'neon' },
+      { id: 'electricsun',  hex: '#ffb703', label: '일렉트릭 선', group: 'neon' },
+      { id: 'ultraviolet',  hex: '#a84cff', label: '울트라 바이올렛', group: 'neon' },
+      { id: 'cobaltglow',   hex: '#3a5bff', label: '코발트 글로우', group: 'neon' },
+      { id: 'cyberteal',    hex: '#00d9c0', label: '사이버 틸', group: 'neon' },
+
+      // Glitter · 10
+      { id: 'glitChampagne', grad: ['#fff7d6','#f3cf7a','#fffbe8','#d89e3c'], glitter: true, label: '샴페인 글리터', group: 'glitter' },
+      { id: 'glitRoseGold',  grad: ['#ffe2ea','#f29bb4','#fff1f5','#cf6b8a'], glitter: true, label: '로즈골드 글리터', group: 'glitter' },
+      { id: 'glitSilver',    grad: ['#ffffff','#cfd8e8','#f8fbff','#9aa6be'], glitter: true, label: '실버 다이아', group: 'glitter' },
+      { id: 'glitFairy',     grad: ['#ffd1f2','#b9f3ff','#fff6b8','#d8c2ff'], glitter: true, label: '요정 가루 글리터', group: 'glitter' },
+      { id: 'glitOpal',      grad: ['#e8f9ff','#ffdff4','#dcffe8','#e4dcff'], glitter: true, label: '오팔 글리터', group: 'glitter' },
+      { id: 'glitRuby',      grad: ['#ff9ab5','#e6245c','#ffd1df','#9b0e39'], glitter: true, label: '루비 슈가', group: 'glitter' },
+      { id: 'glitSapphire',  grad: ['#a8dcff','#3468f5','#dff2ff','#1d3fa8'], glitter: true, label: '사파이어 글리터', group: 'glitter' },
+      { id: 'glitEmerald',   grad: ['#b8ffe6','#1ec78f','#e3fff5','#0e7e5c'], glitter: true, label: '에메랄드 글리터', group: 'glitter' },
+      { id: 'glitAmethyst',  grad: ['#f1d4ff','#9b51e0','#faf0ff','#5e279e'], glitter: true, label: '자수정 글리터', group: 'glitter' },
+      { id: 'glitObsidian',  grad: ['#6a7394','#25293a','#9ea8c9','#141622'], glitter: true, label: '블랙 펄 글리터', group: 'glitter' },
+
+      // Gradient · 10
+      { id: 'auroraflow',  grad: ['#5effcf','#5cc8ff','#a982ff','#ff85cb'], label: '오로라 플로우', group: 'gradient' },
+      { id: 'sunsetpop',   grad: ['#ffe066','#ff7b54','#ff4d8d','#8b5cf6'], label: '선셋 팝', group: 'gradient' },
+      { id: 'bluehour',    grad: ['#73f7ff','#6b8cff','#d477ff'], label: '블루아워', group: 'gradient' },
+      { id: 'cottoncandy', grad: ['#ffb7d5','#ffe7a3','#bce8ff'], label: '솜사탕 믹스', group: 'gradient' },
+      { id: 'mermaidecho', grad: ['#45f0df','#5aa9ff','#b27aff'], label: '머메이드 펄', group: 'gradient' },
+      { id: 'peachsoda',   grad: ['#ff9a9e','#fecfef','#ffd6a5'], label: '피치 소다', group: 'gradient' },
+      { id: 'matchaberry', grad: ['#a7d676','#f7f2dc','#ff85a2'], label: '말차 베리', group: 'gradient' },
+      { id: 'cyberwave',   grad: ['#00f5d4','#00bbf9','#9b5de5','#f15bb5'], label: '사이버 웨이브', group: 'gradient' },
+      { id: 'prismholo',   grad: ['#ffb3df','#bae6ff','#c9ffd6','#fff2ad'], label: '프리즘 홀로', group: 'gradient' },
+      { id: 'flame',       grad: ['#fff066','#ff8c24','#ff2e4c'], label: '플레임', group: 'gradient' },
     ];
 
-    const colorsForShelf = shelf => COLORS.filter(color => !color.shelves || color.shelves.includes(shelf));
+    const COLOR_GROUPS = [
+      { id: 'basic', label: 'BASIC' },
+      { id: 'pastel', label: 'PASTEL' },
+      { id: 'neon', label: 'NEON' },
+      { id: 'glitter', label: 'GLITTER' },
+      { id: 'gradient', label: 'GRADIENT' }
+    ];
+    const LEGACY_COLOR_MIGRATIONS = {
+      mint: 'emerald', sunflare: 'sunsetpop', nude: 'peachmac', biscuit: 'milktea',
+      grape: 'violet', mallowc: 'vanillabean', ganachec: 'espresso', lavendermousse: 'lavender',
+      blueberry: 'bluehour', honeygold: 'glitChampagne', caramel: 'espresso', tangerine: 'amber',
+      berryjam: 'crimson', sorbetmix: 'cottoncandy', chestnut: 'espresso', nougatmilk: 'vanillabean',
+      iris: 'auroraflow', holo: 'prismholo', pearlg: 'glitOpal'
+    };
 
     const SIZE_MAP = { s: 4, m: 7.5, l: 13 };
 
@@ -1088,6 +1278,7 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       shelf: 'light',
       brush: 'laser',
       colorId: 'coral',
+      colorGroup: 'basic',
       size: 'm',
       widthGain: 1,
       dockOpen: false,
@@ -1116,7 +1307,7 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
     /* =====================================================================
        3. HELPERS: COLOR, RANDOM, TOAST, STORAGE
        ===================================================================== */
-    const getColorObj = (id) => COLORS.find(c => c.id === id) || COLORS[0];
+    const getColorObj = (id) => COLORS.find(c => c.id === id) || COLORS.find(c => c.id === LEGACY_COLOR_MIGRATIONS[id]) || COLORS[0];
 
     function hexToRgb(hex) {
       const h = (hex || '#ff684e').replace('#', '');
@@ -1193,6 +1384,7 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
           activeIndex: state.activeIndex,
           brush: state.brush,
           colorId: state.colorId,
+          colorGroup: state.colorGroup,
           size: state.size,
           widthGain: state.widthGain,
           shelf: state.shelf,
@@ -1233,7 +1425,8 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
           if (!state.cards.length) state.cards = [createBlankCard()];
           state.activeIndex = Math.max(0, Math.min(Number(parsed.activeIndex) || 0, state.cards.length - 1));
           state.brush = BRUSHES.some(brush => brush.id === parsed.brush) ? parsed.brush : 'laser';
-          state.colorId = parsed.colorId || 'coral';
+          state.colorId = COLORS.some(color => color.id === parsed.colorId) ? parsed.colorId : (LEGACY_COLOR_MIGRATIONS[parsed.colorId] || 'coral');
+          state.colorGroup = COLOR_GROUPS.some(group => group.id === parsed.colorGroup) ? parsed.colorGroup : (COLORS.find(color => color.id === state.colorId)?.group || 'basic');
           state.size = parsed.size || 'm';
           state.widthGain = Math.max(0.55, Math.min(1.65, Number(parsed.widthGain) || 1));
           state.shelf = ['light', 'shine', 'sweet', 'game'].includes(parsed.shelf) ? parsed.shelf : 'light';
@@ -1265,7 +1458,7 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
             });
             node.ink = []; migratedConceptInk = true;
           });
-          state.treeZoom = Math.max(0.45, Math.min(1.45, Number(parsed.treeZoom) || 0.82));
+          state.treeZoom = Math.max(0.45, Math.min(2.2, Number(parsed.treeZoom) || 0.82));
           if (migratedConceptInk) saveState();
         } else {
           state.cards = [createBlankCard()];
@@ -1425,6 +1618,18 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       { R: 3.4,  stops: [[0, 0.68], [0.66, 0.36], [1, 0]], stride: 1, white: 0.18 },
       { R: 1.45, stops: [[0, 0.98], [0.8, 0.9], [1, 0]],   stride: 1, white: 0.74 }
     ] },
+    starlight: { label: "Starlight", kind: "starlight", life: 2200, taper: [0.38, 0.62], speedW: 0.04, layers: [
+      { R: 15, stops: [[0, 0.12], [0.5, 0.075], [1, 0]], stride: 3, white: 0.58 },
+      { R: 4.2, stops: [[0, 0.82], [0.72, 0.64], [1, 0]], stride: 1, white: 0.96 }
+    ] },
+    neonpulse: { label: "NeonPulse", kind: "neonpulse", life: 1900, taper: [0.34, 0.66], speedW: 0.18, layers: [
+      { R: 17, stops: [[0, 0.18], [0.55, 0.11], [1, 0]], stride: 3, white: 0.08 },
+      { R: 5.2, stops: [[0, 0.72], [0.82, 0.58], [1, 0]], stride: 1, white: 0.46 }
+    ] },
+    prismbeam: { label: "PrismBeam", kind: "prismbeam", life: 2000, taper: [0.3, 0.7], speedW: 0.06, layers: [
+      { R: 18, stops: [[0, 0.14], [0.55, 0.08], [1, 0]], stride: 3, white: 0.18 },
+      { R: 6.2, stops: [[0, 0.58], [0.78, 0.42], [1, 0]], stride: 1, white: 0.76 }
+    ] },
     macaron: { label: "Macaron", kind: "macaron", life: 2300, taper: [0.5, 0.5], speedW: 0.04, layers: [
       { R: 8.8, stops: [[0, 0.94], [0.82, 0.9], [0.96, 0.46], [1, 0]], stride: 1, white: 0.18, mix: [[180, 125, 132], 0.08] }
     ] },
@@ -1470,10 +1675,6 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       { R: 9.8, stops: [[0, 0], [0.5, 0], [0.76, 0.42], [0.94, 0.54], [1, 0]], stride: 1, white: 0, mix: [[18, 92, 84], 0.36] },
       { R: 8.4, stops: [[0, 0.36], [0.74, 0.34], [0.94, 0.18], [1, 0]],        stride: 1, white: 0.08 },
       { R: 5.2, stops: [[0, 0.52], [0.7, 0.26], [1, 0]],                       stride: 1, white: 0.52 }
-    ] },
-    goldleaf: { label: "GoldLeaf", kind: "goldleaf", life: 2400, taper: [0.44, 0.56], speedW: 0.14, layers: [
-      { R: 8.8, stops: [[0, 0], [0.5, 0], [0.76, 0.58], [0.93, 0.72], [1, 0]], stride: 1, white: 0, mix: [[22, 12, 18], 0.62] },
-      { R: 7.5, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]],        stride: 1, white: 0 }
     ] },
     kohakuto: { label: "Kohakuto", kind: "kohakuto", life: 2400, taper: [0.48, 0.52], speedW: 0.08, layers: [
       { R: 9.8, stops: [[0, 0], [0.64, 0], [0.82, 0.72], [0.95, 0.86], [1, 0]], stride: 1, white: 0.84 },
@@ -2684,54 +2885,6 @@ boba(){
  });
 },
 
-candy(){
- // 3D glossy hard-candy ribbon with diagonal barber-pole stripes & jewel-like swirl lollipops
- const acc=mix(base,[255,196,68],.45);
- shadow(5.8,'rgba(110,35,62,.28)',null,7,3.5);
- fill(5.8,dk(base,.12,.32));
- fill(5.4,'#fff8fa');
- // Clipped diagonal glossy candy stripes with subtle 3D shading
- clip(5.4,()=>{
-  fill(4.6,'#ffffff',null,-.6);
-  each(8.2,(k)=>{
-   const col=k%2?rgb(base):rgb(acc);
-   poly([[-4.4,-6],[.2,-6],[4.4,6],[-.2,6]],col);
-   poly([[-4.4,-6],[-2.8,-6],[1.4,6],[-.2,6]],'rgba(255,255,255,.32)');
-  });
-  line(.58,1.6,'rgba(120,40,70,.16)');
- });
- // Hard-candy glass lacquer shine along ribbon
- line(-.48,1.5,'rgba(255,255,255,.95)',[28,8,5,14]);
- line(.66,.65,'rgba(255,240,248,.65)',[18,16]);
- // Sculpted 3D spiral swirl lollipops along the stroke
- each(60,(k)=>{
-  const R=13.5;
-  c.save();c.shadowColor='rgba(105,30,58,.36)';c.shadowBlur=7;c.shadowOffsetY=4;
-  dot(0,0,R,'#fff');c.restore();
-  // Clipped multi-color glossy spiral inside the round disc
-  c.save();c.beginPath();c.arc(0,0,R,0,T);c.clip();
-  dot(0,0,R,'#fffbfd');
-  c.lineCap='round';c.lineWidth=3.3;
-  const cols=[rgb(base),'#ff6f94',rgb(acc),'#75d6c5'];
-  for(let j=0;j<4;j++){
-   c.strokeStyle=cols[j];c.beginPath();
-   for(let t=0;t<=1;t+=.04){const a=j*T/4+t*4.3,r=t*(R-1.1);c[t?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}
-   c.stroke();
-  }
-  // 3D dome shading overlay (outer curvature shadow + luminous core)
-  const dg=c.createRadialGradient(-R*.28,-R*.32,R*.15,0,0,R*1.05);
-  dg.addColorStop(0,'rgba(255,255,255,.22)');dg.addColorStop(.68,'rgba(255,255,255,0)');dg.addColorStop(1,'rgba(90,22,52,.28)');
-  dot(0,0,R,dg);
-  c.restore();
-  // Clear sugar-glass outer rim + crisp window reflections
-  c.strokeStyle='rgba(255,255,255,.88)';c.lineWidth=1.1;c.beginPath();c.arc(0,0,R-.4,0,T);c.stroke();
-  sh(-4.6,-5.8,4.6,2.1,.94,-.55);
-  dot(4.2,-4.6,1.15,'rgba(255,255,255,.9)');
-  c.strokeStyle='rgba(255,255,255,.55)';c.lineWidth=.9;c.lineCap='round';
-  c.beginPath();c.arc(0,0,R*.78,.4,1.35);c.stroke();
- });
-},
-
 waffle(){
  const sw=s=>1+.035*Math.sin(s*.28);
  // Crispy toasted Belgian waffle body with golden-brown crust
@@ -2856,45 +3009,6 @@ montblanc(){
   D('M1.6-9.2C4.8-15.4 11.4-13.6 11.2-10.8C8.4-7.8 4.2-6.8 1.6-9.2Z',gg);
   K('M3.4-10.6C6-12.6 8.6-12 9.8-11','rgba(255,255,240,.85)',.65);
  },false);
-},
-
-goldleaf(){
- // Patisserie mirror glaze (Glaçage Miroir) with crinkled 24K gold-leaf foil flakes
- const G=dk(base,.28,1);
- shadow(8.4,'rgba(32,12,20,.38)',null,10,4.5);
- fill(8.4,dk(base,.52,.98));
- fill(7.4,G,null,-.3);
- fill(5.6,rgb(base,.94),null,-.55);
- fill(3.2,lt(base,.28,.75),null,-.85);
- // Mirror-glaze cylindrical reflections
- clip(7.8,()=>{
-  line(-.5,3.2,lt(base,.62,.36));
-  line(-.52,1.6,'rgba(255,255,255,.94)',[36,10,6,18]);
-  line(.62,1.1,lt(base,.48,.48),[24,16]);
- });
- // Crinkled, multi-faceted 24K gold-leaf foil flakes + delicate gold dust
- each(7.8,(k,h)=>{
-  const y=h(1)*13.5-6.75;
-  c.translate(h(2)*3-1.5,y);c.rotate(h(3)*T);
-  const pts=[0,1,2,3,4,5].map(j=>{const r=1.8+h(j+4)*4.4;return[r*Math.cos(j*T/6),r*Math.sin(j*T/6)*.72]});
-  // Tiny foil shadow on glaze
-  c.save();c.translate(.5,1.1);poly(pts,'rgba(35,15,5,.32)');c.restore();
-  // Rich 24K metallic foil gradient
-  const fg=c.createLinearGradient(-5,-4,5,4);
-  fg.addColorStop(0,'#9e6810');fg.addColorStop(.32,'#f2c446');fg.addColorStop(.52,'#fff8c4');fg.addColorStop(.78,'#d4971c');fg.addColorStop(1,'#8f5b0c');
-  poly(pts,fg);
-  // Crinkled internal metallic fold facet
-  poly([pts[0],pts[2],pts[3]],'rgba(255,250,210,.52)');
-  poly([pts[3],pts[4],pts[5]],'rgba(135,84,8,.28)');
-  c.strokeStyle='rgba(255,248,205,.72)';c.lineWidth=.45;
-  c.beginPath();c.moveTo(pts[0][0],pts[0][1]);c.lineTo(pts[2][0],pts[2][1]);c.stroke();
-  // Scattered micro 24K gold dust specks
-  if(h(9)>.35)dot(h(7)*8-4,h(8)*8-4,.45+h(6)*.65,'#ffe885');
-  if(k%5===0){
-   dot(3.2,-5.6,2.8,'rgba(255,242,175,.32)');
-   star(3.2,-5.6,4.8,'#fff8cc',4,.24);
-  }
- });
 },
 
 nougat(){
@@ -3241,18 +3355,12 @@ tiramisu(){shadow(10);body(3.6,'#c99355',6.4,.6);body(3.6,'#fff0d2',2.6);body(2.
  each(3,(k,i,h)=>{dot(h(1)*4-2,-7+h(2)*7-4,.4+h(3),'rgba(90,45,25,.8)')});each(52,()=>{oval(0,-10,4,2.6,'#3b2016',.5);line;shine(-1,-11,1)})},
 brulee(){shadow(9);body(9,'#ffe7a0');body(6.6,'#eaa23a',-2,1);body(4,col([190,105,30],0,.85),-3,2);
  each(11,(k,i,h)=>{oval(h(1)*6-3,h(2)*9-7,2+h(3)*3,1.5+h(4)*2,'rgba(105,45,10,.55)',h(5)*3);c.strokeStyle='rgba(255,240,190,.95)';c.lineWidth=.7;c.beginPath();c.moveTo(-5,h(6)*8-7);c.lineTo(0,h(7)*8-6);c.lineTo(5,h(8)*8-7);c.stroke()});line(-.62,1.3,'rgba(255,255,255,.85)',.06)},
-candy(){shadow(5);body(5,'#fff');each(8,()=>poly([[-4,-5],[0,-5],[4,5],[0,5]],col(base)));line(-.25,1,'#fff');
- each(62,(k)=>{dot(0,0,13,'#fff');c.lineCap='round';c.lineWidth=3;for(let j=0;j<4;j++){c.strokeStyle=j%2?col(base):['#ff6f91','#ffbd3e'][j/2];c.beginPath();for(let t=0;t<=1;t+=.05){const a=j*T/4+t*4,r=t*11.5;c[t?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}c.stroke()}shine(-4,-6,4)})},
-waffle(){shadow(10);body(10,'#b96d22');body(8.4,'#f3b552');each(9,()=>{for(const y of[-4.2,3.6]){c.fillStyle='#c9811f';c.fillRect(-3,y-3,6,6);c.fillStyle='#e29d36';c.fillRect(-2,y-1.6,5,4.6)}});line(0,2.4,col(base,-.1,.85),.4,.13);
- each(58,()=>{c.rotate(.3);c.fillStyle='#ffe680';c.fillRect(-5,-5,10,9);c.fillStyle='#fff6bd';c.fillRect(-5,-5,10,3)})},
 tanghulu(){line(0,.22,'#c9975a');each(21,(k,i,h)=>{const C=k%4==3?[120,190,70]:base[0]>150?base:[225,35,60];oval(0,0,12,11,'rgba(255,215,150,.45)');const g=c.createRadialGradient(-3,-4,1,0,0,11);g.addColorStop(0,col(C,.5));g.addColorStop(.5,col(C));g.addColorStop(1,col(C,-.35));dot(0,0,9.8,g);shine(-3.5,-4.5,3.6);dot(4,4,1.2,'#fff')})},
 cotton(){each(6,(k,i,h)=>{const C=[base,[140,200,255],[255,170,215]][(k>>2)%3],x=h(1)*8-4,y=h(2)*14-7,r=7+h(3)*7,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col(C,.45,.8));g.addColorStop(.65,col(C,.3,.45));g.addColorStop(1,col(C,.3,0));dot(x,y,r,g);c.strokeStyle=col(C,.8,.8);c.lineWidth=.5;c.beginPath();c.arc(x,y,r*.8,h(4)*6,h(4)*6+1.8);c.stroke()})},
 lace(){body(6,col(base,0,.9));line(-.55,.8,'#fff');line(.55,.8,'#fff');each(11,(k)=>{for(const s of[-1,1]){const y=s*6.5;dot(0,y,5.6,col(base,0,.9));c.strokeStyle='#fff';c.lineWidth=1.3;c.beginPath();c.arc(0,y,4.3,0,T);c.stroke();dot(0,y,1.5,'#fff');dot(5.5,s*12,1,col(base))}if(k%3==0){for(let j=0;j<6;j++)oval(3*Math.cos(j),3*Math.sin(j),2.6,1.3,'#fff',j);dot(0,0,1.6,col(base))}else dot(0,0,1.4,'#fff')})},
 creamsoda(){const G=base[1]>base[0]?base:[70,205,165];body(10,col(G,-.1,.55));body(8,col(G,.25,.65));line(-.6,1.6,'rgba(255,255,255,.9)');
  each(8,(k,i,h)=>{const y=h(1)*13-6,r=1+h(2)*2.4;c.strokeStyle='#fff';c.lineWidth=.8;c.beginPath();c.arc(0,y,r,0,T);c.stroke();shine(-r*.3,y-r*.3,r*.35)});
  each(64,()=>{for(const [x,y,r] of[[-6,-9,6],[1,-12,7.5],[7,-8,5.5]])dot(x,y,r,'#fff4d6');dot(3,-21,4,'#e62e52');shine(1.6,-22.4,1.4)})},
-goldleaf(){shadow(7);body(7,col(base,-.25,.92));body(5,col(base,.05,.9));line(-.5,1.2,col(base,.7,.8));
- each(7,(k,i,h)=>{const y=h(1)*14-7,g=c.createLinearGradient(-5,-5,5,5);g.addColorStop(0,'#a87516');g.addColorStop(.45,'#fff3ab');g.addColorStop(1,'#d59d25');poly([0,1,2,3,4].map(j=>{const r=1.5+h(j+2)*5;return[r*Math.cos(j*1.26),y+r*Math.sin(j*1.26)*.7]}),g);if(k%5==0)star(3,y-7,5,'#fff6c4')})},
 kohakuto(){each(10,(k,i,h)=>{const C=[base,[120,190,255],[185,150,255],[120,220,200]][k%4],y=h(1)*8-4,p=[...Array(6)].map((_,j)=>{const r=7+h(j+2)*5;return[r*Math.cos(j*1.05),y+r*Math.sin(j*1.05)]});poly(p,col(C,.2,.62),'#fff',1.2);for(let j=0;j<6;j+=2)poly([[0,y],p[j],p[(j+1)%6]],col(C,j?.7:-.05,.55));shine(-3,y-4,2.4)})},
 montblanc(){const C=rvMix(base,[196,142,86],.75).map(Math.round);shadow(9);body(6,col(C,-.25));for(let j=0;j<7;j++){const o=(j-3)*.3;line(o,2.3,col(C,-.3),.4,.22+j*.025);line(o,1.5,col(C,.15+(j%3)*.12),.4,.22+j*.025)}
  each(2.6,(k,i,h)=>{dot(0,h(1)*16-11,.3+h(2)*.8,'#fff')});each(56,()=>{oval(0,-9,8,7,'#6e3514');oval(0,-5,6,2.4,'#c78b4e');shine(-2.5,-12,2.4)})},
@@ -3367,6 +3475,117 @@ function paintChrome(S) {
     r = 1.05 * sizeMul * k; off = dot * R * 0.66 * k;
     c.globalAlpha = 0.95 * face * a; c.drawImage(spec, vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
   }
+  c.globalAlpha = 1;
+}
+
+// Starlight: a continuous satin glow carrying crisp four-point stars and tiny spectral pinpricks.
+function paintStarlight(S) {
+  const { c, n, vx, vy, vi, vc, va, sizeMul, penK, seed } = S;
+  if (!n) return;
+  stampLayers(S);
+  if (n < 2) return;
+  rvWalk(S, 24 * sizeMul * penK, (i, k) => {
+    const intensity = Math.max(0, Math.min(1, vi[i]));
+    if (intensity < .08) return;
+    const x = vx[i], y = vy[i];
+    const radius = (2.2 + 3.8 * rvHash(seed + k * 5.1)) * sizeMul * penK;
+    const tint = rvMix(vc[i], [210, 235, 255], .42);
+    const glow = reviewSprite(RV_SOFT, tint);
+    c.save();
+    c.globalAlpha = .26 * intensity;
+    c.drawImage(glow, x - radius * 3.5, y - radius * 3.5, radius * 7, radius * 7);
+    c.translate(x, y);
+    c.rotate(rvHash(seed + k * 8.3) * Math.PI);
+    const rays = radius * (1.8 + .7 * rvHash(k + seed));
+    c.globalAlpha = .92 * intensity;
+    c.fillStyle = rvRgba(rvMix(tint, [255, 255, 255], .72), 1);
+    c.beginPath();
+    c.moveTo(0, -rays); c.quadraticCurveTo(radius * .2, -radius * .22, rays * .58, 0);
+    c.quadraticCurveTo(radius * .2, radius * .22, 0, rays);
+    c.quadraticCurveTo(-radius * .2, radius * .22, -rays * .58, 0);
+    c.quadraticCurveTo(-radius * .2, -radius * .22, 0, -rays);
+    c.fill();
+    c.globalAlpha = .96 * intensity;
+    c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(0, 0, Math.max(.8, radius * .22), 0, Math.PI * 2); c.fill();
+    c.restore();
+    if (k % 3 === 0) {
+      c.save(); c.globalAlpha = .65 * intensity; c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(x + (rvHash(k + 21) - .5) * 8 * sizeMul, y + (rvHash(k + 39) - .5) * 8 * sizeMul, .65 * sizeMul, 0, Math.PI * 2); c.fill(); c.restore();
+    }
+  });
+  c.globalAlpha = 1;
+}
+
+// NeonPulse: a pressure-aware neon tube with a coloured outer aura and a clean white-hot core.
+function paintNeonPulse(S) {
+  const { c, n, vx, vy, vi, vc, va, sizeMul, penK, seed } = S;
+  if (!n) return;
+  stampLayers(S);
+  if (n < 2) return;
+  c.save();
+  c.lineCap = c.lineJoin = 'round';
+  for (let i = 1; i < n; i++) {
+    const intensity = Math.max(.08, Math.min(1, (vi[i] + vi[i - 1]) * .5));
+    const tint = rvMix(vc[i], [255, 255, 255], .08);
+    c.beginPath(); c.moveTo(vx[i - 1], vy[i - 1]); c.lineTo(vx[i], vy[i]);
+    c.globalAlpha = .24 * intensity; c.strokeStyle = rvRgba(tint, 1);
+    c.lineWidth = (15 + 3 * Math.sin(va[i] / 34 + seed)) * sizeMul * penK * intensity;
+    c.shadowColor = rvRgba(tint, 1); c.shadowBlur = 18 * sizeMul * penK;
+    c.stroke();
+    c.globalAlpha = .78 * intensity; c.lineWidth = 4.1 * sizeMul * penK * (.55 + intensity * .45);
+    c.shadowBlur = 8 * sizeMul * penK; c.stroke();
+    c.globalAlpha = .96 * intensity; c.strokeStyle = 'rgba(255,255,255,.96)';
+    c.lineWidth = Math.max(1, 1.35 * sizeMul * penK * intensity); c.shadowBlur = 4 * sizeMul * penK; c.stroke();
+  }
+  c.shadowBlur = 0;
+  rvWalk(S, 32 * sizeMul * penK, (i, k) => {
+    if (vi[i] < .16 || rvHash(seed + k * 9.1) < .34) return;
+    const r = (2.2 + rvHash(seed + k * 2.8) * 2.2) * sizeMul * penK;
+    c.globalAlpha = .42 * vi[i]; c.fillStyle = rvRgba(vc[i], 1);
+    c.beginPath(); c.arc(vx[i], vy[i], r * 2.6, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = .92 * vi[i]; c.fillStyle = '#ffffff';
+    c.beginPath(); c.arc(vx[i], vy[i], Math.max(.8, r * .42), 0, Math.PI * 2); c.fill();
+  });
+  c.restore(); c.globalAlpha = 1;
+}
+
+// PrismBeam: a refracted ribbon with separated cyan/magenta edges and a luminous crystalline centre.
+function paintPrismBeam(S) {
+  const { c, n, vx, vy, vnx, vny, vi, vc, va, sizeMul, penK, seed } = S;
+  if (!n) return;
+  stampLayers(S);
+  if (n < 2) return;
+  const spectrum = [[91, 232, 255], [171, 132, 255], [255, 125, 197], [255, 238, 177]];
+  c.save(); c.lineCap = c.lineJoin = 'round';
+  const drawEdge = (offset, color, width, alpha, phase) => {
+    for (let i = 1; i < n; i++) {
+      const intensity = Math.max(.05, Math.min(1, (vi[i] + vi[i - 1]) * .5));
+      const waveA = Math.sin(va[i - 1] / 38 + seed * .01 + phase) * sizeMul * .8;
+      const waveB = Math.sin(va[i] / 38 + seed * .01 + phase) * sizeMul * .8;
+      c.globalAlpha = alpha * intensity; c.strokeStyle = color;
+      c.lineWidth = width * sizeMul * penK * (.55 + .45 * intensity);
+      c.beginPath();
+      c.moveTo(vx[i - 1] + vnx[i - 1] * (offset + waveA), vy[i - 1] + vny[i - 1] * (offset + waveA));
+      c.lineTo(vx[i] + vnx[i] * (offset + waveB), vy[i] + vny[i] * (offset + waveB));
+      c.stroke();
+    }
+  };
+  drawEdge(-5.5, 'rgba(86,224,255,.78)', 3.8, .54, 0);
+  drawEdge(5.5, 'rgba(255,111,196,.78)', 3.8, .54, 2.1);
+  drawEdge(0, 'rgba(255,255,255,.92)', 2.6, .88, 1.1);
+  drawEdge(-1.2, 'rgba(255,255,255,.98)', .9, .94, 1.7);
+  c.restore();
+  rvWalk(S, 30 * sizeMul * penK, (i, k) => {
+    if (vi[i] < .14 || rvHash(seed + k * 6.7) < .28) return;
+    const hue = spectrum[(k + Math.floor((va[i] || 0) / 45)) % spectrum.length];
+    const radius = (2.5 + rvHash(k * 4.3 + seed) * 4.5) * sizeMul * penK;
+    c.save(); c.translate(vx[i], vy[i]); c.rotate(rvHash(seed + k * 8.7) * Math.PI);
+    c.globalAlpha = .82 * vi[i]; c.strokeStyle = rvRgba(hue, 1); c.lineWidth = Math.max(.6, .9 * sizeMul);
+    c.beginPath(); c.moveTo(-radius, 0); c.lineTo(radius, 0); c.moveTo(0, -radius * 1.35); c.lineTo(0, radius * 1.35); c.stroke();
+    c.globalAlpha = .96 * vi[i]; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, Math.max(.7, radius * .2), 0, Math.PI * 2); c.fill();
+    c.restore();
+  });
   c.globalAlpha = 1;
 }
 
@@ -4391,60 +4610,6 @@ function paintCreamSoda(S) {
   c.globalAlpha = 1;
 }
 
-// Gold-Leaf Glaze: patisserie mirror-glaze ribbon adorned with organic torn flakes of shimmering 24K metallic gold leaf.
-function paintGoldLeaf(S) {
-  const { c, n, vx, vy, vi, vw, sizeMul, penK, seed } = S;
-  if (n < 1) return;
-  if (n < 2) { stampLayers(S); return; }
-  const { snx, sny, env } = sweetSmoothCurve(S);
-  paintShadow(S, 8.2, 0.22, 1.0, 2.8);
-  stampLayers(S);
-  paintHighlights(S, { bodyR: 7.4, specR: 1.5, specA: 0.9, softK: 3.4, softA: 0.2, backA: 0.22 });
-
-  const foilShades = ['#fff8d2', '#f7cd4c', '#c88918', '#9c6210', '#ffe88e'];
-  rvWalk(S, 10.6 * sizeMul * penK, (j, k) => {
-    const e = env(j), I = vi[j];
-    if (e < 0.1 || I < 0.05 || rvHash(seed + k * 2.7) > 0.78) return;
-    const sc = (0.45 + 0.55 * e) * vw[j] * sizeMul * penK;
-    const rad = (2.8 + 3.8 * Math.pow(rvHash(seed + k * 5.9), 1.25)) * sc;
-    const off = (rvHash(seed + k * 3.1) - 0.5) * 7.8 * sc;
-    const x = vx[j] + snx[j] * off, y = vy[j] + sny[j] * off;
-    const verts = 5 + (k % 2);
-    const pts = [];
-    for (let v = 0; v < verts; v++) {
-      const a = (v / verts) * Math.PI * 2 + (rvHash(seed + k * 11 + v * 4) - 0.5) * 0.45;
-      const rr = rad * (0.55 + 0.65 * rvHash(seed + k * 13 + v * 3));
-      pts.push([Math.cos(a) * rr * 1.2, Math.sin(a) * rr * 0.85]);
-    }
-    c.save();
-    c.translate(x, y);
-    c.rotate(rvHash(seed + k * 6.9) * Math.PI * 2);
-    for (let v = 0; v < verts; v++) {
-      const p1 = pts[v], p2 = pts[(v + 1) % verts];
-      const fCol = foilShades[(k + v * 2) % foilShades.length];
-      c.globalAlpha = 0.94 * e;
-      c.fillStyle = fCol;
-      c.beginPath();
-      c.moveTo(0, 0); c.lineTo(p1[0], p1[1]); c.lineTo(p2[0], p2[1]);
-      c.closePath();
-      c.fill();
-      c.strokeStyle = 'rgba(255, 250, 218, 0.55)';
-      c.lineWidth = Math.max(0.3, 0.42 * sizeMul);
-      c.stroke();
-    }
-    c.restore();
-    if (rvHash(seed + k * 8.1) > 0.48) {
-      c.globalAlpha = 0.86 * e;
-      c.fillStyle = '#ffe272';
-      c.beginPath();
-      c.arc(x + (rvHash(k * 3.7) - 0.5) * rad * 2.9, y + (rvHash(k * 5.1) - 0.5) * rad * 2.9, Math.max(0.45, 0.78 * sizeMul), 0, Math.PI * 2);
-      c.fill();
-    }
-  });
-  c.globalAlpha = 1;
-}
-
-
 // Kohakuto (호박당): frosted matte sugar-crystal crust enclosing faceted translucent pastel jewel jelly shards.
 function paintKohakuto(S) {
   const { c, n, vx, vy, vi, vc, vw, sizeMul, penK, seed } = S;
@@ -5000,6 +5165,9 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     case 'daylight': paintDaylight(S); break;
     case 'glassline': paintGlassline(S); break;
     case 'trace': paintTrace(S); break;
+    case 'starlight': paintStarlight(S); break;
+    case 'neonpulse': paintNeonPulse(S); break;
+    case 'prismbeam': paintPrismBeam(S); break;
     case 'macaron': paintMacaron(S); break;
     case 'honeycomb': paintHoneycomb(S); break;
     case 'marble': paintMarble(S); break;
@@ -5012,13 +5180,13 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     case 'cotton': paintCotton(S); break;
     case 'lace': paintLace(S); break;
     case 'creamsoda': paintCreamSoda(S); break;
-    case 'goldleaf': paintGoldLeaf(S); break;
     case 'kohakuto': paintKohakuto(S); break;
     case 'montblanc': paintMontBlanc(S); break;
     case 'millefeuille': paintMilleFeuille(S); break;
     case 'nougat': paintNougat(S); break;
     default: stampLayers(S);
   }
+  if (colorObj.glitter) paintColorGlitterOverlay(S);
   ctx.globalAlpha = 1; ctx.restore();
 }
 
@@ -5189,7 +5357,33 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       }
     }
 
-    function renderStroke(ctx, stroke, w, h) {
+    function paintColorGlitterOverlay(S) {
+  const { c, n, vx, vy, vi, vc, sizeMul, penK, seed } = S;
+  if (!n) return;
+  rvWalk(S, 6.8 * sizeMul * penK, (i, k) => {
+    if (vi[i] < .08 || rvHash(seed + k * 11.7) < .28) return;
+    const radius = (.38 + rvHash(seed + k * 5.3) * 1.05) * sizeMul * penK;
+    const alpha = (.34 + rvHash(k * 3.1 + seed) * .52) * Math.min(1, vi[i]);
+    const x = vx[i] + (rvHash(k * 7.7) - .5) * 2.8 * sizeMul;
+    const y = vy[i] + (rvHash(k * 9.3) - .5) * 2.8 * sizeMul;
+    c.save();
+    c.globalAlpha = alpha;
+    c.fillStyle = '#fffdf5';
+    c.beginPath(); c.arc(x, y, radius, 0, Math.PI * 2); c.fill();
+    if (k % 5 === 0) {
+      const ray = radius * (2.2 + rvHash(seed + k * 2.3) * 1.6);
+      c.strokeStyle = 'rgba(255,255,255,.92)';
+      c.lineWidth = Math.max(.38, .58 * sizeMul * penK);
+      c.beginPath(); c.moveTo(x - ray, y); c.lineTo(x + ray, y); c.moveTo(x, y - ray); c.lineTo(x, y + ray); c.stroke();
+      c.fillStyle = rvRgba(rvMix(vc[i], [255,255,255], .75), .68);
+      c.beginPath(); c.arc(x, y, Math.max(.55, radius * .45), 0, Math.PI * 2); c.fill();
+    }
+    c.restore();
+  });
+  c.globalAlpha = 1;
+}
+
+function renderStroke(ctx, stroke, w, h) {
       if (stroke.tool !== 'eraser' && ['laser', 'ink'].includes(stroke.brush || 'laser')) {
         renderStudyLaser(ctx, stroke, w, h);
         return;
@@ -5702,6 +5896,52 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       if (stroke) renderStroke(ctx, stroke, w, h);
     }
 
+    function attachCardFlipGesture() {
+      const stage = document.querySelector('#viewFlip .flip-perspective');
+      const inner = document.getElementById('flipInner');
+      if (!stage || !inner) return;
+      let drag = null;
+
+      stage.addEventListener('pointerdown', (event) => {
+        if (event.pointerType === 'pen' || event.button !== 0) return;
+        if (event.target.closest('button, input, textarea, select, a')) return;
+        drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false, base: state.isFlipped ? 180 : 0 };
+      });
+
+      stage.addEventListener('pointermove', (event) => {
+        if (!drag || event.pointerId !== drag.id || event.pointerType === 'pen') return;
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        if (!drag.active) {
+          if (Math.hypot(dx, dy) < 12) return;
+          if (Math.abs(dy) > Math.abs(dx) * 1.12) { drag = null; return; }
+          drag.active = true;
+          inner.style.transition = 'none';
+          try { stage.setPointerCapture(event.pointerId); } catch (_) {}
+        }
+        event.preventDefault();
+        const ratio = Math.max(-1, Math.min(1, dx / Math.max(150, Math.min(360, stage.clientWidth * .58))));
+        const degrees = drag.base + ratio * 180;
+        const lift = 1 - Math.abs(Math.sin(degrees * Math.PI / 180)) * .035;
+        inner.style.transform = `rotateY(${degrees.toFixed(1)}deg) scale(${lift.toFixed(3)})`;
+      });
+
+      const finish = (event) => {
+        if (!drag || event.pointerId !== drag.id) return;
+        const didSwipe = drag.active;
+        const dx = event.clientX - drag.x;
+        drag = null;
+        if (!didSwipe) return;
+        inner.style.transition = '';
+        inner.style.transform = '';
+        if (Math.abs(dx) > 68) {
+          state.isFlipped = !state.isFlipped;
+          syncFlipView();
+        }
+      };
+      stage.addEventListener('pointerup', finish);
+      stage.addEventListener('pointercancel', finish);
+    }
+
     function attachDrawing(canvasId, side) {
       const canvas = document.getElementById(canvasId);
       const liveCanvas = document.getElementById(side === 'tree' ? 'treeLiveCanvas' : `${side}LiveCanvas`);
@@ -5781,6 +6021,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
           tool: state.tool,
           brush: state.brush,
           colorId: state.colorId,
+          colorGroup: state.colorGroup,
           size: state.size,
           widthGain: state.widthGain,
           seed: Math.floor(Math.random() * 999999),
@@ -5788,6 +6029,9 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         };
         filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time };
         paintChangedStroke(0);
+        state.dockOpen = false;
+        document.getElementById('toggleDockBtn')?.setAttribute('aria-pressed', 'false');
+        hideBrushDock(true);
         if (state.tool === 'pen' && currentStroke.brush !== 'laser' && side !== 'tree') spawnSpark(side, pos.px, pos.py);
       };
 
@@ -5931,6 +6175,58 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         if (touch) endDraw(touchSample(touch, event.timeStamp), 'touch');
         else endDraw(null, 'touch');
       }, { passive: false });
+    }
+
+    function attachTreePinchZoom() {
+      const workspace = document.getElementById('treeWorkspace');
+      const world = document.getElementById('treeWorld');
+      const plane = document.getElementById('treePlane');
+      if (!workspace || !world || !plane) return;
+      let pinch = null;
+
+      const nonStylusTouches = (event) => Array.from(event.touches || []).filter(touch => touch.touchType !== 'stylus');
+      workspace.addEventListener('touchstart', (event) => {
+        const fingers = nonStylusTouches(event);
+        if (fingers.length !== 2) { pinch = null; return; }
+        const [a, b] = fingers;
+        const midpoint = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+        const rect = workspace.getBoundingClientRect();
+        const zoom = state.treeZoom || .82;
+        pinch = {
+          distance: Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY)),
+          zoom,
+          anchorX: (midpoint.x - rect.left + workspace.scrollLeft) / zoom,
+          anchorY: (midpoint.y - rect.top + workspace.scrollTop) / zoom
+        };
+      }, { passive: true });
+
+      workspace.addEventListener('touchmove', (event) => {
+        if (!pinch) return;
+        const fingers = nonStylusTouches(event);
+        if (fingers.length !== 2) { pinch = null; return; }
+        event.preventDefault();
+        const [a, b] = fingers;
+        const midpoint = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+        const rect = workspace.getBoundingClientRect();
+        const distance = Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY));
+        const nextZoom = Math.max(.45, Math.min(2.2, pinch.zoom * (distance / pinch.distance)));
+        state.treeZoom = nextZoom;
+        world.style.transform = `scale(${nextZoom})`;
+        plane.style.width = `${TREE_WORLD_W * nextZoom}px`;
+        plane.style.height = `${TREE_WORLD_H * nextZoom}px`;
+        workspace.scrollLeft = Math.max(0, pinch.anchorX * nextZoom - (midpoint.x - rect.left));
+        workspace.scrollTop = Math.max(0, pinch.anchorY * nextZoom - (midpoint.y - rect.top));
+        document.getElementById('treeZoomLabel').textContent = `${Math.round(nextZoom * 100)}%`;
+      }, { passive: false });
+
+      const finish = () => {
+        if (!pinch) return;
+        pinch = null;
+        renderTreeInkCanvas();
+        saveState();
+      };
+      workspace.addEventListener('touchend', finish, { passive: true });
+      workspace.addEventListener('touchcancel', finish, { passive: true });
     }
 
     /* =====================================================================
@@ -6474,7 +6770,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       const plane = document.getElementById('treePlane');
       const workspace = document.getElementById('treeWorkspace');
       if (!roots || !world || !plane || !workspace) return;
-      const zoom = Math.max(.45,Math.min(1.45,Number(state.treeZoom)||.82)); state.treeZoom = zoom;
+      const zoom = Math.max(.45,Math.min(2.2,Number(state.treeZoom)||.82)); state.treeZoom = zoom;
       roots.replaceChildren(...state.concepts.map(makeConceptNode));
       document.getElementById('treeEmptyState').hidden = state.concepts.length > 0;
       world.style.transform = `scale(${zoom})`;
@@ -6487,7 +6783,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       const oldZoom = state.treeZoom || .82;
       const centerX = (workspace.scrollLeft + workspace.clientWidth/2) / oldZoom;
       const centerY = (workspace.scrollTop + workspace.clientHeight/2) / oldZoom;
-      state.treeZoom = Math.max(.45,Math.min(1.45,value));
+      state.treeZoom = Math.max(.45,Math.min(2.2,value));
       renderConceptTree();
       workspace.scrollLeft = Math.max(0,centerX*state.treeZoom-workspace.clientWidth/2);
       workspace.scrollTop = Math.max(0,centerY*state.treeZoom-workspace.clientHeight/2);
@@ -6630,24 +6926,30 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         }
       });
 
-      // Colors
+      // Colour-group tabs. Switching shelves or groups never overwrites the selected colour.
+      const groups = document.getElementById('colorGroups');
+      groups.replaceChildren(...COLOR_GROUPS.map(group => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.colorGroup = group.id;
+        button.textContent = group.label;
+        button.className = `color-group-btn${state.colorGroup === group.id ? ' is-active' : ''}`;
+        button.setAttribute('aria-pressed', String(state.colorGroup === group.id));
+        return button;
+      }));
       const pal = document.getElementById('colorPalette');
       pal.innerHTML = '';
-      const shelfColors = colorsForShelf(state.shelf);
-      if (!shelfColors.some(c => c.id === state.colorId) && shelfColors[0]) {
-        state.colorId = shelfColors[0].id;
-        saveState();
-      }
-      pal.setAttribute('aria-label', `${state.shelf === 'sweet' ? 'Sweet' : state.shelf === 'light' ? 'Light' : state.shelf} 색상 팔레트`);
-      shelfColors.forEach(c => {
+      const groupColors = COLORS.filter(color => color.group === state.colorGroup);
+      pal.setAttribute('aria-label', `${state.colorGroup} 색상 팔레트`);
+      groupColors.forEach(color => {
         const dot = document.createElement('button');
         dot.type = 'button';
-        dot.title = c.label;
-        dot.className = 'color-dot w-5 h-5 rounded-full shrink-0 border border-black/15' + (state.colorId === c.id ? ' is-active' : '');
-        dot.dataset.colorId = c.id;
-        dot.setAttribute('aria-label', `${c.label} 색상 선택`);
-        dot.setAttribute('aria-pressed', String(state.colorId === c.id));
-        dot.style.background = c.grad ? `linear-gradient(135deg, ${c.grad.join(',')})` : c.hex;
+        dot.title = color.label;
+        dot.className = 'color-dot w-5 h-5 rounded-full shrink-0 border border-black/15' + (state.colorId === color.id ? ' is-active' : '') + (color.glitter ? ' is-glitter' : '');
+        dot.dataset.colorId = color.id;
+        dot.setAttribute('aria-label', `${color.label} 색상 선택`);
+        dot.setAttribute('aria-pressed', String(state.colorId === color.id));
+        dot.style.background = color.grad ? `linear-gradient(135deg, ${color.grad.join(',')})` : color.hex;
         pal.appendChild(dot);
       });
     }
@@ -7009,8 +7311,12 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
             field('input', unit, 'subject', '과목 이름'),
             field('textarea', unit, 'summary', '핵심 정리'),
             field('textarea', unit, 'question', '헷갈리는 점, 다시 볼 것'),
-            el('progress', { max: cards.length || 1, value: known, className: 'w-full h-2' }),
-            el('span', {}, `카드 ${cards.length}장 중 ${known}장 기억`), del),
+            el('div', { className: 'map-progress-row' },
+              el('div', { className: 'map-progress-ring', style: `--progress:${Math.round((known / Math.max(1, cards.length)) * 360)}deg` }, `${Math.round((known / Math.max(1, cards.length)) * 100)}%`),
+              el('div', { className: 'map-progress-copy' },
+                el('strong', {}, `${known} / ${cards.length}장 암기`),
+                el('span', {}, cards.length ? '완료한 카드 비율' : '카드를 연결하면 진행률이 보여요'))),
+            del),
           cards.length ? el('div', { className: 'map-cards' }, ...cards.map(c => mapCardTile(c, unit)))
             : el('p', { className: 'text-[12px] text-neutral-500' }, '아래 미분류 카드에서 이 단원을 선택해 담아 보세요.'));
       });
@@ -7185,9 +7491,15 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
           state.shelf = BRUSHES.find(brush => brush.id === state.brush)?.shelf || state.shelf;
           state.tool = 'pen'; saveState(); scheduleBrushDockRender(); return;
         }
+        const colorGroupButton = event.target.closest('[data-color-group]');
+        if (colorGroupButton) {
+          state.colorGroup = colorGroupButton.dataset.colorGroup;
+          saveState(); scheduleBrushDockRender(); return;
+        }
         const colorButton = event.target.closest('[data-color-id]');
         if (colorButton) {
           state.colorId = colorButton.dataset.colorId;
+          state.colorGroup = COLORS.find(color => color.id === state.colorId)?.group || state.colorGroup;
           state.tool = 'pen'; saveState(); scheduleBrushDockRender();
         }
       });
@@ -7299,7 +7611,6 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       const canTwoFingerUndo = () => {
         if (document.body.classList.contains('nav-open') || document.getElementById('tarot')) return false;
         if (state.mode === 'flip') return true;
-        if (state.mode === 'tree' && state.treeDrawMode) return true;
         return false;
       };
       const isIgnoredUndoTarget = (target) => {
@@ -7539,6 +7850,34 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         state.reviewFlipped = false;
         renderReviewFocus(queue);
       };
+      const reviewSwipeStage = document.querySelector('.review-focus-perspective');
+      if (reviewSwipeStage) {
+        let reviewDrag = null;
+        reviewSwipeStage.addEventListener('pointerdown', event => {
+          if (event.pointerType === 'pen' || event.button !== 0) return;
+          reviewDrag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false };
+        });
+        reviewSwipeStage.addEventListener('pointermove', event => {
+          if (!reviewDrag || event.pointerId !== reviewDrag.id) return;
+          const dx = event.clientX - reviewDrag.x, dy = event.clientY - reviewDrag.y;
+          if (!reviewDrag.active) {
+            if (Math.hypot(dx, dy) < 14) return;
+            if (Math.abs(dy) > Math.abs(dx) * 1.15) { reviewDrag = null; return; }
+            reviewDrag.active = true;
+            try { reviewSwipeStage.setPointerCapture(event.pointerId); } catch (_) {}
+          }
+          event.preventDefault();
+        });
+        const finishReviewSwipe = event => {
+          if (!reviewDrag || event.pointerId !== reviewDrag.id) return;
+          const active = reviewDrag.active;
+          const dx = event.clientX - reviewDrag.x;
+          reviewDrag = null;
+          if (active && Math.abs(dx) > 58) stepReview(dx < 0 ? 1 : -1);
+        };
+        reviewSwipeStage.addEventListener('pointerup', finishReviewSwipe);
+        reviewSwipeStage.addEventListener('pointercancel', finishReviewSwipe);
+      }
       document.getElementById('reviewPrevBtn').addEventListener('click', () => stepReview(-1));
       document.getElementById('reviewNextBtn').addEventListener('click', () => stepReview(1));
       document.getElementById('reviewFlipBtn').addEventListener('click', () => {
@@ -7569,7 +7908,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       document.getElementById('treeDeleteBtn').addEventListener('click', deleteSelectedConcept);
       document.getElementById('treeDrawToggleBtn').addEventListener('click', () => {
         state.treeDrawMode = !state.treeDrawMode;
-        if (state.treeDrawMode) { state.treeLinkMode = false; treeLinkSource = null; state.dockOpen = true; document.getElementById('toggleDockBtn').setAttribute('aria-pressed','true'); showBrushDock(); }
+        if (state.treeDrawMode) { state.treeLinkMode = false; treeLinkSource = null; showBrushDock(); }
         updateConceptControls();
       });
       document.getElementById('treeLinkToggleBtn').addEventListener('click', () => {
@@ -7686,6 +8025,8 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
       attachDrawing('frontCanvas', 'front');
       attachDrawing('backCanvas', 'back');
       attachDrawing('treeInkCanvas', 'tree');
+      attachCardFlipGesture();
+      attachTreePinchZoom();
       setupMaskDrawing();
       bindEvents();
       renderBrushDock();
