@@ -8448,7 +8448,8 @@ function renderStroke(ctx, stroke, w, h) {
       // iPad 두 손가락 동시 터치: 짧게 탁 누르면 1회 실행취소, 길게 누르면 연속 실행취소
       const canTwoFingerUndo = () => {
         if (document.body.classList.contains('nav-open') || document.getElementById('tarot')) return false;
-        if (state.mode === 'flip') return true;
+        // 카드 플립 화면과 개념 트리에서만 두 손가락 실행 취소를 허용합니다.
+        if (state.mode === 'flip' || state.mode === 'tree') return true;
         return false;
       };
       const isIgnoredUndoTarget = (target) => {
