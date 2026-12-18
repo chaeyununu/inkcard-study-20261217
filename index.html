@@ -1004,7 +1004,7 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
       { id: 'cotton',   name: 'Cotton',    shelf: 'sweet', label: '솜사탕' },
       { id: 'lace',     name: 'IcingLace', shelf: 'sweet', label: '아이싱 레이스' },
       { id: 'creamsoda',name: 'CreamSoda', shelf: 'sweet', label: '크림 소다' },
-      { id: 'churros',  name: 'Churros',   shelf: 'sweet', label: '츄러스' },
+      { id: 'goldleaf', name: 'GoldLeaf',  shelf: 'sweet', label: '금박 글레이즈' },
       { id: 'montblanc',   name: 'MontBlanc',    shelf: 'sweet', label: '몽블랑' },
       { id: 'millefeuille',name: 'MilleFeuille', shelf: 'sweet', label: '밀푀유' },
       { id: 'nougat',      name: 'FruitNougat',  shelf: 'sweet', label: '과일 누가' },
@@ -1466,9 +1466,6 @@ button{transition:transform .12s,background-color .15s}button:active{transform:s
     goldleaf: { label: "GoldLeaf", kind: "goldleaf", life: 2400, taper: [0.44, 0.56], speedW: 0.14, layers: [
       { R: 8.8, stops: [[0, 0], [0.5, 0], [0.76, 0.58], [0.93, 0.72], [1, 0]], stride: 1, white: 0, mix: [[22, 12, 18], 0.62] },
       { R: 7.5, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]],        stride: 1, white: 0 }
-    ] },
-    churros: { label: "Churros", kind: "churros", life: 2400, taper: [0.44, 0.56], speedW: 0.1, layers: [
-      { R: 8.8, stops: [[0, 0.96], [0.84, 0.92], [0.96, 0.48], [1, 0]], stride: 1, white: 0.1, mix: [[226, 152, 62], 0.5] }
     ] },
     kohakuto: { label: "Kohakuto", kind: "kohakuto", life: 2400, taper: [0.48, 0.52], speedW: 0.08, layers: [
       { R: 9.8, stops: [[0, 0], [0.64, 0], [0.82, 0.72], [0.95, 0.86], [1, 0]], stride: 1, white: 0.84 },
@@ -2166,20 +2163,12 @@ const D=(d,f)=>{c.fillStyle=f;c.fill(new Path2D(d))};
 const K=(d,col,lw)=>{c.strokeStyle=col;c.lineWidth=lw;c.lineCap='round';c.stroke(new Path2D(d))};
 const poly=(pts,f,st,lw)=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();if(f){c.fillStyle=f;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=lw||1;c.stroke()}};
 const star=(x,y,r,f,p=4,q=.28,rot=0)=>{poly([...Array(p*2)].map((_,i)=>{const a=rot+i*Math.PI/p,d=i%2?r*q:r;return[x+Math.cos(a)*d,y+Math.sin(a)*d]}),f)};
-let capK=1;
-const shape=(h,sw)=>{const A=[],B=[],p=new Path2D(),r=i=>h*w(i)*(sw?sw(va[i]/u,i):1);for(let i=0;i<n;i++){A.push(pt(i,r(i)));B.push(pt(i,-r(i)))}const P=A.concat(B.reverse());P.forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));p.closePath();let ar=0;for(let j=0;j<P.length;j++){const a=P[j],b=P[(j+1)%P.length];ar+=a[0]*b[1]-b[0]*a[1]}const acw=ar<0;for(const i of[0,n-1]){const m=nm(i);if(capK===1){p.moveTo(vx[i]+r(i),vy[i]);p.arc(vx[i],vy[i],r(i),0,T,acw)}else{p.moveTo(vx[i]+m[1]*r(i)*capK,vy[i]-m[0]*r(i)*capK);p.ellipse(vx[i],vy[i],r(i)*capK,r(i),Math.atan2(-m[0],m[1]),0,T,acw)}}return p};
+const shape=(h,sw)=>{const A=[],B=[],p=new Path2D(),r=i=>h*w(i)*(sw?sw(va[i]/u,i):1);for(let i=0;i<n;i++){A.push(pt(i,r(i)));B.push(pt(i,-r(i)))}A.concat(B.reverse()).forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));p.closePath();for(const i of[0,n-1]){p.moveTo(vx[i]+r(i),vy[i]);p.arc(vx[i],vy[i],r(i),0,T)}return p};
 const fill=(h,f,sw,dy=0,dx=0)=>{c.save();c.translate(dx*u,dy*u);c.fillStyle=f;c.fill(shape(h,sw));c.restore()};
 const shadow=(h,col,sw,blur=10,dy=5)=>{c.save();c.shadowColor=col;c.shadowBlur=blur;c.shadowOffsetY=dy;fill(h,col,sw);c.restore()};
 const line=(o,lw,f,dash=[],wave=0,fq=.05,ph=0)=>{c.strokeStyle=f;c.lineWidth=lw*u;c.lineCap=c.lineJoin='round';c.setLineDash(dash.map(v=>v*u));c.beginPath();for(let i=0;i<n;i++){const s=va[i]/u,q=pt(i,(o+wave*(Math.sin(s*fq+ph)+.45*Math.sin(s*fq*2.3+ph*2)))*w(i));i?c.lineTo(...q):c.moveTo(...q)}c.stroke();c.setLineDash([])};
 const each=(step,fn,rot=true)=>rvWalk(S,step*u,(i,k)=>{if(vi[i]<.12)return;const m=nm(i);c.save();c.translate(vx[i],vy[i]);if(rot)c.rotate(Math.atan2(-m[0],m[1]));c.scale(w(i),w(i));fn(k,j=>rvHash(seed+k*7.7+j*3.3),i);c.restore()});
 const clip=(h,fn,sw)=>{c.save();c.clip(shape(h,sw));fn();c.restore()};
-const L0=[-.55,-.83];
-const sA=i=>va[i]/u;
-const idx=s=>{let a=0,b=n-1;while(a<b){const m=(a+b)>>1;if(sA(m)<s)a=m+1;else b=m}return a};
-let LOa=null;const LO=i=>{if(!LOa){LOa=new Float32Array(n);for(let j=0;j<n;j++){const m=nm(j);LOa[j]=Math.max(-1,Math.min(1,3*(m[0]*L0[0]+m[1]*L0[1])))}}return LOa[i]};
-const cl01=v=>Math.max(0,Math.min(1,v));
-const blobPath=(pp)=>{const p=new Path2D(),m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2],N=pp.length,s=m(pp[N-1],pp[0]);p.moveTo(s[0],s[1]);for(let j=0;j<N;j++){const e=m(pp[j],pp[(j+1)%N]);p.quadraticCurveTo(pp[j][0],pp[j][1],e[0],e[1])}p.closePath();return p};
-const lg=(x0,y0,x1,y1,...s)=>{const g=c.createLinearGradient(x0,y0,x1,y1);s.forEach((v,i)=>g.addColorStop(i/(s.length-1),v));return g};
 const Q={
 cotton(){const cols=[mix(base,[255,185,218],.55),[186,218,255],[224,204,255]],C=sweetPro.puff||(sweetPro.puff={});
  const puff=col=>{const key=col.join();if(C[key])return C[key];const a=document.createElement('canvas');a.width=a.height=128;const g=a.getContext('2d'),blob=(x,y,r,f,al)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,rgb(f,al));q.addColorStop(1,rgb(f,0));g.fillStyle=q;g.fillRect(x-r,y-r,r*2,r*2)};
@@ -2188,90 +2177,176 @@ cotton(){const cols=[mix(base,[255,185,218],.55),[186,218,255],[224,204,255]],C=
  each(8,(k,h)=>{const t=(k/11|0)%3,r=13+h(1)*6;c.rotate(h(3)*T);c.drawImage(puff(cols[t]),-r,-r+h(2)*7-3.5,r*2,r*2)})},
 
 syrup(){
- const C=mix([210,106,18],base,.32),sw=s=>1+.14*Math.sin(s*.048)+.05*Math.sin(s*.12);
- // Warm caustic light pool cast beneath translucent syrup + contact shadow
- c.save();c.shadowColor=lt(C,.25,.42);c.shadowBlur=14;c.shadowOffsetY=5;fill(7.6,lt(C,.18,.34),sw,1.4);c.restore();
- shadow(8.4,dk(C,.42,.34),sw,9,4);
- // Deep caramelized meniscus rim -> rich translucent body -> luminous golden core
- fill(8.4,dk(C,.48,.96),sw);
- fill(7.4,dk(C,.16,.95),sw,-.3);
- fill(6.2,rgb(C,.92),sw,-.55);
- fill(4.0,lt(C,.28,.86),sw,.75);
- fill(2.2,lt(C,.52,.65),sw,1.1);
- // Clipped internal viscosity flow ribbons & warm subsurface bounce
- clip(7.8,()=>{
-  line(.34,2.8,lt(C,.42,.75),[],.14,.055,1.2);
-  line(-.22,1.9,dk(C,.28,.34),[],.18,.045,3.1);
-  line(.62,1.1,lt(C,.58,.62),[22,10],.08,.07,0);
-  each(18,(k,h)=>{K('M-6-7C3-4 5 2-2 8',lt(C,.45,.32),1.6);K('M-3-7C6-4 8 2 1 8',dk(C,.35,.22),1.1)});
- },sw);
- // Wet glass-like multi-tier highlights
- line(-.48,3.0,'rgba(255,244,218,.32)');
- line(-.48,1.9,'rgba(255,255,255,.95)',[32,8,5,19]);
- line(-.20,.65,'rgba(255,248,232,.75)',[14,32]);
- line(.66,.85,lt(C,.62,.68),[26,18]);
- // Trapped micro-bubbles with glass rim & pinpoint glint
- each(24,(k,h)=>{
-  const y=h(1)*7.5-3.6,r=.65+h(2)*1.35;
-  dot(0,y,r*1.12,dk(C,.45,.42));
-  dot(0,y,r,lt(C,.58,.52));
-  c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=.45;c.beginPath();c.arc(0,y,r*.88,0,T);c.stroke();
-  dot(-r*.34,y-r*.34,r*.38,'#fff');
+ // 선택한 색상을 맑고 진한 시럽 글레이즈로 유지 + 깊은 메니스커스/투과광 (어색한 흘러내림 제거)
+ const C=mix(base,[224,96,38],.12);
+ const deep=mix(C,[46,10,12],.56),mid=mix(C,[64,16,14],.18),glow=mix(C,[255,238,196],.44),caustic=mix(C,[255,246,220],.62);
+ const vs=S.vs||[];
+ const pool=(s,i)=>1+.13*Math.sin(s*.042+seed)+.065*Math.sin(s*.105+seed*1.7)+.15*Math.max(0,1-(vs[i]||0)*1.35);
+
+ // 완만한 가로 구간 하단에만 이음새 없이 자연스럽게 처지는 통합 액체 실루엣
+ const syrupPath=(h,sagScale=1)=>{
+  const A=[],B=[],p=new Path2D();
+  for(let i=0;i<n;i++){
+   const m=nm(i),s=va[i]/u,baseR=h*w(i)*pool(s,i);
+   const endT=Math.min(1,i/5,(n-1-i)/5);
+   const horiz=Math.max(0,(Math.abs(m[1])-.58)/.42);
+   const wave=Math.pow(Math.max(0,Math.sin(s*.064+seed*1.3)),4);
+   const sag=sagScale*endT*horiz*horiz*wave*3.2*w(i);
+   const rA=baseR+(m[1]>0?sag:0),rB=baseR+(m[1]<0?sag:0);
+   A.push([vx[i]+m[0]*rA,vy[i]+m[1]*rA]);
+   B.push([vx[i]-m[0]*rB,vy[i]-m[1]*rB]);
+  }
+  A.concat(B.reverse()).forEach((q,i)=>i?p.lineTo(...q):p.moveTo(...q));
+  p.closePath();
+  for(const i of[0,n-1]){
+   const r=h*w(i)*pool(va[i]/u,i)*1.04;
+   p.moveTo(vx[i]+r,vy[i]);p.arc(vx[i],vy[i],r,0,T);
+  }
+  return p;
+ };
+ const sFill=(h,col,dx=0,dy=0,sagScale=1)=>{
+  c.save();c.translate(dx*u,dy*u);c.fillStyle=col;c.fill(syrupPath(h,sagScale));c.restore();
+ };
+ // 획 방향과 무관하게 항상 좌상단 광원(-0.58, -0.81)에 고정되는 연속 하이라이트/림 곡선
+ const litCurve=(side,lw,col,dash=[])=>{
+  c.save();c.strokeStyle=col;c.lineWidth=lw*u;c.lineCap=c.lineJoin='round';
+  c.setLineDash(dash.map(v=>v*u));c.beginPath();
+  for(let i=0;i<n;i++){
+   const m=nm(i),s=va[i]/u,dotL=m[0]*-.58+m[1]*-.81;
+   const off=side*dotL*w(i)*pool(s,i);
+   const x=vx[i]+m[0]*off,y=vy[i]+m[1]*off;
+   i?c.lineTo(x,y):c.moveTo(x,y);
+  }
+  c.stroke();c.restore();
+ };
+
+ // 1) 시럽을 투과해 종이에 비치는 따뜻한 컬러 커스틱 + 접촉 그림자
+ c.save();c.shadowColor=rgb(glow,.46);c.shadowBlur=13*u;c.shadowOffsetX=1.2*u;c.shadowOffsetY=4.2*u;
+ c.fillStyle=rgb(C,.24);c.fill(syrupPath(7.6,1));c.restore();
+ c.save();c.shadowColor=rgb(deep,.32);c.shadowBlur=6*u;c.shadowOffsetX=.6*u;c.shadowOffsetY=2.4*u;
+ c.fillStyle=rgb(deep,.28);c.fill(syrupPath(8.1,1));c.restore();
+
+ // 2) 깊은 외곽 메니스커스 -> 맑은 시럽 본체 -> 우하단 굴절광 코어
+ sFill(8.3,rgb(deep,.92),0,0,1);
+ sFill(7.5,rgb(mid,.90),-.2,-.25,.95);
+ sFill(6.4,rgb(C,.88),-.3,-.45,.88);
+ sFill(4.4,rgb(glow,.78),.9,1.15,.65);
+ sFill(2.4,rgb(caustic,.58),1.3,1.6,.4);
+
+ // 3) 내부 유체 흐름결 + 우하단 굴절광 리본 + 미세 기포
+ c.save();c.clip(syrupPath(7.9,.98));
+ litCurve(-3.6,2.8,rgb(caustic,.52));
+ litCurve(-4.9,1.2,rgb(glow,.66),[24,14]);
+ litCurve(1.6,2.0,rgb(deep,.22));
+ each(26,(k,h)=>{
+  if(h(5)>.68)return;
+  const y=(h(1)-.5)*8.5,r=.55+h(2)*1.25;
+  dot(0,y,r*1.12,rgb(deep,.38));
+  dot(0,y,r,rgb(caustic,.48));
+  c.strokeStyle='rgba(255,255,255,.68)';c.lineWidth=.42;c.beginPath();c.arc(0,y,r*.88,0,T);c.stroke();
+  dot(-r*.34,y-r*.34,r*.36,'#fff');
  });
- // Sculpted glossy syrup drops with golden internal refraction
- each(92,(k,h)=>{
-  const d=17+h(1)*9,g=c.createLinearGradient(-4,4,4,d+5);
-  g.addColorStop(0,dk(C,.22,.96));g.addColorStop(.52,rgb(C,.94));g.addColorStop(.82,lt(C,.32,.95));g.addColorStop(1,dk(C,.38,.96));
-  c.save();c.shadowColor=dk(C,.4,.32);c.shadowBlur=4;c.shadowOffsetY=2;
-  D(`M-4.2 3.8Q-1.5 8-1.7 ${d-4.2}C-5.2 ${d}-3.8 ${d+5.4} 0 ${d+5.4}S5.2 ${d} 1.7 ${d-4.2}Q1.5 8 4.2 3.8Z`,g);
-  c.restore();
-  dot(0,d+.8,2.4,lt(C,.46,.52));
-  K(`M-1.2 6.5Q-.9 ${d*.55}-1.6 ${d-1.2}`,'rgba(255,255,255,.68)',.75);
-  sh(-1.4,d-.2,1.15,2.4,.94,-.3);dot(1.1,d+2.4,.55,lt(C,.65,.78));
- },false);
+ c.restore();
+
+ // 4) 유리처럼 매끈한 좌상단 습윤 반사광 + 반대쪽 얇은 림 반사
+ litCurve(3.9,3.0,'rgba(255,250,240,.30)');
+ litCurve(4.3,1.65,'rgba(255,255,255,.94)',[34,9,6,18]);
+ litCurve(2.2,.62,'rgba(255,255,255,.72)',[14,28]);
+ litCurve(-5.1,.8,rgb(caustic,.68),[22,16]);
+
+ // 5) 스푼에서 튄 듯한 아주 작고 깔끔한 글레이즈 방울 (과한 흘러내림 X)
+ each(76,(k,h)=>{
+  if(h(1)<.48)return;
+  const side=h(2)>.5?1:-1,dist=10.8+h(3)*4.0,r=1.35+h(4)*1.4;
+  const dy=side*dist;
+  dot(.5,dy+1.1,r*1.15,rgb(glow,.34));
+  dot(0,dy,r,rgAt(0,dy,r,rgb(caustic,.92),rgb(C,.94),rgb(deep,.96)));
+  sh(-r*.32,dy-r*.34,r*.36,r*.24,.94,-.55);
+ });
 },
 
 sprinkle(){
- const ic=mix(base,[255,255,255],.46),sw=s=>1+.09*Math.sin(s*.16)+.045*Math.sin(s*.37);
- // Plump 3D piped frosting glaze base
- shadow(10.4,dk(ic,.35,.32),sw,10,4.5);
- fill(10.4,dk(ic,.22,.98),sw);
- fill(9.4,rgb(ic,.98),sw,-.45);
- fill(7.4,lt(ic,.22,.94),sw,-.85);
- fill(4.6,lt(ic,.48,.78),sw,-1.1);
- // Subtle frosted sugar texture & creamy satin ridge
- clip(9.6,()=>{
-  line(.58,1.8,dk(ic,.16,.38),[],.06,.12,1);
-  line(-.46,3.4,'rgba(255,255,255,.42)',[],.04,.08,0);
-  line(-.52,1.5,'rgba(255,255,255,.88)',[26,11,6,18]);
-  each(6,(k,h)=>dot(h(1)*5-2.5,h(2)*14-7,.35+h(3)*.45,'rgba(255,255,255,.65)'));
+ const ic=mix(base,[255,252,250],.52);
+ const icDark=mix(ic,[130,68,86],.34),icRim=mix(ic,[155,88,104],.24);
+ // 버터크림 프로스팅처럼 부드럽게 물결치는 파이핑 실루엣
+ const sw=s=>1+.095*Math.sin(s*.17+seed)+.045*Math.sin(s*.41+seed*1.3);
+ const litCurve=(side,lw,col,dash=[])=>{
+  c.save();c.strokeStyle=col;c.lineWidth=lw*u;c.lineCap=c.lineJoin='round';
+  c.setLineDash(dash.map(v=>v*u));c.beginPath();
+  for(let i=0;i<n;i++){
+   const m=nm(i),s=va[i]/u,dotL=m[0]*-.58+m[1]*-.81;
+   const off=side*dotL*w(i)*sw(s);
+   const x=vx[i]+m[0]*off,y=vy[i]+m[1]*off;
+   i?c.lineTo(x,y):c.moveTo(x,y);
+  }
+  c.stroke();c.restore();
+ };
+
+ // 1) 푹신한 3D 버터크림 / 로열 아이싱 베이스
+ shadow(10.8,rgb(icDark,.30),sw,10*u,4.2*u);
+ fill(10.8,rgb(icRim,.96),sw);
+ fill(9.9,rgb(ic,.98),sw,-.42);
+ fill(8.0,lt(ic,.28,.95),sw,-.85);
+ fill(5.2,lt(ic,.58,.82),sw,-1.15);
+
+ // 2) 프로스팅 결 + 미세 슈가 그레인 + 좌상단 크림 하이라이트 (실제 폭 기준 오프셋)
+ clip(10.1,()=>{
+  litCurve(-6.4,2.4,rgb(icRim,.32));
+  litCurve(4.8,3.6,'rgba(255,255,255,.42)');
+  litCurve(5.3,1.5,'rgba(255,255,255,.90)',[28,10,6,16]);
+  each(5.2,(k,h)=>dot((h(1)-.5)*5.5,(h(2)-.5)*15.5,.32+h(3)*.42,h(4)>.35?'rgba(255,255,255,.68)':rgb(icRim,.18)));
  },sw);
- // 3D cylindrical jimmies, pastel confetti stars, and metallic sugar pearls
- const pal=['#ff4d88','#ffcb2e','#2ecba8','#5588ff','#ab6ee6','#fffaf2','#ff7e54','#ff94c2'];
- each(5.8,(k,h)=>{
-  const C=pal[(h(4)*pal.length)|0],px=h(2)*3.8-1.9,py=h(1)*13.2-6.6;
-  c.translate(px,py);c.rotate(h(3)*T);
-  if(k%11==4){
-   // Metallic champagne/pearl sugar dragee
-   dot(.5,1.3,2.35,'rgba(90,40,65,.32)');
-   dot(0,0,2.25,rg(2.25,'#ffffff','#ffe8b5','#d9a43b','#966814'));
-   sh(-.65,-.7,.7,.45,.95);
-  }else if(k%11==8){
-   // Cute embossed pastel star sprinkle
-   c.save();c.shadowColor='rgba(90,35,60,.36)';c.shadowBlur=2.5;c.shadowOffsetY=1.5;
-   star(0,0,3.6,C,5,.48);c.restore();
-   star(-.2,-.2,2.1,'rgba(255,255,255,.42)',5,.48);
-   dot(-.5,-.5,.55,'rgba(255,255,255,.88)');
+
+ // 3) 조화로운 파티세리 스프링클 4종 (지미 · 논파레일 구슬 · 엠보싱 별/하트 · 골드/진주 아라잔)
+ const pal=['#ff5a8d','#ffd23f','#2fd1ae','#5c93ff','#b47cff','#fffaf2','#ff8a5b','#ff9ec8','#86e3b6'];
+ each(5.4,(k,h)=>{
+  const colHex=pal[(h(4)*pal.length)|0];
+  const px=(h(2)-.5)*3.4,py=(h(1)-.5)*13.0;
+  c.translate(px,py);
+  const kind=k%13;
+
+  if(kind===3||kind===10){
+   // 메탈릭 샴페인 골드 / 진주 아라잔 (드라제)
+   const isPearl=kind===10,r=isPearl?2.15:2.3;
+   dot(.45,1.25,r*1.12,'rgba(92,42,68,.28)');
+   dot(0,0,r,isPearl
+    ?rg(r,'#ffffff','#fff5fa','#e4d4e6','#a892b0')
+    :rg(r,'#ffffff','#fff1bd','#dca842','#8a5d12'));
+   sh(-r*.3,-r*.32,r*.34,r*.22,.96,-.5);
+  }else if(kind===6){
+   // 엠보싱 파스텔 별 스프링클
+   c.rotate(h(3)*T);
+   const r=3.35+h(5)*.7;
+   c.save();c.shadowColor='rgba(88,36,62,.34)';c.shadowBlur=2.6;c.shadowOffsetY=1.4;
+   star(0,0,r,colHex,5,.50);c.restore();
+   star(-.18,-.22,r*.64,'rgba(255,255,255,.38)',5,.50);
+   dot(-.45,-.5,.55,'rgba(255,255,255,.92)');
+  }else if(kind===11){
+   // 작은 캔디 하트 스프링클
+   c.rotate((h(3)-.5)*1.4);
+   c.save();c.shadowColor='rgba(88,36,62,.32)';c.shadowBlur=2.4;c.shadowOffsetY=1.3;
+   D('M0 2.6C-2.8 .8-3.6-1.4-2.1-2.5C-1.1-3.2 0-2.4 0-1.4C0-2.4 1.1-3.2 2.1-2.5C3.6-1.4 2.8 .8 0 2.6Z',colHex);
+   c.restore();
+   sh(-1.1,-1.3,.7,.45,.86,-.4);
+  }else if(kind===1||kind===8){
+   // 논파레일 미니 슈가볼 클러스터 (스케일 대비로 리얼리티 상승)
+   for(let b=0;b<2;b++){
+    const bx=(b?2.2:-1.2)+(h(b+6)-.5)*1.2,by=(b?-1.4:1.1)+(h(b+8)-.5)*1.2;
+    const br=1.15+h(b+10)*.45,bc=pal[((h(4)*pal.length+b*3)|0)%pal.length];
+    dot(bx+.3,by+.85,br*1.08,'rgba(85,36,60,.26)');
+    dot(bx,by,br,bc);
+    dot(bx-.32,by-.35,br*.34,'rgba(255,255,255,.88)');
+   }
   }else{
-   // 3D cylindrical candy jimmy with indentation shadow & glossy ridge
-   const len=6.4+h(5)*2.2,th=2.55;
-   c.save();c.shadowColor='rgba(85,28,55,.38)';c.shadowBlur=3;c.shadowOffsetY=1.8;
-   c.beginPath();c.roundRect(-len/2,-th/2,len,th,th/2);c.fillStyle=C;c.fill();c.restore();
-   // Subtle cylindrical shading bottom & top
+   // 3D 원통형 캔디 지미 (프로스팅에 살짝 파묻힌 음영 + 원통 광택)
+   c.rotate(h(3)*T);
+   const len=5.8+h(5)*2.8,th=2.25+h(6)*.55;
+   c.save();c.shadowColor='rgba(85,30,56,.34)';c.shadowBlur=2.8;c.shadowOffsetY=1.6;
+   c.beginPath();c.roundRect(-len/2,-th/2,len,th,th/2);c.fillStyle=colHex;c.fill();c.restore();
    const g=c.createLinearGradient(0,-th/2,0,th/2);
-   g.addColorStop(0,'rgba(255,255,255,.48)');g.addColorStop(.45,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(55,15,35,.32)');
+   g.addColorStop(0,'rgba(255,255,255,.52)');g.addColorStop(.42,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(55,16,38,.30)');
    c.beginPath();c.roundRect(-len/2,-th/2,len,th,th/2);c.fillStyle=g;c.fill();
-   K(`M${-len*.28} ${-th*.2}H${len*.22}`,'rgba(255,255,255,.88)',.72);
+   K(`M${-len*.28} ${-th*.22}H${len*.22}`,'rgba(255,255,255,.90)',.72);
   }
  });
 },
@@ -2319,125 +2394,217 @@ sorbet(){
 },
 
 macaron(){
- // Row of sculpted 3D patisserie macarons in harmonious pastel trio variations
- const tints=[[255,255,255],[255,226,158],[168,224,206]];
- each(24.5,(k,h)=>{
-  const a=mix(base,tints[k%3],k%3?.44:0);
-  const cream=mix(a,[255,250,242],.78);
-  // Soft table shadow
-  oval(.8,4.2,11.6,9.2,'rgba(78,36,44,.2)');
-  // Bottom shell (smooth baked dome)
-  const bg=c.createRadialGradient(-2,7,1,0,4,11.5);
-  bg.addColorStop(0,lt(a,.28));bg.addColorStop(.55,rgb(a));bg.addColorStop(1,dk(a,.26));
-  c.fillStyle=bg;c.beginPath();c.ellipse(0,3.6,11,7.6,0,0,Math.PI);c.fill();
-  // Bottom ruffled pied (porous baked meringue foot)
-  for(let x=-9.4;x<=9.4;x+=2.2){
-   const r=1.55+h(x+10)*.75;
-   dot(x,3.4+h(x+20)*.6,r,dk(a,.16));
-   dot(x,3.1+h(x+20)*.6,r*.82,lt(a,.14));
-   if(h(x+30)>.5)dot(x+.3,3.5,.45,dk(a,.36,.6));
+ // 파리지앵 파티세리 감성: 메인 컬러 기반 조화로운 3색 파스텔 세트 + 자연스러운 기울기
+ const tints=[[255,255,255],[255,228,162],[174,228,208]];
+ each(24.8,(k,h)=>{
+  const a=mix(base,tints[k%3],k%3?.42:0);
+  const shellDk=mix(a,[98,48,54],.34),piedTint=mix(a,[152,96,68],.22);
+  const cream=mix(a,[255,248,236],.76),jam=mix(a,[182,36,72],.48);
+  const sc=.94+h(1)*.12;
+  c.rotate((h(2)-.5)*.32);c.scale(sc,sc);
+
+  // 1) 부드러운 2단 테이블 그림자 (확산 + 접촉)
+  oval(.9,6.2,11.6,5.8,'rgba(82,36,48,.14)');
+  oval(.4,5.4,9.8,4.2,'rgba(82,36,48,.18)');
+
+  // 2) 하단 아몬드 쉘 (살짝 납작하고 노릇한 바닥 곡면)
+  const bg=c.createRadialGradient(-2.6,6.8,1.2,0,4.2,11.6);
+  bg.addColorStop(0,lt(a,.26));bg.addColorStop(.52,rgb(a));bg.addColorStop(.88,rgb(shellDk));bg.addColorStop(1,dk(a,.34));
+  c.fillStyle=bg;c.beginPath();c.ellipse(0,3.8,11.1,6.8,0,0,Math.PI);c.closePath();c.fill();
+
+  // 3) 하단 머랭 삐에 (불규칙하게 부풀고 구멍이 송송 난 바삭한 프릴)
+  for(let x=-9.6;x<=9.6;x+=1.85){
+   const jx=x+(h(x+11)-.5)*.5,jy=3.5+(h(x+19)-.5)*.85,r=1.35+h(x+27)*.85;
+   dot(jx,jy+.35,r*1.04,rgb(piedTint,.92));
+   dot(jx,jy,r*.88,lt(a,.16,.96));
+   if(h(x+33)>.42)dot(jx+(h(x+37)-.5)*.5,jy+.35,.42+h(x+41)*.25,dk(a,.42,.52));
   }
-  // Plump piped ganache / buttercream sandwich filling
-  c.save();c.beginPath();c.roundRect(-10.4,-2.4,20.8,5.2,2.6);
-  const cg=c.createLinearGradient(0,-2.4,0,2.8);
-  cg.addColorStop(0,dk(cream,.18));cg.addColorStop(.32,rgb(cream));cg.addColorStop(.72,lt(cream,.55));cg.addColorStop(1,dk(cream,.12));
-  c.fillStyle=cg;c.fill();c.restore();
-  K('M-7.5 .2H7.5','rgba(255,255,255,.72)',.75);
-  // Top ruffled pied (baked meringue foot)
-  for(let x=-9.4;x<=9.4;x+=2.2){
-   const r=1.6+h(x+40)*.8;
-   dot(x,-2.8+h(x+50)*.5,r,dk(a,.22));
-   dot(x,-3.1+h(x+50)*.5,r*.82,lt(a,.16));
-   if(h(x+60)>.46)dot(x-.2,-2.9,.45,dk(a,.38,.55));
+
+  // 4) 몽글몽글 파이핑된 버터크림 / 가나슈 샌드 필링 + 내부 잼 포인트
+  c.save();
+  for(let x=-8.6;x<=8.6;x+=2.85){
+   const r=2.75+h(x+45)*.35;
+   dot(x,.25,r,rgAt(x,-.6,r,lt(cream,.55),rgb(cream),dk(cream,.20)));
   }
-  // Top domed almond shell with eggshell-matte radial lighting
-  const tg=c.createRadialGradient(-3.6,-7.6,1.2,0,-3.6,12.2);
-  tg.addColorStop(0,lt(a,.56));tg.addColorStop(.45,lt(a,.14));tg.addColorStop(.82,rgb(a));tg.addColorStop(1,dk(a,.24));
-  c.fillStyle=tg;c.beginPath();c.ellipse(0,-3.6,11.2,7.8,0,Math.PI,T);c.closePath();c.fill();
-  // Subtle almond flour micro-specks on shell
-  for(let s=0;s<6;s++){
-   const sx=(h(s+70)-.5)*15,sy=-5.2-h(s+80)*4.2;
-   dot(sx,sy,.38,s%2?dk(a,.26,.32):'rgba(255,255,255,.55)');
+  oval(0,-1.8,9.8,1.25,'rgba(98,48,54,.18)');
+  if(k%3===0)oval(0,.5,4.2,1.15,rgb(jam,.68));
+  K('M-7.2 .55Q0 1.2 7.2 .55','rgba(255,255,255,.68)',.72);
+  c.restore();
+
+  // 5) 상단 머랭 삐에 (윗 쉘과 맞닿는 바삭한 프릴)
+  for(let x=-9.8;x<=9.8;x+=1.8){
+   const jx=x+(h(x+51)-.5)*.5,jy=-2.55+(h(x+59)-.5)*.8,r=1.45+h(x+67)*.85;
+   dot(jx,jy+.35,r*1.05,rgb(piedTint,.94));
+   dot(jx,jy,r*.88,lt(a,.18,.96));
+   if(h(x+71)>.38)dot(jx+(h(x+73)-.5)*.5,jy+.25,.42+h(x+79)*.28,dk(a,.44,.54));
   }
-  // Satin eggshell dome highlight + delicate rim gleam
-  sh(-3.8,-8.2,3.4,1.35,.68,-.22);
-  dot(3.8,-7.2,.6,'rgba(255,255,255,.52)');
-  if(k%3===1){dot(0,-9.8,1.05,rg(1.05,'#fff','#ffe7a8','#c48f22'))}
+
+  // 6) 상단 돔 쉘 (매끈한 달걀껍질 새틴 광택 + 하단 반사광)
+  const tg=c.createRadialGradient(-3.8,-8.4,1.2,0,-3.4,12.6);
+  tg.addColorStop(0,lt(a,.62));tg.addColorStop(.38,lt(a,.18));tg.addColorStop(.78,rgb(a));tg.addColorStop(1,rgb(shellDk));
+  c.fillStyle=tg;c.beginPath();c.ellipse(0,-3.3,11.3,7.9,0,Math.PI,T);c.closePath();c.fill();
+  c.strokeStyle=lt(a,.42,.42);c.lineWidth=.8;
+  c.beginPath();c.moveTo(-9.6,-3.5);c.quadraticCurveTo(0,-2.6,9.6,-3.5);c.stroke();
+
+  // 아몬드 파우더 미세 입자감
+  for(let s=0;s<7;s++){
+   const sx=(h(s+83)-.5)*15.5,sy=-4.8-h(s+91)*4.6;
+   dot(sx,sy,.35,s%2?dk(a,.30,.28):'rgba(255,255,255,.52)');
+  }
+  // 부드러운 새틴 돔 하이라이트
+  sh(-4.0,-8.1,3.5,1.38,.66,-.24);
+  dot(3.8,-7.1,.58,'rgba(255,255,255,.50)');
+
+  // 7) 개체별 파티세리 데코레이션 (아이싱 드리즐 / 24K 금박 / 슈가펄)
+  if(k%3===1){
+   const drz=lt(a,.76,.88);
+   K('M-7.2-6.2Q-4.5-9.8-2.4-5.4T2.2-5.6T6.8-6.2',drz,.95);
+   dot(-2.5,-8.8,.55,'#fff');dot(2.4,-8.4,.45,'#fff');
+  }else if(k%3===2){
+   const gg=c.createLinearGradient(-2,-11.5,3,-7.5);
+   gg.addColorStop(0,'#b57b14');gg.addColorStop(.5,'#fff3a8');gg.addColorStop(1,'#d4961a');
+   poly([[-2.1,-9.6],[.8,-11.2],[2.6,-9.3],[.2,-8.3]],gg);
+  }else{
+   dot(0,-9.8,1.05,rgAt(0,-9.8,1.05,'#ffffff','#fff4d6','#d5a240'));
+  }
  });
 },
 
 honeycomb(){
- // Rich luminous golden honey ribbon — ZERO dripping/flowing drops!
- const C=mix([246,168,16],base,.16),sw=s=>1+.16*Math.sin(s*.042)+.06*Math.sin(s*.11);
- // Warm sunlit golden caustic glow cast onto the paper
- c.save();c.shadowColor='rgba(248,176,20,.45)';c.shadowBlur=15;c.shadowOffsetY=4;fill(9.4,'rgba(255,198,42,.34)',sw,1.2);c.restore();
- shadow(10.2,'rgba(148,70,4,.36)',sw,9,4);
- // Layered amber-gold translucent liquid-honey body
- fill(10.2,'#9c4a00',sw);
- fill(9.1,'#ce7100',sw,-.35);
- fill(7.5,rgb(C,.96),sw,-.6);
- fill(4.8,'#ffcb32',sw,.45);
- fill(2.5,'#ffe67a',sw,.85);
- // Clipped subtle golden honeycomb shimmer + silky spun-honey light waves
- clip(9.6,()=>{
-  // Delicate golden honeycomb wax refraction subtly embedded inside the ribbon
-  each(11.5,(k,h)=>{
-   const y=k%2?3.4:-3.4,hx=r=>[...Array(6)].map((_,i)=>[r*Math.cos(i*T/6),y+r*Math.sin(i*T/6)]);
-   poly(hx(4.6),'rgba(255,214,72,.22)','rgba(165,82,0,.32)',.85);
-   poly(hx(2.8),'rgba(255,238,142,.26)');
+ // 진짜 꾸덕꾸덕한 생꿀 질감 — 묵직한 점성 폴딩 + 호박색 광학 깊이 + 미세 기포 (어색한 흘러내림/육각형 X)
+ const C=mix([242,158,10],base,.14);
+ const amberRim=mix(C,[118,44,0],.62),amberMid=mix(C,[176,78,0],.34);
+ const goldCore=mix(C,[255,214,64],.58),citrine=mix(C,[255,246,168],.74);
+ const vs=S.vs||[];
+ // 느리게 흐르며 점성으로 뭉치고 늘어나는 묵직한 꿀 굵기 변화 + 시작/끝 방울 뭉침
+ const visc=(s,i)=>{
+  const t=i/(Math.max(1,n-1)),endPool=1+.18*(Math.exp(-t*t*28)+Math.exp(-(1-t)*(1-t)*28));
+  const slowPool=1+.16*Math.max(0,1-(vs[i]||0)*1.45);
+  return endPool*slowPool*(1+.14*Math.sin(s*.052+seed)+.075*Math.sin(s*.132+seed*2.1));
+ };
+ const litCurve=(side,lw,col,dash=[])=>{
+  c.save();c.strokeStyle=col;c.lineWidth=lw*u;c.lineCap=c.lineJoin='round';
+  c.setLineDash(dash.map(v=>v*u));c.beginPath();
+  for(let i=0;i<n;i++){
+   const m=nm(i),s=va[i]/u,dotL=m[0]*-.58+m[1]*-.81;
+   const off=side*dotL*w(i)*visc(s,i);
+   const x=vx[i]+m[0]*off,y=vy[i]+m[1]*off;
+   i?c.lineTo(x,y):c.moveTo(x,y);
+  }
+  c.stroke();c.restore();
+ };
+
+ // 1) 두꺼운 생꿀을 통과해 종이 위에 비치는 따뜻한 황금빛 투과광(커스틱) + 묵직한 접촉 그림자
+ c.save();c.shadowColor='rgba(244,162,10,.50)';c.shadowBlur=16*u;c.shadowOffsetX=1.4*u;c.shadowOffsetY=4.8*u;
+ fill(9.0,'rgba(255,196,36,.32)',visc,1.4,.5);c.restore();
+ shadow(9.8,'rgba(128,54,2,.38)',visc,8*u,3.8*u);
+
+ // 2) 5단 광학 생꿀 바디 (깊은 번트앰버 외곽 -> 묵직한 생꿀 -> 우하단으로 모이는 시트린 발광 코어)
+ fill(9.8,rgb(amberRim,.97),visc);
+ fill(8.8,rgb(amberMid,.96),visc,-.25,-.15);
+ fill(7.5,rgb(C,.96),visc,-.45,-.2);
+ fill(5.0,rgb(goldCore,.88),visc,.75,.55);
+ fill(2.7,rgb(citrine,.72),visc,1.15,.85);
+
+ // 3) 꾸덕한 생꿀 특유의 '리본 접힘(viscous folding)' + 내부 점성 결 + 기포 클러스터
+ clip(9.2,()=>{
+  // 꿀이 천천히 쌓이며 접히는 도톰한 점성 주름 (어두운 골 + 바로 옆 밝은 황금빛 능선)
+  each(13.5,(k,h)=>{
+   const tilt=(h(1)-.5)*.35,shift=(h(2)-.5)*2.4;
+   c.rotate(tilt);
+   c.strokeStyle=rgb(amberRim,.34);c.lineWidth=2.4;c.lineCap='round';
+   c.beginPath();c.arc(-3.5,shift,7.2,-.85,.95);c.stroke();
+   c.strokeStyle=rgb(citrine,.64);c.lineWidth=1.55;
+   c.beginPath();c.arc(-1.8,shift-.4,6.4,-.82,.88);c.stroke();
   });
-  // Silky folded honey-ribbon sheen waves
-  each(15,k=>{
-   K('M-8-9C5-6 7 2-3 11','rgba(155,72,0,.34)',2.8);
-   K('M-5-9C8-6 10 2 0 11','rgba(255,228,108,.76)',1.6);
+  // 내부로 부드럽게 감겨 흐르는 황금빛 점성 결 (실제 리본 폭 기준 오프셋/진폭)
+  line(2.8,2.8,rgb(citrine,.54),[],2.4,.048,seed+1.2);
+  line(-2.2,1.8,rgb(amberRim,.25),[],2.6,.058,seed+3.4);
+  line(.6,1.4,rgb(goldCore,.58),[],3.2,.038,seed+5.1);
+
+  // 꾸덕한 생꿀 속에 갇힌 다양한 크기의 미세 기포 클러스터
+  each(15,(k,h)=>{
+   if(h(6)>.72)return;
+   const cnt=h(7)>.55?2:1;
+   for(let b=0;b<cnt;b++){
+    const bx=(b?2.1:0)+(h(b+1)-.5)*3.2,by=(h(b+3)-.5)*9.8;
+    const r=(b?.45:.65)+h(b+5)*(b?.65:1.25);
+    dot(bx,by,r*1.16,rgb(amberRim,.42));
+    dot(bx,by,r,rgb(citrine,.58));
+    c.strokeStyle='rgba(255,250,224,.72)';c.lineWidth=.4;c.beginPath();c.arc(bx,by,r*.88,0,T);c.stroke();
+    dot(bx-r*.32,by-r*.34,r*.38,'#ffffff');
+   }
   });
-  line(.52,2.6,'rgba(255,238,125,.88)',[],.1,.05,0);
-  line(-.12,1.2,'rgba(255,248,195,.5)',[],.16,.065,2.2);
- },sw);
- // Crisp glass-like liquid honey highlights (no drips!)
- line(-.54,3.1,'rgba(255,248,210,.34)');
- line(-.54,2.1,'rgba(255,255,242,.96)',[36,10,5,16]);
- line(-.24,.75,'rgba(255,255,245,.72)',[10,28]);
- line(.72,.9,'rgba(255,228,118,.75)',[24,14]);
- // Luminous tiny golden micro-bubbles inside the honey
- each(22,(k,h)=>{
-  if(h(5)>.62)return;
-  const y=h(1)*8.5-4.2,r=.6+h(2)*1.25;
-  dot(0,y,r*1.12,'rgba(165,78,0,.35)');
-  dot(0,y,r,'rgba(255,246,198,.62)');
-  dot(-r*.34,y-r*.34,r*.42,'#ffffff');
- });
+ },visc);
+
+ // 4) 물처럼 얇지 않고 젤처럼 도톰하고 윤기 흐르는 생꿀 스페큘러 (광원 방향 고정)
+ litCurve(4.5,3.4,'rgba(255,248,214,.38)');
+ litCurve(4.8,2.05,'rgba(255,255,246,.96)',[38,9,5,15]);
+ litCurve(2.2,.82,'rgba(255,253,234,.74)',[14,24]);
+ litCurve(-5.6,1.0,rgb(citrine,.78),[24,14]);
+
+ // 5) 시작·끝 지점에 묵직하게 맺힌 꿀 방울 돔 하이라이트
+ for(const idx of[0,n-1]){
+  const r=7.8*w(idx)*visc(va[idx]/u,idx);
+  sh(vx[idx]-r*.30,vy[idx]-r*.34,r*.32,r*.18,.88,-.62);
+ }
 },
 
 marble(){
- const cr=mix([255,248,236],base,.09),V=mix(base,[186,112,78],.28),sw=s=>1+.065*Math.sin(s*.085)+.025*Math.sin(s*.21);
- // Velvety plump 3D whipped cream ribbon
- shadow(12.2,'rgba(115,75,58,.32)',sw,11,4.8);
- fill(12.2,dk(cr,.17),sw);
- fill(11.3,rgb(cr),sw,-.5);
- fill(8.8,lt(cr,.48,.92),sw,-.9);
- // Clipped multi-layered fluid patisserie marble swirls
+ // 아티장 휘핑크림 마블: 순백 크림과 컬러 크림이 주걱으로 자연스럽게 겹쳐 접힌 입체감
+ const cr=mix([255,250,242],base,.06);
+ const V=mix(base,[168,94,76],.18),Vdeep=mix(V,[86,36,34],.34),Vsoft=mix(V,cr,.52);
+ const sw=s=>1+.075*Math.sin(s*.082+seed)+.032*Math.sin(s*.21+seed*1.4);
+ const litCurve=(side,lw,col,dash=[])=>{
+  c.save();c.strokeStyle=col;c.lineWidth=lw*u;c.lineCap=c.lineJoin='round';
+  c.setLineDash(dash.map(v=>v*u));c.beginPath();
+  for(let i=0;i<n;i++){
+   const m=nm(i),s=va[i]/u,dotL=m[0]*-.58+m[1]*-.81;
+   const off=side*dotL*w(i)*sw(s);
+   const x=vx[i]+m[0]*off,y=vy[i]+m[1]*off;
+   i?c.lineTo(x,y):c.moveTo(x,y);
+  }
+  c.stroke();c.restore();
+ };
+
+ // 1) 폭신하게 솟은 3D 휘핑크림 리본 베이스
+ shadow(12.2,'rgba(112,72,62,.28)',sw,11*u,4.6*u);
+ fill(12.2,dk(cr,.16,.98),sw);
+ fill(11.3,rgb(cr,.99),sw,-.48);
+ fill(9.0,lt(cr,.52,.94),sw,-.85);
+
+ // 2) 다층 유체 마블링 — 실제 리본 폭(±12) 전체를 가로지르는 스패출러 폴딩 스월
  clip(11.6,()=>{
-  // Soft diffused under-marbling bands
-  line(-.42,6.4,rgb(V,.34),[],.26,.032,0);
-  line(.38,7.4,dk(V,.12,.26),[],.34,.032,2.1);
-  // Crisp feathered cream-and-espresso/berry marble veins with ivory fold ridges
-  [[0,2.5,.92,.48,4.0,false],[.62,1.9,.65,.32,1.1,true],[-.66,1.25,.58,.42,3.1,false],[.18,.85,.88,.54,5.0,true],[-.22,.65,.62,.46,2.4,false]].forEach(([o,lw,al,a,ph,dark])=>{
-   line(o+.08,lw*1.15,'rgba(255,252,246,.52)',[],a,.036,ph);
-   line(o,lw,dark?dk(V,.28,al):rgb(V,al),[],a,.036,ph);
-   line(o-.1,lw*.34,'rgba(255,255,255,.88)',[],a,.036,ph);
+  // 부드럽게 부분 혼합된 파스텔 언더 스월
+  line(-3.6,8.2,rgb(Vsoft,.52),[],3.8,.026,seed*.7);
+  line(3.8,7.6,rgb(V,.26),[],4.4,.031,seed*.7+2.2);
+
+  // 1차 리치 마블 리본 (비조화 주기로 뻗는 자연스러운 스월)
+  line(1.2,3.6,rgb(V,.86),[],5.6,.029,seed+1.1);
+  line(1.8,1.5,rgb(Vdeep,.62),[],5.6,.029,seed+1.1);
+  line(-5.4,2.4,rgb(V,.72),[],3.8,.041,seed+3.7);
+
+  // ★ 핵심: 컬러 마블 위를 다시 덮고 지나가는 순백 휘핑크림 폴드오버 (줄무늬 탈출!)
+  line(-1.8,4.2,rgb(cr,.90),[],5.2,.037,seed+2.5);
+  line(-2.2,1.8,'rgba(255,255,255,.94)',[],5.2,.037,seed+2.5);
+
+  // 2차 얇은 피니시 마블 실선 (크림 폴드 위를 가볍게 감싸는 섬세한 결)
+  line(4.8,1.5,rgb(V,.78),[],4.8,.045,seed+4.9);
+  line(-.8,.9,rgb(Vdeep,.66),[],6.0,.051,seed+.4);
+  line(2.2,1.1,'rgba(255,255,255,.86)',[],4.6,.039,seed+5.6);
+
+  // 부드러운 휘핑 크림 곡면 음영 + 바닐라/베리 미세 입자
+  litCurve(-7.6,2.6,dk(cr,.16,.30));
+  each(9.5,(k,h)=>{
+   if(h(4)>.45)return;
+   dot((h(1)-.5)*5,(h(2)-.5)*17,.32+h(3)*.38,rgb(Vdeep,.28));
   });
-  // Delicate whipped fold strokes & satin sheen
-  each(20,k=>{
-   K('M-7-12C6-6 7 4-2 12','rgba(255,255,255,.46)',2.2);
-   K('M-4-12C9-6 10 4 1 12',dk(V,.22,.14),1.1);
-  });
-  line(.74,2.0,dk(cr,.16,.34));
  },sw);
- // Silky whipped-cream specular highlights
- line(-.62,3.0,'rgba(255,255,255,.42)');
- line(-.64,1.7,'rgba(255,255,255,.96)',[46,12,8,18]);
- line(.78,.95,'rgba(255,255,255,.68)',[22,20]);
+
+ // 3) 매끄러운 실키 휘핑크림 표면광 (광원 방향 고정)
+ litCurve(5.8,3.4,'rgba(255,255,255,.42)');
+ litCurve(6.2,1.65,'rgba(255,255,255,.95)',[44,12,8,18]);
+ litCurve(-7.0,.95,'rgba(255,255,255,.65)',[22,18]);
 },
 
 boba(){
@@ -2616,97 +2783,48 @@ tanghulu(){
 },
 
 montblanc(){
- const C=mix([178,118,66],base,.12);
- const Ls=sA(n-1),sw=s=>1+.07*Math.sin(s*.19+1.3)+.05*Math.sin(s*.47)+.03*Math.sin(s*1.1);
- const fl=(h,f,k)=>fill(h,f,sw,L0[1]*k,L0[0]*k);
- // soft contact shadow
- shadow(12.2,'rgba(62,32,12,.42)',sw,11,5);
- // piped chantilly peeking out from beneath the chestnut mound (on the shaded side)
- each(7.2,(k,h,i)=>{
-  const y=-LO(i)*(8.9+h(2)*1.0),r=5.2+h(1)*1.5;
-  c.save();c.shadowColor='rgba(84,52,26,.36)';c.shadowBlur=4;c.shadowOffsetY=2;
-  oval(0,y,r*1.2,r*.92,rgAt(0,y,r*1.25,'#fffefa','#f7ecd6','#d8c19a'),0);
+ const C=mix([188,128,74],base,.18);
+ // Soft patisserie shadow + deep roasted chestnut cream core
+ shadow(11.4,'rgba(82,42,16,.34)',null,10,4.5);
+ fill(10.2,dk(C,.34));
+ // 7 richly layered, depth-sorted extruded chestnut vermicelli strands
+ [
+  [0.6,.56,-.32,-.26],
+  [2.5,.52,.34,-.18],
+  [4.4,.62,0,-.06],
+  [1.2,.44,-.48,.04],
+  [5.1,.42,.48,.08],
+  [3.3,.48,-.14,.16],
+  [0.1,.38,.20,.24]
+ ].forEach(([ph,a,o,tone])=>{
+  const strandCol=tone<0?dk(C,-tone):lt(C,tone);
+  c.save();c.translate(0,1.25*u);line(o,2.95,dk(C,.48,.82),[],a,.155,ph);c.restore();
+  line(o,2.65,strandCol,[],a,.155,ph);
+  c.save();c.translate(0,-.55*u);line(o,.72,'rgba(255,242,214,.86)',[],a,.155,ph);c.restore();
+ });
+ // Delicate multi-size powdered sugar snowfall on upper ridges
+ each(2.6,(k,h)=>{
+  const y=h(1)*15-9.5,r=.28+h(2)*.82;
+  dot(h(3)*3.2-1.6,y,r,'rgba(255,255,255,.94)');
+ });
+ // Periodic patisserie-grade glazed chestnut (Marron Glacé) with 24K gold-leaf curl
+ each(76,()=>{
+  c.save();c.shadowColor='rgba(62,24,4,.48)';c.shadowBlur=7;c.shadowOffsetY=4.2;
+  D('M0-10.4C6.4-9.2 11.2-3 9.2 3.2C7.2 9.4-7.2 9.4-9.2 3.2C-11.2-3-6.4-9.2 0-10.4Z',rg(11.5,'#ee9f40','#9e5014','#4e1f04'));
   c.restore();
-  c.strokeStyle='rgba(176,140,92,.42)';c.lineWidth=.5;c.beginPath();c.arc(0,y,r*.55,.4,4.9);c.stroke();
-  c.beginPath();c.arc(0,y,r*.9,3.6,5.2);c.stroke();
-  oval(-r*.32,y-r*.32,r*.38,r*.2,'rgba(255,255,255,.85)',-.5);
- });
- // chestnut mound: dark roasted base, lit from upper-left
- fill(10.7,dk(C,.66),sw);
- fill(10.1,dk(C,.46),sw,.2);
- fl(9.4,dk(C,.24),.1);fl(8.1,dk(C,.06),.55);fl(5.8,rgb(C),1.1);fl(3.2,lt(C,.14,.8),1.7);
- // hundreds of extruded vermicelli strands, laid in overlapping runs so they cross and weave
- const NL=11,segs=[];
- for(let L=0;L<NL;L++){
-  let s0=-rvHash(seed*.37+L*3.3)*60,q=0;
-  while(s0<Ls){
-   q++;const r=j=>rvHash(seed*.53+L*91.7+q*13.1+j*5.7),len=44+r(1)*92;
-   segs.push({s0,s1:s0+len,o:((L+.5)/NL*2-1)*.93+(r(2)-.5)*.17,amp:.55+r(3)*1.9,fq:.1+r(4)*.13,ph:r(5)*T,th:1.55+r(6)*.95,tone:r(7),dr:(r(8)-.5)*1.7,z:r(10)});
-   s0+=len-9-r(9)*14;
-  }
- }
- segs.sort((a,b)=>a.z-b.z);
- c.lineCap=c.lineJoin='round';
- for(const g of segs){
-  const i0=idx(g.s0),i1=Math.min(n-1,idx(g.s1));if(i1-i0<2)continue;
-  const lane=i=>{const s=sA(i),t=(s-g.s0)/(g.s1-g.s0);return Math.max(-10.6,Math.min(10.6,g.o*9.7+g.amp*Math.sin(s*g.fq+g.ph)+g.dr*t))};
-  const at=(i,dx)=>pt(i,lane(i)*w(i)+dx);
-  const mid=(i0+i1)>>1,lit=Math.max(-1,Math.min(1,lane(mid)/9*LO(mid)*1.4)),v=cl01(.5+.5*(g.tone-.5)*1.4+.3*lit);
-  const body=v<.5?dk(C,(.5-v)*1.25):lt(C,(v-.5)*.8);
-  const path=(dx)=>{c.beginPath();for(let i=i0;i<=i1;i++){const q=at(i,dx?dx(i):0);i===i0?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1])}c.stroke()};
-  c.strokeStyle=dk(C,.75,.5);c.lineWidth=(g.th+1.7)*u;path(i=>-LO(i)*.7*u);
-  c.strokeStyle=body;c.lineWidth=g.th*u;path();
-  c.strokeStyle=lt(C,.55+.25*g.tone,.4+.5*cl01(.5+lit*.5));c.lineWidth=.62*u;path(i=>LO(i)*g.th*.24*u);
- }
-
- // strands curl round the rounded ends so the cap is never bare
- for(const e of[0,n-1]){
-  const m=nm(e),tx=m[1]*(e?1:-1),ty=-m[0]*(e?1:-1),R0=10*w(e),ang=Math.atan2(ty,tx);
-  for(let j=0;j<7;j++){
-   const r=j=>rvHash(seed+e*.3+j*17.3),rad=R0*(.18+.8*((j+r(1)*.6)/7)),a0=-1.55+r(2)*.25,a1=1.55-r(3)*.25;
-   const path=(dx,dr)=>{c.beginPath();for(let s=0;s<=14;s++){const a=ang+a0+(a1-a0)*s/14,q=rad+dr+Math.sin(s*1.3+j)*.5*u;const X=vx[e]+Math.cos(a)*q,Y=vy[e]+Math.sin(a)*q;s?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke()};
-   const th=(1.55+r(4)*.9)*u,v=.35+.5*r(5);
-   c.strokeStyle=dk(C,.75,.5);c.lineWidth=th+1.5*u;path(0,-.5*u);
-   c.strokeStyle=v<.5?dk(C,(.5-v)*1.25):lt(C,(v-.5)*.8);c.lineWidth=th;path(0,0);
-   c.strokeStyle=lt(C,.6,.5);c.lineWidth=.6*u;path(0,-th*.22);
-  }
- }
- // chestnut paste catches a satin sheen on the lit flank
- line(.52,3.4,'rgba(255,226,176,.10)');
- // sifted powdered sugar: dense on the crest, drifting in clouds
- each(.95,(k,h,i)=>{
-  const cl=rvNoise(sA(i)/15,seed+4.1);if(cl<.34&&h(9)>.12)return;
-  const y=(h(1)*2-1)*9.2,bias=.5+.5*cl01(y*LO(i)/8+.5)*1-.0;if(h(2)>.2+.8*cl01(y*LO(i)/9+.55))return;
-  const r=.2+Math.pow(h(3),3)*.85,x=h(4)*3.4-1.7;
-  dot(x,y,r,`rgba(255,255,255,${.5+.45*h(5)})`);
-  if(r>.62)dot(x+.2,y+.28,r*.5,'rgba(255,252,244,.95)');
- });
- each(13,(k,h,i)=>{
-  if(h(1)>.6)return;const y=(h(2)*2-1)*7+LO(i)*1.5,r=2+h(3)*2.4,g=c.createRadialGradient(0,y,0,0,y,r);
-  g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(-r,y-r,r*2,r*2);
- });
- // glossy marron glacé, sugared and split open
- each(86,(k,h,i)=>{
-  const R=8.2+h(1)*1.3,pp=[...Array(10)].map((_,j)=>{const a=j/10*T,r=R*(1+.11*Math.sin(a*2+h(2)*6)+.07*Math.sin(a*3+h(3)*6));return[Math.cos(a)*r*1.12,Math.sin(a)*r*.88+LO(i)*1.2]});
-  c.rotate((h(4)-.5)*.8);
-  const bp=blobPath(pp);
-  c.save();c.shadowColor='rgba(58,24,4,.5)';c.shadowBlur=7;c.shadowOffsetY=4;c.fillStyle='#8a4a14';c.fill(bp);c.restore();
-  c.fillStyle=rgAt(-2.4,-3,R*1.3,'#f4be6e','#c27a2a','#7a3b0c');c.fill(bp);
-  c.save();c.clip(bp);
-  // split face showing pale chestnut crumb
-  oval(R*.38,-R*.1,R*.46,R*.36,lg(0,-R*.4,0,R*.4,'#f3dfa8','#d9b873','#b4883f'),.3);
-    for(let j=0;j<9;j++)dot(R*.34+(h(10+j)-.5)*R*.7,-R*.08+(h(20+j)-.5)*R*.55,.28+h(30+j)*.3,'rgba(150,100,40,.45)');
-  // faint facets + sugar bloom on the shaded side
-  K(`M${-R*.9} ${R*.2}Q${-R*.2} ${R*.5} ${R*.5} ${R*.78}`,'rgba(255,214,150,.45)',.7);
-  K(`M${-R*.3} ${-R*.78}Q${-R*.5} ${-R*.1} ${-R*.1} ${R*.6}`,'rgba(70,28,4,.35)',.6);
-  for(let j=0;j<12;j++)dot(-R*.7+h(40+j)*R*1.1,R*.1+h(50+j)*R*.7,.25+h(60+j)*.3,'rgba(255,236,196,.7)');
-  c.restore();
-  oval(-R*.38,-R*.5,R*.4,R*.15,'rgba(255,246,224,.5)',-.5);
-  dot(-R*.52,-R*.56,.6,'rgba(255,255,255,.85)');
-  c.strokeStyle='rgba(60,24,4,.5)';c.lineWidth=.6;c.stroke(bp);
+  // Subtle toasted chestnut hilum/base ridge
+  oval(0,6.2,5.6,2.1,'rgba(214,158,92,.48)');
+  K('M-5.2 4.2Q0 7.4 5.2 4.2','rgba(255,214,142,.68)',.95);
+  // Glossy marron-glacé sugar window reflection
+  sh(-3.6,-4.8,3.2,1.65,.94,-.55);
+  dot(2.4,-4.2,.85,'rgba(255,255,255,.78)');
+  // Shimmering 24K gold-leaf curl on top
+  const gg=c.createLinearGradient(1,-15,12,-8);
+  gg.addColorStop(0,'#a87010');gg.addColorStop(.45,'#fff4a8');gg.addColorStop(1,'#d99a1e');
+  D('M1.6-9.2C4.8-15.4 11.4-13.6 11.2-10.8C8.4-7.8 4.2-6.8 1.6-9.2Z',gg);
+  K('M3.4-10.6C6-12.6 8.6-12 9.8-11','rgba(255,255,240,.85)',.65);
  },false);
 },
-
 
 goldleaf(){
  // Patisserie mirror glaze (Glaçage Miroir) with crinkled 24K gold-leaf foil flakes
@@ -2748,122 +2866,56 @@ goldleaf(){
 },
 
 nougat(){
- const iv=mix([241,222,186],base,.1),sw=s=>1+.06*Math.sin(s*.23+.7)+.04*Math.sin(s*.61)+.025*Math.sin(s*1.3);
- const fl=(h,f,k)=>fill(h,f,sw,L0[1]*k,L0[0]*k);
- shadow(12.8,'rgba(110,70,30,.36)',sw,10,5.2);
- // thick cut slab: caramel-tinted side wall, then the ivory top face
- fill(12.6,'#b98a52',sw,3.1);fill(12.6,'#d2a96d',sw,2.1);fill(12.4,'#e8cc98',sw,1.1);
- fill(12.4,rgb(mix(iv,[232,206,160],.35)),sw,0);
- fill(11.7,rgb(iv),sw,-.35);
- fl(9.4,lt(iv,.4,.85),.9);
- // chewy pulled-sugar body: mottled blooms, long drawn-out streaks, honey flecks
- clip(11.9,()=>{
-  each(4.6,(k,h)=>{const x=h(1)*6-3,y=h(2)*20-10,r=3+h(3)*5,g=c.createRadialGradient(x,y,0,x,y,r),t=h(4)>.5;
-   g.addColorStop(0,t?'rgba(255,253,244,.55)':'rgba(226,190,132,.22)');g.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)});
-  each(3.4,(k,h)=>{if(h(1)>.6)return;const x=h(2)*16-8,y=h(3)*20-10,r=.5+h(4)*1.1;oval(x,y,r*1.2,r,'rgba(176,128,74,.22)',h(5)*3);oval(x-.2,y-.25,r*.9,r*.6,'rgba(255,252,240,.55)',h(5)*3)});
-  for(let j=0;j<6;j++)line((j-2.5)*3.7,.55,'rgba(196,152,96,.17)',[],.35,.05+j*.012,j*1.9);
-  each(2.2,(k,h)=>{const y=h(2)*22-11;dot(h(1)*4.4-2.2,y,.26+h(3)*.5,h(4)>.35?'rgba(255,255,255,.8)':'rgba(176,128,70,.38)')});
- },sw);
- // dense, hand-folded inclusions with recessed beds
- const bed=(x,y,a,b,r)=>{oval(x+.5,y+.8,a+.8,b+.8,'rgba(255,252,238,.95)',r);oval(x-.15,y-.25,a+.7,b+.7,'rgba(112,68,26,.5)',r)};
- const piece=(t,h)=>{
-  if(t===0){ // whole roasted almond / cut almond
-   bed(0,0,5.2,3.4,0);oval(0,0,5.2,3.4,rgAt(-1,-1,5.4,'#cf9558','#935022','#5c2d0e'));
-   if(h(5)>.45){oval(-.3,-.1,4.1,2.4,lg(0,-2.4,0,2.4,'#fff8e2','#efd39b','#c99b52'));K('M-2.6 .1Q0-.5 2.6 .1','rgba(150,102,48,.4)',.4)}
-   else{K('M-3.6-.3Q0-1.6 3.6-.3','rgba(255,214,160,.55)',.55);K('M-4 .9Q0 1.8 4 .9','rgba(60,26,6,.4)',.5)}
-   sh(-1.8,-1.4,1.5,.6,.78)}
-  else if(t===1){ // pistachio kernel
-   bed(0,0,4.6,3,0);oval(0,0,4.6,3,'#7a4262');oval(.1,0,4.1,2.55,rgAt(-1,-1,4.4,'#e2f19a','#8db237','#58791b'));
-   K('M-2.6-.2Q0 .6 2.8-.1','rgba(70,100,20,.45)',.45);dot(1.6,.4,.5,'rgba(140,60,100,.4)');sh(-1.5,-1.1,1.1,.5,.7)}
-  else if(t===2){ // dried cranberry
-   bed(0,0,3.8,3.1,0);oval(0,0,3.8,3.1,rgAt(-1.2,-1.2,4.2,'#ff7487','#c8183f','#6a0a24'));
-   K('M-2.4-.6Q-.6-1.6 1 -.4','rgba(70,0,14,.4)',.45);K('M-1.8 1Q0 .2 2.2 1.1','rgba(70,0,14,.35)',.45);
-   sh(-1.4,-1.3,1.1,.55,.85);dot(1.2,1,.35,'rgba(255,200,205,.6)')}
-  else if(t===3){ // candied orange peel strip
-   c.save();c.rotate(.2);c.shadowColor='rgba(120,70,10,.35)';c.shadowBlur=2;c.shadowOffsetY=1;
-   c.beginPath();c.roundRect(-4,-1.9,8,3.8,1.8);c.fillStyle=lg(0,-1.9,0,1.9,'#ffc857','#ff9a1f','#d46a00');c.fill();c.restore();
-   c.save();c.rotate(.2);c.beginPath();c.roundRect(-3.7,-1.6,7.4,1.2,.6);c.fillStyle='rgba(255,243,190,.6)';c.fill();
-   for(let j=0;j<7;j++)dot(-3+j*1+h(10+j)*.5,-1+h(20+j)*2,.3,'rgba(255,255,250,.92)');c.restore()}
-  else if(t===4){ // hazelnut
-   bed(0,0,3.7,3.6,0);dot(0,0,3.6,rgAt(-1,-1.2,4,'#e2a65e','#a8641f','#5e3109'));
-   K('M-2.4-1.4Q0-2.6 2.4-1.2','rgba(255,222,170,.5)',.5);K('M-2.8 .8Q0 2.2 2.8 .8','rgba(60,26,6,.35)',.5);sh(-1.3,-1.4,1.1,.55,.75)}
-  else if(t===5){ // dried apricot
-   bed(0,0,4.3,3.4,0);oval(0,0,4.3,3.4,rgAt(-1,-1,4.6,'#ffc06a','#ee8a1f','#b45206'));
-   K('M-2.8 .2Q0-1.2 2.9.2','rgba(140,62,0,.4)',.55);for(let j=0;j<5;j++)dot(-2.4+h(30+j)*4.8,-1.8+h(40+j)*3.6,.3,'rgba(255,230,170,.45)')}
-  else { // glacé cherry
-   bed(0,0,3.4,3.3,0);dot(0,0,3.4,rgAt(-1,-1.2,3.8,'#ff6677','#d4132e','#7a0418'));
-   sh(-1.2,-1.4,1.2,.6,.9);dot(1.2,1.2,.45,'rgba(255,210,215,.6)')}
- };
- const lanes=[-6.9,-2.3,2.3,6.9];
- each(4.5,(k,h)=>{
-  const row=k%4,y=lanes[row]+(h(1)-.5)*1.8,x=(h(2)-.5)*3.2,wt=h(3),t=wt<.2?0:wt<.38?1:wt<.56?2:wt<.68?3:wt<.78?4:wt<.9?5:6;
-  c.translate(x,y);c.rotate((h(4)-.5)*3.1);c.scale(.84+h(6)*.3,.84+h(6)*.3);piece(t,h);
- });
- // pieces breaking the cut edge
- each(21,(k,h)=>{const s=k%2?1:-1,y=s*(11.2+h(1)*.6),t=h(2)<.4?0:h(2)<.7?1:2;c.translate((h(3)-.5)*3,y);c.rotate(h(4)*T);c.scale(.8,.8);piece(t,h)});
- // wafer-paper rim and cornstarch dusting
- line(.97,1.0,'rgba(255,252,240,.55)');line(-.97,1.0,'rgba(255,252,240,.55)');
- each(2.5,(k,h)=>{if(h(1)>.5)return;dot(h(2)*4-2,h(3)*24-12,.3+h(4)*.55,'rgba(255,255,255,.82)')});
-},
-
-churros(){
- const D0=mix([222,132,40],base,.16),sw=s=>1+.045*Math.sin(s*.17+.3)+.03*Math.sin(s*.44);
- const H=9.2,NB=7,cm=i=>i,wob=(i)=>.12*Math.sin(sA(i)*.31);
- capK=.44;
- shadow(H+1.5,'rgba(100,50,10,.38)',sw,9,4.8);
- fill(H+.7,dk(D0,.58),sw);
- // star-extruded ridges: each rib is a shaded band whose tone follows the cylinder normal and the light
- const lane=(th)=>H*Math.sin(th);
- for(let b=0;b<NB;b++){
-  const ta=-Math.PI/2+b*Math.PI/NB,tb=-Math.PI/2+(b+1)*Math.PI/NB,tm=(ta+tb)/2;
-  for(let i0=0;i0<n-1;i0+=7){
-   const i1=Math.min(n-1,i0+8),mid=(i0+i1)>>1,lit=Math.cos(tm)*.5+Math.sin(tm)*LO(mid)*.9;
-   const col=lit>0?lt(D0,lit*.46):dk(D0,-lit*.7);
-   const rib=(b%2?.0:.05);
-   c.beginPath();
-   for(let i=i0;i<=i1;i++){const q=pt(i,(lane(ta)+(b?0:0))*w(i));i===i0?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1])}
-   for(let i=i1;i>=i0;i--){const q=pt(i,lane(tb)*w(i));c.lineTo(q[0],q[1])}
-   c.closePath();c.fillStyle=col;c.fill();c.strokeStyle=col;c.lineWidth=.6;c.stroke();
-   // crisp oil-fried crest light
-   if(lit>.15&&rvHash(seed+b*7+i0*.31)<.7){
-    c.strokeStyle=rgb(mix([255,226,150],D0,.2),Math.min(.7,lit*.75));c.lineWidth=.75*u;c.lineCap='round';c.beginPath();
-    for(let i=i0;i<=i1;i++){const q=pt(i,(lane(tm)+LO(i)*.5)*w(i));i===i0?c.moveTo(q[0],q[1]):c.lineTo(q[0],q[1])}c.stroke();
+ const iv=mix([255,243,216],base,.1),sw=s=>1+.05*Math.sin(s*.21)+.038*Math.sin(s*.57);
+ // Plump chewy French milk-nougat bar with hand-cut edges
+ shadow(13.2,'rgba(120,76,28,.32)',sw,10,4.8);
+ fill(13.2,'#d9b47a',sw);
+ fill(12.2,rgb(iv),sw,-.65);
+ fill(9.6,lt(iv,.42,.88),sw,-1.0);
+ // Clipped embedded dried fruits & roasted nuts with recessed crevice shadows
+ clip(12.2,()=>{
+  each(10.8,(k,h)=>{
+   c.translate(h(3)*3.8-1.9,(k%2?4.5:-4.5)+h(1)*3.8-1.9);c.rotate(h(2)*T);
+   const t=k%5;
+   // Subtle recessed shadow inside the nougat around each chunk
+   if(t===0){
+    // Dried strawberry / cranberry chunk with inner seed detail
+    c.save();c.translate(.5,1.1);D('M-5.2-3Q1-7.2 5.2-2T2 5.2Q-4.2 6.2-5.2-3Z','rgba(130,85,45,.28)');c.restore();
+    D('M-5.2-3Q1-7.2 5.2-2T2 5.2Q-4.2 6.2-5.2-3Z',rg(6.2,'#ff8596','#df284c','#9c0d30'));
+    oval(0,0,2.3,1.5,'rgba(255,212,208,.85)');
+    dot(-1.2,.6,.38,'#ffe3b8');dot(1.3,-.5,.38,'#ffe3b8');
+   }else if(t===1){
+    // Vibrant green pistachio with thin purple-brown skin & pale core
+    oval(.4,1,5.3,3.6,'rgba(120,82,42,.26)');
+    oval(0,0,5.2,3.5,'#754258');
+    oval(.2,0,4.6,2.95,rg(5,'#e4f28e','#8eb330','#59781a'));
+    oval(.4,.2,2.2,1.25,'#e5f29c');
+   }else if(t===2){
+    // Candied amber mango / apricot cube
+    c.save();c.translate(.5,1);D('M-5.2-2.2L3.2-4.2L5.2 2.2L-3.2 4.2Z','rgba(130,80,35,.26)');c.restore();
+    D('M-5.2-2.2L3.2-4.2L5.2 2.2L-3.2 4.2Z',rg(6,'#ffe06e','#ff9914','#cf5c00'));
+    K('M-3.4-1.6L2-2.8','rgba(255,250,210,.72)',.7);
+   }else if(t===3){
+    // Roasted almond slice with toasted skin & nutty ivory interior
+    oval(.4,1,6.2,3.9,'rgba(120,76,36,.28)');
+    oval(0,0,6.1,3.8,'#82431a');
+    oval(.25,0,4.9,2.75,rg(5.2,'#fff7de','#efd096','#c48d4e'));
+    K('M-2.2 0H2.4','rgba(196,145,86,.45)',.55);
+   }else{
+    // Deep ruby-plum dried blueberry / fig jewel
+    dot(.4,1,3.5,'rgba(110,65,45,.28)');
+    dot(0,0,3.4,rg(3.4,'#d94672','#8a143c','#4a051d'));
+    dot(.4,.5,1.2,'rgba(255,175,200,.42)');
    }
-  }
-  if(b>0){ // deep groove between ribs
-   c.strokeStyle=dk(D0,.78,.8);c.lineWidth=(.8+.7*Math.abs(Math.sin(ta)))*u*.9;c.lineCap='round';c.beginPath();
-   for(let i=0;i<n;i++){const q=pt(i,lane(ta)*w(i));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke();
-  }
- }
- // fried skin: maillard mottling, blisters, crisp flecks
- clip(H+.4,()=>{
-  each(4.2,(k,h)=>{const x=h(1)*6-3,y=h(2)*17-8.5,r=2+h(3)*4,g=c.createRadialGradient(x,y,0,x,y,r),dkp=h(4)>.45;
-   g.addColorStop(0,dkp?'rgba(150,70,10,.2)':'rgba(255,214,120,.2)');g.addColorStop(1,'rgba(255,200,100,0)');c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2)});
-  each(3,(k,h)=>{if(h(1)>.5)return;const y=h(2)*17-8.5;oval(h(3)*4-2,y,.35+h(4)*.7,.25+h(4)*.35,h(5)>.5?'rgba(120,52,6,.32)':'rgba(255,224,150,.45)',h(6)*3)});
+   sh(-1.7,-1.4,1.5,.68,.82);
+  });
+  // Fine milky-white rice-paper / cornstarch dusting & vanilla specks
+  each(3.2,(k,h)=>dot(h(1)*4.2-2.1,h(2)*23-11.5,.3+h(3)*.65,h(4)>.18?'rgba(255,255,255,.86)':'rgba(165,126,82,.35)'));
  },sw);
- // coarse cinnamon sugar crust
- const sug=['rgba(255,252,244,.95)','rgba(255,246,230,.92)',rgb(mix([255,214,214],base,.5),.9),'rgba(244,214,160,.9)'];
- each(.85,(k,h,i)=>{
-  const y=(h(1)*2-1)*8.8,x=h(2)*3.2-1.6,r=.3+Math.pow(h(3),2)*.85,t=h(4);
-  if(t<.2){dot(x,y,.25+h(5)*.3,'rgba(122,60,18,.6)');return}
-  if(r>.55)dot(x+.3,y+.45,r*.9,'rgba(84,36,4,.33)');
-  dot(x,y,r,sug[(h(5)*4)|0]);if(r>.5)dot(x-r*.3,y-r*.3,r*.34,'#fff');
- });
- // cut faces: pale, star-shaped crumb at each blunt end
- for(const e of[0,n-1]){
-  const m=nm(e),tx=m[1],ty=-m[0],rr=H*w(e),dir=e?1:-1,ang=Math.atan2(ty,tx);
-  c.save();c.translate(vx[e]+tx*dir*rr*.04,vy[e]+ty*dir*rr*.04);c.rotate(ang);
-  const star2=(rx,ry,k)=>{c.beginPath();for(let j=0;j<=72;j++){const a=j/72*T,rr2=1+.07*Math.cos(a*9)*k;const x=Math.cos(a)*rx*rr2,y=Math.sin(a)*ry*rr2;j?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()};
-  star2(rr*capK*.98,rr*.98,1);c.fillStyle=dk(D0,.35);c.fill();
-  star2(rr*capK*.86,rr*.86,1);const g=c.createRadialGradient(-rr*.1,-rr*.2,0,0,0,rr);g.addColorStop(0,'#fff0c8');g.addColorStop(.7,'#f2cf8c');g.addColorStop(1,'#d79e4e');c.fillStyle=g;c.fill();
-  for(let j=0;j<5;j++){const a=j/5*T+1;K(`M0 0L${Math.cos(a)*rr*capK*.7} ${Math.sin(a)*rr*.7}`,'rgba(190,120,40,.25)',.4)}
-  for(let j=0;j<10;j++)dot((rvHash(seed+j*3+e)-.5)*rr*capK*1.3,(rvHash(seed+j*7+e)-.5)*rr*1.3,.3,'rgba(190,120,40,.4)');
-  c.restore();
- }
- // light oil sheen
- line(-.5,1.3,'rgba(255,240,200,.28)',[28,10,6,22]);
+ // Soft satin nougat top sheen
+ line(-.72,2.1,'rgba(255,255,255,.88)',[36,14,8,18]);
+ line(.76,.9,'rgba(255,244,220,.55)',[22,20]);
 },
-
 
 lace(){const tint=mix(base,[205,105,140],.45);
  fill(9,lt(tint,.62,.35));
