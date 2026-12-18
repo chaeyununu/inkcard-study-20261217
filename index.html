@@ -572,6 +572,16 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
 @keyframes bdRevealFlip{0%{opacity:0;transform:perspective(900px) rotateY(-92deg) scale(.76)}65%{opacity:1;transform:perspective(900px) rotateY(8deg) scale(1.02)}100%{opacity:1;transform:perspective(900px) rotateY(0deg) scale(1)}}
 @media(max-width:640px){#boardDrawStage .bd-draw-card{width:84px;height:120px;margin:-60px 0 0 -42px}}
 
+</style><style id="polish">
+header .studio-chrome{border-radius:999px!important;padding:8px 14px!important;box-shadow:0 8px 30px rgba(20,12,30,.18)!important}
+#modeNav{border-radius:999px!important;background:#f3eff2!important;padding:4px!important}
+.mode-btn,#toggleDockBtn,#newCardTopBtn,#flipBtn,#markAgainBtn,#markKnownBtn,#prevCardBtnMobile,#nextCardBtnMobile,#treeAddRootBtn,#treeAddChildBtn,.map-btn{border-radius:999px!important;word-break:keep-all}
+button{transition:transform .12s,background-color .15s}button:active{transform:scale(.96)}button:focus-visible{outline:2px solid #f0628a;outline-offset:2px}
+#flipBtn{padding:9px 26px!important}#markAgainBtn,#markKnownBtn{padding:9px 18px!important;color:#fff!important;border:0!important}
+#markAgainBtn{background:#d9573f!important}#markKnownBtn{background:#178a6c!important}
+#deleteCardBtn{order:9;margin-left:8px}
+.paper-card{border-radius:24px!important;box-shadow:0 20px 50px rgba(20,10,30,.22)!important}
+#brushDock .brush-item{border-radius:16px!important}#brushDock #shelfTabs{border-radius:14px!important;padding:4px!important}
 </style></head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -622,7 +632,7 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
       <div class="flex items-center gap-1.5 shrink-0">
         <button id="toggleDockBtn" title="펜 도구 열기/고정하기" aria-pressed="false" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-white/80 hover:bg-white border border-black/10 text-neutral-700 transition flex items-center gap-1">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2l2.4 7.4H22l-6 4.6 2.3 7L12 16.4 5.7 21l2.3-7-6-4.6h7.6z"/></svg>
-          <span class="hide-sm">펜 도구</span>
+          <span class="hide-sm">브러시</span>
         </button>
         <button id="newCardTopBtn" class="px-3 py-1.5 rounded-xl text-[11px] font-bold bg-neutral-900 hover:bg-neutral-800 text-white shadow-sm transition flex items-center gap-1">
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
@@ -646,7 +656,7 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
           <span id="cardSideBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ff684e]/90 text-white shrink-0">앞면 (질문)</span>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="focusWriteBtn" class="map-btn" aria-pressed="false">크게 쓰기</button>
+          <button id="focusWriteBtn" class="map-btn" aria-pressed="false">집중 필기</button>
             <button id="toggleLinesBtn" title="줄노트 가이드 토글" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 transition">줄노트</button>
           <button id="deleteCardBtn" title="현재 카드 삭제" class="p-1.5 rounded-full bg-white/10 hover:bg-red-500/80 text-white/80 hover:text-white transition">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
@@ -723,8 +733,8 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button id="markAgainBtn" class="px-3.5 py-1.5 rounded-xl text-[12px] font-bold bg-[#ff684e]/20 hover:bg-[#ff684e] text-[#a94335] hover:text-white border border-[#ff684e]/30 transition">다시 볼래요</button>
-          <button id="markKnownBtn" class="px-3.5 py-1.5 rounded-xl text-[12px] font-bold bg-[#22be96]/20 hover:bg-[#22be96] text-[#14745f] hover:text-white border border-[#22be96]/30 transition">알고 있어요</button>
+          <button id="markAgainBtn" class="px-3.5 py-1.5 rounded-xl text-[12px] font-bold bg-[#ff684e]/20 hover:bg-[#ff684e] text-[#a94335] hover:text-white border border-[#ff684e]/30 transition">다시 보기</button>
+          <button id="markKnownBtn" class="px-3.5 py-1.5 rounded-xl text-[12px] font-bold bg-[#22be96]/20 hover:bg-[#22be96] text-[#14745f] hover:text-white border border-[#22be96]/30 transition">외웠어요</button>
         </div>
       </div>
     </section>
@@ -733,16 +743,16 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
     <section id="viewMask" class="hidden w-full h-full max-w-[960px] flex-col items-center justify-between gap-2 min-h-0">
       <div class="w-full flex items-center justify-between gap-2 flex-wrap shrink-0">
         <div class="flex items-center gap-2">
-          <button id="maskSideFrontBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white text-neutral-900">앞면 보기</button>
-          <button id="maskSideBackBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 text-white">뒷면 보기</button>
+          <button id="maskSideFrontBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white text-neutral-900">앞면</button>
+          <button id="maskSideBackBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 text-white">뒷면</button>
           <span class="text-white/40">|</span>
           <button id="maskDrawToggleBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-[#f4a020] text-neutral-900 flex items-center gap-1">
             + 가림막 추가 모드
           </button>
         </div>
         <div class="flex items-center gap-1.5">
-          <button id="maskHideAllBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white transition">모두 가리기</button>
-          <button id="maskShowAllBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white transition">모두 보기</button>
+          <button id="maskHideAllBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white transition">전체 가리기</button>
+          <button id="maskShowAllBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-white/15 hover:bg-white/25 text-white transition">전체 열기</button>
           <button id="maskClearBtn" class="px-3 py-1 rounded-full text-[11px] font-bold bg-red-500/20 hover:bg-red-500/70 text-red-200 hover:text-white transition">가림막 초기화</button>
         </div>
       </div>
@@ -766,12 +776,12 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
         <div class="flex items-center gap-1.5" id="gridFilterBar">
           <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white text-neutral-900">전체</button>
           <button data-filter="learning" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">학습 중</button>
-          <button data-filter="again" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">다시 볼래요</button>
-          <button data-filter="known" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">알고 있어요</button>
+          <button data-filter="again" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">다시 보기</button>
+          <button data-filter="known" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">외웠어요</button>
         </div>
         <div class="flex items-center gap-2">
-          <button id="gridShuffleBtn" class="map-btn on" type="button">⤨ 덱 섞기</button>
-          <button id="tarotBtn" class="map-btn">🃏 한 장 뽑기</button>
+          <button id="gridShuffleBtn" class="map-btn on" type="button">카드 섞기</button>
+          <button id="tarotBtn" class="map-btn">랜덤 뽑기</button>
           <input id="gridSearchInput" type="text" placeholder="제목/태그 검색..." class="bg-white/12 focus:bg-white text-white focus:text-neutral-900 placeholder-white/55 text-[12px] px-3.5 py-1.5 rounded-full outline-none border border-white/15 w-[180px] sm:w-[220px] transition" />
         </div>
       </div>
@@ -786,7 +796,7 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
           <p class="mt-1 text-[10px] text-neutral-500">개념 상자를 자유롭게 옮기고, 선으로 잇고, 카드와 같은 레이저 펜으로 메모하세요.</p>
         </div>
         <div class="flex items-center gap-1.5 flex-wrap">
-          <button id="treeAddRootBtn" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-bold">＋ 큰 개념</button>
+          <button id="treeAddRootBtn" class="px-3 py-1.5 rounded-xl bg-neutral-900 hover:bg-neutral-800 text-white text-[11px] font-bold">＋ 주제 추가</button>
           <button id="treeAddChildBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-[11px] font-bold" disabled>＋ 하위 개념</button>
           <button id="treeAddSiblingBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-neutral-700 text-[11px] font-bold" disabled>＋ 같은 단계</button>
           <button id="treeDeleteBtn" class="tree-tool-btn px-3 py-1.5 rounded-xl bg-white border border-neutral-200 text-rose-700 text-[11px] font-bold" disabled>삭제</button>
@@ -847,7 +857,7 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
           <button data-review-filter="all" aria-pressed="true" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">전체</button>
           <button data-review-filter="learning" aria-pressed="false" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">학습 중</button>
           <button data-review-filter="again" aria-pressed="false" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">다시 볼 카드</button>
-          <button data-review-filter="known" aria-pressed="false" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">알고 있어요</button>
+          <button data-review-filter="known" aria-pressed="false" class="review-filter-btn px-3 py-1.5 rounded-xl text-[10px] font-bold whitespace-nowrap">외웠어요</button>
         </div>
       </div>
 
@@ -886,8 +896,8 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
             <button id="reviewNextBtn" class="rounded-xl border border-white/80 bg-white/70 px-3.5 py-2 text-[11px] font-bold text-neutral-600">다음</button>
           </div>
           <div class="flex items-center gap-1.5">
-            <button id="reviewAgainBtn" class="rounded-xl border border-[#ff684e]/25 bg-[#ff684e]/10 px-3.5 py-2 text-[11px] font-bold text-[#a94335]"><span class="hidden sm:inline">다시 볼래요</span><span class="sm:hidden">다시</span></button>
-            <button id="reviewKnownBtn" class="rounded-xl border border-[#22be96]/25 bg-[#22be96]/10 px-3.5 py-2 text-[11px] font-bold text-[#14745f]"><span class="hidden sm:inline">알고 있어요</span><span class="sm:hidden">기억</span></button>
+            <button id="reviewAgainBtn" class="rounded-xl border border-[#ff684e]/25 bg-[#ff684e]/10 px-3.5 py-2 text-[11px] font-bold text-[#a94335]"><span class="hidden sm:inline">다시 보기</span><span class="sm:hidden">다시</span></button>
+            <button id="reviewKnownBtn" class="rounded-xl border border-[#22be96]/25 bg-[#22be96]/10 px-3.5 py-2 text-[11px] font-bold text-[#14745f]"><span class="hidden sm:inline">외웠어요</span><span class="sm:hidden">기억</span></button>
           </div>
         </div>
       </div>
@@ -2137,6 +2147,62 @@ function paintMatcha(S) {
 }
 
 // energy aura: a white-hot core and a coloured glow, with tongues of energy that lick upward and never repeat
+
+function sweetPaint(S){
+const {c,n,vx,vy,vi,vc,vw,seed,sizeMul,penK}=S; if(n<2)return false;
+const u=sizeMul*penK,T=Math.PI*2,W=[255,255,255],K=[60,30,20],base=vc[n>>1];
+const col=(a,t=0,al=1)=>rvRgba((t<0?rvMix(a,K,-t):rvMix(a,W,t)).map(Math.round),al);
+const wd=i=>u*Math.min(1,vi[i]*3)*(.75+.25*Math.min(1,vi[i]))*Math.min(1.3,vw[i]);
+const nm=i=>{const a=Math.max(0,i-2),b=Math.min(n-1,i+2),x=vx[b]-vx[a],y=vy[b]-vy[a],l=Math.hypot(x,y)||1;return[-y/l,x/l]};
+const pt=(i,o)=>{const m=nm(i);return[vx[i]+m[0]*o,vy[i]+m[1]*o]};
+const dot=(x,y,r,f)=>{if(r<=0)return;c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,T);c.fill()};
+const poly=(p,f,st,lw)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();if(f){c.fillStyle=f;c.fill()}if(st){c.strokeStyle=st;c.lineWidth=lw||1;c.stroke()}};
+const body=(h,f,o=0,j=0)=>{const A=[],B=[];for(let i=0;i<n;i++){const w=h*wd(i),e=j?(rvHash(seed+i*3.1)-.5)*j*u:0;A.push(pt(i,o*u+w+e));B.push(pt(i,o*u-w-e))}poly(A.concat(B.reverse()),f);for(const i of[0,n-1]){const q=pt(i,o*u);dot(q[0],q[1],h*wd(i),f)}};
+const line=(o,lw,st,amp=0,fq=.3)=>{c.strokeStyle=st;c.lineWidth=lw*u;c.lineCap=c.lineJoin='round';c.beginPath();for(let i=0;i<n;i++){const q=pt(i,(o+amp*Math.sin(i*fq+o))*wd(i));i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])}c.stroke()};
+const each=(step,fn)=>rvWalk(S,step*u,(i,k)=>{if(vi[i]<.12)return;const m=nm(i);c.save();c.translate(vx[i],vy[i]);c.rotate(Math.atan2(-m[0],m[1]));const z=wd(i);c.scale(z,z);fn(k,i,r=>rvHash(seed+k*7.7+r*3.3));c.restore()});
+const oval=(x,y,a,b,f,rot=0)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,a,b,rot,0,T);c.fill()};
+const shine=(x,y,r)=>oval(x,y,r,r*.55,'rgba(255,255,255,.9)',-.6);
+const star=(x,y,r,f,p=4,q=.3)=>poly([...Array(p*2)].map((_,i)=>{const a=i*Math.PI/p,d=i%2?r*q:r;return[x+Math.cos(a)*d,y+Math.sin(a)*d]}),f);
+const shadow=(h)=>{c.save();c.translate(1,3);body(h,'rgba(80,40,30,.16)');c.restore()};
+const P={
+syrup(){shadow(8);body(8,col(base,-.3,.92));body(6.2,col(base,0,.95));line(.2,3,col(base,.45,.8),1.5,.12);line(-.55,1.4,'rgba(255,255,255,.9)',.08);
+ each(42,(k,i,h)=>{const d=10+h(1)*12;c.fillStyle=col(base,-.1,.94);c.beginPath();c.moveTo(-4,4);c.quadraticCurveTo(-1,8,-2.6,d);c.arc(0,d,3.6,Math.PI,0,true);c.quadraticCurveTo(1,8,4,4);c.fill();shine(-1.3,d-1,1.4)})},
+sprinkle(){shadow(8);body(8,col(base,.25),0,1);body(5.5,col(base,.55));
+ each(7,(k,i,h)=>{const C=['#ff4f86','#ffc938','#35c2a5','#5b8cff','#a96be0','#fff'][k%6],y=h(1)*12-6;if(k%5==2){star(0,y,4.2,C,5,.48)}else if(k%5==4){dot(0,y,2.3,'#e9e4ee');shine(-.6,y-.7,1)}else{c.rotate(h(2)*3);c.fillStyle=C;c.beginPath();c.roundRect(-4,y/2-1.4,8,2.8,1.4);c.fill()}})},
+sorbet(){body(9,col(base,.15,.55),0,4);body(7,col(base,.3),0,2);for(let o=-.6;o<.8;o+=.35)line(o,.9,col(base,o<0?.75:-.08,.8),.14,.5);
+ each(13,(k,i,h)=>{star(h(1)*8-4,h(2)*18-9,2+h(3)*2.5,'rgba(255,255,255,.95)',6,.25)})},
+macaron(){each(25,(k)=>{const t=[0,.35,-.08][k%3],a=rvMix(base,[[255,255,255],[255,220,140],[150,215,200]][k%3],k%3?.5:0).map(Math.round);oval(1,3,11,11,'rgba(80,40,40,.16)');for(const s of[-1,1]){c.fillStyle=col(a,t);c.beginPath();c.ellipse(0,s*4,11,8,0,s<0?Math.PI:0,s<0?T:Math.PI);c.fill();for(let x=-9;x<=9;x+=3)dot(x,s*3.6,2,col(a,t-.12))}c.fillStyle=col(a,.82);c.fillRect(-10,-2,20,4);shine(-4,-8,3)})},
+honeycomb(){const hx=(x,y,r)=>[...Array(6)].map((_,i)=>[x+r*Math.cos(i*T/6),y+r*Math.sin(i*T/6)]);
+ each(10.5,(k,i,h)=>{const y=k%2?5:-5;poly(hx(0,y,7),'#ffc247','#a9650f',1.6);poly(hx(0,y,4.3),h(1)>.4?'#e8900f':'#ffe29a');shine(-1.5,y-2,1.8);if(k%7==3){oval(0,y+10,2.6,5,'#eea11d');shine(-.8,y+9,1)}})},
+marble(){shadow(9);body(9,col(base,.78));line(-.3,4.5,col(base,.3,.75),.35,.09);line(.45,2.2,col(base,0,.8),.3,.14);line(.1,.7,col(base,-.35,.7),.55,.11);line(-.7,1.6,'#fff',.08)},
+boba(){shadow(10);body(10,col([205,160,115],0,.55));body(8,col(rvMix(base,[232,196,155],.7).map(Math.round),0,.9));line(-.65,1.8,'rgba(255,255,255,.85)');
+ each(12,(k,i,h)=>{const y=h(1)*9-3;dot(0,y,5,'#2b140d');dot(1,y+1,3.2,'#4a2417');shine(-1.6,y-1.8,1.6)})},
+tiramisu(){shadow(10);body(3.6,'#c99355',6.4,.6);body(3.6,'#fff0d2',2.6);body(2.4,'#7b4a2c',-.8,.8);body(3,'#fff6e2',-4);body(2.6,'#5a2f1c',-7.6,1.4);
+ each(3,(k,i,h)=>{dot(h(1)*4-2,-7+h(2)*7-4,.4+h(3),'rgba(90,45,25,.8)')});each(52,()=>{oval(0,-10,4,2.6,'#3b2016',.5);line;shine(-1,-11,1)})},
+brulee(){shadow(9);body(9,'#ffe7a0');body(6.6,'#eaa23a',-2,1);body(4,col([190,105,30],0,.85),-3,2);
+ each(11,(k,i,h)=>{oval(h(1)*6-3,h(2)*9-7,2+h(3)*3,1.5+h(4)*2,'rgba(105,45,10,.55)',h(5)*3);c.strokeStyle='rgba(255,240,190,.95)';c.lineWidth=.7;c.beginPath();c.moveTo(-5,h(6)*8-7);c.lineTo(0,h(7)*8-6);c.lineTo(5,h(8)*8-7);c.stroke()});line(-.62,1.3,'rgba(255,255,255,.85)',.06)},
+candy(){shadow(5);body(5,'#fff');each(8,()=>poly([[-4,-5],[0,-5],[4,5],[0,5]],col(base)));line(-.25,1,'#fff');
+ each(62,(k)=>{dot(0,0,13,'#fff');c.lineCap='round';c.lineWidth=3;for(let j=0;j<4;j++){c.strokeStyle=j%2?col(base):['#ff6f91','#ffbd3e'][j/2];c.beginPath();for(let t=0;t<=1;t+=.05){const a=j*T/4+t*4,r=t*11.5;c[t?'lineTo':'moveTo'](r*Math.cos(a),r*Math.sin(a))}c.stroke()}shine(-4,-6,4)})},
+waffle(){shadow(10);body(10,'#b96d22');body(8.4,'#f3b552');each(9,()=>{for(const y of[-4.2,3.6]){c.fillStyle='#c9811f';c.fillRect(-3,y-3,6,6);c.fillStyle='#e29d36';c.fillRect(-2,y-1.6,5,4.6)}});line(0,2.4,col(base,-.1,.85),.4,.13);
+ each(58,()=>{c.rotate(.3);c.fillStyle='#ffe680';c.fillRect(-5,-5,10,9);c.fillStyle='#fff6bd';c.fillRect(-5,-5,10,3)})},
+tanghulu(){line(0,.22,'#c9975a');each(21,(k,i,h)=>{const C=k%4==3?[120,190,70]:base[0]>150?base:[225,35,60];oval(0,0,12,11,'rgba(255,215,150,.45)');const g=c.createRadialGradient(-3,-4,1,0,0,11);g.addColorStop(0,col(C,.5));g.addColorStop(.5,col(C));g.addColorStop(1,col(C,-.35));dot(0,0,9.8,g);shine(-3.5,-4.5,3.6);dot(4,4,1.2,'#fff')})},
+cotton(){each(6,(k,i,h)=>{const C=[base,[140,200,255],[255,170,215]][(k>>2)%3],x=h(1)*8-4,y=h(2)*14-7,r=7+h(3)*7,g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col(C,.45,.8));g.addColorStop(.65,col(C,.3,.45));g.addColorStop(1,col(C,.3,0));dot(x,y,r,g);c.strokeStyle=col(C,.8,.8);c.lineWidth=.5;c.beginPath();c.arc(x,y,r*.8,h(4)*6,h(4)*6+1.8);c.stroke()})},
+lace(){body(6,col(base,0,.9));line(-.55,.8,'#fff');line(.55,.8,'#fff');each(11,(k)=>{for(const s of[-1,1]){const y=s*6.5;dot(0,y,5.6,col(base,0,.9));c.strokeStyle='#fff';c.lineWidth=1.3;c.beginPath();c.arc(0,y,4.3,0,T);c.stroke();dot(0,y,1.5,'#fff');dot(5.5,s*12,1,col(base))}if(k%3==0){for(let j=0;j<6;j++)oval(3*Math.cos(j),3*Math.sin(j),2.6,1.3,'#fff',j);dot(0,0,1.6,col(base))}else dot(0,0,1.4,'#fff')})},
+creamsoda(){const G=base[1]>base[0]?base:[70,205,165];body(10,col(G,-.1,.55));body(8,col(G,.25,.65));line(-.6,1.6,'rgba(255,255,255,.9)');
+ each(8,(k,i,h)=>{const y=h(1)*13-6,r=1+h(2)*2.4;c.strokeStyle='#fff';c.lineWidth=.8;c.beginPath();c.arc(0,y,r,0,T);c.stroke();shine(-r*.3,y-r*.3,r*.35)});
+ each(64,()=>{for(const [x,y,r] of[[-6,-9,6],[1,-12,7.5],[7,-8,5.5]])dot(x,y,r,'#fff4d6');dot(3,-21,4,'#e62e52');shine(1.6,-22.4,1.4)})},
+goldleaf(){shadow(7);body(7,col(base,-.25,.92));body(5,col(base,.05,.9));line(-.5,1.2,col(base,.7,.8));
+ each(7,(k,i,h)=>{const y=h(1)*14-7,g=c.createLinearGradient(-5,-5,5,5);g.addColorStop(0,'#a87516');g.addColorStop(.45,'#fff3ab');g.addColorStop(1,'#d59d25');poly([0,1,2,3,4].map(j=>{const r=1.5+h(j+2)*5;return[r*Math.cos(j*1.26),y+r*Math.sin(j*1.26)*.7]}),g);if(k%5==0)star(3,y-7,5,'#fff6c4')})},
+kohakuto(){each(10,(k,i,h)=>{const C=[base,[120,190,255],[185,150,255],[120,220,200]][k%4],y=h(1)*8-4,p=[...Array(6)].map((_,j)=>{const r=7+h(j+2)*5;return[r*Math.cos(j*1.05),y+r*Math.sin(j*1.05)]});poly(p,col(C,.2,.62),'#fff',1.2);for(let j=0;j<6;j+=2)poly([[0,y],p[j],p[(j+1)%6]],col(C,j?.7:-.05,.55));shine(-3,y-4,2.4)})},
+montblanc(){const C=rvMix(base,[196,142,86],.75).map(Math.round);shadow(9);body(6,col(C,-.25));for(let j=0;j<7;j++){const o=(j-3)*.3;line(o,2.3,col(C,-.3),.4,.22+j*.025);line(o,1.5,col(C,.15+(j%3)*.12),.4,.22+j*.025)}
+ each(2.6,(k,i,h)=>{dot(0,h(1)*16-11,.3+h(2)*.8,'#fff')});each(56,()=>{oval(0,-9,8,7,'#6e3514');oval(0,-5,6,2.4,'#c78b4e');shine(-2.5,-12,2.4)})},
+millefeuille(){shadow(10);for(const o of[-7.5,0,7.5]){body(2.4,'#c27c2c',o,1.2);body(1.3,'#f6c56d',o,1)}for(const o of[-3.8,3.8]){body(1.8,'#fff3d6',o);}
+ each(6,()=>{for(const y of[-3.8,3.8])dot(0,y,2.6,'#fff6de')});each(3,(k,i,h)=>{dot(0,h(1)*7-11,.3+h(2)*.7,'#fff')});each(50,()=>{poly([[0,-7],[-6,-14],[-3,-18],[0,-16],[3,-18],[6,-14]],'#e8395b');shine(-2.5,-15,1.6)})},
+nougat(){shadow(10);body(10,'#d9b88a',0,.8);body(8.8,'#fff4dc',0,.6);
+ each(9,(k,i,h)=>{const y=h(1)*11-5.5;c.rotate(h(2)*3);const t=k%4;if(t==0){oval(0,y,4.6,3.6,'#c92a50');shine(-1.4,y-1,1.3)}else if(t==1){oval(0,y,4.4,3,'#8db54a');oval(0,y,2.2,1.4,'#c9dc7a')}else if(t==2){poly([[-4,y-3],[3,y-4],[4,y+2],[-2,y+3]],'#ffaa2e')}else{oval(0,y,5.5,3.2,'#94562c');oval(0,y,4,2,'#f0d2a0')}});line(-.75,1,'rgba(255,255,255,.9)')}
+};
+const f=P[S.kind]; if(!f)return false; c.save();c.globalAlpha=1;f();c.restore();return true;}
+
 function paintAura(S) {
   stampLayers(S);
   const { c, now, vx, vy, vi, vc, sizeMul, penK, seed } = S;
@@ -3850,7 +3916,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
     flick: 1, gain, seed: stroke.seed || 1
   };
   ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  switch (S.kind) {
+  if (!sweetPaint(S)) switch (S.kind) {
     case 'glitter': paintGlitter(S); break;
     case 'gems': paintGems(S); break;
     case 'gloss': paintGloss(S); break;
@@ -5646,7 +5712,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
         const box = document.createElement('div');
         box.className = 'bd-reveal-card';
         box.style.setProperty('--h', item.accent);
-        box.innerHTML = '<div class="bd-reveal-head"><div class="bd-reveal-title"></div><span class="bd-reveal-side">앞면 (질문)</span></div><canvas class="bd-reveal-canvas"></canvas><div class="bd-reveal-actions"><button type="button" data-r="flip">↻ 앞/뒷면 뒤집기</button><button type="button" data-r="again">다시 볼래요</button><button type="button" data-r="known">알고 있어요</button><button type="button" class="accent" data-r="open">이 카드 펼쳐 쓰기</button><button type="button" data-r="back">다른 카드 뽑기</button></div>';
+        box.innerHTML = '<div class="bd-reveal-head"><div class="bd-reveal-title"></div><span class="bd-reveal-side">앞면 (질문)</span></div><canvas class="bd-reveal-canvas"></canvas><div class="bd-reveal-actions"><button type="button" data-r="flip">↻ 앞/뒷면 뒤집기</button><button type="button" data-r="again">다시 보기</button><button type="button" data-r="known">외웠어요</button><button type="button" class="accent" data-r="open">이 카드 펼쳐 쓰기</button><button type="button" data-r="back">다른 카드 뽑기</button></div>';
         box.querySelector('.bd-reveal-title').textContent = item.card.title?.trim() || '제목 없는 카드';
         const cv = box.querySelector('.bd-reveal-canvas');
         const sideTag = box.querySelector('.bd-reveal-side');
