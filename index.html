@@ -856,6 +856,28 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
 /* Large-deck navigation stays compact: only a local window of cards is mounted. */
 #deckStrip > span { flex: 0 0 auto; }
 </style>
+<style id="patch-v5">
+#viewTree .tree-icon-btn{font-size:0!important;overflow:hidden}
+#viewTree .tree-icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#treeWorld{will-change:auto!important}
+#viewReview{max-width:1120px!important;gap:12px!important;margin:0 auto}
+#viewReview>div:first-child p{display:none}
+#viewReview h2{margin:0!important}
+#reviewStats{display:flex!important;font-size:12px!important;color:#6b6f7b!important}
+#viewReview>div:nth-child(2){gap:10px}
+.review-style-btn,.review-filter-btn{font-size:12.5px!important;padding:8px 14px!important}
+#reviewFocusPanel{justify-content:flex-start!important;gap:14px!important}
+#reviewFocusPanel>.review-card-topline{order:1}
+#reviewFocusPanel>.review-focus-perspective{order:2;height:min(54vh,580px)}
+#reviewFocusPanel>#reviewFocusControls{order:3;max-width:720px;margin:0 auto;grid-template-columns:1fr 1.5fr 1fr}
+#reviewFocusPanel>#reviewMaskToolbar{order:4;margin:2px 0 0;gap:6px}
+#reviewCardTitle{font-size:15px!important;color:#25262c!important}
+#reviewCounter{background:#fff!important;border:1px solid #e3e5e9;font-size:12px!important}
+#reviewSideLabel{font-size:12px!important}
+.review-action{min-height:48px;font-size:14px!important}
+.review-mask-toolbar button{font-size:11.5px;padding:6px 11px;background:transparent;color:#6b6f7b}
+.review-mask-hint{font-size:11.5px!important;color:#8a8d98!important}
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1067,13 +1089,13 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       <div class="tree-topbar flex items-center justify-between gap-2 shrink-0">
         <h2 class="text-[13px] font-extrabold tracking-tight text-neutral-700">개념 트리</h2>
         <div class="tree-toolbar flex items-center gap-1 flex-wrap justify-end">
-          <button id="treeAddRootBtn" class="tree-icon-btn tree-primary-btn" type="button" title="새 주제 추가" aria-label="새 주제 추가">＋</button>
-          <button id="treeAddChildBtn" class="tree-icon-btn" type="button" title="하위 개념 추가" aria-label="하위 개념 추가" disabled>└＋</button>
-          <button id="treeAddSiblingBtn" class="tree-icon-btn" type="button" title="같은 단계 추가" aria-label="같은 단계 추가" disabled>＋</button>
-          <button id="treeDeleteBtn" class="tree-icon-btn tree-delete-btn" type="button" title="선택한 개념 삭제" aria-label="선택한 개념 삭제" disabled>×</button>
+          <button id="treeAddRootBtn" class="tree-icon-btn tree-primary-btn" type="button" title="새 주제 추가" aria-label="새 주제 추가"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button id="treeAddChildBtn" class="tree-icon-btn" type="button" title="하위 개념 추가" aria-label="하위 개념 추가" disabled><svg viewBox="0 0 24 24"><path d="M6 4v9a2 2 0 0 0 2 2h9M14 11l4 4-4 4"/></svg></button>
+          <button id="treeAddSiblingBtn" class="tree-icon-btn" type="button" title="같은 단계 추가" aria-label="같은 단계 추가" disabled><svg viewBox="0 0 24 24"><rect x="3" y="8" width="10" height="8" rx="2"/><path d="M18 9v6M15 12h6"/></svg></button>
+          <button id="treeDeleteBtn" class="tree-icon-btn tree-delete-btn" type="button" title="선택한 개념 삭제" aria-label="선택한 개념 삭제" disabled><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
           <span class="tree-toolbar-divider" aria-hidden="true"></span>
-          <button id="treeLinkToggleBtn" class="tree-icon-btn" type="button" title="개념 연결" aria-label="개념 연결" aria-pressed="false">⤳</button>
-          <button id="treeDrawToggleBtn" class="tree-icon-btn" type="button" title="레이저 필기" aria-label="레이저 필기" aria-pressed="false">✎</button>
+          <button id="treeLinkToggleBtn" class="tree-icon-btn" type="button" title="개념 연결" aria-label="개념 연결" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 12h7"/></svg></button>
+          <button id="treeDrawToggleBtn" class="tree-icon-btn" type="button" title="레이저 필기" aria-label="레이저 필기" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button>
           <span class="tree-toolbar-divider" aria-hidden="true"></span>
           <div class="tree-zoom-control" aria-label="개념 트리 확대 조절">
             <button id="treeZoomOutBtn" type="button" aria-label="축소" title="축소">−</button>
@@ -1253,6 +1275,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       { id: 'neonpulse', name: 'NeonPulse', shelf: 'light', label: '네온 펄스' },
       { id: 'prismbeam', name: 'PrismBeam', shelf: 'light', label: '프리즘 빔' },
       { id: 'ink',     name: 'Ink',     shelf: 'light', label: '잉크' },
+      { id: 'fineline', name: 'Fineline', shelf: 'light', label: '파인라인' },
       // Shine
       { id: 'glitter',  name: 'Glitter',  shelf: 'shine', label: '글리터' },
       { id: 'sparkle',  name: 'Sparkle',  shelf: 'shine', label: '스파클' },
@@ -5697,7 +5720,30 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
   c.globalAlpha = 1;
 }
 
-function renderStroke(ctx, stroke, w, h) {
+function renderFineline(ctx, stroke, w, h) {
+      if (!stroke.pts?.length) return;
+      const gain = Math.max(0.55, Math.min(1.65, Number(stroke.widthGain) || 1));
+      const size = ({ s: 1.5, m: 2.1, l: 3 }[stroke.size] || 2.1) * gain;
+      const color = getColorObj(stroke.colorId);
+      const main = color.grad?.[0] || color.hex || '#2f323d';
+      const pts = penRibbon(stroke, w, h, size);
+      let ink = main;
+      if (color.grad?.length > 1) {
+        const xs = pts.map(p => p.x);
+        ink = ctx.createLinearGradient(Math.min(...xs), 0, Math.max(...xs) + 1, 0);
+        color.grad.forEach((c, i) => ink.addColorStop(i / (color.grad.length - 1), c));
+      }
+      ctx.save();
+      ctx.fillStyle = ink;
+      ctx.globalAlpha = 0.14; fillRibbon(ctx, pts, 2.4);
+      ctx.globalAlpha = 1; fillRibbon(ctx, pts, 1);
+      ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff';
+      fillRibbon(ctx, pts, 0.28);
+      ctx.restore();
+    }
+
+    function renderStroke(ctx, stroke, w, h) {
+      if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && ['laser', 'ink'].includes(stroke.brush || 'laser')) {
         renderStudyLaser(ctx, stroke, w, h);
         return;
@@ -6395,7 +6441,7 @@ function renderStroke(ctx, stroke, w, h) {
         state.dockOpen = false;
         document.getElementById('toggleDockBtn')?.setAttribute('aria-pressed', 'false');
         hideBrushDock(true);
-        if (state.tool === 'pen' && currentStroke.brush !== 'laser' && side !== 'tree') spawnSpark(side, pos.px, pos.py);
+        if (state.tool === 'pen' && !['laser','fineline'].includes(currentStroke.brush) && side !== 'tree') spawnSpark(side, pos.px, pos.py);
       };
 
       canvas.addEventListener('pointerdown', event => startDrawing(event, 'pointer'));
@@ -6461,7 +6507,7 @@ function renderStroke(ctx, stroke, w, h) {
         const firstNewPoint = currentStroke.pts.length;
         if (!collectPointerSamples(e)) return;
         const pos = getPos(e);
-        if (state.tool === 'pen' && currentStroke.brush !== 'laser' && side !== 'tree') spawnSpark(side, pos.px, pos.py);
+        if (state.tool === 'pen' && !['laser','fineline'].includes(currentStroke.brush) && side !== 'tree') spawnSpark(side, pos.px, pos.py);
         paintChangedStroke(firstNewPoint);
       };
 
@@ -7336,7 +7382,7 @@ function renderStroke(ctx, stroke, w, h) {
     }
 
     const TREE_WORLD_W = 2400, TREE_WORLD_H = 1500, TREE_NODE_W = 248, TREE_NODE_H = 142;
-    const TREE_ZOOM_MIN = 0.15, TREE_ZOOM_MAX = 4.0;
+    const TREE_ZOOM_MIN = 0.15, TREE_ZOOM_MAX = 2.5;
     let treeLinkSource = null;
     let treeInkRaf = 0;
     let treeCardPickerTargetId = null;
@@ -7374,15 +7420,24 @@ function renderStroke(ctx, stroke, w, h) {
       treeInkRaf = requestAnimationFrame(() => { treeInkRaf = 0; renderTreeInkCanvas(); });
     }
 
+    let treeInkBase = { zoom: .82, panX: 0, panY: 0 }, treeInkTimer = 0;
     function applyTreeCameraTransform({ immediateInk = false } = {}) {
       const world = document.getElementById('treeWorld');
-      state.treeZoom = Math.max(TREE_ZOOM_MIN,Math.min(TREE_ZOOM_MAX,finiteNum(state.treeZoom,.82)));
-      state.treePanX = finiteNum(state.treePanX,0);
-      state.treePanY = finiteNum(state.treePanY,0);
+      state.treeZoom = Math.max(TREE_ZOOM_MIN, Math.min(TREE_ZOOM_MAX, finiteNum(state.treeZoom, .82)));
+      state.treePanX = finiteNum(state.treePanX, 0);
+      state.treePanY = finiteNum(state.treePanY, 0);
       if (world) world.style.transform = `translate3d(${state.treePanX.toFixed(1)}px,${state.treePanY.toFixed(1)}px,0) scale(${state.treeZoom})`;
       const label = document.getElementById('treeZoomLabel');
-      if (label) label.textContent = `${Math.round(state.treeZoom*100)}%`;
-      if (immediateInk) renderTreeInkCanvas(); else scheduleTreeInkRedraw();
+      if (label) label.textContent = `${Math.round(state.treeZoom * 100)}%`;
+      clearTimeout(treeInkTimer);
+      if (immediateInk) { renderTreeInkCanvas(); return; }
+      const ink = document.getElementById('treeInkCanvas');
+      if (ink) {
+        const k = state.treeZoom / treeInkBase.zoom;
+        ink.style.transformOrigin = '0 0';
+        ink.style.transform = `translate(${state.treePanX - treeInkBase.panX * k}px,${state.treePanY - treeInkBase.panY * k}px) scale(${k})`;
+      }
+      treeInkTimer = setTimeout(renderTreeInkCanvas, 140);
     }
 
     function renderTreeInkCanvas() {
@@ -7394,6 +7449,8 @@ function renderStroke(ctx, stroke, w, h) {
       const pxW = Math.round(width*dpr), pxH = Math.round(height*dpr);
       if (ink.width !== pxW || ink.height !== pxH) { ink.width=pxW; ink.height=pxH; }
       ink.style.width = `${width}px`; ink.style.height = `${height}px`;
+      ink.style.transform = '';
+      treeInkBase = { zoom: state.treeZoom, panX: finiteNum(state.treePanX, 0), panY: finiteNum(state.treePanY, 0) };
       const ctx = ink.getContext('2d');
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
       const zoom = state.treeZoom || .82, panX = finiteNum(state.treePanX,0), panY = finiteNum(state.treePanY,0);
@@ -7505,7 +7562,7 @@ function renderStroke(ctx, stroke, w, h) {
 
     function ensureTreeCardToolbarBtn() {
       const add=document.getElementById('treeAddRootBtn');if(!add||document.getElementById('treeLinkCardBtn'))return;
-      const btn=document.createElement('button');btn.id='treeLinkCardBtn';btn.type='button';btn.className=add.className;btn.textContent='🃏 기존 카드 가져오기';btn.addEventListener('click',()=>openTreeCardPicker(null));add.insertAdjacentElement('afterend',btn);
+      const btn=document.createElement('button');btn.id='treeLinkCardBtn';btn.type='button';btn.className=add.className;btn.innerHTML='<svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h4"/></svg>';btn.title='기존 카드 가져오기';btn.setAttribute('aria-label','기존 카드 가져오기');btn.addEventListener('click',()=>openTreeCardPicker(null));add.insertAdjacentElement('afterend',btn);
     }
 
     function makeConceptNode(node,index) {
@@ -7628,8 +7685,8 @@ function renderStroke(ctx, stroke, w, h) {
       document.getElementById('treeAddChildBtn').disabled=!selected;
       document.getElementById('treeAddSiblingBtn').disabled=!selected;
       document.getElementById('treeDeleteBtn').disabled=!selected;
-      const draw=document.getElementById('treeDrawToggleBtn');draw.setAttribute('aria-pressed',String(state.treeDrawMode));draw.textContent=state.treeDrawMode?'✧ 레이저 필기 중':'✧ 레이저 필기';
-      const link=document.getElementById('treeLinkToggleBtn');link.setAttribute('aria-pressed',String(state.treeLinkMode));link.textContent=state.treeLinkMode?'⤳ 연결할 개념 선택':'⤳ 선 연결';
+      const draw=document.getElementById('treeDrawToggleBtn');draw.setAttribute('aria-pressed',String(state.treeDrawMode));
+      const link=document.getElementById('treeLinkToggleBtn');link.setAttribute('aria-pressed',String(state.treeLinkMode));
       document.getElementById('treeWorkspace').classList.toggle('is-drawing',state.treeDrawMode);
       document.getElementById('treeInkCanvas').classList.toggle('cursor-eraser',state.tool==='eraser');
       document.getElementById('treeZoomLabel').textContent=`${Math.round((state.treeZoom||.82)*100)}%`;
