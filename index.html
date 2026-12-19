@@ -950,6 +950,165 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
 .review-mask-toolbar button{font-size:11.5px;padding:6px 11px;background:transparent;color:#6b6f7b}
 .review-mask-hint{font-size:11.5px!important;color:#8a8d98!important}
 </style>
+
+<style id="orbit-map-redesign">
+/* Card Orbit: a bounded 3×3 constellation. Lines stop at card edges, never at centers. */
+@keyframes orbitGridIn{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+#viewOrbit{max-width:none!important;width:100%!important;gap:8px!important}
+#viewOrbit .orbit-top{align-items:center;gap:8px;padding:2px 2px 0}
+#viewOrbit .orbit-title h2{font-size:17px;color:#6b2d4d;letter-spacing:-.035em}
+#viewOrbit .orbit-title p{font-size:11px;color:#98788a;line-height:1.45}
+#viewOrbit .orbit-tools{gap:5px}
+#viewOrbit .orbit-btn{height:32px;min-width:32px;padding:0 11px;border-radius:999px;border:1px solid rgba(156,104,133,.2);background:rgba(255,255,255,.78);color:#79526a;font-size:11px}
+#viewOrbit .orbit-btn[aria-pressed="true"]{background:#75415e;color:#fff;border-color:#75415e}
+#viewOrbit .orbit-primary{background:linear-gradient(180deg,#f7a1bf,#d75d8a)!important;color:#fff;border-color:#fff}
+#viewOrbit .orbit-trailbar{min-height:28px;gap:8px;padding:0 2px}
+#viewOrbit .orbit-stats{font-size:10px;color:#98788a}
+#viewOrbit .orbit-chip{background:rgba(255,255,255,.72);color:#8a6176}
+#viewOrbit .orbit-chip.now{background:#75415e;color:#fff}
+#viewOrbit .orbit-panel{min-height:430px;border-radius:24px;border:1px solid rgba(255,255,255,.94);background:radial-gradient(circle at 50% 44%,#fff 0,#fff7fb 52%,#f3eaf5 100%);box-shadow:inset 0 1px 0 #fff,0 14px 34px -25px rgba(122,43,82,.35);overflow:hidden}
+#viewOrbit .orbit-panel::before{width:76%;height:78%;border-color:rgba(194,151,180,.2)}
+#viewOrbit .orbit-panel::after{width:38%;height:42%;border-color:rgba(194,151,180,.13)}
+#viewOrbit .orbit-board{position:absolute;inset:10px 12px 56px;min-width:0;min-height:0}
+#viewOrbit .orbit-lines{position:absolute;inset:0;width:100%;height:100%;z-index:0;overflow:visible;pointer-events:none}
+#viewOrbit .orbit-lines path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1px rgba(100,70,95,.08))}
+#viewOrbit .orbit-cells{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;z-index:1;min-width:0;min-height:0}
+#viewOrbit .orbit-node{position:relative;inset:auto;transform:none;translate:0 0;width:min(100%,140px);max-width:100%;min-width:0;justify-self:center;align-self:center;animation:orbitGridIn .24s ease both;touch-action:none;cursor:grab}
+#viewOrbit .orbit-node.center{grid-area:2/2;width:min(100%,180px);z-index:4;cursor:pointer}
+#viewOrbit .orbit-node.sat{z-index:2}
+#viewOrbit .orbit-node .on-card{width:100%;overflow:hidden;border-radius:15px;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.98);box-shadow:0 9px 22px -15px rgba(95,55,83,.45),0 0 0 1.5px var(--ring,#e8dce8);transition:box-shadow .16s,transform .16s}
+#viewOrbit .orbit-node.center .on-card{box-shadow:0 13px 28px -16px rgba(119,53,86,.48),0 0 0 2.5px #e889a9}
+#viewOrbit .orbit-node .on-open{display:block;width:100%;padding:0;border:0;border-radius:0;background:transparent;text-align:left;cursor:pointer}
+#viewOrbit .orbit-node .on-thumb{position:relative;width:100%;aspect-ratio:1.85!important;background:#fffdf9;overflow:hidden}
+#viewOrbit .orbit-node canvas{display:block;width:100%;height:100%;pointer-events:none}
+#viewOrbit .orbit-node .on-foot{min-width:0;padding:4px 7px 4px;font-size:10px;line-height:1.15;gap:5px;display:flex;align-items:center}
+#viewOrbit .orbit-node .on-foot span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewOrbit .orbit-node .dot{width:7px;height:7px;flex:0 0 7px}
+#viewOrbit .orbit-node .on-rel{display:block;max-width:calc(100% - 14px);margin:0 6px 5px;padding:2px 6px;border:1px solid rgba(206,164,188,.3);border-radius:999px;background:#fff6fa;color:#98627e;font-size:8px;font-weight:750;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-align:left}
+#viewOrbit .orbit-node .on-rel[hidden]{display:none}
+#viewOrbit .orbit-node .on-cover{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,#f8edf4 0 8px,#efe2f0 8px 16px);color:#966b93;font-size:23px;font-weight:900}
+#viewOrbit .orbit-node.covered .on-cover{display:flex}
+#viewOrbit .orbit-node.covered canvas{visibility:hidden}
+#viewOrbit .orbit-node .on-judge{display:none;gap:4px;padding:0 7px 7px}
+#viewOrbit .orbit-node.judging .on-judge{display:flex}
+#viewOrbit .orbit-node .on-judge button{flex:1;min-width:0;border:0;border-radius:8px;padding:5px 2px;font-size:9px;font-weight:850;background:#f4edf5;color:#6f6178;cursor:pointer}
+#viewOrbit .orbit-node .on-judge button.ok{background:#e3f7ef;color:#12805f}
+#viewOrbit .orbit-node .on-judge button.no{background:#ffecec;color:#c23a47}
+#viewOrbit .orbit-node.ghost{width:min(100%,132px);cursor:pointer}
+#viewOrbit .orbit-node.ghost .on-card{border:1.5px dashed #d6b5c9;background:rgba(255,255,255,.5);box-shadow:none}
+#viewOrbit .orbit-node.ghost .on-ghost{min-height:64px;aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px;color:#9b7890;font-size:9.5px;font-weight:750;text-align:center}
+#viewOrbit .orbit-node.ghost .on-ghost b{font-size:20px;color:#d76b95;line-height:1}
+#viewOrbit .orbit-node.is-dragging{z-index:20;opacity:.9;cursor:grabbing;filter:drop-shadow(0 12px 14px rgba(88,48,73,.2));transition:none}
+#viewOrbit .orbit-node.is-dragging .on-card{box-shadow:0 18px 32px -14px rgba(88,48,73,.42),0 0 0 2px #d76b95}
+#viewOrbit .orbit-pager{right:12px;bottom:9px}
+#viewOrbit .orbit-pager button{background:#fff8fb;border-color:#ead5e1;color:#87526e}
+#viewOrbit .orbit-pager span{color:#92677f}
+#viewOrbit .orbit-hint{left:13px;bottom:9px;max-width:calc(100% - 125px);font-size:9.5px;line-height:1.4;color:#977b8c}
+#viewOrbit .orbit-legend{gap:7px}
+#viewOrbit .orbit-legend i{width:11px}
+#viewOrbit .orbit-picker{background:rgba(255,248,252,.97);padding:14px;border-radius:24px}
+#viewOrbit .op-head h3{color:#75415e}
+#viewOrbit .op-grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+@media(max-width:700px){
+  #viewOrbit .orbit-top{align-items:flex-start}
+  #viewOrbit .orbit-tools{justify-content:flex-end}
+  #viewOrbit .orbit-btn{height:29px;padding:0 9px;font-size:10px}
+  #viewOrbit .orbit-panel{min-height:390px;border-radius:18px}
+  #viewOrbit .orbit-board{inset:7px 6px 54px}
+  #viewOrbit .orbit-cells{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  #viewOrbit .orbit-node{width:100%}
+  #viewOrbit .orbit-node.center{width:min(100%,112px)}
+  #viewOrbit .orbit-node .on-card{border-radius:11px}
+  #viewOrbit .orbit-node .on-foot{padding:3px 4px;font-size:8.5px}
+  #viewOrbit .orbit-node.sat{width:min(100%,112px)}
+  #viewOrbit .orbit-node .on-rel{margin:0 4px 4px;padding:2px 5px;font-size:8px;max-width:calc(100% - 8px)}
+  #viewOrbit .orbit-node.ghost{width:min(100%,108px)}
+  #viewOrbit .orbit-node.ghost .on-ghost{min-height:48px;font-size:8px}
+  #viewOrbit .orbit-node .on-judge button{font-size:8px;padding:4px 1px}
+  #viewOrbit .orbit-hint{font-size:8.5px;max-width:calc(100% - 100px)}
+}
+
+/* Study Map: unit containers become shelves; preview cards are the main content. */
+#viewMap{max-width:none!important;width:100%!important;gap:10px!important}
+#viewMap>div:first-child{align-items:center!important;gap:10px;padding:2px 2px 0}
+#viewMap h2{font-family:'Gowun Batang',serif;font-size:22px!important;letter-spacing:-.035em;color:#6b2d4d!important;margin:0}
+#viewMap>div:first-child p{font-size:11px!important;color:#98788a!important;margin-top:2px}
+#viewMap #mapAddBtn{padding:8px 14px!important;background:linear-gradient(180deg,#f7a1bf,#d75d8a)!important;color:#fff!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 5px 13px -9px rgba(168,48,92,.45)!important}
+#mapSubjects{display:flex;gap:7px;align-items:center;overflow-x:auto;flex-wrap:nowrap;padding:2px 2px 8px;border:0;border-bottom:1px solid rgba(224,100,143,.16);scrollbar-width:thin}
+#mapSubjects .map-btn{flex:none;padding:7px 13px!important;border:1px solid rgba(224,100,143,.18)!important;border-radius:999px!important;background:rgba(255,255,255,.68)!important;color:#94657d!important;font-size:11px!important;box-shadow:none!important}
+#mapSubjects .map-btn.on{background:linear-gradient(180deg,#f7a1bf,#d75d8a)!important;color:#fff!important;border-color:#fff!important;box-shadow:0 4px 12px -8px rgba(168,48,92,.5)!important}
+#mapBody{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:13px!important;overflow-y:auto!important;padding:2px 3px 28px!important;min-height:0}
+.map-overview{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border:1px solid rgba(255,255,255,.9);border-radius:15px;background:rgba(255,255,255,.52)}
+.map-overview-copy{display:flex;flex-direction:column;gap:3px;min-width:0}
+.map-overview-copy strong{font-size:12px;color:#70465c;font-weight:850}
+.map-overview-copy span{font-size:10px;color:#98788a}
+.map-overview-rate{flex:none;font-size:19px;font-weight:900;color:#d4618b;font-variant-numeric:tabular-nums}
+#mapBody .map-unit{display:block!important;margin:0!important;padding:14px!important;border:1px solid rgba(255,255,255,.96)!important;border-radius:19px!important;background:rgba(255,255,255,.72)!important;backdrop-filter:blur(14px);box-shadow:0 10px 25px -20px rgba(111,55,83,.45)!important;min-width:0}
+#mapBody .map-unit::before,#mapBody .map-unit::after{display:none!important}
+.map-unit-head{display:flex;flex-direction:column;gap:8px;min-width:0}
+.map-unit-heading{display:flex;align-items:center;gap:9px;min-width:0}
+.map-unit-index{flex:none;display:grid;place-items:center;width:27px;height:27px;border-radius:9px;background:linear-gradient(145deg,#fff,#f8e2ec);color:#b75b7f;font-size:10px;font-weight:900}
+.map-unit-title-input{flex:1;min-width:0;width:100%;border:0!important;border-bottom:1px solid rgba(224,100,143,.2)!important;border-radius:0!important;padding:4px 2px!important;background:transparent!important;color:#573b4b!important;font-family:'Gowun Batang',serif!important;font-size:17px!important;font-weight:700!important;outline:0!important}
+.map-unit-title-input:focus{border-bottom-color:#d76b95!important;box-shadow:0 2px 0 rgba(215,107,149,.12)!important}
+.map-unit-title-input::placeholder{color:#c1a5b4}
+.map-unit-card-count{flex:none;padding:4px 8px;border-radius:999px;background:#fff5f9;color:#a16d87;font-size:9px;font-weight:850}
+.map-unit-subrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-left:36px}
+.map-unit-subject-input{width:min(170px,100%);min-width:105px;border:1px solid rgba(224,100,143,.15)!important;border-radius:999px!important;padding:5px 10px!important;background:rgba(255,255,255,.65)!important;color:#94657d!important;font-size:10px!important;outline:0}
+.map-unit-progress{display:flex;align-items:center;gap:7px;flex:1;min-width:110px}
+.map-progress-track{height:6px;flex:1;min-width:45px;border-radius:999px;background:#f0e3eb;overflow:hidden}
+.map-progress-fill{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#f4a9c5,#ce6692)}
+.map-unit-progress>span{flex:none;font-size:9px;font-weight:750;color:#96778a;white-space:nowrap}
+.map-unit-actions{display:flex;gap:5px;align-items:center}
+.map-action-btn{padding:6px 10px!important;border:1px solid rgba(224,100,143,.2)!important;border-radius:999px!important;background:rgba(255,255,255,.8)!important;color:#8c5d75!important;font-size:10px!important;font-weight:800!important;white-space:nowrap;cursor:pointer}
+.map-action-btn.primary{background:linear-gradient(180deg,#fff,#fff0f6)!important;color:#b44f7b!important;border-color:#f0c6d7!important}
+.map-action-btn.quiet-danger{color:#b57b8b!important;background:transparent!important;border-color:transparent!important}
+.map-unit-notes{margin:10px 0 0 36px;border-top:1px solid rgba(224,100,143,.12);padding-top:7px}
+.map-unit-notes summary{cursor:pointer;color:#a0788c;font-size:10px;font-weight:800;list-style:none;user-select:none}
+.map-unit-notes summary::-webkit-details-marker{display:none}
+.map-unit-notes summary::before{content:'＋';display:inline-grid;place-items:center;width:17px;height:17px;margin-right:6px;border-radius:50%;background:#fff0f6;color:#c46a90}
+.map-unit-notes[open] summary::before{content:'−'}
+.map-note-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.map-note-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#9b7489;font-size:10px;font-weight:800}
+.map-note-input{width:100%;min-height:64px;resize:vertical;border:1px solid rgba(224,100,143,.14)!important;border-radius:10px!important;padding:8px 9px!important;background:rgba(255,255,255,.76)!important;color:#5f4a59!important;font-size:11px!important;line-height:1.55!important;outline:0}
+.map-note-input:focus{border-color:#e6a3bd!important;background:#fff!important}
+.map-cards{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:11px!important;align-content:start;margin-top:12px}
+.map-card{display:flex;flex-direction:column;min-width:0;border:1px solid rgba(255,255,255,.98)!important;border-top:3px solid #d8b0c4!important;border-radius:14px!important;overflow:hidden;background:rgba(255,255,255,.95)!important;box-shadow:0 7px 16px -13px rgba(89,52,75,.42)!important;backdrop-filter:none!important}
+.map-card.known{border-top-color:#61bda5!important}.map-card.again{border-top-color:#e98b9d!important}
+.map-card canvas{display:block;width:100%;aspect-ratio:var(--surface,16/10);cursor:pointer;background:#fffdf9}
+.map-card-foot{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:8px 9px 9px}
+.map-card-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.map-card-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#493947;font-size:11px;font-weight:850}
+.map-card-status{font-size:9px;font-weight:750;color:#a47b8d}
+.map-card-status.known{color:#31947c}.map-card-status.again{color:#d66c7e}
+.map-card-move{width:auto;max-width:112px;min-width:66px;border:1px solid rgba(224,100,143,.16)!important;border-radius:999px!important;padding:4px 6px!important;background:#fff8fb!important;color:#95657c!important;font-size:9px!important;outline:0;cursor:pointer}
+.map-more-btn{grid-column:1/-1;justify-self:center;padding:7px 14px!important;border:1px dashed rgba(200,131,162,.5)!important;border-radius:999px!important;background:rgba(255,255,255,.62)!important;color:#a56f87!important;font-size:10px!important;font-weight:800}
+.map-unit-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0 36px;padding:13px;border:1px dashed rgba(204,151,176,.42);border-radius:13px;background:rgba(255,249,252,.6);color:#a17d90;font-size:10px}
+.map-unassigned{padding:12px;border:1px dashed rgba(211,162,184,.5);border-radius:17px;background:rgba(255,255,255,.36)}
+.map-unassigned-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.map-unassigned-head>div{display:flex;flex-direction:column;gap:3px}
+.map-unassigned-head strong{font-size:11px;color:#81556b}
+.map-unassigned-head span{font-size:9px;color:#a17d90}
+.map-empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:210px;padding:24px;border:1px dashed rgba(204,151,176,.5);border-radius:19px;background:rgba(255,255,255,.5);text-align:center}
+.map-empty-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#fff0f6;color:#d56a96;font-size:20px}
+.map-empty-state strong{color:#70465c;font-size:14px}
+.map-empty-state p{max-width:300px;color:#98788a;font-size:10px;line-height:1.6}
+@media(max-width:700px){
+  #viewMap h2{font-size:19px!important}
+  #mapBody{gap:10px!important}
+  #mapBody .map-unit{padding:11px!important;border-radius:15px!important}
+  .map-unit-subrow{padding-left:0;gap:7px}
+  .map-unit-progress{order:3;flex-basis:100%;padding-left:0}
+  .map-unit-actions{margin-left:auto}
+  .map-unit-notes{margin-left:0}
+  .map-note-grid{grid-template-columns:1fr}
+  .map-cards{grid-template-columns:repeat(auto-fill,minmax(min(100%,145px),1fr));gap:8px!important}
+  .map-card-foot{padding:6px 7px;gap:5px}
+  .map-card-name{font-size:10px}
+  .map-card-move{max-width:92px;font-size:8px!important}
+  .map-unit-empty{margin-left:0;align-items:flex-start;flex-direction:column}
+}
+</style>
+
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1199,7 +1358,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
     <!-- ==================== MODE 4: CARD ORBIT (replaces the concept tree) ==================== -->
     <section id="viewOrbit" class="hidden w-full h-full max-w-[1280px] flex-col gap-2 min-h-0 overflow-hidden">
       <div class="orbit-top shrink-0">
-        <div class="orbit-title"><h2>카드 궤도</h2><p id="orbitSub">카드를 가운데 두고, 이어지는 카드를 궤도로 연결해요.</p></div>
+        <div class="orbit-title"><h2>카드 궤도</h2><p id="orbitSub">중심 카드를 기준으로 개념 카드를 배치하고 관계를 기록해요.</p></div>
         <div class="orbit-tools">
           <button id="orbitPrevBtn" class="orbit-btn" type="button" title="이전 카드" aria-label="이전 카드">‹</button>
           <button id="orbitNextBtn" class="orbit-btn" type="button" title="다음 카드" aria-label="다음 카드">›</button>
@@ -1220,7 +1379,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
 
     <section id="viewMap" class="hidden w-full h-full max-w-[1200px] flex-col gap-3 min-h-0">
       <div class="flex items-end justify-between gap-2 flex-wrap shrink-0">
-        <div><h2 class="font-extrabold">공부 맵</h2><p class="text-neutral-500">과목 → 단원 → 메모와 카드 순서로 정리해요.</p></div>
+        <div><h2 class="font-extrabold">공부 맵</h2><p class="text-neutral-500">단원마다 카드를 모으고, 메모는 필요할 때 펼쳐보세요.</p></div>
         <button id="mapAddBtn" class="map-btn on">단원 추가</button>
       </div>
       <div id="mapSubjects" class="flex gap-2 overflow-x-auto shrink-0"></div>
@@ -8532,18 +8691,26 @@ function renderFineline(ctx, stroke, w, h) {
       oninput: e => { unit[key] = e.target.value; saveMap(); }, onchange: () => { if (key === 'subject') { studyMap.subject = unit.subject; saveMap(); renderStudyMap(); } } });
 
     function mapCardTile(card, unit) {
-      const canvas = el('canvas', { onclick: () => { state.activeIndex = state.cards.indexOf(card); state.isFlipped = false; setMode('flip'); } });
-      const select = el('select', { onchange: e => {
+      const canvas = el('canvas', { className: 'map-card-canvas', title: '눌러서 카드 열기' });
+      canvas.addEventListener('click', () => {
+        state.activeIndex = state.cards.indexOf(card); state.isFlipped = false; setMode('flip');
+      });
+      const statusText = card.status === 'known' ? '알고 있어요' : card.status === 'again' ? '다시 보기' : '학습 중';
+      const move = el('select', { className: 'map-card-move', 'aria-label': '카드가 속한 단원 변경', onchange: e => {
         studyMap.units.forEach(u => u.cardIds = u.cardIds.filter(id => id !== card.id));
         studyMap.units.find(u => u.id === e.target.value)?.cardIds.push(card.id);
-        saveMap(); renderStudyMap(); } },
+        saveMap(); renderStudyMap();
+      } },
         el('option', { value: '' }, '미분류'),
         ...studyMap.units.map(u => el('option', { value: u.id }, `${u.subject || '과목'} · ${u.title || '새 단원'}`)));
-      select.value = unit?.id || '';
-      select.style.maxWidth = '100%';
+      move.value = unit?.id || '';
       observeLazyCanvas(canvas, () => renderCardScaled(canvas, card, 'front', { minDpr: 1 }), document.getElementById('mapBody'), 'map');
       return el('article', { className: `map-card ${card.status}` }, canvas,
-        el('div', {}, el('span', { className: 'truncate' }, card.title || '제목 없는 카드')), el('div', {}, select));
+        el('div', { className: 'map-card-foot' },
+          el('div', { className: 'map-card-text' },
+            el('span', { className: 'map-card-name' }, card.title || '제목 없는 카드'),
+            el('span', { className: `map-card-status ${card.status}` }, statusText)),
+          move));
     }
 
     const MAP_CARD_BATCH = 48;
@@ -8551,47 +8718,102 @@ function renderFineline(ctx, stroke, w, h) {
 
     function renderMapCardList(cards, unit = null, extraClass = '') {
       const wrap = el('div', { className: `map-cards ${extraClass}`.trim() });
+      wrap.dataset.count = String(cards.length);
       cards.slice(0, mapCardLimit).forEach(card => wrap.appendChild(mapCardTile(card, unit)));
       if (cards.length > mapCardLimit) {
-        const more = el('button', { className: 'map-btn', onclick: () => { mapCardLimit += MAP_CARD_BATCH; renderStudyMap(); } }, `더 보기 (${Math.min(mapCardLimit,cards.length)}/${cards.length})`);
+        const more = el('button', { type: 'button', className: 'map-more-btn', onclick: () => { mapCardLimit += MAP_CARD_BATCH; renderStudyMap(); } },
+          `카드 더 보기 · ${Math.min(mapCardLimit, cards.length)} / ${cards.length}`);
         wrap.appendChild(more);
       }
       return wrap;
     }
 
+    function mapCreateCard(unit) {
+      const card = { id: uid(), title: '', status: 'learning', frontStrokes: [], backStrokes: [], frontMasks: [], backMasks: [], frontSampleText: null, backSampleText: null };
+      state.cards.push(card); unit.cardIds.push(card.id);
+      state.activeIndex = state.cards.length - 1; state.isFlipped = false;
+      saveState(); saveMap(); setMode('flip');
+      showToast('새 카드가 단원에 추가됐어요. 내용을 채워보세요.');
+    }
+
     function renderStudyMap() {
       const subjects = [...new Set(studyMap.units.map(u => u.subject || '과목 미정'))];
       if (!subjects.includes(studyMap.subject)) studyMap.subject = subjects[0] || null;
-      document.getElementById('mapSubjects').replaceChildren(...subjects.map(s => el('button', {
-        className: `map-btn${s === studyMap.subject ? ' on' : ''}`, onclick: () => { studyMap.subject = s; saveMap(); renderStudyMap(); } }, s)));
+      document.getElementById('mapSubjects').replaceChildren(...subjects.map(subject => {
+        const units = studyMap.units.filter(u => (u.subject || '과목 미정') === subject);
+        const count = units.reduce((sum, unit) => sum + unit.cardIds.length, 0);
+        return el('button', { type: 'button', className: `map-btn${subject === studyMap.subject ? ' on' : ''}`,
+          onclick: () => { studyMap.subject = subject; saveMap(); renderStudyMap(); } }, `${subject} · ${count}`);
+      }));
+
+      const activeUnits = studyMap.units.filter(u => (u.subject || '과목 미정') === studyMap.subject);
       const cardById = new Map(state.cards.map(card => [card.id, card]));
-      const rows = studyMap.units.filter(u => (u.subject || '과목 미정') === studyMap.subject).map(unit => {
-        const cards = unit.cardIds.map(id => cardById.get(id)).filter(Boolean);
-        const known = cards.filter(c => c.status === 'known').length;
-        const del = el('button', { className: 'map-btn' }, '단원 삭제');
-        del.onclick = () => { if (del.dataset.ok) { studyMap.units = studyMap.units.filter(u => u !== unit); saveMap(); renderStudyMap(); } else { del.dataset.ok = 1; del.textContent = '한 번 더 누르면 삭제'; } };
-        return el('div', { className: 'map-unit shrink-0' },
-          el('div', { className: 'flex flex-col gap-2 text-[12px]' },
-            field('input', unit, 'title', '단원 이름', 'text-[16px] font-extrabold'),
-            field('input', unit, 'subject', '과목 이름'),
-            field('textarea', unit, 'summary', '핵심 정리'),
-            field('textarea', unit, 'question', '헷갈리는 점, 다시 볼 것'),
-            el('div', { className: 'map-progress-row' },
-              el('div', { className: 'map-progress-ring', style: `--progress:${Math.round((known / Math.max(1, cards.length)) * 360)}deg` }, `${Math.round((known / Math.max(1, cards.length)) * 100)}%`),
-              el('div', { className: 'map-progress-copy' },
-                el('strong', {}, `${known} / ${cards.length}장 암기`),
-                el('span', {}, cards.length ? '완료한 카드 비율' : '카드를 연결하면 진행률이 보여요'))),
-            del),
-          cards.length ? renderMapCardList(cards, unit)
-            : el('p', { className: 'text-[12px] text-neutral-500' }, '아래 미분류 카드에서 이 단원을 선택해 담아 보세요.'));
-      });
       const assigned = new Set(studyMap.units.flatMap(u => u.cardIds));
-      const loose = state.cards.filter(c => !assigned.has(c.id));
-      if (!rows.length) rows.push(el('p', { className: 'text-[13px] text-neutral-500' }, '단원 추가를 눌러 첫 과목과 단원을 만들어 보세요.'));
-      if (loose.length) rows.push(el('h3', { className: 'mt-3 text-[14px] font-extrabold' }, `미분류 카드 ${loose.length}장`),
-        renderMapCardList(loose, null, 'shrink-0'));
+      const loose = state.cards.filter(card => !assigned.has(card.id));
+      const subjectCards = activeUnits.flatMap(unit => unit.cardIds.map(id => cardById.get(id)).filter(Boolean));
+      const known = subjectCards.filter(card => card.status === 'known').length;
+      const overview = el('div', { className: 'map-overview' },
+        el('div', { className: 'map-overview-copy' },
+          el('strong', {}, studyMap.subject || '아직 과목이 없어요'),
+          el('span', {}, `${activeUnits.length}개 단원 · ${subjectCards.length}장 카드 · ${known}장 기억 완료`)),
+        el('span', { className: 'map-overview-rate' }, `${subjectCards.length ? Math.round(known / subjectCards.length * 100) : 0}%`));
+      const rows = [overview];
+
+      activeUnits.forEach((unit, index) => {
+        const cards = unit.cardIds.map(id => cardById.get(id)).filter(Boolean);
+        const done = cards.filter(card => card.status === 'known').length;
+        const pct = cards.length ? Math.round(done / cards.length * 100) : 0;
+        const titleInput = field('input', unit, 'title', '단원 이름을 적어주세요', 'map-unit-title-input');
+        const subjectInput = field('input', unit, 'subject', '과목 이름', 'map-unit-subject-input');
+        const addCard = el('button', { type: 'button', className: 'map-action-btn primary', onclick: () => mapCreateCard(unit) }, '＋ 새 카드');
+        const deleteUnit = el('button', { type: 'button', className: 'map-action-btn quiet-danger', onclick: () => {
+          if (!window.confirm(`‘${unit.title || '이 단원'}’을 삭제할까요? 안의 카드는 미분류로 돌아갑니다.`)) return;
+          studyMap.units = studyMap.units.filter(item => item !== unit);
+          if (!studyMap.units.some(item => (item.subject || '과목 미정') === studyMap.subject)) studyMap.subject = null;
+          saveMap(); renderStudyMap();
+        } }, '단원 삭제');
+        const progressTrack = el('div', { className: 'map-progress-track' });
+        const progressFill = el('i', { className: 'map-progress-fill' }); progressFill.style.width = `${pct}%`; progressTrack.appendChild(progressFill);
+        const notes = el('details', { className: 'map-unit-notes' },
+          el('summary', {}, '핵심 정리 · 헷갈리는 점 펼치기'),
+          el('div', { className: 'map-note-grid' },
+            el('label', { className: 'map-note-field' }, el('span', {}, '핵심 정리'), field('textarea', unit, 'summary', '이 단원의 핵심 개념을 짧게 적어보세요.', 'map-note-input')),
+            el('label', { className: 'map-note-field' }, el('span', {}, '헷갈리는 점'), field('textarea', unit, 'question', '다시 확인할 질문이나 실수를 적어보세요.', 'map-note-input'))));
+        const header = el('div', { className: 'map-unit-head' },
+          el('div', { className: 'map-unit-heading' },
+            el('span', { className: 'map-unit-index' }, String(index + 1).padStart(2, '0')),
+            titleInput,
+            el('span', { className: 'map-unit-card-count' }, `${cards.length} cards`)),
+          el('div', { className: 'map-unit-subrow' },
+            subjectInput,
+            el('div', { className: 'map-unit-progress' }, progressTrack, el('span', {}, `${done}/${cards.length} 기억 · ${pct}%`)),
+            el('div', { className: 'map-unit-actions' }, addCard, deleteUnit)));
+        const cardArea = cards.length
+          ? renderMapCardList(cards, unit)
+          : el('div', { className: 'map-unit-empty' },
+              el('span', {}, '이 단원에는 아직 카드가 없어요.'),
+              el('button', { type: 'button', className: 'map-action-btn primary', onclick: () => mapCreateCard(unit) }, '＋ 이 단원의 첫 카드 만들기'));
+        rows.push(el('article', { className: 'map-unit' }, header, notes, cardArea));
+      });
+
+      if (!activeUnits.length && !subjects.length) {
+        rows.push(el('div', { className: 'map-empty-state' },
+          el('div', { className: 'map-empty-icon' }, '✦'),
+          el('strong', {}, '공부 맵을 카드로 채워보세요'),
+          el('p', {}, '과목과 단원을 만들고, 개념 카드를 모아 한눈에 복습할 수 있어요.'),
+          el('button', { type: 'button', className: 'map-action-btn primary', onclick: () => document.getElementById('mapAddBtn').click() }, '첫 단원 만들기')));
+      }
+
+      if (loose.length) {
+        rows.push(el('section', { className: 'map-unassigned' },
+          el('div', { className: 'map-unassigned-head' },
+            el('div', {}, el('strong', {}, `아직 단원에 담기지 않은 카드 ${loose.length}장`),
+              el('span', {}, '카드 아래 메뉴에서 단원을 골라 옮길 수 있어요.'))),
+          renderMapCardList(loose, null)));
+      }
       document.getElementById('mapBody').replaceChildren(...rows);
     }
+
     document.getElementById('mapAddBtn').addEventListener('click', () => {
       studyMap.units.push({ id: uid(), subject: studyMap.subject === '과목 미정' ? '' : studyMap.subject || '', title: '', summary: '', question: '', cardIds: [] });
       saveMap(); renderStudyMap();
@@ -8602,21 +8824,22 @@ function renderFineline(ctx, stroke, w, h) {
        가운데 카드 + 궤도 위성 카드(연결). 줌/팬 없이 DOM 몇 개만 그려서 렉이 없어요.
        ===================================================================== */
     const ORBIT_KEY = 'inkcard_orbit_v1';
-    const ORBIT_PAGE = 6;
+    const ORBIT_PAGE = 8;
     const ORBIT_COL = ['#b4b9cf', '#f0a03a', '#4f8df7', '#1fbf9c'];
     const ORBIT_LBL = ['새 연결', '가물가물', '익숙해요', '탄탄해요'];
     const ORBIT_ST = { learning: '#f5a623', again: '#ef5b6b', known: '#1fbf9c' };
-    const orbit = { links: [], center: null, trail: [], page: 0, quiz: false, revealed: {}, judged: {}, pickerOpen: false, pickerQ: '', pickerLimit: 18, pickerOrder: [], keepAnim: false };
+    const orbit = { links: [], center: null, trail: [], page: 0, quiz: false, revealed: {}, judged: {}, pickerOpen: false, pickerQ: '', pickerLimit: 24, pickerOrder: [], keepAnim: false, layout: {}, suppressClickUntil: 0 };
     try {
       const raw = JSON.parse(localStorage.getItem(ORBIT_KEY) || 'null');
       if (raw && Array.isArray(raw.links)) {
         orbit.links = raw.links.filter(l => l && typeof l.a === 'string' && typeof l.b === 'string' && l.a !== l.b)
-          .map(l => ({ a: l.a, b: l.b, s: Math.max(0, Math.min(3, Number(l.s) || 0)) }));
+          .map(l => ({ a: l.a, b: l.b, s: Math.max(0, Math.min(3, Number(l.s) || 0)), rel: typeof l.rel === 'string' ? l.rel : '' }));
         orbit.center = typeof raw.center === 'string' ? raw.center : null;
+        orbit.layout = raw.layout && typeof raw.layout === 'object' ? raw.layout : {};
       }
     } catch { /* ignore */ }
     const og = id => document.getElementById(id);
-    function saveOrbit() { try { localStorage.setItem(ORBIT_KEY, JSON.stringify({ links: orbit.links, center: orbit.center })); } catch { /* ignore */ } }
+    function saveOrbit() { try { localStorage.setItem(ORBIT_KEY, JSON.stringify({ links: orbit.links, center: orbit.center, layout: orbit.layout })); } catch { /* ignore */ } }
     const orbitCard = id => state.cards.find(c => c.id === id);
     const orbitFind = (a, b) => orbit.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
     const orbitTitle = card => { const i = state.cards.indexOf(card); return (card.title || '').trim() || `카드 ${i + 1}`; };
@@ -8646,6 +8869,120 @@ function renderFineline(ctx, stroke, w, h) {
       saveOrbit(); renderOrbit();
     }
     function orbitSyncQuizBtn() { const b = og('orbitQuizBtn'); if (b) b.setAttribute('aria-pressed', orbit.quiz ? 'true' : 'false'); }
+    // Each center card owns its own page layout. Eight surrounding slots keep
+    // every card inside the board, even on narrow screens.
+    const ORBIT_SLOT_ORDER = [0, 2, 6, 8, 1, 3, 5, 7];
+    function orbitLayoutFor(centerId, page, items) {
+      const key = `${centerId}:${page}`;
+      const table = orbit.layout[key] && typeof orbit.layout[key] === 'object' ? orbit.layout[key] : {};
+      const used = new Set();
+      let changed = false;
+      items.forEach(item => {
+        let slot = Number(table[item.card.id]);
+        if (!Number.isInteger(slot) || slot < 0 || slot > 8 || slot === 4 || used.has(slot)) {
+          slot = ORBIT_SLOT_ORDER.find(n => !used.has(n));
+          table[item.card.id] = slot;
+          changed = true;
+        }
+        used.add(slot);
+      });
+      Object.keys(table).forEach(id => {
+        if (!items.some(item => item.card.id === id)) { delete table[id]; changed = true; }
+      });
+      if (orbit.layout[key] !== table) changed = true;
+      orbit.layout[key] = table;
+      if (changed) saveOrbit();
+      return { key, table, items: [...items].sort((a, b) => Number(table[a.card.id]) - Number(table[b.card.id])) };
+    }
+
+    function orbitSlotFromPoint(board, clientX, clientY) {
+      const r = board.getBoundingClientRect();
+      const x = Math.max(0, Math.min(r.width - 1, clientX - r.left));
+      const y = Math.max(0, Math.min(r.height - 1, clientY - r.top));
+      const col = Math.min(2, Math.floor(x / (r.width / 3)));
+      const row = Math.min(2, Math.floor(y / (r.height / 3)));
+      return row * 3 + col;
+    }
+
+    function orbitAttachDrag(node, cardId, board, layoutKey, layoutTable) {
+      let drag = null;
+      node.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if (e.target.closest('.on-rel, [data-j]')) return;
+        drag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, active: false };
+        try { node.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+      });
+      node.addEventListener('pointermove', e => {
+        if (!drag || drag.pointerId !== e.pointerId) return;
+        drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
+        if (!drag.active && Math.hypot(drag.dx, drag.dy) > 8) {
+          drag.active = true;
+          node.classList.add('is-dragging');
+        }
+        if (drag.active) node.style.translate = `${drag.dx}px ${drag.dy}px`;
+      });
+      const finish = e => {
+        if (!drag || drag.pointerId !== e.pointerId) return;
+        const wasDrag = drag.active;
+        node.classList.remove('is-dragging');
+        node.style.translate = '';
+        if (wasDrag) {
+          const target = orbitSlotFromPoint(board, e.clientX, e.clientY);
+          const current = Number(layoutTable[cardId]);
+          if (target !== 4 && target !== current) {
+            const other = Object.keys(layoutTable).find(id => id !== cardId && Number(layoutTable[id]) === target);
+            if (other) layoutTable[other] = current;
+            layoutTable[cardId] = target;
+            orbit.layout[layoutKey] = layoutTable;
+            saveOrbit();
+          }
+          orbit.suppressClickUntil = Date.now() + 420;
+          renderOrbit();
+        }
+        drag = null;
+      };
+      node.addEventListener('pointerup', finish);
+      node.addEventListener('pointercancel', e => {
+        if (!drag || drag.pointerId !== e.pointerId) return;
+        node.classList.remove('is-dragging'); node.style.translate = ''; drag = null;
+      });
+    }
+
+    function orbitDrawConnections(board, centerNode, satelliteNodes) {
+      const svg = board.querySelector('.orbit-lines');
+      if (!svg || !centerNode) return;
+      const rBoard = board.getBoundingClientRect();
+      const width = Math.max(1, board.clientWidth), height = Math.max(1, board.clientHeight);
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height));
+      const rectInfo = node => {
+        const r = node.querySelector('.on-card').getBoundingClientRect();
+        return { x: r.left - rBoard.left, y: r.top - rBoard.top, w: r.width, h: r.height,
+          cx: r.left - rBoard.left + r.width / 2, cy: r.top - rBoard.top + r.height / 2 };
+      };
+      const a = rectInfo(centerNode);
+      satelliteNodes.forEach(({ node, link }) => {
+        const b = rectInfo(node);
+        const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.max(1, Math.hypot(dx, dy));
+        const ta = Math.min((a.w / 2 - 2) / Math.max(0.001, Math.abs(dx)), (a.h / 2 - 2) / Math.max(0.001, Math.abs(dy)));
+        const tb = Math.min((b.w / 2 - 2) / Math.max(0.001, Math.abs(dx)), (b.h / 2 - 2) / Math.max(0.001, Math.abs(dy)));
+        const sx = a.cx + dx * ta, sy = a.cy + dy * ta;
+        const ex = b.cx - dx * tb, ey = b.cy - dy * tb;
+        const bend = Math.min(24, len * 0.075), nx = -dy / len, ny = dx / len;
+        const c1x = sx + (ex - sx) * 0.34 + nx * bend;
+        const c1y = sy + (ey - sy) * 0.34 + ny * bend;
+        const c2x = sx + (ex - sx) * 0.72 + nx * bend;
+        const c2y = sy + (ey - sy) * 0.72 + ny * bend;
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        path.setAttribute('stroke', ORBIT_COL[link.s] || ORBIT_COL[0]);
+        path.setAttribute('stroke-width', String(2.1 + link.s * 0.65));
+        path.setAttribute('opacity', '.9');
+        if (!link.s) path.setAttribute('stroke-dasharray', '5 6');
+        svg.appendChild(path);
+      });
+    }
+
     function renderOrbit() {
       const stage = og('orbitStage');
       if (!stage) return;
@@ -8657,91 +8994,113 @@ function renderFineline(ctx, stroke, w, h) {
       orbitSyncQuizBtn();
       if (!center) {
         trailEl.replaceChildren(); statsEl.textContent = ''; hintEl.textContent = '';
-        const box = document.createElement('div');
-        box.className = 'orbit-node ghost center'; box.style.left = '50%'; box.style.top = '50%';
+        const box = document.createElement('button');
+        box.type = 'button'; box.className = 'orbit-node ghost center'; box.style.gridArea = '2 / 2';
         box.innerHTML = '<div class="on-card"><div class="on-ghost"><b>＋</b><span>카드를 먼저 만들면<br>궤도에 올릴 수 있어요</span></div></div>';
         box.addEventListener('click', addNewCard);
-        stage.appendChild(box);
+        const board = document.createElement('div'); board.className = 'orbit-board';
+        const cells = document.createElement('div'); cells.className = 'orbit-cells';
+        board.appendChild(cells); cells.appendChild(box); stage.appendChild(board);
         return;
       }
       const asp = Math.max(1.2, Math.min(1.9, (surface && surface.w && surface.h) ? surface.w / surface.h : 1.5));
       const all = orbitNeighbors(center.id);
-      if (orbit.quiz) all.sort((p, q) => p.link.s - q.link.s);
+      if (orbit.quiz) all.sort((a, b) => a.link.s - b.link.s);
       const pages = Math.max(1, Math.ceil(all.length / ORBIT_PAGE));
       orbit.page = Math.max(0, Math.min(pages - 1, orbit.page));
-      const sats = all.slice(orbit.page * ORBIT_PAGE, orbit.page * ORBIT_PAGE + ORBIT_PAGE);
-      const slots = sats.length + (!orbit.quiz && sats.length < ORBIT_PAGE ? 1 : 0);
-      const base = slots % 2 === 0 ? -90 + 180 / slots : -90;
-      const pos = i => { const a = (base + i * 360 / slots) * Math.PI / 180; return [50 + 37 * Math.cos(a), 50 + 35 * Math.sin(a)]; };
-      const toDraw = [];
-      const mk = (card, kind, i, x, y, link) => {
-        const node = document.createElement('button');
-        node.type = 'button'; node.className = 'orbit-node ' + kind;
-        node.style.left = x + '%'; node.style.top = y + '%'; node.style.setProperty('--i', i);
+      const rawSats = all.slice(orbit.page * ORBIT_PAGE, orbit.page * ORBIT_PAGE + ORBIT_PAGE);
+      const laidOut = orbitLayoutFor(center.id, orbit.page, rawSats);
+      const sats = laidOut.items;
+      const board = document.createElement('div'); board.className = 'orbit-board';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'orbit-lines'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
+      const cells = document.createElement('div'); cells.className = 'orbit-cells';
+      board.append(svg, cells); stage.appendChild(board);
+      const toDraw = [], satelliteNodes = [];
+      const mk = (card, kind, index, link = null) => {
+        const node = document.createElement('div');
+        node.className = 'orbit-node ' + kind;
+        node.style.setProperty('--i', index);
         node.style.setProperty('--st', ORBIT_ST[card.status] || ORBIT_ST.learning);
-        if (link) node.style.setProperty('--ring', ORBIT_COL[link.s]);
-        node.innerHTML = '<div class="on-card"><div class="on-thumb"><canvas></canvas><div class="on-cover">?</div></div><div class="on-foot"><i class="dot"></i><span></span></div><div class="on-judge"><span class="no" data-j="no">가물가물</span><span class="ok" data-j="ok">기억났어요</span></div></div>';
+        if (link) node.style.setProperty('--ring', ORBIT_COL[link.s] || ORBIT_COL[0]);
+        node.innerHTML = '<div class="on-card"><button type="button" class="on-open"><div class="on-thumb"><canvas></canvas><div class="on-cover">?</div></div><div class="on-foot"><i class="dot"></i><span></span></div></button><button type="button" class="on-rel" title="중심 카드와의 관계 메모 편집">＋ 관계 메모</button><div class="on-judge"><button type="button" class="no" data-j="no">가물가물</button><button type="button" class="ok" data-j="ok">기억났어요</button></div></div>';
         node.querySelector('.on-thumb').style.aspectRatio = String(asp);
+        node.querySelector('.on-foot span').textContent = orbitTitle(card);
+        const rel = node.querySelector('.on-rel');
+        if (!link) rel.hidden = true;
+        else {
+          rel.textContent = link.rel || '＋ 관계 메모';
+          rel.addEventListener('click', e => {
+            e.preventDefault(); e.stopPropagation();
+            const value = window.prompt('중심 카드와 어떤 관계인지 짧게 적어보세요.\n예: 원인 → 결과 / 구성 요소 / 사례 / 반대 개념', link.rel || '');
+            if (value === null) return;
+            link.rel = value.trim().slice(0, 28);
+            rel.textContent = link.rel || '＋ 관계 메모';
+            saveOrbit();
+          });
+        }
         return node;
       };
-      // lines first (behind the cards)
-      const NS = 'http://www.w3.org/2000/svg';
-      const svg = document.createElementNS(NS, 'svg');
-      svg.setAttribute('class', 'orbit-lines'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
-      sats.forEach((s, i) => {
-        const [x, y] = pos(i), mx = (50 + x) / 2, my = (50 + y) / 2, dx = x - 50, dy = y - 50, L = Math.hypot(dx, dy) || 1;
-        const cx = mx - dy / L * 4, cy = my + dx / L * 4;
-        const p = document.createElementNS(NS, 'path');
-        p.setAttribute('d', `M50 50Q${cx.toFixed(2)} ${cy.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)}`);
-        p.setAttribute('stroke', ORBIT_COL[s.link.s]); p.setAttribute('stroke-width', String(2.2 + s.link.s * 0.9));
-        p.setAttribute('opacity', '.9'); if (!s.link.s) p.setAttribute('stroke-dasharray', '5 6');
-        svg.appendChild(p);
+
+      const centerNode = mk(center, 'center', 0, null);
+      centerNode.style.gridArea = '2 / 2';
+      centerNode.querySelector('.on-open').title = '눌러서 중심 카드 열기';
+      centerNode.querySelector('.on-open').addEventListener('click', () => {
+        state.activeIndex = state.cards.indexOf(center); state.isFlipped = false; saveState(); setMode('flip');
       });
-      stage.appendChild(svg);
-      // satellites
-      sats.forEach((s, i) => {
-        const [x, y] = pos(i), card = s.card, link = s.link;
-        const node = mk(card, 'sat', i + 1, x, y, link);
+      cells.appendChild(centerNode);
+      toDraw.push([centerNode.querySelector('canvas'), center]);
+
+      const usedSlots = new Set();
+      sats.forEach((item, i) => {
+        const card = item.card, link = item.link, slot = Number(laidOut.table[card.id]);
+        usedSlots.add(slot);
+        const node = mk(card, 'sat', i + 1, link);
+        node.style.gridArea = `${Math.floor(slot / 3) + 1} / ${slot % 3 + 1}`;
         const covered = orbit.quiz && !orbit.revealed[card.id];
         const judging = !!(orbit.quiz && orbit.revealed[card.id] && !orbit.judged[card.id]);
         node.classList.toggle('covered', covered); node.classList.toggle('judging', judging);
         node.querySelector('.on-foot span').textContent = covered ? '???' : orbitTitle(card);
         if (!covered) toDraw.push([node.querySelector('canvas'), card]);
-        node.addEventListener('click', e => {
+        node.querySelector('.on-open').addEventListener('click', e => {
+          if (Date.now() < orbit.suppressClickUntil) return;
           if (orbit.quiz) {
             if (!orbit.revealed[card.id]) { orbit.revealed[card.id] = true; orbit.keepAnim = true; renderOrbit(); return; }
-            const j = e.target.closest('[data-j]');
-            if (j && !orbit.judged[card.id]) {
-              const ok = j.dataset.j === 'ok';
-              link.s = ok ? Math.min(3, Math.max(1, link.s) + 1) : 1;
-              orbit.judged[card.id] = ok ? 'ok' : 'no'; saveOrbit(); orbit.keepAnim = true; renderOrbit(); return;
-            }
             if (!orbit.judged[card.id]) return;
           }
           orbitGo(card.id);
         });
-        stage.appendChild(node);
+        node.querySelectorAll('[data-j]').forEach(btn => btn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (!orbit.quiz || !orbit.revealed[card.id] || orbit.judged[card.id]) return;
+          const ok = btn.dataset.j === 'ok';
+          link.s = ok ? Math.min(3, Math.max(1, link.s) + 1) : 1;
+          orbit.judged[card.id] = ok ? 'ok' : 'no'; saveOrbit(); orbit.keepAnim = true; renderOrbit();
+        }));
+        orbitAttachDrag(node, card.id, board, laidOut.key, laidOut.table);
+        cells.appendChild(node);
+        satelliteNodes.push({ node, link });
       });
-      if (slots > sats.length) {
-        const [x, y] = pos(sats.length);
-        const g = document.createElement('button');
-        g.type = 'button'; g.className = 'orbit-node ghost sat'; g.style.left = x + '%'; g.style.top = y + '%'; g.style.setProperty('--i', sats.length + 1);
-        g.innerHTML = '<div class="on-card"><div class="on-ghost"><b>＋</b><span>' + (all.length ? '카드 더 잇기' : '이어지는 카드<br>연결하기') + '</span></div></div>';
-        g.addEventListener('click', orbitOpenPicker);
-        stage.appendChild(g);
+
+      if (sats.length < ORBIT_PAGE) {
+        const freeSlot = ORBIT_SLOT_ORDER.find(slot => !usedSlots.has(slot));
+        const ghost = document.createElement('button');
+        ghost.type = 'button'; ghost.className = 'orbit-node ghost sat';
+        ghost.style.gridArea = `${Math.floor(freeSlot / 3) + 1} / ${freeSlot % 3 + 1}`;
+        ghost.innerHTML = `<div class="on-card"><div class="on-ghost"><b>＋</b><span>${all.length ? '카드 더 잇기' : '첫 연결 만들기'}</span></div></div>`;
+        ghost.addEventListener('click', orbitOpenPicker);
+        cells.appendChild(ghost);
       }
-      // center
-      const cn = mk(center, 'center', 0, 50, 50, null);
-      cn.querySelector('.on-foot span').textContent = orbitTitle(center);
-      cn.title = '눌러서 카드 열기';
-      cn.addEventListener('click', () => { state.activeIndex = state.cards.indexOf(center); state.isFlipped = false; saveState(); setMode('flip'); });
-      stage.appendChild(cn); toDraw.push([cn.querySelector('canvas'), center]);
-      requestAnimationFrame(() => toDraw.forEach(([cv, card]) => { try { renderCardToCanvas(cv, card, 'front'); } catch { /* ignore */ } }));
-      // chrome
+
+      requestAnimationFrame(() => {
+        orbitDrawConnections(board, centerNode, satelliteNodes);
+        toDraw.forEach(([cv, card]) => { try { renderCardToCanvas(cv, card, 'front'); } catch { /* ignore */ } });
+      });
+
       trailEl.replaceChildren();
       const chain = orbit.trail.filter(id => orbitCard(id)).concat(center.id);
       chain.forEach((id, i) => {
-        if (i) { const ar = document.createElement('span'); ar.className = 'orbit-arrow'; ar.textContent = '▸'; trailEl.appendChild(ar); }
+        if (i) { const ar = document.createElement('span'); ar.className = 'orbit-arrow'; ar.textContent = '›'; trailEl.appendChild(ar); }
         const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'orbit-chip' + (i === chain.length - 1 ? ' now' : '');
         chip.textContent = orbitTitle(orbitCard(id));
         if (i < chain.length - 1) chip.addEventListener('click', () => { orbit.trail = orbit.trail.slice(0, orbit.trail.indexOf(id)); orbitGo(id, { push: false }); });
@@ -8759,8 +9118,8 @@ function renderFineline(ctx, stroke, w, h) {
         pagerEl.append(prev, lab, next);
       }
       hintEl.innerHTML = orbit.quiz
-        ? '가운데 카드와 어떻게 이어지는지 먼저 떠올려 보세요.<br>궤도 카드를 눌러 확인하고, 기억났는지 골라요.'
-        : '<span class="orbit-legend">' + ORBIT_COL.map((c, i) => `<span><i style="background:${c}"></i>${ORBIT_LBL[i]}</span>`).join('') + '</span><br>궤도 카드를 누르면 그 카드로 이동 · 가운데 카드를 누르면 열려요';
+        ? '가운데 카드를 보고 연결을 떠올린 뒤, 주변 카드를 눌러 확인하세요.'
+        : '<span class="orbit-legend">' + ORBIT_COL.map((c, i) => `<span><i style="background:${c}"></i>${ORBIT_LBL[i]}</span>`).join('') + '</span><br>주변 카드를 끌어 자리를 바꾸고, 카드 아래 ‘관계 메모’를 눌러 연결 이유를 적어보세요.';
     }
     function orbitOpenPicker() {
       const center = orbitEnsureCenter();
@@ -8796,7 +9155,8 @@ function renderFineline(ctx, stroke, w, h) {
           if ((studyMap.units || []).some(u => Array.isArray(u.cardIds) && u.cardIds.includes(card.id) && u.cardIds.includes(center.id))) { const b = document.createElement('span'); b.className = 'op-badge'; b.textContent = '같은 단원'; t.appendChild(b); }
           t.addEventListener('click', () => {
             const ex = orbitFind(center.id, card.id);
-            if (ex) orbit.links.splice(orbit.links.indexOf(ex), 1); else orbit.links.push({ a: center.id, b: card.id, s: 0 });
+            if (ex) { orbit.links.splice(orbit.links.indexOf(ex), 1); Object.values(orbit.layout).forEach(layout => { if (layout && typeof layout === 'object') delete layout[card.id]; }); }
+            else orbit.links.push({ a: center.id, b: card.id, s: 0, rel: '' });
             saveOrbit(); t.classList.toggle('linked', !ex); orbit.keepAnim = true; renderOrbit();
           });
           grid.appendChild(t); cvs.push([t.querySelector('canvas'), card]);
