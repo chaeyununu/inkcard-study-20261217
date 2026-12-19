@@ -855,6 +855,76 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
 <style id="large-deck-performance">
 /* Large-deck navigation stays compact: only a local window of cards is mounted. */
 #deckStrip > span { flex: 0 0 auto; }
+/* ===== CARD ORBIT ===== */
+#viewOrbit{color:#2b2f3a}
+.orbit-top{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.orbit-title h2{font-size:14px;font-weight:800;letter-spacing:-.01em;color:#3b3f4c;margin:0}
+.orbit-title p{font-size:11px;color:#8a8f9c;margin:1px 0 0}
+.orbit-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.orbit-btn{height:30px;min-width:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(120,126,150,.22);background:rgba(255,255,255,.92);color:#4a4f60;font-size:11.5px;font-weight:700;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s}
+.orbit-btn:hover{background:#fff;box-shadow:0 4px 12px -6px rgba(60,66,90,.35)}
+.orbit-btn:active{transform:scale(.96)}
+.orbit-btn[aria-pressed="true"]{background:#2f3350;color:#fff;border-color:#2f3350}
+.orbit-primary{background:#e8896c;border-color:#e8896c;color:#fff}.orbit-primary:hover{background:#dc795c}
+.orbit-trailbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
+.orbit-trail{display:flex;align-items:center;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.orbit-trail::-webkit-scrollbar{display:none}
+.orbit-chip{flex:none;max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;border-radius:999px;padding:3px 10px;font-size:10.5px;font-weight:700;background:rgba(255,255,255,.8);color:#6b7082;cursor:pointer}
+.orbit-chip.now{background:#2f3350;color:#fff;cursor:default}
+.orbit-arrow{flex:none;color:#b6bacb;font-size:10px}
+.orbit-stats{flex:none;font-size:10.5px;font-weight:700;color:#7d8294;white-space:nowrap}
+.orbit-panel{position:relative;border-radius:26px;border:1px solid rgba(255,255,255,.9);background:radial-gradient(circle at 50% 50%,#fff 0,#f7f8ff 46%,#eef1fb 100%);box-shadow:0 18px 45px rgba(49,56,68,.09);overflow:hidden}
+.orbit-panel::before{content:"";position:absolute;left:50%;top:50%;width:74%;height:70%;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed rgba(140,148,185,.28);pointer-events:none}
+.orbit-panel::after{content:"";position:absolute;left:50%;top:50%;width:42%;height:40%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(140,148,185,.16);pointer-events:none}
+.orbit-stage{position:absolute;inset:0;z-index:1}
+.orbit-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.orbit-lines path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.orbit-stage.noanim .orbit-node{animation:none!important}
+.orbit-node{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;background:none;text-align:left;cursor:pointer;animation:orbitIn .3s cubic-bezier(.2,.8,.3,1) both;animation-delay:calc(var(--i,0)*45ms);-webkit-tap-highlight-color:transparent}
+@keyframes orbitIn{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.orbit-node .on-card{border-radius:16px;background:#fff;border:1px solid rgba(255,255,255,.95);box-shadow:0 12px 26px -14px rgba(60,66,110,.48),0 0 0 1.5px var(--ring,#d9dcea);overflow:hidden;transition:box-shadow .18s,transform .18s}
+.orbit-node:hover .on-card{transform:translateY(-3px);box-shadow:0 18px 30px -14px rgba(60,66,110,.55),0 0 0 2px var(--ring,#c9cde2)}
+.orbit-node .on-thumb{position:relative;width:100%;background:#fffdf9}
+.orbit-node canvas{display:block;width:100%;height:100%}
+.orbit-node .on-foot{display:flex;align-items:center;gap:6px;padding:6px 9px 7px;font-size:11px;font-weight:800;color:#34384a;line-height:1.2}
+.orbit-node .on-foot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.orbit-node .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--st,#f5a623)}
+.orbit-node.center{z-index:3;width:clamp(170px,27%,300px)}
+.orbit-node.center .on-card{box-shadow:0 22px 40px -18px rgba(60,66,110,.6),0 0 0 3px #e8896c}
+.orbit-node.sat{z-index:2;width:clamp(96px,17%,176px)}
+.orbit-node .on-cover{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,#eef0fa 0 8px,#e6e9f6 8px 16px);color:#8a90ad;font-size:26px;font-weight:900}
+.orbit-node.covered .on-cover{display:flex}
+.orbit-node.covered canvas{visibility:hidden}
+.orbit-node .on-judge{display:none;gap:5px;padding:0 8px 8px}
+.orbit-node.judging .on-judge{display:flex}
+.on-judge span{flex:1;text-align:center;border-radius:9px;padding:5px 0;font-size:10.5px;font-weight:800;background:#eef1fb;color:#4a4f66}
+.on-judge span.ok{background:#e3f7ef;color:#12805f}.on-judge span.no{background:#ffecec;color:#c23a47}
+.orbit-node.ghost .on-card{background:rgba(255,255,255,.55);box-shadow:none;border:2px dashed #c3c8df}
+.orbit-node.ghost .on-ghost{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:3/2;color:#9096b4;font-size:11px;font-weight:700;text-align:center;padding:10px}
+.orbit-node.ghost .on-ghost b{font-size:24px;line-height:1;color:#e8896c}
+.orbit-pager{position:absolute;right:14px;bottom:12px;display:flex;align-items:center;gap:6px;z-index:6}
+.orbit-pager button{height:28px;min-width:28px;border-radius:999px;border:1px solid rgba(120,126,150,.22);background:#fff;font-weight:800;color:#4a4f60;cursor:pointer}
+.orbit-pager span{font-size:11px;font-weight:800;color:#6b7082}
+.orbit-hint{position:absolute;left:16px;bottom:12px;max-width:62%;font-size:11px;font-weight:700;color:#7d8294;line-height:1.5;pointer-events:none;z-index:5}
+.orbit-legend{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.orbit-legend i{display:inline-block;width:14px;height:3px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.orbit-picker{position:absolute;inset:0;z-index:10;background:rgba(244,246,255,.94);backdrop-filter:blur(6px);display:flex;flex-direction:column;gap:10px;padding:16px 18px}
+.orbit-picker[hidden]{display:none}
+.op-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.op-head h3{font-size:14px;font-weight:800;color:#33374a;margin:0;flex:1;min-width:140px}
+.op-head input{height:32px;border-radius:999px;border:1px solid rgba(120,126,150,.28);background:#fff;padding:0 14px;font-size:12px;outline:none;min-width:150px}
+.op-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;align-content:start;padding-bottom:10px}
+.op-tile{position:relative;border:0;padding:0;border-radius:14px;background:#fff;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 8px 18px -12px rgba(60,66,110,.45),0 0 0 1.5px #e1e4f1;transition:transform .15s,box-shadow .15s}
+.op-tile:hover{transform:translateY(-2px)}
+.op-tile.linked{box-shadow:0 8px 18px -12px rgba(18,128,95,.5),0 0 0 2.5px #1fbf9c}
+.op-tile .op-thumb{aspect-ratio:3/2;background:#fffdf9}
+.op-tile canvas{display:block;width:100%;height:100%}
+.op-tile .op-name{padding:6px 8px 7px;font-size:11px;font-weight:800;color:#34384a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.op-tile .op-badge{position:absolute;top:6px;left:6px;font-size:9.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:#e8896c;color:#fff}
+.op-tile .op-check{position:absolute;top:6px;right:6px;width:20px;height:20px;border-radius:50%;background:#1fbf9c;color:#fff;font-size:12px;font-weight:900;display:none;align-items:center;justify-content:center}
+.op-tile.linked .op-check{display:flex}
+@media (max-width:640px){.orbit-node.sat{width:clamp(84px,25%,150px)}.orbit-node.center{width:clamp(140px,36%,240px)}.orbit-hint{max-width:56%}}
+@media (prefers-reduced-motion:reduce){.orbit-node{animation:none}}
 </style>
 <style id="patch-v5">
 #viewTree .tree-icon-btn{font-size:0!important;overflow:hidden}
@@ -919,9 +989,9 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
           카드 보드
         </button>
-        <button data-mode="tree" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v5M12 9H6v5M12 9h6v5M6 14v5M18 14v5" stroke-linecap="round"/><circle cx="12" cy="3" r="1.5"/><circle cx="6" cy="15" r="1.5"/><circle cx="18" cy="15" r="1.5"/><circle cx="6" cy="21" r="1.5"/><circle cx="18" cy="21" r="1.5"/></svg>
-          개념 트리
+        <button data-mode="orbit" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="9" ry="4.6" transform="rotate(-28 12 12)"/><circle cx="19.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></svg>
+          카드 궤도
         </button>
       <button data-mode="map" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4v16h6M4 10h6M14 7h6v6h-6zM14 17h6"/></svg>공부 맵</button>
       </nav>
@@ -1123,6 +1193,28 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
           <p class="mt-1 text-[11px] leading-5 text-neutral-500">개념 상자를 옮겨 배치하고, 연결선과 레이저 필기로 생각을 펼쳐 보세요.</p>
           <button id="treeEmptyAddBtn" class="mt-4 px-4 py-2 rounded-xl bg-[#e8896c] hover:bg-[#dc795c] text-white text-[11px] font-bold">첫 개념 만들기</button>
         </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODE 4: CARD ORBIT (replaces the concept tree) ==================== -->
+    <section id="viewOrbit" class="hidden w-full h-full max-w-[1280px] flex-col gap-2 min-h-0 overflow-hidden">
+      <div class="orbit-top shrink-0">
+        <div class="orbit-title"><h2>카드 궤도</h2><p id="orbitSub">카드를 가운데 두고, 이어지는 카드를 궤도로 연결해요.</p></div>
+        <div class="orbit-tools">
+          <button id="orbitPrevBtn" class="orbit-btn" type="button" title="이전 카드" aria-label="이전 카드">‹</button>
+          <button id="orbitNextBtn" class="orbit-btn" type="button" title="다음 카드" aria-label="다음 카드">›</button>
+          <button id="orbitRandBtn" class="orbit-btn" type="button">랜덤 이동</button>
+          <button id="orbitWeakBtn" class="orbit-btn" type="button" title="가장 약한 연결이 있는 카드로 이동">약한 곳 찾기</button>
+          <button id="orbitQuizBtn" class="orbit-btn" type="button" aria-pressed="false">연결 퀴즈</button>
+          <button id="orbitAddBtn" class="orbit-btn orbit-primary" type="button">＋ 연결 추가</button>
+        </div>
+      </div>
+      <div class="orbit-trailbar shrink-0"><div id="orbitTrail" class="orbit-trail"></div><div id="orbitStats" class="orbit-stats"></div></div>
+      <div class="orbit-panel flex-1 min-h-0">
+        <div id="orbitStage" class="orbit-stage"></div>
+        <div id="orbitPager" class="orbit-pager" hidden></div>
+        <div id="orbitHint" class="orbit-hint"></div>
+        <div id="orbitPicker" class="orbit-picker" hidden></div>
       </div>
     </section>
 
@@ -1414,7 +1506,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
        2. APP STATE
        ===================================================================== */
     const state = {
-      mode: 'flip', // flip | review | mask | grid | tree
+      mode: 'flip', // flip | review | mask | grid | orbit | map
       cards: [],
       activeIndex: 0,
       isFlipped: false,
@@ -8505,6 +8597,250 @@ function renderFineline(ctx, stroke, w, h) {
       saveMap(); renderStudyMap();
     });
 
+    /* =====================================================================
+       CARD ORBIT — 개념 트리를 대체하는 가벼운 연결 맵
+       가운데 카드 + 궤도 위성 카드(연결). 줌/팬 없이 DOM 몇 개만 그려서 렉이 없어요.
+       ===================================================================== */
+    const ORBIT_KEY = 'inkcard_orbit_v1';
+    const ORBIT_PAGE = 6;
+    const ORBIT_COL = ['#b4b9cf', '#f0a03a', '#4f8df7', '#1fbf9c'];
+    const ORBIT_LBL = ['새 연결', '가물가물', '익숙해요', '탄탄해요'];
+    const ORBIT_ST = { learning: '#f5a623', again: '#ef5b6b', known: '#1fbf9c' };
+    const orbit = { links: [], center: null, trail: [], page: 0, quiz: false, revealed: {}, judged: {}, pickerOpen: false, pickerQ: '', pickerLimit: 18, pickerOrder: [], keepAnim: false };
+    try {
+      const raw = JSON.parse(localStorage.getItem(ORBIT_KEY) || 'null');
+      if (raw && Array.isArray(raw.links)) {
+        orbit.links = raw.links.filter(l => l && typeof l.a === 'string' && typeof l.b === 'string' && l.a !== l.b)
+          .map(l => ({ a: l.a, b: l.b, s: Math.max(0, Math.min(3, Number(l.s) || 0)) }));
+        orbit.center = typeof raw.center === 'string' ? raw.center : null;
+      }
+    } catch { /* ignore */ }
+    const og = id => document.getElementById(id);
+    function saveOrbit() { try { localStorage.setItem(ORBIT_KEY, JSON.stringify({ links: orbit.links, center: orbit.center })); } catch { /* ignore */ } }
+    const orbitCard = id => state.cards.find(c => c.id === id);
+    const orbitFind = (a, b) => orbit.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
+    const orbitTitle = card => { const i = state.cards.indexOf(card); return (card.title || '').trim() || `카드 ${i + 1}`; };
+    function orbitPrune() {
+      if (!state.cards.length) return;
+      const ids = new Set(state.cards.map(c => c.id)), before = orbit.links.length;
+      orbit.links = orbit.links.filter(l => ids.has(l.a) && ids.has(l.b));
+      if (orbit.links.length !== before) saveOrbit();
+    }
+    function orbitNeighbors(id) {
+      return orbit.links.filter(l => l.a === id || l.b === id)
+        .map(link => ({ link, card: orbitCard(link.a === id ? link.b : link.a) })).filter(x => x.card);
+    }
+    function orbitEnsureCenter() {
+      if (!state.cards.length) { orbit.center = null; return null; }
+      if (!orbit.center || !orbitCard(orbit.center)) orbit.center = (state.cards[state.activeIndex] || state.cards[0]).id;
+      return orbitCard(orbit.center);
+    }
+    function orbitGo(id, { push = true } = {}) {
+      if (!orbitCard(id)) return;
+      if (push && orbit.center && orbit.center !== id) {
+        orbit.trail = orbit.trail.filter(x => x !== orbit.center && orbitCard(x));
+        orbit.trail.push(orbit.center);
+        orbit.trail = orbit.trail.slice(-5);
+      }
+      orbit.center = id; orbit.page = 0; orbit.revealed = {}; orbit.judged = {};
+      saveOrbit(); renderOrbit();
+    }
+    function orbitSyncQuizBtn() { const b = og('orbitQuizBtn'); if (b) b.setAttribute('aria-pressed', orbit.quiz ? 'true' : 'false'); }
+    function renderOrbit() {
+      const stage = og('orbitStage');
+      if (!stage) return;
+      orbitPrune();
+      const center = orbitEnsureCenter();
+      const trailEl = og('orbitTrail'), statsEl = og('orbitStats'), pagerEl = og('orbitPager'), hintEl = og('orbitHint');
+      stage.classList.toggle('noanim', orbit.keepAnim); orbit.keepAnim = false;
+      stage.replaceChildren(); pagerEl.hidden = true; pagerEl.replaceChildren();
+      orbitSyncQuizBtn();
+      if (!center) {
+        trailEl.replaceChildren(); statsEl.textContent = ''; hintEl.textContent = '';
+        const box = document.createElement('div');
+        box.className = 'orbit-node ghost center'; box.style.left = '50%'; box.style.top = '50%';
+        box.innerHTML = '<div class="on-card"><div class="on-ghost"><b>＋</b><span>카드를 먼저 만들면<br>궤도에 올릴 수 있어요</span></div></div>';
+        box.addEventListener('click', addNewCard);
+        stage.appendChild(box);
+        return;
+      }
+      const asp = Math.max(1.2, Math.min(1.9, (surface && surface.w && surface.h) ? surface.w / surface.h : 1.5));
+      const all = orbitNeighbors(center.id);
+      if (orbit.quiz) all.sort((p, q) => p.link.s - q.link.s);
+      const pages = Math.max(1, Math.ceil(all.length / ORBIT_PAGE));
+      orbit.page = Math.max(0, Math.min(pages - 1, orbit.page));
+      const sats = all.slice(orbit.page * ORBIT_PAGE, orbit.page * ORBIT_PAGE + ORBIT_PAGE);
+      const slots = sats.length + (!orbit.quiz && sats.length < ORBIT_PAGE ? 1 : 0);
+      const base = slots % 2 === 0 ? -90 + 180 / slots : -90;
+      const pos = i => { const a = (base + i * 360 / slots) * Math.PI / 180; return [50 + 37 * Math.cos(a), 50 + 35 * Math.sin(a)]; };
+      const toDraw = [];
+      const mk = (card, kind, i, x, y, link) => {
+        const node = document.createElement('button');
+        node.type = 'button'; node.className = 'orbit-node ' + kind;
+        node.style.left = x + '%'; node.style.top = y + '%'; node.style.setProperty('--i', i);
+        node.style.setProperty('--st', ORBIT_ST[card.status] || ORBIT_ST.learning);
+        if (link) node.style.setProperty('--ring', ORBIT_COL[link.s]);
+        node.innerHTML = '<div class="on-card"><div class="on-thumb"><canvas></canvas><div class="on-cover">?</div></div><div class="on-foot"><i class="dot"></i><span></span></div><div class="on-judge"><span class="no" data-j="no">가물가물</span><span class="ok" data-j="ok">기억났어요</span></div></div>';
+        node.querySelector('.on-thumb').style.aspectRatio = String(asp);
+        return node;
+      };
+      // lines first (behind the cards)
+      const NS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('class', 'orbit-lines'); svg.setAttribute('viewBox', '0 0 100 100'); svg.setAttribute('preserveAspectRatio', 'none');
+      sats.forEach((s, i) => {
+        const [x, y] = pos(i), mx = (50 + x) / 2, my = (50 + y) / 2, dx = x - 50, dy = y - 50, L = Math.hypot(dx, dy) || 1;
+        const cx = mx - dy / L * 4, cy = my + dx / L * 4;
+        const p = document.createElementNS(NS, 'path');
+        p.setAttribute('d', `M50 50Q${cx.toFixed(2)} ${cy.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)}`);
+        p.setAttribute('stroke', ORBIT_COL[s.link.s]); p.setAttribute('stroke-width', String(2.2 + s.link.s * 0.9));
+        p.setAttribute('opacity', '.9'); if (!s.link.s) p.setAttribute('stroke-dasharray', '5 6');
+        svg.appendChild(p);
+      });
+      stage.appendChild(svg);
+      // satellites
+      sats.forEach((s, i) => {
+        const [x, y] = pos(i), card = s.card, link = s.link;
+        const node = mk(card, 'sat', i + 1, x, y, link);
+        const covered = orbit.quiz && !orbit.revealed[card.id];
+        const judging = !!(orbit.quiz && orbit.revealed[card.id] && !orbit.judged[card.id]);
+        node.classList.toggle('covered', covered); node.classList.toggle('judging', judging);
+        node.querySelector('.on-foot span').textContent = covered ? '???' : orbitTitle(card);
+        if (!covered) toDraw.push([node.querySelector('canvas'), card]);
+        node.addEventListener('click', e => {
+          if (orbit.quiz) {
+            if (!orbit.revealed[card.id]) { orbit.revealed[card.id] = true; orbit.keepAnim = true; renderOrbit(); return; }
+            const j = e.target.closest('[data-j]');
+            if (j && !orbit.judged[card.id]) {
+              const ok = j.dataset.j === 'ok';
+              link.s = ok ? Math.min(3, Math.max(1, link.s) + 1) : 1;
+              orbit.judged[card.id] = ok ? 'ok' : 'no'; saveOrbit(); orbit.keepAnim = true; renderOrbit(); return;
+            }
+            if (!orbit.judged[card.id]) return;
+          }
+          orbitGo(card.id);
+        });
+        stage.appendChild(node);
+      });
+      if (slots > sats.length) {
+        const [x, y] = pos(sats.length);
+        const g = document.createElement('button');
+        g.type = 'button'; g.className = 'orbit-node ghost sat'; g.style.left = x + '%'; g.style.top = y + '%'; g.style.setProperty('--i', sats.length + 1);
+        g.innerHTML = '<div class="on-card"><div class="on-ghost"><b>＋</b><span>' + (all.length ? '카드 더 잇기' : '이어지는 카드<br>연결하기') + '</span></div></div>';
+        g.addEventListener('click', orbitOpenPicker);
+        stage.appendChild(g);
+      }
+      // center
+      const cn = mk(center, 'center', 0, 50, 50, null);
+      cn.querySelector('.on-foot span').textContent = orbitTitle(center);
+      cn.title = '눌러서 카드 열기';
+      cn.addEventListener('click', () => { state.activeIndex = state.cards.indexOf(center); state.isFlipped = false; saveState(); setMode('flip'); });
+      stage.appendChild(cn); toDraw.push([cn.querySelector('canvas'), center]);
+      requestAnimationFrame(() => toDraw.forEach(([cv, card]) => { try { renderCardToCanvas(cv, card, 'front'); } catch { /* ignore */ } }));
+      // chrome
+      trailEl.replaceChildren();
+      const chain = orbit.trail.filter(id => orbitCard(id)).concat(center.id);
+      chain.forEach((id, i) => {
+        if (i) { const ar = document.createElement('span'); ar.className = 'orbit-arrow'; ar.textContent = '▸'; trailEl.appendChild(ar); }
+        const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'orbit-chip' + (i === chain.length - 1 ? ' now' : '');
+        chip.textContent = orbitTitle(orbitCard(id));
+        if (i < chain.length - 1) chip.addEventListener('click', () => { orbit.trail = orbit.trail.slice(0, orbit.trail.indexOf(id)); orbitGo(id, { push: false }); });
+        trailEl.appendChild(chip);
+      });
+      trailEl.scrollLeft = trailEl.scrollWidth;
+      const strong = orbit.links.filter(l => l.s >= 3).length;
+      statsEl.textContent = `이 카드 연결 ${all.length}개 · 전체 ${orbit.links.length}개 중 탄탄 ${strong}개`;
+      if (pages > 1) {
+        pagerEl.hidden = false;
+        const prev = document.createElement('button'), next = document.createElement('button'), lab = document.createElement('span');
+        prev.type = next.type = 'button'; prev.textContent = '‹'; next.textContent = '›'; lab.textContent = `${orbit.page + 1} / ${pages}`;
+        prev.addEventListener('click', () => { orbit.page = (orbit.page + pages - 1) % pages; renderOrbit(); });
+        next.addEventListener('click', () => { orbit.page = (orbit.page + 1) % pages; renderOrbit(); });
+        pagerEl.append(prev, lab, next);
+      }
+      hintEl.innerHTML = orbit.quiz
+        ? '가운데 카드와 어떻게 이어지는지 먼저 떠올려 보세요.<br>궤도 카드를 눌러 확인하고, 기억났는지 골라요.'
+        : '<span class="orbit-legend">' + ORBIT_COL.map((c, i) => `<span><i style="background:${c}"></i>${ORBIT_LBL[i]}</span>`).join('') + '</span><br>궤도 카드를 누르면 그 카드로 이동 · 가운데 카드를 누르면 열려요';
+    }
+    function orbitOpenPicker() {
+      const center = orbitEnsureCenter();
+      if (!center) return;
+      const sameUnit = id => (studyMap.units || []).some(u => Array.isArray(u.cardIds) && u.cardIds.includes(id) && u.cardIds.includes(center.id));
+      const rest = state.cards.filter(c => c.id !== center.id);
+      orbit.pickerOrder = rest.filter(c => sameUnit(c.id)).concat(rest.filter(c => !sameUnit(c.id))).map(c => c.id);
+      orbit.pickerOpen = true; orbit.pickerQ = ''; orbit.pickerLimit = 18;
+      renderOrbitPicker();
+    }
+    function renderOrbitPicker() {
+      const p = og('orbitPicker'), center = orbitCard(orbit.center);
+      if (!orbit.pickerOpen || !center) { p.hidden = true; p.replaceChildren(); return; }
+      p.hidden = false; p.replaceChildren();
+      const head = document.createElement('div'); head.className = 'op-head';
+      const h3 = document.createElement('h3'); h3.textContent = `‘${orbitTitle(center)}’와 이어 볼 카드를 골라요`;
+      const input = document.createElement('input'); input.type = 'search'; input.placeholder = '카드 제목 검색'; input.value = orbit.pickerQ;
+      const done = document.createElement('button'); done.type = 'button'; done.className = 'orbit-btn orbit-primary'; done.textContent = '완료';
+      done.addEventListener('click', () => { orbit.pickerOpen = false; renderOrbitPicker(); renderOrbit(); });
+      head.append(h3, input, done);
+      const grid = document.createElement('div'); grid.className = 'op-grid';
+      const fill = () => {
+        grid.replaceChildren();
+        const q = orbit.pickerQ.trim().toLowerCase();
+        const list = orbit.pickerOrder.map(orbitCard).filter(Boolean).filter(c => !q || orbitTitle(c).toLowerCase().includes(q));
+        const shown = list.slice(0, orbit.pickerLimit), cvs = [];
+        if (!list.length) { const e = document.createElement('p'); e.style.cssText = 'grid-column:1/-1;color:#8a8f9c;font-size:12px;font-weight:700;padding:20px 0;text-align:center'; e.textContent = state.cards.length > 1 ? '검색 결과가 없어요.' : '이어 줄 다른 카드가 아직 없어요.'; grid.appendChild(e); return; }
+        shown.forEach(card => {
+          const t = document.createElement('button'); t.type = 'button';
+          t.className = 'op-tile' + (orbitFind(center.id, card.id) ? ' linked' : '');
+          t.innerHTML = '<div class="op-thumb"><canvas></canvas></div><div class="op-name"></div><span class="op-check">✓</span>';
+          t.querySelector('.op-name').textContent = orbitTitle(card);
+          if ((studyMap.units || []).some(u => Array.isArray(u.cardIds) && u.cardIds.includes(card.id) && u.cardIds.includes(center.id))) { const b = document.createElement('span'); b.className = 'op-badge'; b.textContent = '같은 단원'; t.appendChild(b); }
+          t.addEventListener('click', () => {
+            const ex = orbitFind(center.id, card.id);
+            if (ex) orbit.links.splice(orbit.links.indexOf(ex), 1); else orbit.links.push({ a: center.id, b: card.id, s: 0 });
+            saveOrbit(); t.classList.toggle('linked', !ex); orbit.keepAnim = true; renderOrbit();
+          });
+          grid.appendChild(t); cvs.push([t.querySelector('canvas'), card]);
+        });
+        if (list.length > shown.length) {
+          const more = document.createElement('button'); more.type = 'button'; more.className = 'orbit-btn'; more.style.gridColumn = '1/-1'; more.textContent = `더 보기 (${shown.length}/${list.length})`;
+          more.addEventListener('click', () => { orbit.pickerLimit += 18; fill(); });
+          grid.appendChild(more);
+        }
+        requestAnimationFrame(() => cvs.forEach(([cv, card]) => { try { renderCardToCanvas(cv, card, 'front'); } catch { /* ignore */ } }));
+      };
+      input.addEventListener('input', () => { orbit.pickerQ = input.value; orbit.pickerLimit = 18; fill(); });
+      p.append(head, grid); fill();
+    }
+    (function initOrbit() {
+      const step = d => { if (!state.cards.length) return; const i = Math.max(0, state.cards.findIndex(c => c.id === orbit.center)); orbitGo(state.cards[(i + d + state.cards.length) % state.cards.length].id, { push: false }); };
+      og('orbitPrevBtn').addEventListener('click', () => step(-1));
+      og('orbitNextBtn').addEventListener('click', () => step(1));
+      og('orbitRandBtn').addEventListener('click', () => {
+        const pool = state.cards.filter(c => c.id !== orbit.center);
+        if (!pool.length) { showToast('이동할 다른 카드가 없어요'); return; }
+        orbitGo(pool[Math.floor(Math.random() * pool.length)].id);
+      });
+      og('orbitWeakBtn').addEventListener('click', () => {
+        orbitPrune();
+        const score = new Map();
+        orbit.links.forEach(l => [l.a, l.b].forEach(id => { const o = score.get(id) || { sum: 0, n: 0 }; o.sum += l.s; o.n++; score.set(id, o); }));
+        let best = null;
+        score.forEach((o, id) => { if (id === orbit.center && score.size > 1) return; const avg = o.sum / o.n; if (!best || avg < best.avg || (avg === best.avg && o.n > best.n)) best = { id, avg, n: o.n }; });
+        if (!best) { showToast('아직 연결이 없어요. 먼저 카드를 이어 보세요'); return; }
+        orbit.quiz = true; orbitGo(best.id);
+        showToast('가장 약한 연결부터 점검해요');
+      });
+      og('orbitQuizBtn').addEventListener('click', () => {
+        orbit.quiz = !orbit.quiz; orbit.revealed = {}; orbit.judged = {};
+        if (orbit.quiz && !orbitNeighbors(orbit.center || '').length) showToast('연결된 카드가 있어야 퀴즈를 낼 수 있어요');
+        renderOrbit();
+      });
+      og('orbitAddBtn').addEventListener('click', orbitOpenPicker);
+      og('orbitPicker').addEventListener('click', e => { if (e.target === og('orbitPicker')) { orbit.pickerOpen = false; renderOrbitPicker(); renderOrbit(); } });
+      let t = 0;
+      window.addEventListener('resize', () => { if (state.mode !== 'orbit') return; clearTimeout(t); t = setTimeout(() => { orbit.keepAnim = true; renderOrbit(); }, 160); });
+    })();
+
     function setMode(mode) {
       if (mode !== 'flip') { document.body.classList.remove('focus-write'); const f = document.getElementById('focusWriteBtn'); f.textContent = '크게 쓰기'; f.setAttribute('aria-pressed', false); }
       if (mode !== 'tree') { state.treeDrawMode = false; state.treeLinkMode = false; treeLinkSource = null; }
@@ -8529,8 +8865,10 @@ function renderFineline(ctx, stroke, w, h) {
       document.getElementById('viewMask').classList.toggle('flex', mode === 'mask');
       document.getElementById('viewGrid').classList.toggle('hidden', mode !== 'grid');
       document.getElementById('viewGrid').classList.toggle('flex', mode === 'grid');
-      document.getElementById('viewTree').classList.toggle('hidden', mode !== 'tree');
-      document.getElementById('viewTree').classList.toggle('flex', mode === 'tree');
+      document.getElementById('viewTree').classList.add('hidden');
+      document.getElementById('viewTree').classList.remove('flex');
+      document.getElementById('viewOrbit').classList.toggle('hidden', mode !== 'orbit');
+      document.getElementById('viewOrbit').classList.toggle('flex', mode === 'orbit');
       document.getElementById('viewReview').classList.toggle('hidden', mode !== 'review');
       document.getElementById('viewReview').classList.toggle('flex', mode === 'review');
 
@@ -8542,7 +8880,7 @@ function renderFineline(ctx, stroke, w, h) {
       if (mode === 'flip') requestAnimationFrame(syncFlipView);
       if (mode === 'mask') requestAnimationFrame(renderMaskView);
       if (mode === 'grid') renderGrid();
-      if (mode === 'tree') requestAnimationFrame(renderConceptTree);
+      if (mode === 'orbit') requestAnimationFrame(renderOrbit);
       if (mode === 'review') requestAnimationFrame(renderReview);
     }
 
