@@ -1109,6 +1109,89 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
 }
 </style>
 
+
+<style id="orbit-freeform-v2">
+/* Card Orbit v2: same jewel-glass look, but the user owns the whole composition. */
+#viewOrbit .orbit-top{align-items:center;gap:8px}
+#viewOrbit .orbit-tools{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+#viewOrbit .orbit-trailbar{justify-content:flex-start;gap:8px;min-height:34px;flex-wrap:nowrap}
+#viewOrbit .orbit-trail{display:flex;flex:1 1 auto;min-width:0;gap:6px;overflow-x:auto;padding:2px 1px}
+#viewOrbit .orbit-round-chip{flex:none;max-width:150px;padding:6px 12px;border:1px solid rgba(156,104,133,.18);border-radius:999px;background:rgba(255,255,255,.68);color:#8a6176;font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+#viewOrbit .orbit-round-chip.active{background:linear-gradient(180deg,#fff,#f9e5ee);border-color:#e8b8cc;color:#75415e;box-shadow:inset 0 1px #fff,0 4px 12px -9px #a44c72}
+#viewOrbit .orbit-round-actions{display:flex;gap:4px;flex:none}
+#viewOrbit .orbit-mini-btn{height:27px;padding:0 9px;border:1px solid rgba(156,104,133,.18);border-radius:999px;background:rgba(255,255,255,.7);color:#8a6176;font-size:10px;font-weight:800;white-space:nowrap;cursor:pointer}
+#viewOrbit .orbit-mini-primary{background:#75415e;color:#fff;border-color:#75415e}
+#viewOrbit .orbit-stats{font-size:10px;white-space:nowrap}
+#viewOrbit .orbit-panel{min-height:430px;overflow:hidden}
+#viewOrbit .orbit-board{position:absolute;inset:12px 12px 58px;min-width:0;min-height:0;overflow:visible;background-image:radial-gradient(rgba(160,137,164,.16) .8px,transparent .8px);background-size:22px 22px;border-radius:18px}
+#viewOrbit .orbit-lines{position:absolute;inset:0;width:100%;height:100%;z-index:3;overflow:visible;pointer-events:none}
+#viewOrbit .orbit-lines path{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 1px rgba(100,70,95,.1));pointer-events:stroke;cursor:pointer}
+#viewOrbit .orbit-lines circle{pointer-events:none}
+#viewOrbit .orbit-edge-label{fill:#8f667e;font-family:'Pretendard','Noto Sans KR',sans-serif;font-size:10px;font-weight:800;paint-order:stroke;stroke:#fff8fb;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
+#viewOrbit .orbit-node{position:absolute;inset:auto;transform:translate(-50%,-50%);translate:0 0;width:clamp(108px,15vw,164px);max-width:190px;min-width:0;z-index:2;cursor:grab;touch-action:none;animation:orbitNodeFade .16s ease both;animation-delay:0ms;text-align:left}
+@keyframes orbitNodeFade{from{opacity:0}to{opacity:1}}
+#viewOrbit .orbit-node.is-dragging{z-index:8;opacity:.92;cursor:grabbing;filter:drop-shadow(0 12px 14px rgba(88,48,73,.2));transition:none}
+#viewOrbit .orbit-node .on-card{position:relative;width:100%;border-radius:15px;overflow:hidden;background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.98);box-shadow:0 9px 22px -15px rgba(95,55,83,.45),0 0 0 1.5px var(--ring,#e8dce8);transition:box-shadow .16s,transform .16s}
+#viewOrbit .orbit-node:hover .on-card{transform:translateY(-2px);box-shadow:0 14px 26px -14px rgba(95,55,83,.5),0 0 0 1.5px var(--ring,#e8dce8)}
+#viewOrbit .orbit-node.is-selected .on-card{box-shadow:0 0 0 2.5px #d76b95,0 12px 25px -15px rgba(122,43,82,.4)}
+#viewOrbit .orbit-node.is-link-source .on-card{box-shadow:0 0 0 3px #e8896c,0 12px 25px -15px rgba(122,43,82,.4)}
+#viewOrbit .orbit-node.quiz-anchor .on-card{box-shadow:0 0 0 3px #d76b95,0 14px 26px -15px rgba(122,43,82,.45)}
+#viewOrbit .orbit-node .on-content{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;outline:none}
+#viewOrbit .orbit-node .on-content:focus-visible{box-shadow:inset 0 0 0 3px #d76b95}
+#viewOrbit .orbit-node .on-thumb{position:relative;width:100%;aspect-ratio:1.72!important;background:#fffdf9;overflow:hidden}
+#viewOrbit .orbit-node canvas{display:block;width:100%;height:100%;pointer-events:none}
+#viewOrbit .orbit-node .on-foot{display:flex;align-items:center;gap:6px;min-width:0;padding:5px 8px 6px;font-size:10px;font-weight:850;color:#34384a;line-height:1.2}
+#viewOrbit .orbit-node .on-foot span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#viewOrbit .orbit-node .dot{flex:none;width:7px;height:7px;border-radius:50%;background:var(--st,#f5a623)}
+#viewOrbit .orbit-node .on-remove,#viewOrbit .orbit-node .on-deck{position:absolute;top:-7px;display:grid;place-items:center;width:23px;height:23px;padding:0;border:1px solid rgba(255,255,255,.95);border-radius:50%;background:rgba(255,255,255,.96);color:#8b6479;box-shadow:0 3px 9px rgba(83,46,68,.16);font-size:15px;font-weight:900;line-height:1;cursor:pointer;z-index:5}
+#viewOrbit .orbit-node .on-remove{right:-7px;color:#c45c7c}
+#viewOrbit .orbit-node .on-deck{right:20px;font-size:12px}
+#viewOrbit .orbit-node .on-remove:hover{background:#fff0f5;color:#b93c68}
+#viewOrbit .orbit-node .on-cover{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:repeating-linear-gradient(135deg,#f8edf4 0 8px,#efe2f0 8px 16px);color:#966b93;font-size:25px;font-weight:900}
+#viewOrbit .orbit-node.covered .on-cover{display:flex}
+#viewOrbit .orbit-node.covered canvas{visibility:hidden}
+#viewOrbit .orbit-node .on-judge{position:absolute;left:6px;right:6px;bottom:5px;z-index:6;display:none;gap:4px;padding:0;background:rgba(255,255,255,.94);border-radius:9px;box-shadow:0 2px 8px rgba(77,48,69,.12)}
+#viewOrbit .orbit-node.judging .on-judge{display:flex}
+#viewOrbit .orbit-node .on-judge button{flex:1;min-width:0;border:0;border-radius:7px;padding:5px 3px;font-size:9px;font-weight:850;background:#f4edf5;color:#6f6178;cursor:pointer}
+#viewOrbit .orbit-node .on-judge button.ok{background:#e3f7ef;color:#12805f}
+#viewOrbit .orbit-node .on-judge button.no{background:#ffecec;color:#c23a47}
+#viewOrbit .orbit-node.quiz-muted{opacity:.2;filter:grayscale(.85);pointer-events:none}
+#viewOrbit .orbit-node.quiz-muted .on-card{box-shadow:none}
+#viewOrbit .orbit-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(360px,calc(100% - 30px));display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 18px;text-align:center;border:1px dashed rgba(190,151,177,.6);border-radius:22px;background:rgba(255,255,255,.66);box-shadow:inset 0 1px #fff;z-index:2}
+#viewOrbit .orbit-empty-mark{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(145deg,#fff,#f7dce8);color:#c65c8b;font-size:21px}
+#viewOrbit .orbit-empty strong{color:#75415e;font-size:13px;font-weight:850}
+#viewOrbit .orbit-empty p{max-width:260px;margin:0;color:#98788a;font-size:11px;line-height:1.55}
+#viewOrbit .orbit-hint{left:14px;right:14px;bottom:9px;max-width:none;font-size:10px;line-height:1.45;color:#98788a}
+#viewOrbit .orbit-hint br{display:none}
+#viewOrbit .orbit-legend{gap:8px}
+#viewOrbit .orbit-legend i{width:10px}
+#viewOrbit .orbit-picker{background:rgba(255,248,252,.97);padding:14px;border-radius:24px}
+#viewOrbit .op-head h3{color:#75415e}
+#viewOrbit .op-grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
+#viewOrbit .op-tile .op-add-mark{position:absolute;top:6px;right:6px;display:grid;place-items:center;width:21px;height:21px;border-radius:50%;background:#d76b95;color:#fff;font-size:15px;font-weight:900;box-shadow:0 2px 7px rgba(100,50,80,.18)}
+#viewOrbit .orbit-pager{display:none!important}
+@media(max-width:700px){
+  #viewOrbit .orbit-top{align-items:flex-start}
+  #viewOrbit .orbit-tools{justify-content:flex-end;gap:4px}
+  #viewOrbit .orbit-btn{height:29px;min-width:28px;padding:0 9px;font-size:10px}
+  #viewOrbit .orbit-trailbar{flex-wrap:wrap;gap:5px}
+  #viewOrbit .orbit-trail{order:1;flex-basis:100%;max-width:100%}
+  #viewOrbit .orbit-round-actions{order:2}
+  #viewOrbit .orbit-stats{order:3;margin-left:auto}
+  #viewOrbit .orbit-panel{min-height:390px;border-radius:18px}
+  #viewOrbit .orbit-board{inset:8px 7px 54px;background-size:18px 18px}
+  #viewOrbit .orbit-node{width:clamp(84px,25vw,126px)}
+  #viewOrbit .orbit-node .on-card{border-radius:11px}
+  #viewOrbit .orbit-node .on-foot{padding:3px 5px;font-size:8.5px}
+  #viewOrbit .orbit-node .on-remove,#viewOrbit .orbit-node .on-deck{width:21px;height:21px;top:-6px}
+  #viewOrbit .orbit-node .on-remove{right:-5px}
+  #viewOrbit .orbit-node .on-deck{right:17px}
+  #viewOrbit .orbit-node .on-judge button{font-size:8px;padding:4px 2px}
+  #viewOrbit .orbit-hint{font-size:8.5px;left:10px;right:10px;bottom:7px}
+  #viewOrbit .orbit-edge-label{font-size:8px}
+}
+</style>
+
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1355,20 +1438,26 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       </div>
     </section>
 
-    <!-- ==================== MODE 4: CARD ORBIT (replaces the concept tree) ==================== -->
+    <!-- ==================== MODE 4: CARD ORBIT ==================== -->
     <section id="viewOrbit" class="hidden w-full h-full max-w-[1280px] flex-col gap-2 min-h-0 overflow-hidden">
       <div class="orbit-top shrink-0">
-        <div class="orbit-title"><h2>카드 궤도</h2><p id="orbitSub">중심 카드를 기준으로 개념 카드를 배치하고 관계를 기록해요.</p></div>
+        <div class="orbit-title"><h2>카드 궤도</h2><p id="orbitSub">빈 보드에서 카드를 놓고, 원하는 방식으로 연결해요.</p></div>
         <div class="orbit-tools">
-          <button id="orbitPrevBtn" class="orbit-btn" type="button" title="이전 카드" aria-label="이전 카드">‹</button>
-          <button id="orbitNextBtn" class="orbit-btn" type="button" title="다음 카드" aria-label="다음 카드">›</button>
-          <button id="orbitRandBtn" class="orbit-btn" type="button">랜덤 이동</button>
-          <button id="orbitWeakBtn" class="orbit-btn" type="button" title="가장 약한 연결이 있는 카드로 이동">약한 곳 찾기</button>
+          <button id="orbitAddBtn" class="orbit-btn orbit-primary" type="button">＋ 카드 놓기</button>
+          <button id="orbitConnectBtn" class="orbit-btn" type="button" aria-pressed="false">↗ 연결 만들기</button>
           <button id="orbitQuizBtn" class="orbit-btn" type="button" aria-pressed="false">연결 퀴즈</button>
-          <button id="orbitAddBtn" class="orbit-btn orbit-primary" type="button">＋ 연결 추가</button>
+          <button id="orbitQuizNextBtn" class="orbit-btn orbit-primary" type="button" hidden disabled>다음 질문 →</button>
+          <button id="orbitClearBtn" class="orbit-btn" type="button" title="현재 라운드의 배치와 연결만 지워요">비우기</button>
         </div>
       </div>
-      <div class="orbit-trailbar shrink-0"><div id="orbitTrail" class="orbit-trail"></div><div id="orbitStats" class="orbit-stats"></div></div>
+      <div class="orbit-trailbar shrink-0">
+        <div id="orbitTrail" class="orbit-trail" aria-label="궤도 라운드"></div>
+        <div class="orbit-round-actions">
+          <button id="orbitRoundRenameBtn" class="orbit-mini-btn" type="button" title="현재 라운드 이름 변경">이름</button>
+          <button id="orbitRoundAddBtn" class="orbit-mini-btn orbit-mini-primary" type="button">＋ 라운드</button>
+        </div>
+        <div id="orbitStats" class="orbit-stats"></div>
+      </div>
       <div class="orbit-panel flex-1 min-h-0">
         <div id="orbitStage" class="orbit-stage"></div>
         <div id="orbitPager" class="orbit-pager" hidden></div>
@@ -8820,166 +8909,351 @@ function renderFineline(ctx, stroke, w, h) {
     });
 
     /* =====================================================================
-       CARD ORBIT — 개념 트리를 대체하는 가벼운 연결 맵
-       가운데 카드 + 궤도 위성 카드(연결). 줌/팬 없이 DOM 몇 개만 그려서 렉이 없어요.
+       CARD ORBIT — 자유 배치형 카드 관계 보드
+       - 라운드마다 별도의 카드 배치와 연결을 저장
+       - 카드 원본은 덱에 남기고, 보드에서만 추가/제거
+       - 연결선은 카드 가장자리를 기준으로 다시 계산
        ===================================================================== */
-    const ORBIT_KEY = 'inkcard_orbit_v1';
-    const ORBIT_PAGE = 8;
+    const ORBIT_V2_KEY = 'inkcard_orbit_v2';
+    const ORBIT_LEGACY_KEY = 'inkcard_orbit_v1';
     const ORBIT_COL = ['#b4b9cf', '#f0a03a', '#4f8df7', '#1fbf9c'];
     const ORBIT_LBL = ['새 연결', '가물가물', '익숙해요', '탄탄해요'];
     const ORBIT_ST = { learning: '#f5a623', again: '#ef5b6b', known: '#1fbf9c' };
-    const orbit = { links: [], center: null, trail: [], page: 0, quiz: false, revealed: {}, judged: {}, pickerOpen: false, pickerQ: '', pickerLimit: 24, pickerOrder: [], keepAnim: false, layout: {}, suppressClickUntil: 0 };
-    try {
-      const raw = JSON.parse(localStorage.getItem(ORBIT_KEY) || 'null');
-      if (raw && Array.isArray(raw.links)) {
-        orbit.links = raw.links.filter(l => l && typeof l.a === 'string' && typeof l.b === 'string' && l.a !== l.b)
-          .map(l => ({ a: l.a, b: l.b, s: Math.max(0, Math.min(3, Number(l.s) || 0)), rel: typeof l.rel === 'string' ? l.rel : '' }));
-        orbit.center = typeof raw.center === 'string' ? raw.center : null;
-        orbit.layout = raw.layout && typeof raw.layout === 'object' ? raw.layout : {};
-      }
-    } catch { /* ignore */ }
+    const orbit = {
+      rounds: [], activeRoundId: null, selectedId: null, connectMode: false,
+      connectFrom: null, quiz: false, quizQueue: [], quizIndex: 0,
+      revealed: {}, judged: {}, pickerOpen: false, pickerQ: '', pickerLimit: 24,
+      suppressClickUntil: 0, drawRaf: 0
+    };
     const og = id => document.getElementById(id);
-    function saveOrbit() { try { localStorage.setItem(ORBIT_KEY, JSON.stringify({ links: orbit.links, center: orbit.center, layout: orbit.layout })); } catch { /* ignore */ } }
     const orbitCard = id => state.cards.find(c => c.id === id);
-    const orbitFind = (a, b) => orbit.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a));
-    const orbitTitle = card => { const i = state.cards.indexOf(card); return (card.title || '').trim() || `카드 ${i + 1}`; };
-    function orbitPrune() {
-      if (!state.cards.length) return;
-      const ids = new Set(state.cards.map(c => c.id)), before = orbit.links.length;
-      orbit.links = orbit.links.filter(l => ids.has(l.a) && ids.has(l.b));
-      if (orbit.links.length !== before) saveOrbit();
+    const orbitTitle = card => {
+      const i = state.cards.indexOf(card);
+      return (card?.title || '').trim() || `카드 ${Math.max(1, i + 1)}`;
+    };
+    const orbitUid = () => (typeof uid === 'function' ? uid() : `orbit_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
+
+    function orbitNormalizeRound(raw, index = 0) {
+      const id = typeof raw?.id === 'string' ? raw.id : orbitUid();
+      const nodes = Array.isArray(raw?.nodes) ? raw.nodes
+        .filter(n => n && typeof n.cardId === 'string')
+        .map((n, i) => ({
+          cardId: n.cardId,
+          x: Number.isFinite(Number(n.x)) ? Math.max(.08, Math.min(.92, Number(n.x))) : .5,
+          y: Number.isFinite(Number(n.y)) ? Math.max(.10, Math.min(.88, Number(n.y))) : Math.max(.16, .5 - i * .06)
+        })) : [];
+      const seen = new Set();
+      const uniqueNodes = nodes.filter(n => !seen.has(n.cardId) && seen.add(n.cardId));
+      const ids = new Set(uniqueNodes.map(n => n.cardId));
+      const links = Array.isArray(raw?.links) ? raw.links
+        .filter(l => l && typeof l.a === 'string' && typeof l.b === 'string' && l.a !== l.b && ids.has(l.a) && ids.has(l.b))
+        .map(l => ({ a: l.a, b: l.b, s: Math.max(0, Math.min(3, Number(l.s) || 0)), rel: typeof l.rel === 'string' ? l.rel : '' })) : [];
+      return { id, name: String(raw?.name || `라운드 ${index + 1}`).slice(0, 28), nodes: uniqueNodes, links };
     }
-    function orbitNeighbors(id) {
-      return orbit.links.filter(l => l.a === id || l.b === id)
-        .map(link => ({ link, card: orbitCard(link.a === id ? link.b : link.a) })).filter(x => x.card);
+
+    function orbitLegacyRound(raw) {
+      if (!raw || !Array.isArray(raw.links)) return null;
+      const ids = [];
+      const addId = id => { if (typeof id === 'string' && !ids.includes(id)) ids.push(id); };
+      addId(raw.center);
+      raw.links.forEach(l => { addId(l?.a); addId(l?.b); });
+      if (!ids.length) return null;
+      const centerId = ids.includes(raw.center) ? raw.center : ids[0];
+      const nodes = ids.map((cardId, i) => {
+        if (cardId === centerId) return { cardId, x: .5, y: .48 };
+        const n = ids.filter(id => id !== centerId).indexOf(cardId);
+        const angle = (-Math.PI / 2) + n * 2.399963229728653;
+        const radius = .27 + (n % 3) * .035;
+        return { cardId, x: Math.max(.12, Math.min(.88, .5 + Math.cos(angle) * radius)), y: Math.max(.13, Math.min(.84, .48 + Math.sin(angle) * radius)) };
+      });
+      const valid = new Set(ids);
+      const links = raw.links.filter(l => l && valid.has(l.a) && valid.has(l.b) && l.a !== l.b)
+        .map(l => ({ a: l.a, b: l.b, s: Math.max(0, Math.min(3, Number(l.s) || 0)), rel: typeof l.rel === 'string' ? l.rel : '' }));
+      return { id: orbitUid(), name: '이전 궤도', nodes, links };
     }
-    function orbitEnsureCenter() {
-      if (!state.cards.length) { orbit.center = null; return null; }
-      if (!orbit.center || !orbitCard(orbit.center)) orbit.center = (state.cards[state.activeIndex] || state.cards[0]).id;
-      return orbitCard(orbit.center);
-    }
-    function orbitGo(id, { push = true } = {}) {
-      if (!orbitCard(id)) return;
-      if (push && orbit.center && orbit.center !== id) {
-        orbit.trail = orbit.trail.filter(x => x !== orbit.center && orbitCard(x));
-        orbit.trail.push(orbit.center);
-        orbit.trail = orbit.trail.slice(-5);
-      }
-      orbit.center = id; orbit.page = 0; orbit.revealed = {}; orbit.judged = {};
-      saveOrbit(); renderOrbit();
-    }
-    function orbitSyncQuizBtn() { const b = og('orbitQuizBtn'); if (b) b.setAttribute('aria-pressed', orbit.quiz ? 'true' : 'false'); }
-    // Each center card owns its own page layout. Eight surrounding slots keep
-    // every card inside the board, even on narrow screens.
-    const ORBIT_SLOT_ORDER = [0, 2, 6, 8, 1, 3, 5, 7];
-    function orbitLayoutFor(centerId, page, items) {
-      const key = `${centerId}:${page}`;
-      const table = orbit.layout[key] && typeof orbit.layout[key] === 'object' ? orbit.layout[key] : {};
-      const used = new Set();
-      let changed = false;
-      items.forEach(item => {
-        let slot = Number(table[item.card.id]);
-        if (!Number.isInteger(slot) || slot < 0 || slot > 8 || slot === 4 || used.has(slot)) {
-          slot = ORBIT_SLOT_ORDER.find(n => !used.has(n));
-          table[item.card.id] = slot;
-          changed = true;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(ORBIT_V2_KEY) || 'null');
+      if (saved && Array.isArray(saved.rounds) && saved.rounds.length) {
+        orbit.rounds = saved.rounds.map(orbitNormalizeRound);
+        orbit.activeRoundId = typeof saved.activeRoundId === 'string' ? saved.activeRoundId : orbit.rounds[0].id;
+      } else {
+        const legacy = orbitLegacyRound(JSON.parse(localStorage.getItem(ORBIT_LEGACY_KEY) || 'null'));
+        if (legacy) {
+          const fresh = { id: orbitUid(), name: '라운드 1', nodes: [], links: [] };
+          orbit.rounds = [legacy, fresh];
+          orbit.activeRoundId = fresh.id;
+        } else {
+          orbit.rounds = [{ id: orbitUid(), name: '라운드 1', nodes: [], links: [] }];
+          orbit.activeRoundId = orbit.rounds[0].id;
         }
-        used.add(slot);
+      }
+    } catch {
+      orbit.rounds = [{ id: orbitUid(), name: '라운드 1', nodes: [], links: [] }];
+      orbit.activeRoundId = orbit.rounds[0].id;
+    }
+
+    function orbitRound() {
+      let round = orbit.rounds.find(r => r.id === orbit.activeRoundId);
+      if (!round) {
+        if (!orbit.rounds.length) orbit.rounds.push({ id: orbitUid(), name: '라운드 1', nodes: [], links: [] });
+        round = orbit.rounds[0]; orbit.activeRoundId = round.id;
+      }
+      return round;
+    }
+    function saveOrbit() {
+      try { localStorage.setItem(ORBIT_V2_KEY, JSON.stringify({ rounds: orbit.rounds, activeRoundId: orbit.activeRoundId })); }
+      catch { showToast('궤도 저장 공간이 부족해요'); }
+    }
+    function orbitPrune() {
+      if (!Array.isArray(state.cards)) return;
+      const ids = new Set(state.cards.map(c => c.id));
+      let changed = false;
+      orbit.rounds.forEach(round => {
+        const before = round.nodes.length;
+        round.nodes = round.nodes.filter(n => ids.has(n.cardId));
+        if (before !== round.nodes.length) changed = true;
+        const nodeIds = new Set(round.nodes.map(n => n.cardId));
+        const oldLinks = round.links.length;
+        round.links = round.links.filter(l => nodeIds.has(l.a) && nodeIds.has(l.b));
+        if (oldLinks !== round.links.length) changed = true;
       });
-      Object.keys(table).forEach(id => {
-        if (!items.some(item => item.card.id === id)) { delete table[id]; changed = true; }
-      });
-      if (orbit.layout[key] !== table) changed = true;
-      orbit.layout[key] = table;
       if (changed) saveOrbit();
-      return { key, table, items: [...items].sort((a, b) => Number(table[a.card.id]) - Number(table[b.card.id])) };
+    }
+    function orbitNode(round, id) { return round.nodes.find(n => n.cardId === id); }
+    function orbitFind(round, a, b) { return round.links.find(l => (l.a === a && l.b === b) || (l.a === b && l.b === a)); }
+    function orbitNeighbors(round, id) {
+      return round.links.filter(l => l.a === id || l.b === id)
+        .map(l => ({ link: l, cardId: l.a === id ? l.b : l.a }));
+    }
+    function orbitQuizAnchor() { return orbit.quizQueue[orbit.quizIndex] || null; }
+    function orbitQuizNeighbors(round = orbitRound()) {
+      const anchor = orbitQuizAnchor();
+      return anchor ? orbitNeighbors(round, anchor) : [];
+    }
+    function orbitSyncButtons() {
+      const quiz = og('orbitQuizBtn'), connect = og('orbitConnectBtn'), next = og('orbitQuizNextBtn');
+      if (quiz) { quiz.setAttribute('aria-pressed', String(orbit.quiz)); quiz.textContent = orbit.quiz ? '퀴즈 종료' : '연결 퀴즈'; }
+      if (connect) { connect.setAttribute('aria-pressed', String(orbit.connectMode)); connect.textContent = orbit.connectMode ? '연결 선택 중' : '↗ 연결 만들기'; }
+      if (next) {
+        const total = orbitQuizNeighbors().length;
+        const done = Object.keys(orbit.judged).length;
+        const ready = orbit.quiz && total > 0 && done >= total;
+        next.hidden = !orbit.quiz;
+        next.disabled = !ready;
+        next.textContent = orbit.quizIndex < orbit.quizQueue.length - 1 ? '다음 질문 →' : '퀴즈 끝내기';
+      }
+    }
+    function orbitSetQuiz(on) {
+      const round = orbitRound();
+      if (on) {
+        const queue = round.nodes.map(n => n.cardId).filter(id => orbitNeighbors(round, id).length);
+        if (!queue.length) { showToast('카드 두 장을 놓고 연결을 하나 만들어 주세요'); return; }
+        orbit.quiz = true; orbit.connectMode = false; orbit.connectFrom = null;
+        orbit.quizQueue = queue;
+        const preferred = queue.indexOf(orbit.selectedId);
+        orbit.quizIndex = preferred >= 0 ? preferred : 0;
+        orbit.revealed = {}; orbit.judged = {};
+      } else {
+        orbit.quiz = false; orbit.quizQueue = []; orbit.quizIndex = 0;
+        orbit.revealed = {}; orbit.judged = {};
+      }
+      renderOrbit();
     }
 
-    function orbitSlotFromPoint(board, clientX, clientY) {
-      const r = board.getBoundingClientRect();
-      const x = Math.max(0, Math.min(r.width - 1, clientX - r.left));
-      const y = Math.max(0, Math.min(r.height - 1, clientY - r.top));
-      const col = Math.min(2, Math.floor(x / (r.width / 3)));
-      const row = Math.min(2, Math.floor(y / (r.height / 3)));
-      return row * 3 + col;
+    function orbitDrawConnections(board, round, nodeElements) {
+      const svg = board.querySelector('.orbit-lines');
+      if (!svg) return;
+      const rect = board.getBoundingClientRect();
+      const width = Math.max(1, rect.width), height = Math.max(1, rect.height);
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height));
+      svg.replaceChildren();
+      const ns = 'http://www.w3.org/2000/svg';
+      const edgePoint = (r, towardX, towardY) => {
+        const cx = r.left - rect.left + r.width / 2;
+        const cy = r.top - rect.top + r.height / 2;
+        const dx = towardX - cx, dy = towardY - cy;
+        const scale = 1 / Math.max(Math.abs(dx) / Math.max(1, r.width / 2), Math.abs(dy) / Math.max(1, r.height / 2), .0001);
+        return { x: cx + dx * scale, y: cy + dy * scale, cx, cy };
+      };
+      round.links.forEach((link, index) => {
+        const an = nodeElements.get(link.a), bn = nodeElements.get(link.b);
+        if (!an || !bn) return;
+        const ar = an.querySelector('.on-card').getBoundingClientRect();
+        const br = bn.querySelector('.on-card').getBoundingClientRect();
+        const acx = ar.left - rect.left + ar.width / 2, acy = ar.top - rect.top + ar.height / 2;
+        const bcx = br.left - rect.left + br.width / 2, bcy = br.top - rect.top + br.height / 2;
+        const dx = bcx - acx, dy = bcy - acy, len = Math.max(1, Math.hypot(dx, dy));
+        const a = edgePoint(ar, bcx, bcy), b = edgePoint(br, acx, acy);
+        const ux = dx / len, uy = dy / len;
+        // The path slightly overlaps each border. The card itself masks the inner segment,
+        // so the visible stroke reaches the edge without a hairline gap.
+        const sx = a.x + ux * 2.5, sy = a.y + uy * 2.5;
+        const ex = b.x - ux * 2.5, ey = b.y - uy * 2.5;
+        const bend = Math.min(34, len * .13) * (index % 2 ? -1 : 1);
+        const nx = -uy, ny = ux;
+        const c1x = sx + (ex - sx) * .34 + nx * bend;
+        const c1y = sy + (ey - sy) * .34 + ny * bend;
+        const c2x = sx + (ex - sx) * .68 + nx * bend;
+        const c2y = sy + (ey - sy) * .68 + ny * bend;
+        const path = document.createElementNS(ns, 'path');
+        path.setAttribute('d', `M${sx.toFixed(2)} ${sy.toFixed(2)} C${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${ex.toFixed(2)} ${ey.toFixed(2)}`);
+        path.setAttribute('stroke', ORBIT_COL[link.s] || ORBIT_COL[0]);
+        path.setAttribute('stroke-width', String(2.4 + link.s * .55));
+        path.setAttribute('opacity', '.96');
+        if (!link.s) path.setAttribute('stroke-dasharray', '5 6');
+        path.setAttribute('role', 'button'); path.setAttribute('tabindex', '0');
+        path.setAttribute('aria-label', `${orbitTitle(orbitCard(link.a))}와 ${orbitTitle(orbitCard(link.b))} 연결 메모 수정`);
+        path.addEventListener('click', e => {
+          e.stopPropagation();
+          const value = window.prompt('두 카드 사이의 관계를 적어보세요.', link.rel || '');
+          if (value === null) return;
+          link.rel = value.trim().slice(0, 36);
+          saveOrbit(); renderOrbit();
+        });
+        path.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); path.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+        svg.appendChild(path);
+        [a, b].forEach(pt => {
+          const dot = document.createElementNS(ns, 'circle');
+          dot.setAttribute('cx', pt.x.toFixed(2)); dot.setAttribute('cy', pt.y.toFixed(2));
+          dot.setAttribute('r', '3.0'); dot.setAttribute('fill', ORBIT_COL[link.s] || ORBIT_COL[0]);
+          dot.setAttribute('stroke', '#fff'); dot.setAttribute('stroke-width', '1.25');
+          dot.setAttribute('pointer-events', 'none'); svg.appendChild(dot);
+        });
+        if (link.rel) {
+          const label = document.createElementNS(ns, 'text');
+          label.setAttribute('x', ((sx + ex) / 2).toFixed(2));
+          label.setAttribute('y', ((sy + ey) / 2 - 5).toFixed(2));
+          label.setAttribute('text-anchor', 'middle'); label.setAttribute('class', 'orbit-edge-label');
+          label.textContent = link.rel.slice(0, 18); svg.appendChild(label);
+        }
+      });
     }
 
-    function orbitAttachDrag(node, cardId, board, layoutKey, layoutTable) {
+    function orbitScheduleLines(board, round, nodeElements) {
+      if (orbit.drawRaf) cancelAnimationFrame(orbit.drawRaf);
+      orbit.drawRaf = requestAnimationFrame(() => {
+        orbit.drawRaf = requestAnimationFrame(() => {
+          orbit.drawRaf = 0;
+          orbitDrawConnections(board, round, nodeElements);
+        });
+      });
+    }
+
+    function orbitAddNode(cardId) {
+      const round = orbitRound();
+      if (!orbitCard(cardId)) return;
+      if (orbitNode(round, cardId)) { showToast('이 라운드에 이미 놓인 카드예요'); return; }
+      const i = round.nodes.length;
+      const presets = [[.5,.48],[.22,.25],[.78,.25],[.22,.72],[.78,.72],[.5,.18],[.5,.82],[.12,.48],[.88,.48]];
+      let x, y;
+      if (i < presets.length) [x, y] = presets[i];
+      else {
+        const angle = i * 2.399963229728653;
+        const radius = .20 + (i % 4) * .055;
+        x = Math.max(.12, Math.min(.88, .5 + Math.cos(angle) * radius));
+        y = Math.max(.14, Math.min(.84, .49 + Math.sin(angle) * radius));
+      }
+      round.nodes.push({ cardId, x, y });
+      orbit.selectedId = cardId; orbit.quiz = false; orbit.connectMode = false; orbit.connectFrom = null;
+      saveOrbit(); orbit.pickerOpen = false; renderOrbitPicker(); renderOrbit();
+    }
+
+    function orbitRemoveNode(cardId) {
+      const round = orbitRound();
+      round.nodes = round.nodes.filter(n => n.cardId !== cardId);
+      round.links = round.links.filter(l => l.a !== cardId && l.b !== cardId);
+      if (orbit.selectedId === cardId) orbit.selectedId = null;
+      if (orbit.connectFrom === cardId) orbit.connectFrom = null;
+      orbit.quiz = false; orbit.quizQueue = []; orbit.revealed = {}; orbit.judged = {};
+      saveOrbit(); renderOrbit();
+      showToast('현재 라운드에서만 제거했어요. 덱의 원본 카드는 그대로예요.');
+    }
+
+    function orbitHandleNodeTap(cardId) {
+      const round = orbitRound();
+      if (orbit.quiz) {
+        const anchor = orbitQuizAnchor();
+        const targetIds = orbitQuizNeighbors(round).map(x => x.cardId);
+        if (cardId === anchor) return;
+        if (!targetIds.includes(cardId)) return;
+        if (!orbit.revealed[cardId]) { orbit.revealed[cardId] = true; renderOrbit(); }
+        return;
+      }
+      if (orbit.connectMode) {
+        if (!orbit.connectFrom) {
+          orbit.connectFrom = cardId; orbit.selectedId = cardId;
+          showToast('좋아요. 이제 연결할 두 번째 카드를 눌러요.');
+          renderOrbit(); return;
+        }
+        if (orbit.connectFrom === cardId) { orbit.connectFrom = null; orbit.selectedId = cardId; renderOrbit(); return; }
+        const existing = orbitFind(round, orbit.connectFrom, cardId);
+        if (existing) {
+          showToast('이미 연결되어 있어요. 선을 누르면 관계 메모를 바꿀 수 있어요.');
+        } else {
+          const a = orbitCard(orbit.connectFrom), b = orbitCard(cardId);
+          const rel = window.prompt(`‘${orbitTitle(a)}’와 ‘${orbitTitle(b)}’의 관계는?\n예: 원인과 결과 / 상위 개념과 하위 개념 / 비교 / 사례`, '');
+          if (rel !== null) round.links.push({ a: orbit.connectFrom, b: cardId, s: 0, rel: rel.trim().slice(0, 36) });
+          saveOrbit();
+        }
+        orbit.connectFrom = null; orbit.selectedId = cardId; renderOrbit();
+        return;
+      }
+      orbit.selectedId = cardId; renderOrbit();
+    }
+
+    function orbitAttachDrag(node, nodeData, board, round, nodeElements) {
       let drag = null;
       node.addEventListener('pointerdown', e => {
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.target.closest('.on-rel, [data-j]')) return;
-        drag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, dy: 0, active: false };
-        try { node.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+        if (orbit.quiz || orbit.connectMode || e.target.closest('.on-remove,.on-deck,.on-judge')) return;
+        const rect = board.getBoundingClientRect();
+        drag = { pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, baseX: nodeData.x, baseY: nodeData.y, width: rect.width, height: rect.height, moved: false };
+        try { node.setPointerCapture(e.pointerId); } catch { /* optional */ }
       });
       node.addEventListener('pointermove', e => {
         if (!drag || drag.pointerId !== e.pointerId) return;
-        drag.dx = e.clientX - drag.x; drag.dy = e.clientY - drag.y;
-        if (!drag.active && Math.hypot(drag.dx, drag.dy) > 8) {
-          drag.active = true;
-          node.classList.add('is-dragging');
+        const dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
+        if (!drag.moved && Math.hypot(dx, dy) > 5) { drag.moved = true; node.classList.add('is-dragging'); }
+        if (!drag.moved) return;
+        nodeData.x = Math.max(.07, Math.min(.93, drag.baseX + dx / Math.max(1, drag.width)));
+        nodeData.y = Math.max(.08, Math.min(.90, drag.baseY + dy / Math.max(1, drag.height)));
+        node.style.left = `${nodeData.x * 100}%`; node.style.top = `${nodeData.y * 100}%`;
+        if (!orbit.drawRaf) {
+          orbit.drawRaf = requestAnimationFrame(() => {
+            orbit.drawRaf = 0; orbitDrawConnections(board, round, nodeElements);
+          });
         }
-        if (drag.active) node.style.translate = `${drag.dx}px ${drag.dy}px`;
       });
       const finish = e => {
         if (!drag || drag.pointerId !== e.pointerId) return;
-        const wasDrag = drag.active;
+        const moved = drag.moved;
         node.classList.remove('is-dragging');
-        node.style.translate = '';
-        if (wasDrag) {
-          const target = orbitSlotFromPoint(board, e.clientX, e.clientY);
-          const current = Number(layoutTable[cardId]);
-          if (target !== 4 && target !== current) {
-            const other = Object.keys(layoutTable).find(id => id !== cardId && Number(layoutTable[id]) === target);
-            if (other) layoutTable[other] = current;
-            layoutTable[cardId] = target;
-            orbit.layout[layoutKey] = layoutTable;
-            saveOrbit();
-          }
-          orbit.suppressClickUntil = Date.now() + 420;
-          renderOrbit();
-        }
+        if (moved) { saveOrbit(); orbit.suppressClickUntil = Date.now() + 320; }
         drag = null;
       };
       node.addEventListener('pointerup', finish);
       node.addEventListener('pointercancel', e => {
         if (!drag || drag.pointerId !== e.pointerId) return;
-        node.classList.remove('is-dragging'); node.style.translate = ''; drag = null;
+        node.classList.remove('is-dragging'); drag = null;
       });
     }
 
-    function orbitDrawConnections(board, centerNode, satelliteNodes) {
-      const svg = board.querySelector('.orbit-lines');
-      if (!svg || !centerNode) return;
-      const rBoard = board.getBoundingClientRect();
-      const width = Math.max(1, board.clientWidth), height = Math.max(1, board.clientHeight);
-      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
-      svg.setAttribute('width', String(width)); svg.setAttribute('height', String(height));
-      const rectInfo = node => {
-        const r = node.querySelector('.on-card').getBoundingClientRect();
-        return { x: r.left - rBoard.left, y: r.top - rBoard.top, w: r.width, h: r.height,
-          cx: r.left - rBoard.left + r.width / 2, cy: r.top - rBoard.top + r.height / 2 };
-      };
-      const a = rectInfo(centerNode);
-      satelliteNodes.forEach(({ node, link }) => {
-        const b = rectInfo(node);
-        const dx = b.cx - a.cx, dy = b.cy - a.cy, len = Math.max(1, Math.hypot(dx, dy));
-        const ta = Math.min((a.w / 2 - 2) / Math.max(0.001, Math.abs(dx)), (a.h / 2 - 2) / Math.max(0.001, Math.abs(dy)));
-        const tb = Math.min((b.w / 2 - 2) / Math.max(0.001, Math.abs(dx)), (b.h / 2 - 2) / Math.max(0.001, Math.abs(dy)));
-        const sx = a.cx + dx * ta, sy = a.cy + dy * ta;
-        const ex = b.cx - dx * tb, ey = b.cy - dy * tb;
-        const bend = Math.min(24, len * 0.075), nx = -dy / len, ny = dx / len;
-        const c1x = sx + (ex - sx) * 0.34 + nx * bend;
-        const c1y = sy + (ey - sy) * 0.34 + ny * bend;
-        const c2x = sx + (ex - sx) * 0.72 + nx * bend;
-        const c2y = sy + (ey - sy) * 0.72 + ny * bend;
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        path.setAttribute('d', `M${sx.toFixed(1)} ${sy.toFixed(1)} C${c1x.toFixed(1)} ${c1y.toFixed(1)} ${c2x.toFixed(1)} ${c2y.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`);
-        path.setAttribute('stroke', ORBIT_COL[link.s] || ORBIT_COL[0]);
-        path.setAttribute('stroke-width', String(2.1 + link.s * 0.65));
-        path.setAttribute('opacity', '.9');
-        if (!link.s) path.setAttribute('stroke-dasharray', '5 6');
-        svg.appendChild(path);
+    function orbitRenderRoundTabs() {
+      const trail = og('orbitTrail');
+      trail.replaceChildren();
+      orbit.rounds.forEach((round, i) => {
+        const chip = document.createElement('button');
+        chip.type = 'button'; chip.className = 'orbit-round-chip' + (round.id === orbit.activeRoundId ? ' active' : '');
+        chip.textContent = round.name || `라운드 ${i + 1}`;
+        chip.title = '눌러서 이 라운드 열기';
+        chip.addEventListener('click', () => {
+          orbit.activeRoundId = round.id; orbit.selectedId = null; orbit.connectFrom = null;
+          orbit.connectMode = false; orbit.quiz = false; orbit.revealed = {}; orbit.judged = {};
+          saveOrbit(); renderOrbit();
+        });
+        trail.appendChild(chip);
       });
     }
 
@@ -8987,218 +9261,213 @@ function renderFineline(ctx, stroke, w, h) {
       const stage = og('orbitStage');
       if (!stage) return;
       orbitPrune();
-      const center = orbitEnsureCenter();
-      const trailEl = og('orbitTrail'), statsEl = og('orbitStats'), pagerEl = og('orbitPager'), hintEl = og('orbitHint');
-      stage.classList.toggle('noanim', orbit.keepAnim); orbit.keepAnim = false;
-      stage.replaceChildren(); pagerEl.hidden = true; pagerEl.replaceChildren();
-      orbitSyncQuizBtn();
-      if (!center) {
-        trailEl.replaceChildren(); statsEl.textContent = ''; hintEl.textContent = '';
-        const box = document.createElement('button');
-        box.type = 'button'; box.className = 'orbit-node ghost center'; box.style.gridArea = '2 / 2';
-        box.innerHTML = '<div class="on-card"><div class="on-ghost"><b>＋</b><span>카드를 먼저 만들면<br>궤도에 올릴 수 있어요</span></div></div>';
-        box.addEventListener('click', addNewCard);
-        const board = document.createElement('div'); board.className = 'orbit-board';
-        const cells = document.createElement('div'); cells.className = 'orbit-cells';
-        board.appendChild(cells); cells.appendChild(box); stage.appendChild(board);
-        return;
-      }
-      const asp = Math.max(1.2, Math.min(1.9, (surface && surface.w && surface.h) ? surface.w / surface.h : 1.5));
-      const all = orbitNeighbors(center.id);
-      if (orbit.quiz) all.sort((a, b) => a.link.s - b.link.s);
-      const pages = Math.max(1, Math.ceil(all.length / ORBIT_PAGE));
-      orbit.page = Math.max(0, Math.min(pages - 1, orbit.page));
-      const rawSats = all.slice(orbit.page * ORBIT_PAGE, orbit.page * ORBIT_PAGE + ORBIT_PAGE);
-      const laidOut = orbitLayoutFor(center.id, orbit.page, rawSats);
-      const sats = laidOut.items;
+      const round = orbitRound();
+      const stats = og('orbitStats'), hint = og('orbitHint'), pager = og('orbitPager');
+      stage.replaceChildren(); pager.hidden = true; pager.replaceChildren();
+      orbitRenderRoundTabs(); orbitSyncButtons();
       const board = document.createElement('div'); board.className = 'orbit-board';
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'orbit-lines'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
-      const cells = document.createElement('div'); cells.className = 'orbit-cells';
-      board.append(svg, cells); stage.appendChild(board);
-      const toDraw = [], satelliteNodes = [];
-      const mk = (card, kind, index, link = null) => {
+      svg.setAttribute('class', 'orbit-lines'); svg.setAttribute('preserveAspectRatio', 'none');
+      svg.setAttribute('aria-label', '카드 사이 연결선');
+      board.appendChild(svg); stage.appendChild(board);
+
+      const quizAnchor = orbitQuizAnchor();
+      const quizTargets = orbit.quiz ? orbitQuizNeighbors(round).map(x => x.cardId) : [];
+      const nodeElements = new Map();
+      if (!round.nodes.length) {
+        const empty = document.createElement('div'); empty.className = 'orbit-empty';
+        const mark = document.createElement('div'); mark.className = 'orbit-empty-mark'; mark.textContent = '✦';
+        const title = document.createElement('strong'); title.textContent = state.cards.length ? '이 라운드는 비어 있어요' : '먼저 카드를 만들어 주세요';
+        const copy = document.createElement('p'); copy.textContent = state.cards.length ? '카드를 하나씩 놓고 원하는 자리에 끌어 배치해 보세요.' : '덱에 카드가 생기면 여기에서 직접 구조를 만들 수 있어요.';
+        const add = document.createElement('button'); add.type = 'button'; add.className = 'orbit-btn orbit-primary';
+        add.textContent = state.cards.length ? '＋ 첫 카드 놓기' : '새 카드 만들기';
+        add.addEventListener('click', () => state.cards.length ? orbitOpenPicker() : addNewCard());
+        empty.append(mark, title, copy, add); board.appendChild(empty);
+      }
+
+      round.nodes.forEach((nodeData, index) => {
+        const card = orbitCard(nodeData.cardId); if (!card) return;
         const node = document.createElement('div');
-        node.className = 'orbit-node ' + kind;
-        node.style.setProperty('--i', index);
-        node.style.setProperty('--st', ORBIT_ST[card.status] || ORBIT_ST.learning);
-        if (link) node.style.setProperty('--ring', ORBIT_COL[link.s] || ORBIT_COL[0]);
-        node.innerHTML = '<div class="on-card"><button type="button" class="on-open"><div class="on-thumb"><canvas></canvas><div class="on-cover">?</div></div><div class="on-foot"><i class="dot"></i><span></span></div></button><button type="button" class="on-rel" title="중심 카드와의 관계 메모 편집">＋ 관계 메모</button><div class="on-judge"><button type="button" class="no" data-j="no">가물가물</button><button type="button" class="ok" data-j="ok">기억났어요</button></div></div>';
-        node.querySelector('.on-thumb').style.aspectRatio = String(asp);
-        node.querySelector('.on-foot span').textContent = orbitTitle(card);
-        const rel = node.querySelector('.on-rel');
-        if (!link) rel.hidden = true;
-        else {
-          rel.textContent = link.rel || '＋ 관계 메모';
-          rel.addEventListener('click', e => {
-            e.preventDefault(); e.stopPropagation();
-            const value = window.prompt('중심 카드와 어떤 관계인지 짧게 적어보세요.\n예: 원인 → 결과 / 구성 요소 / 사례 / 반대 개념', link.rel || '');
-            if (value === null) return;
-            link.rel = value.trim().slice(0, 28);
-            rel.textContent = link.rel || '＋ 관계 메모';
-            saveOrbit();
-          });
+        node.className = 'orbit-node'; node.dataset.cardId = card.id;
+        node.style.left = `${nodeData.x * 100}%`; node.style.top = `${nodeData.y * 100}%`;
+        node.style.setProperty('--i', index); node.style.setProperty('--st', ORBIT_ST[card.status] || ORBIT_ST.learning);
+        if (orbit.selectedId === card.id) node.classList.add('is-selected');
+        if (orbit.connectFrom === card.id) node.classList.add('is-link-source');
+        const isAnchor = orbit.quiz && card.id === quizAnchor;
+        const isTarget = orbit.quiz && quizTargets.includes(card.id);
+        const covered = isTarget && !orbit.revealed[card.id];
+        const judging = isTarget && orbit.revealed[card.id] && !orbit.judged[card.id];
+        if (orbit.quiz && !isAnchor && !isTarget) node.classList.add('quiz-muted');
+        if (isAnchor) node.classList.add('quiz-anchor');
+        if (covered) node.classList.add('covered');
+        if (judging) node.classList.add('judging');
+        node.innerHTML = `
+          <div class="on-card">
+            <div class="on-content" role="button" tabindex="0">
+              <div class="on-thumb"><canvas></canvas><div class="on-cover">?</div></div>
+              <div class="on-foot"><i class="dot"></i><span></span></div>
+            </div>
+            <div class="on-judge"><button type="button" class="no" data-j="no">다시 보기</button><button type="button" class="ok" data-j="ok">기억났어요</button></div>
+          </div>
+          <button type="button" class="on-deck" title="원본 카드 열기" aria-label="원본 카드 열기">↗</button>
+          <button type="button" class="on-remove" title="이 라운드에서만 제거" aria-label="이 라운드에서 제거">×</button>`;
+        const content = node.querySelector('.on-content');
+        const canvas = node.querySelector('canvas');
+        const name = node.querySelector('.on-foot span');
+        name.textContent = covered ? '???' : orbitTitle(card);
+        node.querySelector('.on-thumb').style.aspectRatio = String(Math.max(1.2, Math.min(1.9, (surface?.w && surface?.h) ? surface.w / surface.h : 1.5)));
+        if (!covered) {
+          canvas.dataset.cardId = card.id;
         }
-        return node;
-      };
-
-      const centerNode = mk(center, 'center', 0, null);
-      centerNode.style.gridArea = '2 / 2';
-      centerNode.querySelector('.on-open').title = '눌러서 중심 카드 열기';
-      centerNode.querySelector('.on-open').addEventListener('click', () => {
-        state.activeIndex = state.cards.indexOf(center); state.isFlipped = false; saveState(); setMode('flip');
-      });
-      cells.appendChild(centerNode);
-      toDraw.push([centerNode.querySelector('canvas'), center]);
-
-      const usedSlots = new Set();
-      sats.forEach((item, i) => {
-        const card = item.card, link = item.link, slot = Number(laidOut.table[card.id]);
-        usedSlots.add(slot);
-        const node = mk(card, 'sat', i + 1, link);
-        node.style.gridArea = `${Math.floor(slot / 3) + 1} / ${slot % 3 + 1}`;
-        const covered = orbit.quiz && !orbit.revealed[card.id];
-        const judging = !!(orbit.quiz && orbit.revealed[card.id] && !orbit.judged[card.id]);
-        node.classList.toggle('covered', covered); node.classList.toggle('judging', judging);
-        node.querySelector('.on-foot span').textContent = covered ? '???' : orbitTitle(card);
-        if (!covered) toDraw.push([node.querySelector('canvas'), card]);
-        node.querySelector('.on-open').addEventListener('click', e => {
-          if (Date.now() < orbit.suppressClickUntil) return;
-          if (orbit.quiz) {
-            if (!orbit.revealed[card.id]) { orbit.revealed[card.id] = true; orbit.keepAnim = true; renderOrbit(); return; }
-            if (!orbit.judged[card.id]) return;
-          }
-          orbitGo(card.id);
+        node.querySelector('.on-deck').addEventListener('click', e => {
+          e.stopPropagation(); state.activeIndex = state.cards.indexOf(card); state.isFlipped = false; saveState(); setMode('flip');
         });
+        node.querySelector('.on-remove').addEventListener('click', e => { e.stopPropagation(); orbitRemoveNode(card.id); });
         node.querySelectorAll('[data-j]').forEach(btn => btn.addEventListener('click', e => {
           e.stopPropagation();
           if (!orbit.quiz || !orbit.revealed[card.id] || orbit.judged[card.id]) return;
           const ok = btn.dataset.j === 'ok';
-          link.s = ok ? Math.min(3, Math.max(1, link.s) + 1) : 1;
-          orbit.judged[card.id] = ok ? 'ok' : 'no'; saveOrbit(); orbit.keepAnim = true; renderOrbit();
+          orbitQuizNeighbors(round).filter(x => x.cardId === card.id).forEach(x => { x.link.s = ok ? Math.min(3, Math.max(1, x.link.s) + 1) : 1; });
+          orbit.judged[card.id] = ok ? 'ok' : 'no'; saveOrbit(); renderOrbit();
         }));
-        orbitAttachDrag(node, card.id, board, laidOut.key, laidOut.table);
-        cells.appendChild(node);
-        satelliteNodes.push({ node, link });
+        node.addEventListener('click', e => {
+          if (e.target.closest('.on-remove,.on-deck,.on-judge')) return;
+          if (Date.now() < orbit.suppressClickUntil) return;
+          orbitHandleNodeTap(card.id);
+        });
+        node.addEventListener('keydown', e => {
+          if (e.target !== node && e.target !== content) return;
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); orbitHandleNodeTap(card.id); }
+        });
+        orbitAttachDrag(node, nodeData, board, round, nodeElements);
+        nodeElements.set(card.id, node); board.appendChild(node);
       });
 
-      if (sats.length < ORBIT_PAGE) {
-        const freeSlot = ORBIT_SLOT_ORDER.find(slot => !usedSlots.has(slot));
-        const ghost = document.createElement('button');
-        ghost.type = 'button'; ghost.className = 'orbit-node ghost sat';
-        ghost.style.gridArea = `${Math.floor(freeSlot / 3) + 1} / ${freeSlot % 3 + 1}`;
-        ghost.innerHTML = `<div class="on-card"><div class="on-ghost"><b>＋</b><span>${all.length ? '카드 더 잇기' : '첫 연결 만들기'}</span></div></div>`;
-        ghost.addEventListener('click', orbitOpenPicker);
-        cells.appendChild(ghost);
-      }
-
+      orbitScheduleLines(board, round, nodeElements);
       requestAnimationFrame(() => {
-        orbitDrawConnections(board, centerNode, satelliteNodes);
-        toDraw.forEach(([cv, card]) => { try { renderCardToCanvas(cv, card, 'front'); } catch { /* ignore */ } });
+        nodeElements.forEach(node => {
+          const cv = node.querySelector('canvas');
+          const card = orbitCard(node.dataset.cardId);
+          if (cv && card && !node.classList.contains('covered')) {
+            try { renderCardToCanvas(cv, card, 'front'); } catch { /* card preview may be unavailable */ }
+          }
+        });
       });
 
-      trailEl.replaceChildren();
-      const chain = orbit.trail.filter(id => orbitCard(id)).concat(center.id);
-      chain.forEach((id, i) => {
-        if (i) { const ar = document.createElement('span'); ar.className = 'orbit-arrow'; ar.textContent = '›'; trailEl.appendChild(ar); }
-        const chip = document.createElement('button'); chip.type = 'button'; chip.className = 'orbit-chip' + (i === chain.length - 1 ? ' now' : '');
-        chip.textContent = orbitTitle(orbitCard(id));
-        if (i < chain.length - 1) chip.addEventListener('click', () => { orbit.trail = orbit.trail.slice(0, orbit.trail.indexOf(id)); orbitGo(id, { push: false }); });
-        trailEl.appendChild(chip);
-      });
-      trailEl.scrollLeft = trailEl.scrollWidth;
-      const strong = orbit.links.filter(l => l.s >= 3).length;
-      statsEl.textContent = `이 카드 연결 ${all.length}개 · 전체 ${orbit.links.length}개 중 탄탄 ${strong}개`;
-      if (pages > 1) {
-        pagerEl.hidden = false;
-        const prev = document.createElement('button'), next = document.createElement('button'), lab = document.createElement('span');
-        prev.type = next.type = 'button'; prev.textContent = '‹'; next.textContent = '›'; lab.textContent = `${orbit.page + 1} / ${pages}`;
-        prev.addEventListener('click', () => { orbit.page = (orbit.page + pages - 1) % pages; renderOrbit(); });
-        next.addEventListener('click', () => { orbit.page = (orbit.page + 1) % pages; renderOrbit(); });
-        pagerEl.append(prev, lab, next);
+      const connections = round.links.length;
+      stats.textContent = `${round.nodes.length}장 · ${connections}개 연결`;
+      if (orbit.quiz) {
+        const total = orbitQuizNeighbors(round).length;
+        const done = Object.keys(orbit.judged).length;
+        hint.textContent = `질문 ${orbit.quizIndex + 1}/${orbit.quizQueue.length} · 기준 카드와 연결된 ${total}장을 떠올려 보세요. 확인 ${done}/${total}`;
+      } else if (orbit.connectMode) {
+        hint.textContent = orbit.connectFrom ? '첫 카드를 골랐어요. 이제 이어질 두 번째 카드를 눌러요.' : '연결할 카드 두 장을 차례로 눌러 주세요. 선을 누르면 관계 메모를 수정할 수 있어요.';
+      } else {
+        hint.innerHTML = '<span class="orbit-legend">' + ORBIT_COL.map((c, i) => `<span><i style="background:${c}"></i>${ORBIT_LBL[i]}</span>`).join('') + '</span><br>카드를 끌어 자유롭게 배치하고, ‘연결 만들기’를 눌러 두 카드를 이어 보세요.';
       }
-      hintEl.innerHTML = orbit.quiz
-        ? '가운데 카드를 보고 연결을 떠올린 뒤, 주변 카드를 눌러 확인하세요.'
-        : '<span class="orbit-legend">' + ORBIT_COL.map((c, i) => `<span><i style="background:${c}"></i>${ORBIT_LBL[i]}</span>`).join('') + '</span><br>주변 카드를 끌어 자리를 바꾸고, 카드 아래 ‘관계 메모’를 눌러 연결 이유를 적어보세요.';
+      orbitSyncButtons();
     }
+
     function orbitOpenPicker() {
-      const center = orbitEnsureCenter();
-      if (!center) return;
-      const sameUnit = id => (studyMap.units || []).some(u => Array.isArray(u.cardIds) && u.cardIds.includes(id) && u.cardIds.includes(center.id));
-      const rest = state.cards.filter(c => c.id !== center.id);
-      orbit.pickerOrder = rest.filter(c => sameUnit(c.id)).concat(rest.filter(c => !sameUnit(c.id))).map(c => c.id);
-      orbit.pickerOpen = true; orbit.pickerQ = ''; orbit.pickerLimit = 18;
+      if (!state.cards.length) { showToast('먼저 덱에 카드를 만들어 주세요'); return; }
+      orbit.pickerOpen = true; orbit.pickerQ = ''; orbit.pickerLimit = 24;
       renderOrbitPicker();
     }
     function renderOrbitPicker() {
-      const p = og('orbitPicker'), center = orbitCard(orbit.center);
-      if (!orbit.pickerOpen || !center) { p.hidden = true; p.replaceChildren(); return; }
+      const p = og('orbitPicker'), round = orbitRound();
+      if (!orbit.pickerOpen) { p.hidden = true; p.replaceChildren(); return; }
       p.hidden = false; p.replaceChildren();
       const head = document.createElement('div'); head.className = 'op-head';
-      const h3 = document.createElement('h3'); h3.textContent = `‘${orbitTitle(center)}’와 이어 볼 카드를 골라요`;
+      const h3 = document.createElement('h3'); h3.textContent = '궤도에 놓을 카드를 선택해요';
       const input = document.createElement('input'); input.type = 'search'; input.placeholder = '카드 제목 검색'; input.value = orbit.pickerQ;
-      const done = document.createElement('button'); done.type = 'button'; done.className = 'orbit-btn orbit-primary'; done.textContent = '완료';
-      done.addEventListener('click', () => { orbit.pickerOpen = false; renderOrbitPicker(); renderOrbit(); });
+      const done = document.createElement('button'); done.type = 'button'; done.className = 'orbit-btn orbit-primary'; done.textContent = '닫기';
+      done.addEventListener('click', () => { orbit.pickerOpen = false; renderOrbitPicker(); });
       head.append(h3, input, done);
       const grid = document.createElement('div'); grid.className = 'op-grid';
       const fill = () => {
         grid.replaceChildren();
         const q = orbit.pickerQ.trim().toLowerCase();
-        const list = orbit.pickerOrder.map(orbitCard).filter(Boolean).filter(c => !q || orbitTitle(c).toLowerCase().includes(q));
+        const already = new Set(round.nodes.map(n => n.cardId));
+        const list = state.cards.filter(c => !already.has(c.id)).filter(c => !q || orbitTitle(c).toLowerCase().includes(q));
         const shown = list.slice(0, orbit.pickerLimit), cvs = [];
-        if (!list.length) { const e = document.createElement('p'); e.style.cssText = 'grid-column:1/-1;color:#8a8f9c;font-size:12px;font-weight:700;padding:20px 0;text-align:center'; e.textContent = state.cards.length > 1 ? '검색 결과가 없어요.' : '이어 줄 다른 카드가 아직 없어요.'; grid.appendChild(e); return; }
+        if (!list.length) {
+          const empty = document.createElement('p'); empty.style.cssText = 'grid-column:1/-1;color:#8a8f9c;font-size:12px;font-weight:700;padding:20px 0;text-align:center';
+          empty.textContent = q ? '검색 결과가 없어요.' : '이 라운드에 놓을 수 있는 카드가 더 없어요.'; grid.appendChild(empty);
+        }
         shown.forEach(card => {
-          const t = document.createElement('button'); t.type = 'button';
-          t.className = 'op-tile' + (orbitFind(center.id, card.id) ? ' linked' : '');
-          t.innerHTML = '<div class="op-thumb"><canvas></canvas></div><div class="op-name"></div><span class="op-check">✓</span>';
-          t.querySelector('.op-name').textContent = orbitTitle(card);
-          if ((studyMap.units || []).some(u => Array.isArray(u.cardIds) && u.cardIds.includes(card.id) && u.cardIds.includes(center.id))) { const b = document.createElement('span'); b.className = 'op-badge'; b.textContent = '같은 단원'; t.appendChild(b); }
-          t.addEventListener('click', () => {
-            const ex = orbitFind(center.id, card.id);
-            if (ex) { orbit.links.splice(orbit.links.indexOf(ex), 1); Object.values(orbit.layout).forEach(layout => { if (layout && typeof layout === 'object') delete layout[card.id]; }); }
-            else orbit.links.push({ a: center.id, b: card.id, s: 0, rel: '' });
-            saveOrbit(); t.classList.toggle('linked', !ex); orbit.keepAnim = true; renderOrbit();
-          });
-          grid.appendChild(t); cvs.push([t.querySelector('canvas'), card]);
+          const tile = document.createElement('button'); tile.type = 'button'; tile.className = 'op-tile';
+          tile.innerHTML = '<div class="op-thumb"><canvas></canvas></div><div class="op-name"></div><span class="op-add-mark">＋</span>';
+          tile.querySelector('.op-name').textContent = orbitTitle(card);
+          tile.addEventListener('click', () => orbitAddNode(card.id));
+          grid.appendChild(tile); cvs.push([tile.querySelector('canvas'), card]);
         });
         if (list.length > shown.length) {
-          const more = document.createElement('button'); more.type = 'button'; more.className = 'orbit-btn'; more.style.gridColumn = '1/-1'; more.textContent = `더 보기 (${shown.length}/${list.length})`;
-          more.addEventListener('click', () => { orbit.pickerLimit += 18; fill(); });
-          grid.appendChild(more);
+          const more = document.createElement('button'); more.type = 'button'; more.className = 'orbit-btn';
+          more.style.gridColumn = '1/-1'; more.textContent = `더 보기 (${shown.length}/${list.length})`;
+          more.addEventListener('click', () => { orbit.pickerLimit += 24; fill(); }); grid.appendChild(more);
         }
         requestAnimationFrame(() => cvs.forEach(([cv, card]) => { try { renderCardToCanvas(cv, card, 'front'); } catch { /* ignore */ } }));
       };
-      input.addEventListener('input', () => { orbit.pickerQ = input.value; orbit.pickerLimit = 18; fill(); });
-      p.append(head, grid); fill();
+      input.addEventListener('input', () => { orbit.pickerQ = input.value; orbit.pickerLimit = 24; fill(); });
+      p.append(head, grid); fill(); input.focus();
     }
+
+    function orbitAddRound() {
+      const defaultName = `라운드 ${orbit.rounds.length + 1}`;
+      const name = window.prompt('새 라운드 이름을 정해 주세요.', defaultName);
+      if (name === null) return;
+      const round = { id: orbitUid(), name: (name.trim() || defaultName).slice(0, 28), nodes: [], links: [] };
+      orbit.rounds.push(round); orbit.activeRoundId = round.id;
+      orbit.selectedId = null; orbit.connectFrom = null; orbit.connectMode = false;
+      orbit.quiz = false; orbit.revealed = {}; orbit.judged = {};
+      saveOrbit(); renderOrbit();
+    }
+    function orbitRenameRound() {
+      const round = orbitRound();
+      const name = window.prompt('라운드 이름을 바꿔 주세요.', round.name);
+      if (name === null) return;
+      round.name = (name.trim() || round.name).slice(0, 28); saveOrbit(); renderOrbit();
+    }
+    function orbitClearRound() {
+      const round = orbitRound();
+      if (!round.nodes.length && !round.links.length) { showToast('이미 비어 있는 라운드예요'); return; }
+      if (!window.confirm(`‘${round.name}’의 카드 배치와 연결을 모두 비울까요?\n덱에 있는 원본 카드는 삭제되지 않아요.`)) return;
+      round.nodes = []; round.links = []; orbit.selectedId = null; orbit.connectFrom = null;
+      orbit.connectMode = false; orbit.quiz = false; orbit.revealed = {}; orbit.judged = {};
+      saveOrbit(); renderOrbit();
+    }
+
     (function initOrbit() {
-      const step = d => { if (!state.cards.length) return; const i = Math.max(0, state.cards.findIndex(c => c.id === orbit.center)); orbitGo(state.cards[(i + d + state.cards.length) % state.cards.length].id, { push: false }); };
-      og('orbitPrevBtn').addEventListener('click', () => step(-1));
-      og('orbitNextBtn').addEventListener('click', () => step(1));
-      og('orbitRandBtn').addEventListener('click', () => {
-        const pool = state.cards.filter(c => c.id !== orbit.center);
-        if (!pool.length) { showToast('이동할 다른 카드가 없어요'); return; }
-        orbitGo(pool[Math.floor(Math.random() * pool.length)].id);
-      });
-      og('orbitWeakBtn').addEventListener('click', () => {
-        orbitPrune();
-        const score = new Map();
-        orbit.links.forEach(l => [l.a, l.b].forEach(id => { const o = score.get(id) || { sum: 0, n: 0 }; o.sum += l.s; o.n++; score.set(id, o); }));
-        let best = null;
-        score.forEach((o, id) => { if (id === orbit.center && score.size > 1) return; const avg = o.sum / o.n; if (!best || avg < best.avg || (avg === best.avg && o.n > best.n)) best = { id, avg, n: o.n }; });
-        if (!best) { showToast('아직 연결이 없어요. 먼저 카드를 이어 보세요'); return; }
-        orbit.quiz = true; orbitGo(best.id);
-        showToast('가장 약한 연결부터 점검해요');
-      });
-      og('orbitQuizBtn').addEventListener('click', () => {
-        orbit.quiz = !orbit.quiz; orbit.revealed = {}; orbit.judged = {};
-        if (orbit.quiz && !orbitNeighbors(orbit.center || '').length) showToast('연결된 카드가 있어야 퀴즈를 낼 수 있어요');
-        renderOrbit();
-      });
       og('orbitAddBtn').addEventListener('click', orbitOpenPicker);
-      og('orbitPicker').addEventListener('click', e => { if (e.target === og('orbitPicker')) { orbit.pickerOpen = false; renderOrbitPicker(); renderOrbit(); } });
-      let t = 0;
-      window.addEventListener('resize', () => { if (state.mode !== 'orbit') return; clearTimeout(t); t = setTimeout(() => { orbit.keepAnim = true; renderOrbit(); }, 160); });
+      og('orbitConnectBtn').addEventListener('click', () => {
+        if (orbit.quiz) orbitSetQuiz(false);
+        orbit.connectMode = !orbit.connectMode; orbit.connectFrom = null;
+        orbitSyncButtons(); renderOrbit();
+        if (orbit.connectMode) showToast('연결할 카드 두 장을 차례로 눌러 주세요');
+      });
+      og('orbitQuizBtn').addEventListener('click', () => orbitSetQuiz(!orbit.quiz));
+      og('orbitQuizNextBtn').addEventListener('click', () => {
+        if (!orbit.quiz) return;
+        const total = orbitQuizNeighbors().length;
+        if (Object.keys(orbit.judged).length < total) return;
+        if (orbit.quizIndex < orbit.quizQueue.length - 1) {
+          orbit.quizIndex++; orbit.revealed = {}; orbit.judged = {}; renderOrbit();
+        } else {
+          orbitSetQuiz(false); showToast('이 라운드 연결 퀴즈를 마쳤어요');
+        }
+      });
+      og('orbitClearBtn').addEventListener('click', orbitClearRound);
+      og('orbitRoundAddBtn').addEventListener('click', orbitAddRound);
+      og('orbitRoundRenameBtn').addEventListener('click', orbitRenameRound);
+      og('orbitPicker').addEventListener('click', e => {
+        if (e.target === og('orbitPicker')) { orbit.pickerOpen = false; renderOrbitPicker(); }
+      });
+      let resizeTimer = 0;
+      window.addEventListener('resize', () => {
+        if (state.mode !== 'orbit') return;
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => renderOrbit(), 120);
+      });
     })();
 
     function setMode(mode) {
