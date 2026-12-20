@@ -1346,6 +1346,53 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
 }
 </style>
 
+<style id="studio-pen-finish">
+:root { --pen-ink:#302e3c; --pen-muted:#746e7d; --pen-line:#e5dce4; --pen-accent:#954964; --pen-wash:#f7eaf0; }
+html body > header { padding:12px clamp(12px,2.3vw,36px)!important; }
+body > header .studio-chrome > div:first-child { gap:10px!important; }
+body > header .studio-chrome > div:first-child > div:first-child:not(#studioMenuBtn) {
+  width:38px!important; height:38px!important; border-radius:13px!important;
+  background:linear-gradient(145deg,#a84b67,#723d60)!important;
+  box-shadow:0 3px 9px #75445b30!important;
+}
+body > header .studio-chrome > div:first-child > .leading-tight > div:first-child {
+  font-size:16px!important; letter-spacing:-.045em!important; color:var(--pen-ink)!important;
+}
+body > header .studio-chrome > div:first-child > .leading-tight > div:last-child {
+  font-size:11px!important; color:var(--pen-muted)!important; letter-spacing:.015em;
+}
+html body > header #modeNav { border:1px solid var(--pen-line)!important; background:#f5f1f4!important; }
+html body > header #modeNav .mode-btn { border-radius:10px!important; padding:8px 10px!important; }
+html #toggleDockBtn,html #newCardTopBtn { min-height:40px; gap:7px; }
+html #newCardTopBtn { background:linear-gradient(135deg,#a44c69,#793e61)!important; }
+html #viewFlip .paper-card,html #viewReview .paper-card {
+  border-radius:21px!important; border-color:#e2d8e0!important;
+  box-shadow:0 20px 55px -29px #5a384c55,0 2px 8px #573b4b12!important;
+}
+html #brushDock .studio-chrome { padding:14px!important; gap:13px!important; }
+html #brushDock .brush-dock-lower { grid-template-columns:minmax(0,1.35fr) minmax(0,.85fr)!important; gap:12px!important; }
+#brushPanel,html #brushDock #colorPanel { min-width:0; padding:10px!important; border:1px solid var(--pen-line); border-radius:15px; background:#faf6f8!important; }
+.studio-panel-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; min-width:0; margin-bottom:8px; color:var(--pen-ink); }
+.studio-panel-heading > div { display:flex; align-items:baseline; gap:7px; min-width:0; }
+.studio-panel-heading strong { font-size:13px; font-weight:750; white-space:nowrap; }
+.studio-panel-heading span { font-size:11px; color:var(--pen-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#brushSearch { width:min(135px,45%); min-width:72px; height:30px; padding:0 9px; border:1px solid #ded4dd; border-radius:9px; background:#fff; color:var(--pen-ink); font-size:12px; }
+html #brushDock #brushList { background:transparent!important; padding:2px!important; min-height:55px; scrollbar-width:thin; scrollbar-color:#cbb6c3 transparent; }
+html #brushDock .brush-item { flex:0 0 auto; min-width:64px; background:#fff!important; border-color:#e8dfe5!important; }
+html #brushDock .brush-item.is-active { background:var(--pen-wash)!important; border-color:#b96986!important; }
+html #brushDock .brush-name { font-size:11px; color:var(--pen-ink); }
+html #brushDock .brush-thumb { width:58px; height:22px; }
+.brush-empty { padding:8px; font-size:12px; color:var(--pen-muted); }
+html #brushDock .shelf-btn,html #brushDock .size-btn,html #brushDock .color-group-btn { border-radius:9px!important; }
+html #brushDock .shelf-btn:focus-visible,html #brushDock .brush-item:focus-visible { outline-offset:1px!important; }
+@media(max-width:600px) {
+  html body > header { padding:7px 9px!important; }
+  html #brushDock .brush-dock-lower { grid-template-columns:1fr!important; }
+  html #brushDock .studio-chrome { padding:9px!important; gap:8px!important; }
+  #brushPanel,html #brushDock #colorPanel { padding:7px!important; }
+  body > header .studio-chrome > div:first-child > .leading-tight > div:first-child { font-size:14px!important; }
+}
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1717,10 +1764,10 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
 
         <!-- 4 Brush Shelves -->
         <div id="shelfTabs" class="flex items-center gap-1 bg-black/[0.06] rounded-xl p-0.5">
-          <button data-shelf="light" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Light</button>
-          <button data-shelf="shine" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Shine</button>
-          <button data-shelf="sweet" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Sweet</button>
-          <button data-shelf="game" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Game</button>
+          <button data-shelf="light" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">빛</button>
+          <button data-shelf="shine" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">광택</button>
+          <button data-shelf="sweet" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">디저트</button>
+          <button data-shelf="game" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">특수</button>
         </div>
 
         <!-- Brush Size S/M/L -->
@@ -1739,8 +1786,15 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
 
       <!-- Row 2: Brush previews + grouped 48-colour palette -->
       <div class="brush-dock-lower">
-        <div id="brushList" class="flex items-center gap-1.5 overflow-x-auto slim-scroll py-0.5"></div>
+        <section id="brushPanel" aria-label="브러시 선택">
+          <div class="studio-panel-heading">
+            <div><strong>브러시</strong><span id="brushPanelStatus"></span></div>
+            <input id="brushSearch" type="search" placeholder="브러시 검색" aria-label="모든 브러시 검색" autocomplete="off">
+          </div>
+          <div id="brushList" class="flex items-center gap-1.5 overflow-x-auto slim-scroll py-0.5"></div>
+        </section>
         <div id="colorPanel" class="min-w-0 flex flex-col gap-1">
+          <div class="studio-panel-heading"><strong>잉크 색상</strong><span>팔레트</span></div>
           <div id="colorGroups" class="flex items-center gap-1 overflow-x-auto slim-scroll" aria-label="색상 그룹"></div>
           <div id="colorPalette" class="flex items-center gap-1.5 overflow-x-auto slim-scroll py-1 px-0.5" aria-label="색상 팔레트"></div>
         </div>
@@ -1784,6 +1838,11 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'filament',  name: 'Filament',  shelf: 'light', label: '필라멘트' },
       { id: 'duoline',   name: 'DuoLine',   shelf: 'light', label: '듀얼 라인' },
       { id: 'neon', name: 'Neon', shelf: 'light', label: '네온' },
+      { id: 'origami', name: 'Origami', shelf: 'light', label: '오리가미' },
+      { id: 'pixel', name: 'Pixel', shelf: 'light', label: '픽셀' },
+      { id: 'soap', name: 'Bubble', shelf: 'light', label: '비눗방울' },
+      { id: 'inkpen', name: 'Ink pen', shelf: 'light', label: '잉크 펜' },
+      { id: 'auroraStudio', name: 'Aurora Flow', shelf: 'light', label: '오로라 플로우' },
       // Shine
       { id: 'glitter',  name: 'Glitter',  shelf: 'shine', label: '글리터' },
       { id: 'sparkle',  name: 'Sparkle',  shelf: 'shine', label: '스파클' },
@@ -1830,30 +1889,50 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'glaze', name: 'Donut', shelf: 'sweet', label: '도넛 글레이즈' },
       { id: 'peppermint', name: 'Peppermint', shelf: 'sweet', label: '페퍼민트' },
       { id: 'ginger', name: 'Gingerbread', shelf: 'sweet', label: '진저브레드' },
+      { id: 'donut', name: 'Donut', shelf: 'sweet', label: '글레이즈 도넛 펜' },
       // Game
       { id: 'aura',   name: 'Aura',   shelf: 'game', label: '오라' },
       { id: 'slash',  name: 'Slash',  shelf: 'game', label: '슬래시' },
       { id: 'magma',  name: 'Magma',  shelf: 'game', label: '마그마' },
       { id: 'chrome', name: 'Chrome', shelf: 'game', label: '크롬' },
       { id: 'lightning', name: 'Lightning', shelf: 'game', label: '번개' },
+      { id: 'storm', name: 'Storm', shelf: 'game', label: '스톰' },
     ];
 
-    const brushPlaybackLength = id => 4400 * (id === 'caramel' ? 3 : 2);
+    // The pigment remains on the page. Only the light and the wet surface settle.
+    const INK_WET_TIMES = {
+      laser: [120, 1500], neon: [180, 2400], neonpulse: [180, 2600],
+      rosegold: [1100, 7600], sparkle: [850, 6500], glitter: [700, 5800],
+      dazzling: [900, 7200], diamond: [1000, 7800], pearl: [900, 6500],
+      chrome: [1200, 8200], hologram: [1100, 7800], moonstone: [900, 7000],
+      rhinestone: [900, 7200], caramel: [6500, 22000]
+    };
+    const inkWetTimes = id => INK_WET_TIMES[id] || [450, 4800];
+    const brushPlaybackLength = id => inkWetTimes(id)[1];
+    function inkWetness(age, id) {
+      const [hold, end] = inkWetTimes(id);
+      const u = Math.max(0, Math.min(1, (age - hold) / (end - hold)));
+      return 1 - u * u * (3 - 2 * u);
+    }
+    function caramelFlowAge(age) {
+      const t = Math.max(0, Math.min(22000, age));
+      const tail = Math.max(0, t - 6500);
+      return Math.min(t, 6500) + 4200 * (1 - Math.exp(-tail / 4200));
+    }
 
     // 48-colour palette: every group is available on every brush shelf.
     const COLORS = [
       // Basic · 10
-      { id: 'graphite',  hex: '#2f323d', label: '그래파이트', group: 'basic' },
+      { id: 'graphite', hex: '#40424e', label: '그래파이트', group: 'basic' },
       { id: 'midnight',  hex: '#1d2747', label: '미드나잇 네이비', group: 'basic' },
       { id: 'espresso',  hex: '#4a2c22', label: '에스프레소', group: 'basic' },
-      { id: 'coral',     hex: '#ff644e', label: '코랄', group: 'basic' },
-      { id: 'rose',      hex: '#e94f86', label: '로즈', group: 'basic' },
+      { id: 'coral', hex: '#ff684e', label: '코랄', group: 'basic' },
+      { id: 'rose', hex: '#e95486', label: '로즈', group: 'basic' },
       { id: 'crimson',   hex: '#c8234a', label: '크림슨 루비', group: 'basic' },
-      { id: 'amber',     hex: '#f49b1e', label: '앰버', group: 'basic' },
+      { id: 'amber', hex: '#f4a020', label: '앰버', group: 'basic' },
       { id: 'emerald',   hex: '#19a980', label: '에메랄드', group: 'basic' },
-      { id: 'sky',       hex: '#3684fa', label: '스카이', group: 'basic' },
-      { id: 'violet',    hex: '#845ef7', label: '바이올렛', group: 'basic' },
-
+      { id: 'sky', hex: '#3c8cfa', label: '스카이', group: 'basic' },
+      { id: 'violet', hex: '#8c64ee', label: '바이올렛', group: 'basic' },
       // Pastel · 10
       { id: 'strawb',      hex: '#ffb8cc', label: '딸기우유', group: 'pastel' },
       { id: 'peachmac',    hex: '#ffc0a3', label: '피치 크림', group: 'pastel' },
@@ -1875,16 +1954,15 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'ultraviolet',  hex: '#a84cff', label: '울트라 바이올렛', group: 'neon' },
       { id: 'cobaltglow',   hex: '#3a5bff', label: '코발트 글로우', group: 'neon' },
       { id: 'cyberteal',    hex: '#00d9c0', label: '사이버 틸', group: 'neon' },
-
       { id: 'rosegold', hex: '#e29286', label: '로즈골드', group: 'glitter', glitter: true },
-      { id: 'champagne', hex: '#e8be68', label: '샴페인 골드', group: 'glitter', glitter: true },
+      { id: 'champagne', hex: '#e8be68', label: '샴페인', group: 'glitter', glitter: true },
       { id: 'silver', hex: '#e2ebfa', label: '실버', group: 'glitter', glitter: true },
-      { id: 'caramel', hex: '#ce7c2a', label: '캐러멜', group: 'basic' },
+      { id: 'caramel', hex: '#ce7c2a', label: '캐러멜', group: 'pastel' },
       { id: 'glaze', hex: '#fa96c0', label: '핑크 글레이즈', group: 'pastel' },
-      { id: 'peppermint', hex: '#d6203a', label: '페퍼민트 레드', group: 'basic' },
-      { id: 'ginger', hex: '#a86434', label: '진저브레드', group: 'basic' },
+      { id: 'peppermint', hex: '#d6203a', label: '페퍼민트 레드', group: 'pastel' },
+      { id: 'ginger', hex: '#a86434', label: '진저브레드', group: 'pastel' },
       { id: 'nude', hex: '#e8b0b0', label: '누드 핑크', group: 'pastel' },
-      { id: 'macaron', grad: ['#ff9ebc','#94dec4','#b69ef6','#ffd476','#ff9ebc'], label: '마카롱 믹스', group: 'gradient' },
+      { id: 'macaron', grad: ['#ff9ebc','#94dec4','#b69ef6','#ffd476','#ff9ebc'], period: 1500, label: '마카롱 믹스', group: 'pastel' },
       // Glitter · 10
       { id: 'glitChampagne', grad: ['#fff7d6','#f3cf7a','#fffbe8','#d89e3c'], glitter: true, label: '샴페인 글리터', group: 'glitter' },
       { id: 'glitRoseGold',  grad: ['#ffe2ea','#f29bb4','#fff1f5','#cf6b8a'], glitter: true, label: '로즈골드 글리터', group: 'glitter' },
@@ -1907,15 +1985,37 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'matchaberry', grad: ['#a7d676','#f7f2dc','#ff85a2'], label: '말차 베리', group: 'gradient' },
       { id: 'cyberwave',   grad: ['#00f5d4','#00bbf9','#9b5de5','#f15bb5'], label: '사이버 웨이브', group: 'gradient' },
       { id: 'prismholo',   grad: ['#ffb3df','#bae6ff','#c9ffd6','#fff2ad'], label: '프리즘 홀로', group: 'gradient' },
-      { id: 'flame',       grad: ['#fff066','#ff8c24','#ff2e4c'], label: '플레임', group: 'gradient' },
+      { id: 'flame', grad: ['#ffec82','#ff9628','#ff481e','#ff9628','#ffec82'], period: 2600, label: '플레임', group: 'gradient' },
+      // Review 3.0 colours
+      { id: 'mint', hex: '#22be96', label: '민트', group: 'basic' },
+      { id: 'bcoral', hex: '#e6a088', label: '베이지 코랄', group: 'pastel' },
+      { id: 'dusty', hex: '#c47886', label: '더스티 로즈', group: 'pastel' },
+      { id: 'soy', hex: '#eedecc', label: '소이 밀크', group: 'pastel' },
+      { id: 'scream', hex: '#ffc2d0', label: '딸기 크림', group: 'pastel' },
+      { id: 'biscuit', hex: '#d29856', label: '비스킷', group: 'pastel' },
+      { id: 'grape', hex: '#945cd2', label: '포도 젤리', group: 'pastel' },
+      { id: 'marsh', hex: '#fae8dc', label: '마시멜로', group: 'pastel' },
+      { id: 'ganache', hex: '#482a20', label: '가나슈', group: 'pastel' },
+      { id: 'matcha', hex: '#9cb872', label: '말차', group: 'pastel' },
+      { id: 'glam', hex: '#e8549e', label: '글램 핑크', group: 'glitter', glitter: true },
+      { id: 'ki', hex: '#ffaa2c', label: '키 골드', group: 'neon' },
+      { id: 'lava', hex: '#ff681c', label: '용암', group: 'neon' },
+      { id: 'steel', hex: '#b8c4d6', label: '스틸', group: 'neon' },
+      { id: 'ice', hex: '#84d2ff', label: '아이스 블레이드', group: 'neon' },
+      { id: 'storm', hex: '#8a7eff', label: '스톰', group: 'neon' },
+      { id: 'iris', grad: ['#ff8a8a','#ffd36a','#93e08f','#6fcaff','#b690ff','#ff8a8a'], period: 4000, label: '아이리스', group: 'gradient' },
+      { id: 'holo', grad: ['#ffa8d6','#beaaff','#8cd6ff','#a0f0d6','#ffe6a0','#ffa8d6'], period: 5200, label: '홀로', group: 'gradient' },
+      { id: 'gems', grad: ['#de2646','#ec3aa0','#f4a81e','#96d032','#1ea86e','#1ebcdc','#3264e6','#8c46d2','#de2646'], period: 6000, scatter: true, label: '젬스톤', group: 'gradient' },
+      { id: 'pearl', grad: ['#ffcede','#d6ceff','#b0e2ff','#fff4d6','#ffcede'], period: 7000, label: '펄', group: 'gradient' },
+      { id: 'neon', grad: ['#ff56ba','#b070ff','#54c8ff','#b070ff','#ff56ba'], period: 5200, label: '네온 플로우', group: 'gradient' },
     ];
 
     const COLOR_GROUPS = [
-      { id: 'basic', label: 'BASIC' },
-      { id: 'pastel', label: 'PASTEL' },
-      { id: 'neon', label: 'NEON' },
-      { id: 'glitter', label: 'GLITTER' },
-      { id: 'gradient', label: 'GRADIENT' }
+      { id: 'basic', label: '기본' },
+      { id: 'pastel', label: '파스텔' },
+      { id: 'neon', label: '네온' },
+      { id: 'glitter', label: '글리터' },
+      { id: 'gradient', label: '그라데이션' }
     ];
     const LEGACY_COLOR_MIGRATIONS = {
       mint: 'emerald', sunflare: 'sunsetpop', nude: 'peachmac', biscuit: 'milktea',
@@ -3131,7 +3231,8 @@ function paintGlitter(S) {                            // dense micro-grain tiles
     const sc = (0.5 + 0.5 * Math.pow(I, 0.5)) * vw[j], rad = 9.6 * sizeMul * penK * sc, rot = rvHash(k * 1.3) * 6.283;
     rvStamp(c, rvTile("glitter", vc[j]), S.vx[j], S.vy[j], rad, rot, Math.pow(I, 0.6));
     if (brush.flash) {                                  // a travelling sheen that lights the brightest grains
-      const sh = (reducedMotionQuery.matches ? 0.4 : Math.pow(Math.max(0, Math.sin(vt[j] * 0.0075 - now * 0.0062 + rvHash(k) * 1.4)), 2.2)) * Math.pow(I, 0.7);
+      const moving = Math.pow(Math.max(0, Math.sin(vt[j] * 0.0075 - now * 0.0062 + rvHash(k) * 1.4)), 2.2);
+    const sh = (0.4 + (moving - 0.4) * (S.light || 0)) * Math.pow(I, 0.7);
       if (sh > 0.04) rvStamp(c, rvTile("glitterHi", vc[j]), S.vx[j], S.vy[j], rad, rot, Math.min(1, sh));
     }
   });
@@ -3162,7 +3263,7 @@ function paintGems(S) {                               // a chain of cut stones: 
         c.globalAlpha = al * 0.22; c.drawImage(dark, x + 0.6 - r * 1.5, y + 1.5 - r * 1.5, r * 3, r * 3);
         c.save(); c.translate(x, y); c.rotate(rot); if (shape === "oval") c.scale(1, 0.78);
         c.globalAlpha = al; c.drawImage(rvGem(shape === "oval" ? "round" : shape, col), -w / 2, -w / 2, w, w);
-        const tw = reducedMotionQuery.matches ? 0 : Math.pow(Math.max(0, Math.sin(now * (0.0045 + 0.006 * rvHash(k * 6.1)) + rvHash(k * 2.2) * 6.283)), 9) * al;
+        const tw = (S.light || 0) * Math.pow(Math.max(0, Math.sin(now * (0.0045 + 0.006 * rvHash(k * 6.1)) + rvHash(k * 2.2) * 6.283)), 9) * al;
         if (tw > 0.1 && r > 2.2) {
           if (shape === "round" || shape === "oval") {            // one facet flares white
             const f = Math.floor(rvHash(k) * 8 + Math.floor(now / 300)) % 8, R = r * 0.98;
@@ -3193,7 +3294,8 @@ function paintHighlights(S, o) {
     if (I < 0.03 || cv < 0.05) continue;
     const k = (0.35 + 0.65 * Math.pow(I, 0.6)) * vw[i] * (wid ? wid[i] : 1), dot = vnx[i] * -0.62 + vny[i] * -0.78, off = dot * R * 0.5 * k;
     const x = vx[i] + vnx[i] * off, y = vy[i] + vny[i] * off;
-    const sheen = reducedMotionQuery.matches ? 0.7 : 0.5 + 0.5 * Math.sin(vt[i] * 0.0065 - now * 0.0042);
+    const movingSheen = 0.5 + 0.5 * Math.sin(vt[i] * 0.0065 - now * 0.0042);
+    const sheen = 0.7 + (movingSheen - 0.7) * (S.light || 0);
     const face = 0.55 + 0.45 * Math.abs(dot), al = Math.pow(I, 0.8) * (0.4 + 0.6 * sheen) * face * cv;
     const rr = o.specR * sizeMul * penK * k * (0.6 + 0.4 * face);
     c.globalAlpha = al * o.specA; c.drawImage(spec, x - rr, y - rr, rr * 2, rr * 2);
@@ -3339,7 +3441,7 @@ function paintPuff(S) {
   rvWalk(S, 3.8 * sizeMul * penK, (j, k) => {
     const I = vi[j];
     if (I < 0.03) return;
-    const sc = (0.6 + 0.4 * Math.pow(I, 0.5)) * sizeMul * penK, breathe = reducedMotionQuery.matches ? 1 : 1 + 0.045 * Math.sin(now * 0.0028 + k * 0.7);
+    const sc = (0.6 + 0.4 * Math.pow(I, 0.5)) * sizeMul * penK, breathe = reducedMotionQuery.matches ? 1 : 1 + 0.045 * (S.light || 0) * Math.sin(now * 0.0028 + k * 0.7);
     const rad = (6.4 + 5.6 * Math.pow(rvHash(k * 1.7 + 2), 1.2)) * sc * breathe;
     const off = (rvHash(k * 2.9 + 5) - 0.5) * 2 * 4.8 * sc, x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off, al = Math.min(1, Math.pow(I, 0.7));
     const ball = rvPuffBall(vc[j]), w = rad * 2 * (28 / 24);
@@ -3377,7 +3479,7 @@ function paintGanache(S) {
     const I = vi[i];
     if (I < 0.04) continue;
     const k = (0.4 + 0.6 * Math.pow(I, 0.6)) * vw[i] * wid[i], dot = vnx[i] * -0.62 + vny[i] * -0.78, face = 0.5 + 0.5 * Math.abs(dot), a = Math.pow(I, 0.8);
-    const sheen = reducedMotionQuery.matches ? 0.7 : 0.6 + 0.4 * Math.sin(vt[i] * 0.003 - now * 0.002);
+    const sheen = reducedMotionQuery.matches ? 0.7 : 0.7 + (0.6 + 0.4 * Math.sin(vt[i] * 0.003 - now * 0.002) - 0.7) * (S.light || 0);
     let r = R * 0.58 * k, off = dot * R * 0.36 * k;
     c.globalAlpha = 0.4 * face * a * sheen;
     c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [214, 156, 118], 0.42)), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
@@ -4558,7 +4660,7 @@ function paintChrome(S) {
     const I = vi[i];
     if (I < 0.04) continue;
     const k = (0.4 + 0.6 * Math.pow(I, 0.6)) * vw[i], dot = vnx[i] * -0.62 + vny[i] * -0.78, face = 0.5 + 0.5 * Math.abs(dot), a = Math.pow(I, 0.8);
-    const wob = reducedMotionQuery.matches ? 1 : 1 + 0.22 * Math.sin(va[i] * 0.11 - now * 0.003);
+    const wob = reducedMotionQuery.matches ? 1 : 1 + 0.22 * (S.light || 0) * Math.sin(va[i] * 0.11 - now * 0.003);
     let r = 2.6 * sizeMul * k, off = -dot * R * 0.3 * k * wob;
     c.globalAlpha = 0.88 * face * a; c.drawImage(dark, vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
     r = 3.2 * sizeMul * k; off = dot * R * 0.42 * k * wob;
@@ -6783,7 +6885,7 @@ function drawShimmer(c, st, now, vx, vy, vt, vl, n, sz) {
 
 // ---- shed particles: born on the beam as it passes (distance based), drift away, fade
 function paintNeon(S) {
-  const hum = reducedMotionQuery.matches ? 1 : 0.97 + 0.03 * Math.sin(S.now * 0.021);
+  const hum = reducedMotionQuery.matches ? 1 : 1 + (-0.03 + 0.03 * Math.sin(S.now * 0.021)) * (S.light || 0);
   S.flick = S.flick * hum;
   const L = S.brush.layers;
   stampLayers({ ...S, brush: { ...S.brush, layers: L.slice(0, 2) }, gain: S.gain.slice(0, 2), sizeMul: Math.pow(S.sizeMul, 0.62) });
@@ -6795,7 +6897,8 @@ function paintLightning(S) {
   const { c, now, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
   if (n < 2) return;
   const k = sizeMul * penK, step = 14 * Math.pow(k, 0.55), amp = 13 * Math.pow(k, 0.8);
-  const surge = reducedMotionQuery.matches ? 1 : (0.86 + 0.14 * rvNoise(now / 52, seed)) * (rvHash(Math.floor(now / 90) + seed) > 0.93 ? 1.16 : 1);
+  const movingSurge = (0.86 + 0.14 * rvNoise(now / 52, seed)) * (rvHash(Math.floor(now / 90) + seed) > 0.93 ? 1.16 : 1);
+  const surge = reducedMotionQuery.matches ? 1 : 1 + (movingSurge - 1) * (S.light || 0);
   const main = [{ x: vx[0], y: vy[0], j: 0, ai: -1 }];
   let j = 0;
   let ai = 0;
@@ -6914,12 +7017,11 @@ function paintCaramel(S) {
   const { c, now, n, va, vt, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
   const k = sizeMul * penK, R = 9 * k, layers = S.brush.layers;
   const drips = [];
-  const elapsed = S.playback?.age ?? 0, tail = Math.max(0, elapsed - 700);
-  const dripElapsed = elapsed <= 700 ? elapsed : 700 + tail / 3 + 400 * (1 - Math.exp(-tail / 600));
+  // Syrup flows freely at first, then slows to its final shape over 22 seconds.
   rvWalk(S, 36 * sizeMul, (j, q) => {                      // 흘러내릴 자리(가로에 가까운 구간의 아래쪽)
     const I = vi[j];
     if (I < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
-    drips.push({ j, q, age: Math.max(0, now - vt[j] - elapsed + dripElapsed) });
+    drips.push({ j, q, age: caramelFlowAge(now - vt[j]) });
   });
   const wid = [];
   for (let i = 0; i < n; i++) wid.push(0.94 + 0.16 * rvNoise(va[i] / 30, seed + 1.7));
@@ -7164,7 +7266,7 @@ function paintPeppermintReview(S) {
 function reviewInkPalette(color) {
   const toRgb = (hex) => { const c = hexToRgb(hex); return [c.r, c.g, c.b]; };
   const grad = color.grad && color.grad.length > 1 ? color.grad.map(toRgb) : null;
-  return { base: grad ? grad[1] : toRgb(color.hex), grad, period: color.id === 'macaron' ? 1500 : 5200, scatter: false };
+  return { base: grad ? grad[1] : toRgb(color.hex), grad, period: color.period || 5200, scatter: !!color.scatter };
 }
 const REVIEW_DEFAULT_FX = {
   laser: 'star-dust', comet: 'star-dust', rosegold: 'star-dust', diamond: 'star-dust',
@@ -7265,6 +7367,46 @@ function paintReviewLine(S, st) {
       }
 
 }
+// Light is temporary. The material painter below always supplies the permanent ink.
+function isMaterialStroke(stroke) {
+  return stroke?.tool === 'pen' && stroke.brush !== 'inkpen' && stroke.brush !== 'fineline' &&
+    !THIN_PEN_IDS.includes(stroke.brush) && !(stroke.brush === 'ink' && stroke.reviewVersion !== 3);
+}
+function paintWetLight(S, id, glitterColor) {
+  if (S.settled || !S.n || !S.light) return;
+  const luminous = glitterColor || ['laser', 'comet', 'neon', 'neonpulse', 'starlight',
+    'prismbeam', 'sparkle', 'rosegold', 'glitter', 'dazzling', 'diamond',
+    'pearl', 'moonstone', 'rhinestone', 'hologram', 'chrome', 'caramel'].includes(id);
+  if (!luminous) return;
+  const { c, n, vx, vy, vt, va, vc, sizeMul, now } = S;
+  const glow = id === 'caramel' ? .17 : .24;
+  // Distance-based glints remain fixed to the ink as they dim.
+  rvWalk(S, Math.max(12, 19 * sizeMul), (j, k) => {
+    const wet = inkWetness(now - vt[j], id);
+    if (wet < .015 || !vc[j]) return;
+    const col = vc[j], r = 11 * sizeMul;
+    c.globalAlpha = glow * wet;
+    c.drawImage(reviewSprite(RV_SOFT, col), vx[j] - r, vy[j] - r, r * 2, r * 2);
+    const h = rvHash(k * 2.71 + S.seed);
+    if (h > .53 && id !== 'laser' && id !== 'neon') {
+      const tw = .5 + .5 * Math.sin(now * .008 + k * 2.3);
+      const radius = (1.7 + 3.1 * tw) * sizeMul;
+      drawGlyph(c, 'glint', vx[j], vy[j], radius, h * 1.57,
+        rvMix(col, [255, 255, 255], .7), .7 * wet * tw, .5, k);
+    }
+  });
+  // The source review lamp has a broad halo, coloured body and a white core.
+  const age = now - vt[n - 1];
+  if (age < 180 && ['laser', 'neon', 'comet', 'neonpulse', 'prismbeam'].includes(id)) {
+    const x = vx[n - 1], y = vy[n - 1], col = vc[n - 1], k = sizeMul;
+    const a = Math.max(0, 1 - age / 180);
+    for (const [r, rgb, opacity] of [[15 * k, col, .42], [6 * k, rvMix(col, [255,255,255], .55), .85], [2.5 * k, [255,255,255], 1]]) {
+      c.globalAlpha = a * opacity;
+      c.drawImage(reviewSprite(RV_SOFT, rgb), x - r, y - r, r * 2, r * 2);
+    }
+  }
+  c.globalAlpha = 1;
+}
 function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
   const brush = REVIEW_BRUSHES[brushId];
   if (!brush || !w || !h || !stroke.pts?.length) return;
@@ -7273,12 +7415,12 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
   review.settled = settled;
   review.dpr = Math.min(window.devicePixelRatio || 1, 2);
   try {
-    const source = stroke.pts, firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
+    const source = stroke.pts, firstTime = Number.isFinite(stroke.timeOrigin) ? stroke.timeOrigin
+      : Number.isFinite(source[0].time) ? source[0].time : 0;
     const seed = Number(stroke.seed) || 1, offset = seed % 4000;
     const playback = Number.isFinite(options.playbackAge) ? (() => {
       const age = Math.max(0, options.playbackAge), duration = brushPlaybackLength(stroke.brush);
-      const t = Math.max(0, Math.min(1, (age / duration - .76) / .24));
-      return { age, duration, fade: 1 - t * t * (3 - 2 * t) };
+      return { age, duration, fade: inkWetness(age, stroke.brush) };
     })() : null;
     let priorTime = -Infinity;
     const pts = source.map((p, i) => {
@@ -7288,13 +7430,15 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       return { x: p.x * w, y: p.y * h, t, l: 3200,
         pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 };
     });
-    const now = playback ? pts[pts.length - 1].t + playback.age : settled ? pts[pts.length - 1].t + 5000
-      : Math.max(pts[pts.length - 1].t, offset + (performance.now() - firstTime));
+    const lastTime = pts[pts.length - 1].t;
+    const now = playback ? lastTime + playback.age : settled ? lastTime + brushPlaybackLength(stroke.brush)
+      : Math.max(lastTime, offset + (performance.now() - firstTime));
+    const light = settled ? 0 : inkWetness(now - lastTime, stroke.brush);
     review.now = now;
     const color = getColorObj(stroke.colorId), pal = reviewInkPalette(color);
     review.pal = pal;
     const total = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
-    if (pts.length > 1) buildPath(pts, 0, pts.length, Math.max(1.4, total / 1800), 0);
+    if (pts.length > 1) buildPath(pts, 0, pts.length, Math.max(1.4, total / 1800), stroke.arcBase || 0);
     else {
       review.vx.length = review.vy.length = review.vt.length = review.vl.length = 0;
       review.vs.length = review.va.length = review.vnx.length = review.vny.length = 0;
@@ -7305,9 +7449,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     }
     const n = review.vx.length, vi = review.vi, vc = review.vc, vw = review.vw;
     vi.length = vc.length = vw.length = 0;
-    const penCfg = RV_PEN[brushId], cov = [];
+    const penCfg = RV_PEN[brushId] || { p: .8, t: .18, a: .12 }, cov = [];
     for (let i = 0; i < n; i++) {
-      vi.push(settled || playback ? 1 : rvIntensity(review.vt[i], review.vl[i]));
+      // The permanent pigment stays visible while its light settles.
+      vi.push(1);
       vc.push(rvAt(pal, review.vt[i]));
       let width = 1 + (brush.speedW || 0) * (.5 - Math.min(1, review.vs[i] / 1.6));
       if (penCfg) {
@@ -7325,7 +7470,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     const S = { c: ctx, now, n, vx: review.vx, vy: review.vy, vt: review.vt, vl: review.vl,
       vs: review.vs, va: review.va, vnx: review.vnx, vny: review.vny, vi, vc, vw,
       brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45, playback,
-      pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
+      pal, light, brushId: stroke.brush, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
       seed, settled, cov: penCfg?.a ? cov : null };
     ctx.save();
@@ -7391,6 +7536,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       if (settled && brush.flash) paintSettledGlints(S, brush.flare);
       if (settled && brush.dust) paintSettledGlints(S, brush.dust);
       paintReviewAccent(S, style);
+      paintWetLight(S, stroke.brush, !!color.glitter);
       if (color.glitter && !['sparkle', 'rosegold', 'glitter'].includes(stroke.brush)) paintColorGlitterOverlay(S);
     } finally { ctx.restore(); }
   } finally {
@@ -7526,9 +7672,9 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       ctx.save();
       ctx.fillStyle = ink;
       ctx.shadowColor = main;
-      ctx.shadowBlur = stroke.brush === 'ink' ? 0 : size * 1.1;
+      ctx.shadowBlur = ['ink', 'inkpen'].includes(stroke.brush) ? 0 : size * 1.1;
       fillRibbon(ctx, pts, 1);
-      if (stroke.brush !== 'ink') {
+      if (!['ink', 'inkpen'].includes(stroke.brush)) {
         ctx.shadowBlur = 0; ctx.globalAlpha = 0.72; ctx.fillStyle = '#fff';
         fillRibbon(ctx, pts, 0.26);
       }
@@ -7791,14 +7937,21 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
+    function materialBrushFor(stroke) {
+      const reviewLookBrushes = stroke.reviewVersion === 3
+        ? { aurora: 'veil', origami: 'ribbon', ink: 'ribbon', pixel: 'laser', soap: 'veil', donut: 'glaze', storm: 'lightning', auroraStudio: 'aurora' }
+        : {};
+      return reviewLookBrushes[stroke.brush] ||
+        ({ dazzling: 'dazzle', lipoil: 'gloss', cookie: 'crumb', mallow: 'puff', rosegold: 'sparkle', diamond: 'dazzle' })[stroke.brush] || stroke.brush || 'laser';
+    }
     function renderStroke(ctx, stroke, w, h, options = {}) {
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
-      if (stroke.tool !== 'eraser' && stroke.brush === 'ink') {
+      if (stroke.tool !== 'eraser' && (stroke.brush === 'inkpen' || (stroke.brush === 'ink' && stroke.reviewVersion !== 3))) {
         renderStudyLaser(ctx, stroke, w, h);
         return;
       }
-      const materialBrushId = ({ dazzling: 'dazzle', lipoil: 'gloss', cookie: 'crumb', mallow: 'puff', rosegold: 'sparkle', diamond: 'dazzle' })[stroke.brush] || stroke.brush || 'laser';
+      const materialBrushId = materialBrushFor(stroke);
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
           renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
@@ -8217,13 +8370,25 @@ function renderFineline(ctx, stroke, w, h) {
       const gain = Math.max(.55, Math.min(1.65, Number(stroke.widthGain) || 1));
       const size = (SIZE_MAP[stroke.size] || 7.5) * gain;
       const eraser = stroke.tool === 'eraser';
-      const material = !eraser && !['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush);
+      const material = isMaterialStroke(stroke);
       ctx.save();
       ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       ctx.globalCompositeOperation = eraser && !live ? 'destination-out' : 'source-over';
       const paint = eraser ? (live ? 'rgba(110,120,135,.45)' : '#000')
         : sampleStrokeColor(color, 0, ctx, pts[first].x * w, pts[first].y * h,
           pts[last].x * w + 1, pts[last].y * h + 1);
+      if (!eraser && stroke.inputType === 'pen' && last - first < 128) {
+        // The immediate preview follows pressure while the material worker catches up.
+        const ribbon = penRibbon({ ...stroke, pts: pts.slice(first) }, w, h, size);
+        if (material) {
+          ctx.fillStyle = paint; ctx.globalAlpha = .17; fillRibbon(ctx, ribbon, 2.1);
+        }
+        ctx.fillStyle = paint; ctx.globalAlpha = 1; fillRibbon(ctx, ribbon, 1);
+        if (material) {
+          ctx.fillStyle = '#fff'; ctx.globalAlpha = .32; fillRibbon(ctx, ribbon, .25);
+        }
+        ctx.restore(); return;
+      }
       const path = () => {
         ctx.beginPath(); ctx.moveTo(pts[first].x * w, pts[first].y * h);
         for (let i = first + stride; i < last; i += stride) {
@@ -8306,7 +8471,7 @@ function renderFineline(ctx, stroke, w, h) {
         if (c.kind === 'tree') { ctx.translate(c.panX, c.panY); ctx.scale(c.zoom, c.zoom); }
         renderStroke(ctx, item.stroke, c.w, c.h, age === null ? {} : { playbackAge: age });
         const pixels = image.width * image.height;
-        const r = { scene: s, index, image, crop, pixels, bucket: age === null ? -1 : Math.floor(age / 90) };
+        const r = { scene: s, index, image, crop, pixels, bucket: age === null ? -1 : Math.floor(age / 180) };
         s.cache.set(index, r); touch(r); rasterPixels += pixels;
         while (rasterPixels > maxRasterPixels && rasterLRU.size > 1) removeRaster(rasterLRU.keys().next().value);
         return r;
@@ -8317,7 +8482,7 @@ function renderFineline(ctx, stroke, w, h) {
         const ctx = s.base.getContext('2d'); transform(ctx, c);
         if (c.kind === 'card') drawCardStructure(ctx, c.w, c.h, c.side);
       }
-      function sendFrame(id, s, c, partial, needsMore) {
+      function sendFrame(id, s, c, partial, needsMore, fast = false) {
         if (!s.present || s.present.width !== c.pxW || s.present.height !== c.pxH)
           s.present = surface(c.pxW, c.pxH);
         const ctx = s.present.getContext('2d');
@@ -8325,7 +8490,7 @@ function renderFineline(ctx, stroke, w, h) {
         ctx.drawImage(s.base, 0, 0);
         if (s.overlay) s.overlay(ctx);
         const image = s.present.transferToImageBitmap();
-        self.postMessage({ type: 'sceneFrame', id, version: s.version, partial, needsMore, image }, [image]);
+        self.postMessage({ type: 'sceneFrame', id, version: s.version, partial, needsMore, fast, image }, [image]);
       }
       async function renderScene(msg) {
         let s = scenes.get(msg.id);
@@ -8376,7 +8541,7 @@ function renderFineline(ctx, stroke, w, h) {
           const item = s.items[i], crop = cropFor(item, c);
           if (!crop) continue;
           const age = ageOf(item, msg.now), r = s.cache.get(i);
-          const bucket = age === null ? -1 : Math.floor(age / 90);
+          const bucket = age === null ? -1 : Math.floor(age / 180);
           visible.push({ i, item, age, bucket });
           if (item.stroke.tool !== 'eraser' && (!r || r.bucket !== bucket))
             pending.push({ i, age, priority: !r ? 0 : r.bucket === -1 ? 1 : 2, used: r?.updated || 0 });
@@ -8407,7 +8572,42 @@ function renderFineline(ctx, stroke, w, h) {
         };
         const more = visible.some(v => v.age !== null || (v.item.stroke.tool !== 'eraser' &&
           s.cache.get(v.i)?.bucket !== -1));
-        sendFrame(msg.id, s, c, false, more); s.overlay = null;
+        const fast = visible.some(v => v.age !== null && ['laser', 'neon', 'neonpulse', 'comet'].includes(v.item.stroke.brush));
+        sendFrame(msg.id, s, c, false, more, fast); s.overlay = null;
+      }
+      // Reuse settled pixels for long strokes while keeping recent light visible.
+      function lightFrozenStroke(ctx, live, config, now) {
+        const stroke = live.stroke, pts = stroke.pts, arcs = live.arcs;
+        const end = Math.max(0, (live.frozen || 0) - 2);
+        if (!end || !isMaterialStroke(stroke)) return;
+        const duration = brushPlaybackLength(stroke.brush);
+        let lo = 0, hi = end;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (pts[mid].time < now - duration) lo = mid + 1; else hi = mid;
+        }
+        if (lo >= end) return;
+        const color = getColorObj(stroke.colorId), pal = reviewInkPalette(color);
+        const sizeMul = (REVIEW_MATERIAL_SIZES[stroke.size] || 1) *
+          Math.max(.55, Math.min(1.65, Number(stroke.widthGain) || 1));
+        const firstTime = pts[0].time || 0, offset = (Number(stroke.seed) || 1) % 4000;
+        const step = Math.max(8, 19 * sizeMul, (arcs[end] - arcs[lo]) / 420);
+        const S = { c: ctx, n: 0, vx: [], vy: [], vt: [], va: [], vc: [],
+          sizeMul, now, light: 1, seed: Number(stroke.seed) || 1, settled: false };
+        let index = lo;
+        for (let a = arcs[lo]; a <= arcs[end] && index <= end; a += step) {
+          while (index < end && arcs[index] < a) index++;
+          const p = pts[index];
+          S.vx.push(p.x * config.w); S.vy.push(p.y * config.h);
+          S.vt.push(p.time); S.va.push(arcs[index]);
+          S.vc.push(rvAt(pal, offset + p.time - firstTime));
+        }
+        S.n = S.vx.length;
+        if (S.n) {
+          ctx.save();
+          paintWetLight(S, stroke.brush, !!color.glitter);
+          ctx.restore();
+        }
       }
       function renderLive(msg) {
         let l = lives.get(msg.id);
@@ -8417,11 +8617,17 @@ function renderFineline(ctx, stroke, w, h) {
         l.stroke.pts.length = msg.from;
         for (const p of msg.points) l.stroke.pts.push(p);
         const c = msg.config;
+        // Preserve arc-length phase across cached live sections.
+        l.arcs = l.arcs || [];
+        l.arcs.length = msg.from;
+        for (let i = msg.from; i < l.stroke.pts.length; i++) {
+          const p = l.stroke.pts[i], prev = l.stroke.pts[i - 1];
+          l.arcs[i] = prev ? (l.arcs[i - 1] || 0) + Math.hypot((p.x - prev.x) * c.w, (p.y - prev.y) * c.h) : 0;
+        }
         window.devicePixelRatio = c.dpr; inkRenderNow = msg.now;
         const image = surface(c.pxW, c.pxH), ctx = image.getContext('2d');
         const pts = l.stroke.pts;
-        const material = l.stroke.tool === 'pen' &&
-          !['ink', 'fineline', ...THIN_PEN_IDS].includes(l.stroke.brush);
+        const material = isMaterialStroke(l.stroke);
         if (material && pts.length > 384) {
           // Freeze older portions only in the live preview. The committed stroke
           // is still rendered from every original point by the scene renderer.
@@ -8429,15 +8635,16 @@ function renderFineline(ctx, stroke, w, h) {
           const target = Math.floor((pts.length - 128) / 96) * 96;
           if (target > l.frozen) {
             const start = Math.max(0, l.frozen - 2), part = pts.slice(start, target + 1);
-            const sampled = part.length > 224
-              ? Array.from({ length: 224 }, (_, i) => part[Math.round(i * (part.length - 1) / 223)])
-              : part;
             const base = l.base.getContext('2d'); transform(base, c);
-            renderStroke(base, { ...l.stroke, pts: sampled }, c.w, c.h);
+            renderStroke(base, { ...l.stroke, pts: part, arcBase: l.arcs[start] || 0,
+              timeOrigin: pts[0].time }, c.w, c.h);
             l.frozen = target;
           }
           ctx.drawImage(l.base, 0, 0); transform(ctx, c);
-          renderStroke(ctx, { ...l.stroke, pts: pts.slice(Math.max(0, l.frozen - 2)) }, c.w, c.h, { live: !msg.reduced });
+          if (!msg.reduced) lightFrozenStroke(ctx, l, c, msg.now);
+          const start = Math.max(0, l.frozen - 2);
+          renderStroke(ctx, { ...l.stroke, pts: pts.slice(start), arcBase: l.arcs[start] || 0,
+            timeOrigin: pts[0].time }, c.w, c.h, { live: !msg.reduced });
         } else {
           transform(ctx, c); renderStroke(ctx, l.stroke, c.w, c.h, { live: !msg.reduced });
         }
@@ -8489,11 +8696,11 @@ function renderFineline(ctx, stroke, w, h) {
       return "'use strict'; let inkRenderNow = 0; " +
         "const window = { devicePixelRatio: 1, matchMedia: () => ({ matches: false }) }; " +
         "const document = { createElement: tag => { if (tag !== 'canvas') throw new Error('Unsupported element'); return new OffscreenCanvas(1, 1); } }; " +
-        part('const brushPlaybackLength =', '    const state = {') + '\n' +
+        part('const INK_WET_TIMES =', '    const state = {') + '\n' +
         part('const getColorObj =', '    let toastTimer =') + '\n' +
         part('// Original REVIEW 3.0 material definitions', '    const cardCanvasRenderCache =')
           .replaceAll('performance.now()', 'inkRenderNow') + '\n' +
-        drawFastInk.toString() + '\n(' + inkWorkerMain.toString() + ')();';
+        drawStar.toString() + '\n' + drawFastInk.toString() + '\n(' + inkWorkerMain.toString() + ')();';
     }
     function failInkWorker(kind, error) {
       if (inkWorkerFailed[kind]) return;
@@ -8705,12 +8912,24 @@ function renderFineline(ctx, stroke, w, h) {
         ctrl.timer = setTimeout(() => {
           ctrl.timer = 0;
           if (sceneVisible(ctrl)) dispatchInkScene(ctrl);
-        }, 65);
+        }, msg.fast ? 65 : 140);
       }
     }
     function liveTransform(ctx, c) {
       ctx.setTransform(c.dpr, 0, 0, c.dpr, 0, 0);
       if (c.kind === 'tree') { ctx.translate(c.panX, c.panY); ctx.scale(c.zoom, c.zoom); }
+    }
+    function drawPredictedNib(ctx, stroke, config) {
+      const predictions = stroke?._predicted, pts = stroke?.pts;
+      if (stroke?.tool !== 'pen' || !predictions?.length || !pts?.length) return;
+      const last = pts[pts.length - 1], size = (SIZE_MAP[stroke.size] || 7.5) * (stroke.widthGain || 1);
+      const color = getColorObj(stroke.colorId), ink = color.grad?.[0] || color.hex;
+      ctx.save(); liveTransform(ctx, config);
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = ink;
+      ctx.globalAlpha = .48; ctx.lineWidth = Math.max(1, size * .78);
+      ctx.beginPath(); ctx.moveTo(last.x * config.w, last.y * config.h);
+      for (const p of predictions) ctx.lineTo(p.x * config.w, p.y * config.h);
+      ctx.stroke(); ctx.restore();
     }
     function paintInkLivePreview(ctrl) {
       const canvas = ctrl.canvas, c = ctrl.config, ctx = canvas.getContext('2d');
@@ -8721,6 +8940,7 @@ function renderFineline(ctx, stroke, w, h) {
         liveTransform(ctx, c);
         drawFastInk(ctx, ctrl.stroke, c.w, c.h, ctrl.image ? Math.max(0, ctrl.imageCount - 2) : 0, true);
       }
+      if (ctrl.stroke) drawPredictedNib(ctx, ctrl.stroke, c);
     }
     function dispatchInkLive(ctrl) {
       const worker = getInkWorker('live');
@@ -8778,7 +8998,7 @@ function renderFineline(ctx, stroke, w, h) {
       const signature = stroke.pts.length + ':' + last?.time + ':' + last?.pressure + ':' + ctrl.generation;
       const changed = signature !== ctrl.signature; ctrl.signature = signature;
       if (changed || newStroke) paintInkLivePreview(ctrl);
-      const animated = stroke.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) &&
+      const animated = isMaterialStroke(stroke) &&
         !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (!ctrl.job && (ctrl.sentGeneration !== ctrl.generation || ctrl.sentSignature !== signature ||
           (animated && performance.now() - ctrl.lastSent >= 75))) dispatchInkLive(ctrl);
@@ -8927,12 +9147,14 @@ function renderFineline(ctx, stroke, w, h) {
     const wetStrokes = { front: [], back: [], tree: [] };
     let wetFrame = 0, wetLast = 0;
     function queueWetStroke(side, stroke, card) {
-      if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
-          ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
+      if (!isMaterialStroke(stroke) || !stroke.pts?.length ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       const collection = side === 'tree' ? state.treeStrokes : side === 'front' ? card?.frontStrokes : card?.backStrokes;
-      const entry = { stroke, card, index: (collection?.length || 1) - 1,
-        start: performance.now(), duration: brushPlaybackLength(stroke.brush) };
+      const now = performance.now(), lastTime = stroke.pts[stroke.pts.length - 1].time;
+      const start = Number.isFinite(lastTime) && lastTime <= now && now - lastTime < 60000 ? lastTime : now;
+      const duration = brushPlaybackLength(stroke.brush);
+      if (now - start >= duration) return;
+      const entry = { stroke, card, index: (collection?.length || 1) - 1, start, duration };
       strokePlayback.set(stroke, entry);
       wetStrokes[side].push(entry);
       if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
@@ -8940,7 +9162,9 @@ function renderFineline(ctx, stroke, w, h) {
 
     function animateWetInk(now) {
       wetFrame = 0;
-      if (now - wetLast < 50) { wetFrame = requestAnimationFrame(animateWetInk); return; }
+      const quick = Object.values(wetStrokes).some(list => list.some(entry =>
+        ['laser', 'neon', 'neonpulse', 'comet'].includes(entry.stroke.brush)));
+      if (now - wetLast < (quick ? 65 : 140)) { wetFrame = requestAnimationFrame(animateWetInk); return; }
       wetLast = now;
       let active = false;
       for (const side of ['front', 'back', 'tree']) {
@@ -9091,22 +9315,26 @@ function renderFineline(ctx, stroke, w, h) {
       let activeTouchId = null;
       let currentStroke = null;
       let filterState = null;
-      let drawingRenderFrame = 0;
+      let drawingRenderFrame = 0, drawingRenderTimer = 0;
       let lastDrawingInput = 0;
-
       const scheduleDrawingRender = () => {
+        if (drawingRenderTimer) { clearTimeout(drawingRenderTimer); drawingRenderTimer = 0; }
         if (drawingRenderFrame || !currentStroke) return;
         drawingRenderFrame = requestAnimationFrame(() => {
           drawingRenderFrame = 0;
+          if (!currentStroke) return;
           try {
             if (side === 'tree') renderTreeLiveCanvas(currentStroke);
             else renderLiveStroke(liveCanvas, currentStroke, 2);
           } catch (error) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
-          if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
-              && performance.now() - lastDrawingInput < 3500
-              && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) scheduleDrawingRender();
+          if (drawing && isMaterialStroke(currentStroke)
+              && performance.now() - lastDrawingInput < brushPlaybackLength(currentStroke.brush)
+              && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+            // New input cancels this timer and requests the next display frame immediately.
+            drawingRenderTimer = setTimeout(() => { drawingRenderTimer = 0; scheduleDrawingRender(); }, 110);
+          }
         });
       };
 
@@ -9177,14 +9405,18 @@ function renderFineline(ctx, stroke, w, h) {
         currentStroke = {
           tool: state.tool,
           brush: state.brush,
+          reviewVersion: 3,
           colorId: state.colorId,
           colorGroup: state.colorGroup,
           size: state.size,
           widthGain: state.widthGain,
-        reviewFx: state.reviewFx || 'auto',
+          reviewFx: state.reviewFx || 'auto',
+          inputType: e.pointerType,
           seed: Math.floor(Math.random() * 999999),
           pts: [{ x: pos.x, y: pos.y, pressure, time, tilt: getTilt(e) }]
         };
+        // Predictions are display-only and never enter saved strokes.
+        Object.defineProperty(currentStroke, '_predicted', { value: [], writable: true, enumerable: false });
         filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time, tilt: getTilt(e) };
         paintChangedStroke(0);
         state.dockOpen = false;
@@ -9210,6 +9442,8 @@ function renderFineline(ctx, stroke, w, h) {
           .sort((a, b) => eventTime(a) - eventTime(b) || (a === event ? 1 : b === event ? -1 : 0));
         const unique = new Set();
         const inputRect = getInputRect();
+        const scaleW = side === 'tree' ? TREE_WORLD_W * (state.treeZoom || 1) : canvas.clientWidth;
+        const scaleH = side === 'tree' ? TREE_WORLD_H * (state.treeZoom || 1) : canvas.clientHeight;
         let moved = false;
         for (const sample of events) {
           const sampleKey = `${eventTime(sample)}:${sample.clientX}:${sample.clientY}:${sample.pressure}`;
@@ -9220,8 +9454,6 @@ function renderFineline(ctx, stroke, w, h) {
           const now = performance.now();
           if (!Number.isFinite(time) || time > now + 8 || now - time > 120) time = Math.max(filterState.time + 0.5, now);
           const dt = Math.max(0.5, Math.min(48, time - filterState.time));
-          const scaleW = side === 'tree' ? TREE_WORLD_W * (state.treeZoom || 1) : canvas.clientWidth;
-          const scaleH = side === 'tree' ? TREE_WORLD_H * (state.treeZoom || 1) : canvas.clientHeight;
           const dx = (pos.x - filterState.rawX) * scaleW;
           const dy = (pos.y - filterState.rawY) * scaleH;
           const speed = Math.hypot(dx, dy) / dt;
@@ -9235,19 +9467,34 @@ function renderFineline(ctx, stroke, w, h) {
           const pressure = filterState.pressure + (rawPressure - filterState.pressure) * pressureBlend;
           const prev = currentStroke.pts[currentStroke.pts.length - 1];
           const cssDistance = Math.hypot((sx - prev.x) * scaleW, (sy - prev.y) * scaleH);
+          const tilt = filterState.tilt + (getTilt(sample) - filterState.tilt) * (1 - Math.exp(-dt / 18));
           if (cssDistance >= 0.14 || (includeTiny && cssDistance >= 0.025)) {
-            currentStroke.pts.push({ x: sx, y: sy, pressure, time, tilt: filterState.tilt });
+            currentStroke.pts.push({ x: sx, y: sy, pressure, time, tilt });
             moved = true;
           } else if (Math.abs(pressure - prev.pressure) > 0.004) {
             // Preserve pressure changes even when the nib is nearly stationary.
             prev.pressure = pressure;
+            prev.tilt = tilt;
             prev.time = time;
             moved = true;
           }
           filterState.x = sx; filterState.y = sy;
           filterState.rawX = pos.x; filterState.rawY = pos.y;
           filterState.pressure = pressure; filterState.time = time;
-          filterState.tilt += (getTilt(sample) - filterState.tilt) * (1 - Math.exp(-dt / 18));
+          filterState.tilt = tilt;
+        }
+        currentStroke._predicted = [];
+        if (event.pointerType === 'pen' && typeof event.getPredictedEvents === 'function') {
+          try {
+            const last = currentStroke.pts[currentStroke.pts.length - 1];
+            for (const predicted of event.getPredictedEvents().slice(0, 2)) {
+              const p = getPos(predicted, inputRect);
+              const dx = (p.x - last.x) * scaleW, dy = (p.y - last.y) * scaleH;
+              const amount = Math.min(.75, 18 / Math.max(1, Math.hypot(dx, dy)));
+              currentStroke._predicted.push({ x: last.x + (p.x - last.x) * amount,
+                y: last.y + (p.y - last.y) * amount });
+            }
+          } catch (_) { currentStroke._predicted = []; }
         }
         return moved;
       };
@@ -10590,6 +10837,37 @@ function renderFineline(ctx, stroke, w, h) {
        9. BRUSH DOCK UI & THUMBNAIL PREVIEWS
        ===================================================================== */
     let brushDockRenderFrame = 0;
+    const BRUSH_PRESETS = {
+      laser: ['coral', 'star-dust'], comet: ['sky', 'star-dust'], veil: ['iris', 'none'],
+      ribbon: ['rose', 'none'], aurora: ['iris', 'aurora-veil'], ink: ['graphite', 'ink'],
+      neon: ['neon', 'none'], neonpulse: ['icebeam', 'none'], prismbeam: ['prismholo', 'none'],
+      glitter: ['glam', 'none'], sparkle: ['glitChampagne', 'star-dust'],
+      rosegold: ['rosegold', 'star-dust'], diamond: ['silver', 'star-dust'],
+      origami: ['rose', 'petal-bloom'], pixel: ['violet', 'pixel'], soap: ['sky', 'bubble'],
+      donut: ['glaze', 'none'], storm: ['storm', 'none'], inkpen: ['graphite', 'none'],
+      auroraStudio: ['auroraflow', 'aurora-veil'],
+      dazzling: ['gems', 'crystal-glass'], lipoil: ['nude', 'none'], glossy: ['nude', 'none'],
+      pearl: ['pearl', 'none'], moonstone: ['glitOpal', 'none'],
+      rhinestone: ['silver', 'star-dust'], hologram: ['prismholo', 'none'],
+      cream: ['scream', 'sw-berry'], cookie: ['biscuit', 'sw-crumbs'], jelly: ['grape', 'none'],
+      mallow: ['marsh', 'none'], ganache: ['ganache', 'none'], matcha: ['matcha', 'none'],
+      caramel: ['caramel', 'none'], glaze: ['glaze', 'none'], macaron: ['macaron', 'none'],
+      peppermint: ['peppermint', 'none'], ginger: ['ginger', 'none'],
+      aura: ['ki', 'firefly-glow'], slash: ['ice', 'none'],
+      magma: ['lava', 'ember-glow'], chrome: ['steel', 'none'], lightning: ['violet', 'none']
+    };
+    let brushListRenderKey = '';
+    function applyBrushSelection(id) {
+      const brush = BRUSHES.find(b => b.id === id);
+      if (!brush) return;
+      state.brush = id; state.shelf = brush.shelf; state.tool = 'pen';
+      const preset = BRUSH_PRESETS[id];
+      state.reviewFx = preset?.[1] || 'auto';
+      if (preset && COLORS.some(c => c.id === preset[0])) {
+        state.colorId = preset[0];
+        state.colorGroup = COLORS.find(c => c.id === state.colorId).group;
+      }
+    }
     function scheduleBrushDockRender() {
       if (brushDockRenderFrame) return;
       brushDockRenderFrame = requestAnimationFrame(() => {
@@ -10648,8 +10926,21 @@ function renderFineline(ctx, stroke, w, h) {
 
       // Brush list with live canvas thumbnails
       const list = document.getElementById('brushList');
-      list.innerHTML = '';
-      BRUSHES.filter(b => b.shelf === state.shelf).forEach(b => {
+      const search = (document.getElementById('brushSearch')?.value || '').trim().toLocaleLowerCase();
+      const visibleBrushes = BRUSHES.filter(b => search
+        ? `${b.label} ${b.name} ${b.id}`.toLocaleLowerCase().includes(search) : b.shelf === state.shelf);
+      const status = document.getElementById('brushPanelStatus');
+      if (status) status.textContent = search ? `${visibleBrushes.length}개 결과`
+        : (BRUSHES.find(b => b.id === state.brush)?.label || '');
+      const listKey = [state.shelf, state.colorId, search].join('|');
+      if (brushListRenderKey !== listKey) {
+      brushListRenderKey = listKey;
+      list.replaceChildren();
+      if (!visibleBrushes.length) {
+        const empty = document.createElement('span'); empty.className = 'brush-empty';
+        empty.textContent = '일치하는 브러시가 없습니다'; list.append(empty);
+      }
+      visibleBrushes.forEach(b => {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'brush-item flex flex-col items-center gap-1 shrink-0' + (state.brush === b.id ? ' is-active' : '');
@@ -10665,8 +10956,14 @@ function renderFineline(ctx, stroke, w, h) {
 
         requestInkThumb(preview, {
           tool: 'pen', brush: b.id, colorId: state.colorId, size: 's', seed: 777,
+          reviewVersion: 3, reviewFx: BRUSH_PRESETS[b.id]?.[1] || 'auto',
           pts: [{ x: .12, y: .65 }, { x: .34, y: .35 }, { x: .62, y: .62 }, { x: .88, y: .32 }]
         });
+      });
+      }
+      list.querySelectorAll('[data-brush-id]').forEach(btn => {
+        const active = btn.dataset.brushId === state.brush;
+        btn.classList.toggle('is-active', active); btn.setAttribute('aria-pressed', String(active));
       });
 
       // Colour-group tabs. Switching shelves or groups never overwrites the selected colour.
@@ -11815,6 +12112,7 @@ function renderFineline(ctx, stroke, w, h) {
         btn.addEventListener('click', () => setMode(btn.dataset.mode));
       });
 
+      document.getElementById('brushSearch')?.addEventListener('input', scheduleBrushDockRender);
       document.getElementById('toggleDockBtn').addEventListener('click', () => {
         state.dockOpen = !state.dockOpen;
         if (state.mode === 'tree' && state.dockOpen) {
@@ -11900,24 +12198,15 @@ function renderFineline(ctx, stroke, w, h) {
         if (shelfButton) {
           state.shelf = shelfButton.dataset.shelf;
           const firstInShelf = BRUSHES.find(brush => brush.shelf === state.shelf);
-          if (firstInShelf) state.brush = firstInShelf.id;
-          state.tool = 'pen'; saveState(); scheduleBrushDockRender(); return;
+          const search = document.getElementById('brushSearch'); if (search) search.value = '';
+          if (firstInShelf) applyBrushSelection(firstInShelf.id);
+          saveState(); scheduleBrushDockRender(); return;
         }
         const brushButton = event.target.closest('[data-brush-id]');
         if (brushButton) {
-          state.brush = brushButton.dataset.brushId;
-          state.shelf = BRUSHES.find(brush => brush.id === state.brush)?.shelf || state.shelf;
-          const preset = {
-            rosegold: ['rosegold', 'star-dust'], diamond: ['silver', 'star-dust'],
-            neon: ['hyperpink', 'none'], caramel: ['caramel', 'none'], glaze: ['glaze', 'none'],
-            peppermint: ['peppermint', 'none'], ginger: ['ginger', 'none'], macaron: ['macaron', 'none'], glossy: ['nude', 'none'],
-            lightning: ['violet', 'none']
-          }[state.brush];
-          if (preset) {
-            state.colorId = preset[0]; state.reviewFx = preset[1];
-            state.colorGroup = COLORS.find(c => c.id === state.colorId)?.group || 'basic';
-          } else state.reviewFx = 'auto';
-          state.tool = 'pen'; saveState(); scheduleBrushDockRender(); return;
+          applyBrushSelection(brushButton.dataset.brushId);
+          const search = document.getElementById('brushSearch'); if (search) search.value = '';
+          saveState(); scheduleBrushDockRender(); return;
         }
         const colorGroupButton = event.target.closest('[data-color-group]');
         if (colorGroupButton) {
