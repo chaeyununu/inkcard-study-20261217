@@ -3047,7 +3047,9 @@ function paintGlitter(S) {                            // dense micro-grain tiles
     const sc = (0.5 + 0.5 * Math.pow(I, 0.5)) * vw[j], rad = 9.6 * sizeMul * penK * sc, rot = rvHash(k * 1.3) * 6.283;
     rvStamp(c, rvTile("glitter", vc[j]), S.vx[j], S.vy[j], rad, rot, Math.pow(I, 0.6));
     if (brush.flash) {                                  // a travelling sheen that lights the brightest grains
-      const sh = (reducedMotionQuery.matches ? 0.4 : Math.pow(Math.max(0, Math.sin(vt[j] * 0.0075 - now * 0.0062 + rvHash(k) * 1.4)), 2.2)) * Math.pow(I, 0.7);
+        const pulse = reducedMotionQuery.matches ? 0.4 : Math.pow(Math.max(0, Math.sin(vt[j] * 0.0075 - now * 0.0062 + rvHash(k) * 1.4)), 2.2);
+        const motion = S.motionLife === 1900 ? 1 - penSettleProgress(now - vt[j], S.motionLife) : 1;
+        const sh = (0.4 + (pulse - 0.4) * motion) * Math.pow(I, 0.7);
       if (sh > 0.04) rvStamp(c, rvTile("glitterHi", vc[j]), S.vx[j], S.vy[j], rad, rot, Math.min(1, sh));
     }
   });
@@ -6833,7 +6835,8 @@ function paintCaramel(S) {
   rvWalk(S, 36 * sizeMul, (j, q) => {                      // 흘러내릴 자리(가로에 가까운 구간의 아래쪽)
     const I = vi[j];
     if (I < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
-    drips.push({ j, q, age: Math.max(0, now - vt[j]) });
+    const age = S.settled || reducedMotionQuery.matches ? S.motionLife : Math.max(0, now - vt[j]);
+    drips.push({ j, q, age });
   });
   const wid = [];
   for (let i = 0; i < n; i++) wid.push(0.94 + 0.16 * rvNoise(va[i] / 30, seed + 1.7));
@@ -6844,7 +6847,7 @@ function paintCaramel(S) {
     if (isLow && i - lo > 18 && i > 6 && i < n - 6) { lo = i; for (let q = Math.max(0, i - 20); q <= Math.min(n - 1, i + 20); q++) wid[q] *= 1 + 0.3 * Math.exp(-Math.pow((q - i) / 11, 2)); }
   }
   for (const d of drips) {                                 // 흘러내릴 자리는 무게로 묵직하게 처짐: 서서히 부풀어 오름
-    const sag = 0.1 + 0.2 * (1 - Math.exp(-d.age / 900));
+    const sag = 0.1 + 0.2 * penSettleProgress(d.age, S.motionLife);
     for (let q = Math.max(0, d.j - 16); q <= Math.min(n - 1, d.j + 16); q++) wid[q] *= 1 + sag * Math.exp(-Math.pow((q - d.j) / 8, 2));
   }
   S.wid = wid;
@@ -6863,7 +6866,7 @@ function paintCaramel(S) {
   for (const d of drips) {                                 // 방울: 몸통과 같은 겹(가장자리/몸/속살)을 아래로 이어 쌓는다
     const j = d.j, I = vi[j], al = Math.pow(I, 0.8), col = vc[j];
     if (!col) continue;
-    const g = Math.pow(1 - Math.exp(-d.age / 1200), 0.85), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
+    const g = penSettleProgress(d.age, S.motionLife), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
     const rt = R * 0.85 * vw[j] * wid[j], wn = (2.1 + 0.9 * rvHash(d.q * 1.3)) * k * (0.78 + 0.22 * (1 - g)), rb = wn * (1.45 + 0.75 * g);
     const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 3 * k, y0 = vy[j] + R * 0.4 * vw[j] * wid[j];
     if (L < 2.5) continue;
@@ -7191,6 +7194,14 @@ function paintWetSheen(S, color, brushId) {
   }
   c.globalAlpha = 1;
 }
+// Ink stays visible as it ages. Only the moving finish eases to rest.
+function penSettleDuration(brush) {
+  return brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
+}
+function penSettleProgress(age, duration) {
+  const t = Math.max(0, Math.min(1, age / duration));
+  return t * t * (3 - 2 * t);
+}
 function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
   const brush = REVIEW_BRUSHES[brushId];
   if (!brush || !w || !h || !stroke.pts?.length) return;
@@ -7228,7 +7239,8 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     vi.length = vc.length = vw.length = 0;
     const penCfg = RV_PEN[brushId], cov = [];
     for (let i = 0; i < n; i++) {
-      vi.push(settled ? 1 : rvIntensity(review.vt[i], review.vl[i]));
+      // The laser's lifetime belongs to the moving light, never to the ink body.
+      vi.push(options.glowOnly ? rvIntensity(review.vt[i], review.vl[i]) : 1);
       vc.push(rvAt(pal, review.vt[i]));
       let width = 1 + (brush.speedW || 0) * (.5 - Math.min(1, review.vs[i] / 1.6));
       if (penCfg) {
@@ -7248,7 +7260,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45,
       pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
-      seed, settled, cov: penCfg?.a ? cov : null };
+      seed, settled, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null };
     ctx.save();
     try {
       ctx.globalAlpha = 1;
@@ -7316,7 +7328,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
           default: stampLayers(S);
         }
       }
-      if (settled && brush.flash) paintSettledGlints(S, brush.flare);
+      if ((settled || stroke.brush === 'rosegold') && brush.flash) paintSettledGlints(S, brush.flare);
       if (settled && brush.dust) paintSettledGlints(S, brush.dust);
       paintReviewAccent(S, style);
       if (color.glitter && !['sparkle', 'rosegold', 'glitter'].includes(stroke.brush)) paintColorGlitterOverlay(S);
@@ -8164,7 +8176,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.clearRect(0, 0, w, h);
       drawCardStructure(ctx, w, h, side);
       const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
-      for (const stroke of strokes) renderStroke(ctx, stroke, w, h);
+      for (const stroke of strokes) if (!pendingPenStrokes.has(stroke)) renderStroke(ctx, stroke, w, h);
       ctx.restore();
       cardCanvasRenderCache.set(canvas, key);
     }
@@ -8210,13 +8222,45 @@ function renderFineline(ctx, stroke, w, h) {
     const wetStrokes = { front: [], back: [], tree: [] };
     const wetCanvases = {};
     let wetFrame = 0, wetLast = 0;
-    function queueWetStroke(side, stroke, card) {
+    const pendingPenStrokes = new WeakSet();
+    function needsPenSettle(stroke) {
+      return stroke?.tool === 'pen' && ['caramel', 'rosegold'].includes(stroke.brush)
+        && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    }
+    function finishPenSettle(side, item) {
+      pendingPenStrokes.delete(item.stroke);
+      if (side === 'tree') {
+        if (state.mode === 'tree') renderTreeInkCanvas();
+      } else {
+        const canvas = document.getElementById(side + 'Canvas');
+        if (!canvas) return;
+        cardCanvasRenderCache.delete(canvas);
+        if (state.mode === 'flip' && item.card === activeCard()) renderCardToCanvas(canvas, item.card, side);
+      }
+    }
+    function flushPenSettle(side) {
+      wetStrokes[side] = wetStrokes[side].filter(item => {
+        if (!item.settling) return true;
+        finishPenSettle(side, item);
+        return false;
+      });
+    }
+    function queueWetStroke(side, stroke, card, settling = false) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
           ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      wetStrokes[side].push({ stroke, card, start: performance.now() });
-      if (wetStrokes[side].length > 5) wetStrokes[side].shift();
-      if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
+      if (settling) pendingPenStrokes.add(stroke);
+      wetStrokes[side].push({ stroke, card, settling, start: performance.now() });
+      if (!settling) {
+        const ordinary = wetStrokes[side].filter(item => !item.settling);
+        if (ordinary.length > 5) wetStrokes[side].splice(wetStrokes[side].indexOf(ordinary[0]), 1);
+      }
+      if (settling) {
+        // Paint the first settling frame before the live canvas is cleared.
+        if (wetFrame) cancelAnimationFrame(wetFrame);
+        wetLast = -Infinity;
+        animateWetInk(performance.now());
+      } else if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
     }
     function wetSurface(side) {
       if (side !== 'tree') return document.getElementById(side + 'FxCanvas');
@@ -8239,7 +8283,11 @@ function renderFineline(ctx, stroke, w, h) {
         const list = wetStrokes[side];
         if (!list.length && !wetCanvases[side + 'Drawn']) continue;
         const canvas = wetSurface(side);
-        if (!canvas) { list.length = 0; continue; }
+        if (!canvas) {
+          for (const item of list) if (item.settling) finishPenSettle(side, item);
+          list.length = 0;
+          continue;
+        }
         const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
@@ -8249,7 +8297,14 @@ function renderFineline(ctx, stroke, w, h) {
         wetCanvases[side + 'Drawn'] = false;
         wetStrokes[side] = list.filter(item => {
           const age = now - item.start;
-          if (age >= 4400 || (side === 'tree' ? state.mode !== 'tree' : state.mode !== 'flip' || item.card !== activeCard())) return false;
+          const visible = side === 'tree' ? state.mode === 'tree' : state.mode === 'flip' && item.card === activeCard();
+          if (item.settling) {
+            const strokes = side === 'tree' ? state.treeStrokes : side === 'front' ? item.card?.frontStrokes : item.card?.backStrokes;
+            if (!visible || !strokes?.includes(item.stroke) || age >= penSettleDuration(item.stroke.brush)) {
+              finishPenSettle(side, item);
+              return false;
+            }
+          } else if (age >= 4400 || !visible) return false;
           const u = Math.max(0, age / 4400);
           const glow = Math.pow(1 - u, 2);
           ctx.save();
@@ -8266,8 +8321,9 @@ function renderFineline(ctx, stroke, w, h) {
           }
           const lc = layer.getContext('2d');
           lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
-          renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: true });
-          ctx.globalAlpha = .48 * glow; ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
+          renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: !item.settling });
+          ctx.globalAlpha = item.settling ? 1 : .48 * glow;
+          ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
           active = true; wetCanvases[side + 'Drawn'] = true;
           return true;
         });
@@ -8476,6 +8532,7 @@ function renderFineline(ctx, stroke, w, h) {
         if (source === 'pointer') {
           try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* Older embedded browsers may omit pointer capture. */ }
         }
+        if (state.tool === 'eraser') flushPenSettle(side);
         drawing = true;
         inputSource = source;
         activeTouchId = touchId;
@@ -8595,16 +8652,18 @@ function renderFineline(ctx, stroke, w, h) {
             else completedCard.backStrokes.push(completedStroke);
           }
         }
+        const settling = !!completedStroke?.pts?.length && needsPenSettle(completedStroke);
+        if (settling) queueWetStroke(side, completedStroke, completedCard, true);
         try {
           if (side === 'tree') renderTreeInkCanvas();
-          else if (completedCard && completedStroke?.pts?.length) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
+          else if (completedCard && completedStroke?.pts?.length && !settling) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
         } catch (error) {
           reportRendererError(`Final stroke render failed: ${side}`, error);
         } finally {
           if (side === 'tree') renderTreeLiveCanvas(null);
           else renderLiveStroke(liveCanvas, null, 2);
         }
-        if (completedStroke?.pts?.length) queueWetStroke(side, completedStroke, completedCard);
+        if (completedStroke?.pts?.length && !settling) queueWetStroke(side, completedStroke, completedCard);
         saveState();
       };
       canvas.addEventListener('pointerup', event => endDraw(event, 'pointer'));
@@ -9519,6 +9578,7 @@ function renderFineline(ctx, stroke, w, h) {
       const maxX = ((width-panX)/zoom)+pad, maxY=((height-panY)/zoom)+pad;
       ctx.save(); ctx.translate(panX,panY); ctx.scale(zoom,zoom);
       for (const stroke of (state.treeStrokes||[])) {
+        if (pendingPenStrokes.has(stroke)) continue;
         const bb = getTreeStrokeBounds(stroke);
         if (bb && (bb.maxX<minX || bb.minX>maxX || bb.maxY<minY || bb.minY>maxY)) continue;
         renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H);
