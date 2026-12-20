@@ -2043,31 +2043,6 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       };
     }
 
-    function saveState() {
-      try {
-        const payload = {
-          cards: state.cards,
-          activeIndex: state.activeIndex,
-          brush: state.brush,
-          colorId: state.colorId,
-          colorGroup: state.colorGroup,
-          size: state.size,
-          widthGain: state.widthGain,
-        reviewFx: state.reviewFx || 'auto',
-          shelf: state.shelf,
-          showLines: state.showLines,
-          concepts: state.concepts,
-          conceptLinks: state.conceptLinks,
-          selectedConceptId: state.selectedConceptId,
-          treeStrokes: state.treeStrokes,
-          treeZoom: state.treeZoom
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-      } catch (e) {
-        console.warn('localStorage save failed', e);
-      }
-    }
-
     function applySavedState(parsed) {
       try {
         if (!parsed || typeof parsed !== 'object') {
@@ -2151,13 +2126,17 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
 
     /* ================================================================
        NON-BLOCKING PERSISTENCE
-       - Brush renderers and brush effect definitions are intentionally untouched.
-       - State snapshots are written asynchronously after a short idle debounce.
+       Stroke records are stored separately so adding a line only copies that line.
+       The previous snapshot remains available for older versions.
        ================================================================ */
     const DB_NAME = 'InkCardStudioDB';
     const DB_STORE = 'kv';
     const DB_STATE_KEY = 'app_state';
+    const DB_INK_STATE_KEY = 'app_state_v2';
     const DB_MAP_KEY = 'study_map';
+    const INK_RECOVERY_KEY = STORAGE_KEY + '_recovery';
+    const strokeStorageIds = new WeakMap(), storedStrokeIds = new Set();
+    let strokeStorageSequence = 0;
     let inkDbPromise = null;
     let isHydrated = false;
     let stateSaveTimer = 0;
@@ -2228,6 +2207,94 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       };
     }
 
+    function inkStrokeKey(id) { return ['ink2', 'stroke', id]; }
+    function storageIdForStroke(stroke) {
+      let id = strokeStorageIds.get(stroke);
+      if (!id) {
+        id = typeof crypto !== 'undefined' && crypto.randomUUID
+          ? crypto.randomUUID() : uid() + '_' + (++strokeStorageSequence);
+        strokeStorageIds.set(stroke, id);
+      }
+      return id;
+    }
+    async function inkRecordTransaction(write) {
+      const db = await openInkDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readwrite');
+        try { write(tx.objectStore(DB_STORE)); }
+        catch (error) { try { tx.abort(); } catch (_) {} reject(error); return; }
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error || new Error('Ink storage write failed'));
+        tx.onabort = () => reject(tx.error || new Error('Ink storage write aborted'));
+      });
+    }
+    async function saveIncrementalInk(payload) {
+      const used = new Set(), records = new Map();
+      const pack = strokes => (strokes || []).map(stroke => {
+        const id = storageIdForStroke(stroke); used.add(id);
+        if (!storedStrokeIds.has(id)) records.set(id, stroke);
+        return id;
+      });
+      const { cards, treeStrokes, ...settings } = payload;
+      const meta = {
+        version: 2,
+        state: { ...settings, cards: cards.map(card => {
+          const { frontStrokes, backStrokes, ...data } = card;
+          return { data, front: pack(frontStrokes), back: pack(backStrokes) };
+        }), tree: pack(treeStrokes) }
+      };
+      // Large first migrations are split into small transactions. The old
+      // metadata remains valid until the final transaction commits.
+      const entries = Array.from(records);
+      for (let i = 0; i < entries.length;) {
+        let end = i, points = 0;
+        while (end < entries.length && end - i < 24 &&
+          (end === i || points + (entries[end][1].pts?.length || 0) <= 15000)) {
+          points += entries[end][1].pts?.length || 0; end++;
+        }
+        const batch = entries.slice(i, end);
+        await inkRecordTransaction(store => {
+          for (const [id, stroke] of batch) store.put(stroke, inkStrokeKey(id));
+        });
+        for (const [id] of batch) storedStrokeIds.add(id);
+        i = end;
+        if (i < entries.length) await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      const removed = Array.from(storedStrokeIds).filter(id => !used.has(id));
+      await inkRecordTransaction(store => {
+        store.put(meta, DB_INK_STATE_KEY);
+        for (const id of removed) store.delete(inkStrokeKey(id));
+      });
+      for (const id of removed) storedStrokeIds.delete(id);
+      try { localStorage.removeItem(INK_RECOVERY_KEY); } catch (_) {}
+    }
+    async function loadIncrementalInk() {
+      const meta = await idbGet(DB_INK_STATE_KEY);
+      if (!meta || meta.version !== 2 || !Array.isArray(meta.state?.cards)) return null;
+      const db = await openInkDB();
+      const records = await new Promise((resolve, reject) => {
+        const tx = db.transaction(DB_STORE, 'readonly');
+        const range = IDBKeyRange.bound(['ink2', 'stroke'], ['ink2', 'stroke', []]);
+        const keys = tx.objectStore(DB_STORE).getAllKeys(range);
+        const values = tx.objectStore(DB_STORE).getAll(range);
+        tx.oncomplete = () => resolve([keys.result, values.result]);
+        tx.onerror = () => reject(tx.error || new Error('Ink storage read failed'));
+        tx.onabort = () => reject(tx.error || new Error('Ink storage read aborted'));
+      });
+      const byId = new Map();
+      for (let i = 0; i < records[0].length; i++) byId.set(records[0][i][2], records[1][i]);
+      const unpack = ids => (ids || []).map(id => {
+        const stroke = byId.get(id);
+        if (!stroke || typeof stroke !== 'object') throw new Error('Missing saved stroke');
+        strokeStorageIds.set(stroke, id); return stroke;
+      });
+      const { cards, tree, ...settings } = meta.state;
+      const payload = { ...settings, cards: cards.map(c => ({ ...c.data,
+        frontStrokes: unpack(c.front), backStrokes: unpack(c.back) })), treeStrokes: unpack(tree) };
+      for (const id of byId.keys()) storedStrokeIds.add(id);
+      return payload;
+    }
+
     async function flushStateSave() {
       if (stateSaveTimer) { clearTimeout(stateSaveTimer); stateSaveTimer = 0; }
       if (!isHydrated) return;
@@ -2236,11 +2303,14 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       stateSaveQueued = false;
       const payload = buildStatePayload();
       try {
-        await idbSet(DB_STATE_KEY, payload);
+        await saveIncrementalInk(payload);
       } catch (error) {
         console.warn('IndexedDB state save fallback:', error);
         // This slower fallback runs only when IndexedDB is unavailable.
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(payload)); }
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          localStorage.setItem(INK_RECOVERY_KEY, '1');
+        }
         catch (_) { showToast?.('저장 공간이 부족해 백업에 실패했어요'); }
       } finally {
         stateSaveInFlight = false;
@@ -2282,14 +2352,27 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
     }
 
     async function loadAllFromStorage() {
+      let migrateInk = false;
       try {
         let savedState = null;
         let savedMap = null;
         try {
-          savedState = await idbGet(DB_STATE_KEY);
+          if (localStorage.getItem(INK_RECOVERY_KEY)) {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) { savedState = JSON.parse(raw); migrateInk = true; }
+          }
+        } catch (_) {}
+        try {
+          if (!savedState) {
+            savedState = await loadIncrementalInk();
+            if (!savedState) { savedState = await idbGet(DB_STATE_KEY); migrateInk = Boolean(savedState); }
+          }
           savedMap = await idbGet(DB_MAP_KEY);
         } catch (dbError) {
           console.warn('IndexedDB unavailable, loading legacy localStorage:', dbError);
+          if (!savedState) {
+            try { savedState = await idbGet(DB_STATE_KEY); migrateInk = Boolean(savedState); } catch (_) {}
+          }
         }
 
         if (savedState) {
@@ -2298,10 +2381,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
           // First-run migration: preserve the existing localStorage deck verbatim.
           loadState();
           const legacyRaw = localStorage.getItem(STORAGE_KEY);
-          if (legacyRaw) {
-            try { await idbSet(DB_STATE_KEY, buildStatePayload()); }
-            catch (migrationError) { console.warn('State migration deferred:', migrationError); }
-          }
+          if (legacyRaw) migrateInk = true;
         }
 
         if (savedMap && Array.isArray(savedMap.units)) {
@@ -2322,6 +2402,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
         loadState();
       } finally {
         isHydrated = true;
+        if (migrateInk) saveState();
       }
     }
 
@@ -8124,6 +8205,585 @@ function renderFineline(ctx, stroke, w, h) {
     const cardCanvasRenderCache = new WeakMap();
     const strokePlayback = new WeakMap(), cardPlaybackBases = new WeakMap();
 
+    // Keep input responsive while the original material painters run off the UI thread.
+    // A lightweight tail is shown until the worker's full-fidelity frame arrives.
+    function drawFastInk(ctx, stroke, w, h, from = 0, live = false) {
+      const pts = stroke?.pts;
+      if (!pts?.length) return;
+      const color = getColorObj(stroke.colorId);
+      const first = Math.max(0, Math.min(pts.length - 1, from));
+      const last = pts.length - 1;
+      const stride = Math.max(1, Math.ceil((last - first) / 256));
+      const gain = Math.max(.55, Math.min(1.65, Number(stroke.widthGain) || 1));
+      const size = (SIZE_MAP[stroke.size] || 7.5) * gain;
+      const eraser = stroke.tool === 'eraser';
+      const material = !eraser && !['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush);
+      ctx.save();
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.globalCompositeOperation = eraser && !live ? 'destination-out' : 'source-over';
+      const paint = eraser ? (live ? 'rgba(110,120,135,.45)' : '#000')
+        : sampleStrokeColor(color, 0, ctx, pts[first].x * w, pts[first].y * h,
+          pts[last].x * w + 1, pts[last].y * h + 1);
+      const path = () => {
+        ctx.beginPath(); ctx.moveTo(pts[first].x * w, pts[first].y * h);
+        for (let i = first + stride; i < last; i += stride) {
+          const a = pts[i], b = pts[Math.min(last, i + stride)];
+          ctx.quadraticCurveTo(a.x * w, a.y * h, (a.x + b.x) * w * .5, (a.y + b.y) * h * .5);
+        }
+        ctx.lineTo(pts[last].x * w + (first === last ? .1 : 0), pts[last].y * h);
+      };
+      ctx.strokeStyle = paint;
+      if (material) {
+        ctx.globalAlpha = .17; ctx.lineWidth = size * 2.5; path(); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.lineWidth = eraser ? (SIZE_MAP[stroke.size] || 7.5) * 2.6 : size;
+      path(); ctx.stroke();
+      if (material) {
+        ctx.globalAlpha = .35; ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(.6, size * .19);
+        path(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // This function also runs in a worker. It only uses the original brush painters
+    // and OffscreenCanvas, so the saved stroke format and brush definitions stay unchanged.
+    function inkWorkerMain() {
+      const scenes = new Map(), lives = new Map(), rasterLRU = new Map();
+      const maxRasterPixels = 24 * 1024 * 1024;
+      let rasterPixels = 0;
+      const clock = () => self.performance.now();
+      const pause = () => new Promise(resolve => setTimeout(resolve, 0));
+      const surface = (w, h) => new OffscreenCanvas(Math.max(1, w), Math.max(1, h));
+      function transform(ctx, c, left = 0, top = 0, scale = 1) {
+        const d = c.dpr * scale;
+        ctx.setTransform(d, 0, 0, d, (c.padX || 0) * d - left, (c.padY || 0) * d - top);
+        if (c.kind === 'tree') { ctx.translate(c.panX, c.panY); ctx.scale(c.zoom, c.zoom); }
+      }
+      function boundsOf(stroke) {
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const p of stroke.pts || []) {
+          minX = Math.min(minX, p.x); minY = Math.min(minY, p.y);
+          maxX = Math.max(maxX, p.x); maxY = Math.max(maxY, p.y);
+        }
+        return { minX, minY, maxX, maxY };
+      }
+      function removeRaster(r) {
+        if (!r || !rasterLRU.delete(r)) return;
+        rasterPixels -= r.pixels; r.scene.cache.delete(r.index);
+        r.image.width = r.image.height = 1;
+      }
+      function clearRasters(s) {
+        for (const r of Array.from(s.cache.values())) removeRaster(r);
+      }
+      function touch(r) { rasterLRU.delete(r); rasterLRU.set(r, true); }
+      function cropFor(item, c) {
+        const b = item.bounds;
+        if (!Number.isFinite(b.minX)) return null;
+        const z = c.kind === 'tree' ? c.zoom : 1;
+        const d = c.dpr * z, pad = 320 * d + 8;
+        const ox = c.dpr * ((c.padX || 0) + (c.kind === 'tree' ? c.panX : 0));
+        const oy = c.dpr * ((c.padY || 0) + (c.kind === 'tree' ? c.panY : 0));
+        const x = Math.max(0, Math.floor(b.minX * c.w * d + ox - pad));
+        const y = Math.max(0, Math.floor(b.minY * c.h * d + oy - pad));
+        const right = Math.min(c.pxW, Math.ceil(b.maxX * c.w * d + ox + pad));
+        const bottom = Math.min(c.pxH, Math.ceil(b.maxY * c.h * d + oy + pad));
+        return right > x && bottom > y ? { x, y, w: right - x, h: bottom - y } : null;
+      }
+      function ageOf(item, now) {
+        const age = Math.max(0, now - item.start);
+        return item.duration && age < item.duration ? age : null;
+      }
+      function makeRaster(s, index, c, age) {
+        const item = s.items[index], crop = cropFor(item, c);
+        if (!crop) return null;
+        const old = s.cache.get(index); if (old) removeRaster(old);
+        const scale = Math.min(1, Math.sqrt((3 * 1024 * 1024) / (crop.w * crop.h)));
+        const image = surface(Math.ceil(crop.w * scale), Math.ceil(crop.h * scale));
+        const ctx = image.getContext('2d');
+        ctx.setTransform(c.dpr * scale, 0, 0, c.dpr * scale,
+          ((c.padX || 0) * c.dpr - crop.x) * scale, ((c.padY || 0) * c.dpr - crop.y) * scale);
+        if (c.kind === 'tree') { ctx.translate(c.panX, c.panY); ctx.scale(c.zoom, c.zoom); }
+        renderStroke(ctx, item.stroke, c.w, c.h, age === null ? {} : { playbackAge: age });
+        const pixels = image.width * image.height;
+        const r = { scene: s, index, image, crop, pixels, bucket: age === null ? -1 : Math.floor(age / 90) };
+        s.cache.set(index, r); touch(r); rasterPixels += pixels;
+        while (rasterPixels > maxRasterPixels && rasterLRU.size > 1) removeRaster(rasterLRU.keys().next().value);
+        return r;
+      }
+      function resetBase(s, c) {
+        clearRasters(s);
+        s.base = surface(c.pxW, c.pxH); s.count = 0;
+        const ctx = s.base.getContext('2d'); transform(ctx, c);
+        if (c.kind === 'card') drawCardStructure(ctx, c.w, c.h, c.side);
+      }
+      function sendFrame(id, s, c, partial, needsMore) {
+        if (!s.present || s.present.width !== c.pxW || s.present.height !== c.pxH)
+          s.present = surface(c.pxW, c.pxH);
+        const ctx = s.present.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, c.pxW, c.pxH);
+        ctx.drawImage(s.base, 0, 0);
+        if (s.overlay) s.overlay(ctx);
+        const image = s.present.transferToImageBitmap();
+        self.postMessage({ type: 'sceneFrame', id, version: s.version, partial, needsMore, image }, [image]);
+      }
+      async function renderScene(msg) {
+        let s = scenes.get(msg.id);
+        if (!s) { s = { items: [], cache: new Map(), count: 0 }; scenes.set(msg.id, s); }
+        s.cancelled = false;
+        const c = msg.config, key = JSON.stringify(c);
+        const reset = !s.base || s.key !== key || (msg.from !== null && msg.from < s.count);
+        if (msg.from !== null) {
+          s.items.length = msg.from;
+          for (const item of msg.items) {
+            item.bounds = boundsOf(item.stroke); s.items.push(item);
+          }
+          for (const r of Array.from(s.cache.values())) if (r.index >= msg.from) removeRaster(r);
+        }
+        s.version = msg.version; s.key = key;
+        window.devicePixelRatio = c.dpr;
+        inkRenderNow = msg.now;
+        if (reset) resetBase(s, c);
+        let first = s.items.length;
+        for (let i = s.count; i < s.items.length; i++) {
+          if (ageOf(s.items[i], msg.now) !== null) { first = i; break; }
+        }
+        if (first < s.count) { resetBase(s, c); }
+        const baseCtx = s.base.getContext('2d');
+        let sliceStart = clock(), lastPartial = clock();
+        while (s.count < first) {
+          window.devicePixelRatio = c.dpr; inkRenderNow = msg.now;
+          const item = s.items[s.count], r = s.cache.get(s.count);
+          if (r && r.bucket === -1) {
+            baseCtx.setTransform(1, 0, 0, 1, 0, 0);
+            baseCtx.drawImage(r.image, r.crop.x, r.crop.y, r.crop.w, r.crop.h);
+            removeRaster(r);
+          } else if (cropFor(item, c)) {
+            transform(baseCtx, c); renderStroke(baseCtx, item.stroke, c.w, c.h);
+          }
+          s.count++;
+          if (clock() - sliceStart > 10) {
+            if (clock() - lastPartial > 120) {
+              s.overlay = null; sendFrame(msg.id, s, c, true, true); lastPartial = clock();
+            }
+            await pause(); sliceStart = clock();
+            if (s.cancelled) { self.postMessage({ type: 'sceneCancelled', id: msg.id }); return; }
+          }
+        }
+        const pending = [], visible = [];
+        window.devicePixelRatio = c.dpr; inkRenderNow = msg.now;
+        for (let i = first; i < s.items.length; i++) {
+          const item = s.items[i], crop = cropFor(item, c);
+          if (!crop) continue;
+          const age = ageOf(item, msg.now), r = s.cache.get(i);
+          const bucket = age === null ? -1 : Math.floor(age / 90);
+          visible.push({ i, item, age, bucket });
+          if (item.stroke.tool !== 'eraser' && (!r || r.bucket !== bucket))
+            pending.push({ i, age, priority: !r ? 0 : r.bucket === -1 ? 1 : 2, used: r?.updated || 0 });
+        }
+        pending.sort((a, b) => a.priority - b.priority || a.used - b.used);
+        sliceStart = clock();
+        let refreshed = 0;
+        for (const p of pending) {
+          if (refreshed >= 2 || (refreshed && clock() - sliceStart > 10)) break;
+          const r = makeRaster(s, p.i, c, p.age);
+          if (r) r.updated = msg.now;
+          refreshed++;
+        }
+        // Composite in original stroke order, including erasers.
+        s.overlay = ctx => {
+          for (const v of visible) {
+            const r = s.cache.get(v.i);
+            if (v.item.stroke.tool === 'eraser') {
+              transform(ctx, c); renderStroke(ctx, v.item.stroke, c.w, c.h); continue;
+            }
+            if (r) {
+              touch(r); ctx.setTransform(1, 0, 0, 1, 0, 0);
+              ctx.drawImage(r.image, r.crop.x, r.crop.y, r.crop.w, r.crop.h);
+            } else {
+              transform(ctx, c); drawFastInk(ctx, v.item.stroke, c.w, c.h);
+            }
+          }
+        };
+        const more = visible.some(v => v.age !== null || (v.item.stroke.tool !== 'eraser' &&
+          s.cache.get(v.i)?.bucket !== -1));
+        sendFrame(msg.id, s, c, false, more); s.overlay = null;
+      }
+      function renderLive(msg) {
+        let l = lives.get(msg.id);
+        if (!l || l.generation !== msg.generation) {
+          l = { generation: msg.generation, stroke: { ...msg.meta, pts: [] } }; lives.set(msg.id, l);
+        }
+        l.stroke.pts.length = msg.from;
+        for (const p of msg.points) l.stroke.pts.push(p);
+        const c = msg.config;
+        window.devicePixelRatio = c.dpr; inkRenderNow = msg.now;
+        const image = surface(c.pxW, c.pxH), ctx = image.getContext('2d');
+        const pts = l.stroke.pts;
+        const material = l.stroke.tool === 'pen' &&
+          !['ink', 'fineline', ...THIN_PEN_IDS].includes(l.stroke.brush);
+        if (material && pts.length > 384) {
+          // Freeze older portions only in the live preview. The committed stroke
+          // is still rendered from every original point by the scene renderer.
+          if (!l.base) { l.base = surface(c.pxW, c.pxH); l.frozen = 0; }
+          const target = Math.floor((pts.length - 128) / 96) * 96;
+          if (target > l.frozen) {
+            const start = Math.max(0, l.frozen - 2), part = pts.slice(start, target + 1);
+            const sampled = part.length > 224
+              ? Array.from({ length: 224 }, (_, i) => part[Math.round(i * (part.length - 1) / 223)])
+              : part;
+            const base = l.base.getContext('2d'); transform(base, c);
+            renderStroke(base, { ...l.stroke, pts: sampled }, c.w, c.h);
+            l.frozen = target;
+          }
+          ctx.drawImage(l.base, 0, 0); transform(ctx, c);
+          renderStroke(ctx, { ...l.stroke, pts: pts.slice(Math.max(0, l.frozen - 2)) }, c.w, c.h, { live: !msg.reduced });
+        } else {
+          transform(ctx, c); renderStroke(ctx, l.stroke, c.w, c.h, { live: !msg.reduced });
+        }
+        const bitmap = image.transferToImageBitmap();
+        self.postMessage({ type: 'liveFrame', id: msg.id, job: msg.job,
+          generation: msg.generation, count: l.stroke.pts.length, image: bitmap }, [bitmap]);
+      }
+      function renderThumb(msg) {
+        window.devicePixelRatio = 1;
+        const image = surface(msg.w, msg.h);
+        renderStroke(image.getContext('2d'), msg.stroke, msg.w, msg.h);
+        const bitmap = image.transferToImageBitmap();
+        self.postMessage({ type: 'thumbFrame', key: msg.key, image: bitmap }, [bitmap]);
+      }
+      self.onmessage = event => {
+        const msg = event.data;
+        try {
+          if (msg.type === 'scene') renderScene(msg).catch(error =>
+            self.postMessage({ type: 'failure', message: String(error) }));
+          else if (msg.type === 'cancelScene') { const s = scenes.get(msg.id); if (s) s.cancelled = true; }
+          else if (msg.type === 'dropScene') {
+            const s = scenes.get(msg.id);
+            if (s) { s.cancelled = true; clearRasters(s); scenes.delete(msg.id); }
+          }
+          else if (msg.type === 'live') renderLive(msg);
+          else if (msg.type === 'thumb') renderThumb(msg);
+          else if (msg.type === 'dropLive') lives.delete(msg.id);
+        } catch (error) { self.postMessage({ type: 'failure', message: String(error) }); }
+      };
+      self.postMessage({ type: 'ready' });
+    }
+
+    const inkRendererScript = document.currentScript?.textContent || '';
+    const inkWorkers = { scene: null, live: null }, inkWorkerFailed = { scene: false, live: false };
+    const inkScenes = new WeakMap(), inkScenesById = new Map();
+    const inkLives = new WeakMap(), inkLivesById = new Map(), inkLiveJobs = new Map();
+    const inkThumbCache = new Map(), inkThumbQueue = new Map();
+    let inkThumbBusy = false, inkThumbTimer = 0;
+    const inkFixedCanvases = new Set(['frontCanvas', 'backCanvas', 'maskDisplayCanvas',
+      'reviewFrontCanvas', 'reviewBackCanvas', 'treeInkCanvas']);
+    let inkNextId = 1;
+    function inkWorkerSource() {
+      const s = inkRendererScript;
+      const part = (a, b) => {
+        const start = s.indexOf(a), end = s.indexOf(b, start + a.length);
+        if (start < 0 || end < 0) throw new Error('Ink renderer source is unavailable');
+        return s.slice(start, end);
+      };
+      return "'use strict'; let inkRenderNow = 0; " +
+        "const window = { devicePixelRatio: 1, matchMedia: () => ({ matches: false }) }; " +
+        "const document = { createElement: tag => { if (tag !== 'canvas') throw new Error('Unsupported element'); return new OffscreenCanvas(1, 1); } }; " +
+        part('const brushPlaybackLength =', '    const state = {') + '\n' +
+        part('const getColorObj =', '    let toastTimer =') + '\n' +
+        part('// Original REVIEW 3.0 material definitions', '    const cardCanvasRenderCache =')
+          .replaceAll('performance.now()', 'inkRenderNow') + '\n' +
+        drawFastInk.toString() + '\n(' + inkWorkerMain.toString() + ')();';
+    }
+    function failInkWorker(kind, error) {
+      if (inkWorkerFailed[kind]) return;
+      inkWorkerFailed[kind] = true;
+      inkWorkers[kind]?.terminate(); inkWorkers[kind] = null;
+      console.warn('Ink worker unavailable:', kind, error);
+      if (kind === 'scene') {
+        inkThumbBusy = false;
+        scheduleInkThumbs();
+        for (const ctrl of inkScenesById.values()) {
+          clearTimeout(ctrl.timer);
+          requestAnimationFrame(() => ctrl.fallback());
+        }
+      } else {
+        inkLiveJobs.clear();
+        for (const ctrl of inkLivesById.values()) { ctrl.job = 0; clearTimeout(ctrl.timer); }
+      }
+    }
+    function getInkWorker(kind) {
+      if (inkWorkerFailed[kind]) return null;
+      if (inkWorkers[kind]) return inkWorkers[kind];
+      if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' ||
+          !OffscreenCanvas.prototype.transferToImageBitmap || !inkRendererScript) {
+        inkWorkerFailed[kind] = true; return null;
+      }
+      let url;
+      try {
+        url = URL.createObjectURL(new Blob([inkWorkerSource()], { type: 'text/javascript' }));
+        const worker = new Worker(url);
+        const releaseURL = () => { if (url) { URL.revokeObjectURL(url); url = null; } };
+        worker.onmessage = event => {
+          const msg = event.data;
+          if (msg.type === 'ready') { releaseURL(); return; }
+          if (msg.type === 'failure') { failInkWorker(kind, msg.message); return; }
+          if (msg.type === 'sceneFrame' || msg.type === 'sceneCancelled') receiveInkScene(msg);
+          if (msg.type === 'liveFrame') receiveInkLive(msg);
+          if (msg.type === 'thumbFrame') receiveInkThumb(msg);
+        };
+        worker.onerror = error => {
+          releaseURL(); error.preventDefault?.(); failInkWorker(kind, error.message || 'Worker error');
+        };
+        inkWorkers[kind] = worker;
+        return worker;
+      } catch (error) {
+        if (url) URL.revokeObjectURL(url);
+        failInkWorker(kind, error); return null;
+      }
+    }
+    function scheduleInkThumbs() {
+      if (inkThumbBusy || inkThumbTimer || !inkThumbQueue.size) return;
+      inkThumbTimer = setTimeout(() => {
+        inkThumbTimer = 0;
+        let next;
+        while ((next = inkThumbQueue.entries().next().value)) {
+          next[1].canvases = new Set(Array.from(next[1].canvases).filter(c => c.isConnected));
+          if (next[1].canvases.size) break;
+          inkThumbQueue.delete(next[0]);
+        }
+        if (!next) return;
+        const [key, item] = next;
+        const worker = getInkWorker('scene');
+        if (worker) {
+          inkThumbBusy = true;
+          try { worker.postMessage({ type: 'thumb', key, stroke: item.stroke, w: 58, h: 22 }); }
+          catch (error) { failInkWorker('scene', error); }
+        } else {
+          for (const canvas of item.canvases) {
+            const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height);
+            try { renderStroke(ctx, item.stroke, canvas.width, canvas.height); }
+            catch (error) { reportRendererError('Brush thumbnail fallback', error); }
+          }
+          inkThumbQueue.delete(key); scheduleInkThumbs();
+        }
+      }, 32);
+    }
+    function requestInkThumb(canvas, stroke) {
+      const key = stroke.brush + '|' + stroke.colorId, cached = inkThumbCache.get(key);
+      const ctx = canvas.getContext('2d');
+      if (cached) {
+        inkThumbCache.delete(key); inkThumbCache.set(key, cached);
+        ctx.drawImage(cached, 0, 0); return;
+      }
+      drawFastInk(ctx, stroke, canvas.width, canvas.height);
+      let item = inkThumbQueue.get(key);
+      if (!item) { item = { stroke, canvases: new Set() }; inkThumbQueue.set(key, item); }
+      item.canvases.add(canvas); scheduleInkThumbs();
+    }
+    function receiveInkThumb(msg) {
+      const item = inkThumbQueue.get(msg.key);
+      if (item) {
+        const canvas = document.createElement('canvas'); canvas.width = 58; canvas.height = 22;
+        canvas.getContext('2d').drawImage(msg.image, 0, 0);
+        inkThumbCache.set(msg.key, canvas);
+        if (inkThumbCache.size > 160) inkThumbCache.delete(inkThumbCache.keys().next().value);
+        for (const preview of item.canvases) {
+          if (!preview.isConnected) continue;
+          const ctx = preview.getContext('2d'); ctx.clearRect(0, 0, preview.width, preview.height); ctx.drawImage(canvas, 0, 0);
+        }
+        inkThumbQueue.delete(msg.key);
+      }
+      msg.image?.close(); inkThumbBusy = false; scheduleInkThumbs();
+    }
+    function sceneVisible(ctrl) {
+      const id = ctrl.canvas.id;
+      if (id === 'treeInkCanvas') return state.mode === 'tree';
+      if (id === 'frontCanvas' || id === 'backCanvas') return state.mode === 'flip';
+      if (id === 'maskDisplayCanvas') return state.mode === 'mask';
+      if (id === 'reviewFrontCanvas' || id === 'reviewBackCanvas') return state.mode === 'review';
+      return false;
+    }
+    function pruneInkPreviews(protectedCtrl = null) {
+      const previews = Array.from(inkScenesById.values()).filter(c => !inkFixedCanvases.has(c.canvas.id));
+      previews.sort((a, b) => a.touched - b.touched);
+      let remaining = previews.length;
+      for (const c of previews) {
+        if (c === protectedCtrl || (c.busy && c.canvas.isConnected)) continue;
+        if (c.canvas.isConnected && remaining <= 24) continue;
+        clearTimeout(c.timer); inkScenes.delete(c.canvas); inkScenesById.delete(c.id);
+        inkWorkers.scene?.postMessage({ type: 'dropScene', id: c.id }); remaining--;
+      }
+    }
+    function dispatchInkScene(ctrl) {
+      const worker = getInkWorker('scene');
+      if (!worker || ctrl.busy) return;
+      const strokes = ctrl.strokes, refs = ctrl.sentRefs;
+      let from = null;
+      if (ctrl.sentOwner !== ctrl.owner) from = 0;
+      else if (refs.length !== strokes.length || refs[refs.length - 1] !== strokes[strokes.length - 1]) {
+        const n = Math.min(refs.length, strokes.length);
+        if (!n || refs[n - 1] === strokes[n - 1]) from = n;
+        else { from = 0; while (from < n && refs[from] === strokes[from]) from++; }
+      }
+      const items = [];
+      if (from !== null) {
+        let points = 0;
+        for (let i = from; i < strokes.length && items.length < 32; i++) {
+          const stroke = strokes[i], count = stroke.pts?.length || 0;
+          if (items.length && points + count > 20000) break;
+          const animate = ['frontCanvas', 'backCanvas', 'treeInkCanvas'].includes(ctrl.canvas.id);
+          const p = animate ? strokePlayback.get(stroke) : null;
+          items.push({ stroke, start: p?.start || 0, duration: p?.duration || 0 });
+          points += count;
+        }
+      }
+      if (from !== null) {
+        refs.length = from;
+        for (let i = from; i < from + items.length; i++) refs.push(strokes[i]);
+      }
+      ctrl.sentOwner = ctrl.owner; ctrl.busy = true; ctrl.cancelRequested = false;
+      ctrl.pending = refs.length < strokes.length;
+      try {
+        worker.postMessage({ type: 'scene', id: ctrl.id, version: ctrl.version, config: ctrl.config,
+          from, items, now: performance.now() });
+      } catch (error) { failInkWorker('scene', error); }
+    }
+    function requestInkScene(canvas, owner, strokes, config, fallback) {
+      if (!getInkWorker('scene')) return false;
+      let ctrl = inkScenes.get(canvas);
+      if (!ctrl) {
+        ctrl = { id: inkNextId++, canvas, sentRefs: [], version: 0, busy: false, timer: 0 };
+        inkScenes.set(canvas, ctrl); inkScenesById.set(ctrl.id, ctrl);
+        if (!inkFixedCanvases.has(canvas.id)) { ctrl.touched = performance.now(); pruneInkPreviews(ctrl); }
+      }
+      ctrl.touched = performance.now();
+      const key = JSON.stringify(config), last = strokes[strokes.length - 1];
+      const viewChanged = ctrl.owner !== owner || ctrl.key !== key;
+      const changed = viewChanged || ctrl.strokes !== strokes ||
+        ctrl.count !== strokes.length || ctrl.last !== last;
+      if (changed) ctrl.version++;
+      ctrl.owner = owner; ctrl.key = key; ctrl.strokes = strokes; ctrl.config = config;
+      ctrl.count = strokes.length; ctrl.last = last; ctrl.fallback = fallback;
+      clearTimeout(ctrl.timer); ctrl.timer = 0;
+      if (config.kind === 'card' && (ctrl.paintedOwner !== owner || ctrl.paintedKey !== key ||
+          canvas.width !== config.pxW || canvas.height !== config.pxH)) {
+        canvas.width = config.pxW; canvas.height = config.pxH;
+        const ctx = canvas.getContext('2d'); ctx.setTransform(config.dpr, 0, 0, config.dpr, 0, 0);
+        ctx.clearRect(0, 0, config.w, config.h); drawCardStructure(ctx, config.w, config.h, config.side);
+        ctrl.paintedOwner = owner; ctrl.paintedKey = key;
+      }
+      if (ctrl.busy) {
+        ctrl.pending = true;
+        if (viewChanged && !ctrl.cancelRequested) {
+          ctrl.cancelRequested = true; inkWorkers.scene?.postMessage({ type: 'cancelScene', id: ctrl.id });
+        }
+      }
+      else dispatchInkScene(ctrl);
+      return true;
+    }
+    function receiveInkScene(msg) {
+      const ctrl = inkScenesById.get(msg.id);
+      if (!ctrl) { msg.image?.close(); return; }
+      if (msg.type === 'sceneCancelled') {
+        ctrl.busy = false; dispatchInkScene(ctrl); return;
+      }
+      if (msg.version === ctrl.version && msg.image) {
+        const c = ctrl.config, canvas = ctrl.canvas;
+        if (canvas.width !== c.pxW || canvas.height !== c.pxH) { canvas.width = c.pxW; canvas.height = c.pxH; }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(msg.image, 0, 0); ctrl.paintedOwner = ctrl.owner; ctrl.paintedKey = ctrl.key;
+        if (c.kind === 'tree') { ctrl.paintedConfig = c; alignTreeInkCanvas(canvas, c); }
+      }
+      msg.image?.close();
+      if (msg.partial) return;
+      ctrl.busy = false;
+      if (ctrl.pending || msg.version !== ctrl.version) { dispatchInkScene(ctrl); return; }
+      if (!inkFixedCanvases.has(ctrl.canvas.id)) pruneInkPreviews(ctrl);
+      if (msg.needsMore && sceneVisible(ctrl)) {
+        ctrl.timer = setTimeout(() => {
+          ctrl.timer = 0;
+          if (sceneVisible(ctrl)) dispatchInkScene(ctrl);
+        }, 65);
+      }
+    }
+    function liveTransform(ctx, c) {
+      ctx.setTransform(c.dpr, 0, 0, c.dpr, 0, 0);
+      if (c.kind === 'tree') { ctx.translate(c.panX, c.panY); ctx.scale(c.zoom, c.zoom); }
+    }
+    function paintInkLivePreview(ctrl) {
+      const canvas = ctrl.canvas, c = ctrl.config, ctx = canvas.getContext('2d');
+      if (canvas.width !== c.pxW || canvas.height !== c.pxH) { canvas.width = c.pxW; canvas.height = c.pxH; }
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (ctrl.image) ctx.drawImage(ctrl.image, 0, 0);
+      if (ctrl.stroke && (!ctrl.image || ctrl.imageSignature !== ctrl.signature)) {
+        liveTransform(ctx, c);
+        drawFastInk(ctx, ctrl.stroke, c.w, c.h, ctrl.image ? Math.max(0, ctrl.imageCount - 2) : 0, true);
+      }
+    }
+    function dispatchInkLive(ctrl) {
+      const worker = getInkWorker('live');
+      if (!worker || !ctrl.stroke || ctrl.job) return;
+      const now = performance.now(), delay = Math.max(0, 75 - (now - (ctrl.lastSent || 0)));
+      if (delay) {
+        clearTimeout(ctrl.timer);
+        ctrl.timer = setTimeout(() => { ctrl.timer = 0; dispatchInkLive(ctrl); }, delay);
+        return;
+      }
+      const pts = ctrl.stroke.pts, from = ctrl.sentGeneration === ctrl.generation ? Math.max(0, ctrl.sentCount - 2) : 0;
+      const { pts: unused, ...meta } = ctrl.stroke;
+      const job = inkNextId++;
+      inkLiveJobs.set(job, { ctrl, generation: ctrl.generation, signature: ctrl.signature });
+      ctrl.job = job; ctrl.lastSent = now; ctrl.sentCount = pts.length; ctrl.sentGeneration = ctrl.generation;
+      ctrl.sentSignature = ctrl.signature;
+      try {
+        worker.postMessage({ type: 'live', id: ctrl.id, job, generation: ctrl.generation,
+          meta, from, points: pts.slice(from), config: ctrl.config, now,
+          reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches });
+      } catch (error) { failInkWorker('live', error); }
+    }
+    function receiveInkLive(msg) {
+      const job = inkLiveJobs.get(msg.job);
+      inkLiveJobs.delete(msg.job);
+      if (!job) { msg.image?.close(); return; }
+      const ctrl = job.ctrl; ctrl.job = 0;
+      if (ctrl.generation === job.generation && ctrl.stroke) {
+        ctrl.image?.close(); ctrl.image = msg.image; ctrl.imageCount = msg.count;
+        ctrl.imageSignature = job.signature; paintInkLivePreview(ctrl);
+      } else msg.image?.close();
+      if (ctrl.stroke && ctrl.sentSignature !== ctrl.signature) dispatchInkLive(ctrl);
+    }
+    function paintInkLive(canvas, stroke, config) {
+      if (!canvas) return;
+      let ctrl = inkLives.get(canvas);
+      if (!ctrl) {
+        if (!stroke) return;
+        ctrl = { id: inkNextId++, canvas, generation: 0, job: 0, timer: 0 };
+        inkLives.set(canvas, ctrl); inkLivesById.set(ctrl.id, ctrl);
+      }
+      if (!stroke) {
+        ctrl.generation++; ctrl.stroke = null; ctrl.image?.close(); ctrl.image = null;
+        clearTimeout(ctrl.timer); ctrl.timer = 0;
+        inkWorkers.live?.postMessage({ type: 'dropLive', id: ctrl.id });
+        const ctx = canvas.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height); return;
+      }
+      const key = JSON.stringify(config), newStroke = ctrl.stroke !== stroke || ctrl.key !== key;
+      if (newStroke) {
+        ctrl.generation++; ctrl.stroke = stroke; ctrl.key = key; ctrl.config = config;
+        ctrl.image?.close(); ctrl.image = null; ctrl.imageSignature = null;
+      }
+      const last = stroke.pts[stroke.pts.length - 1];
+      const signature = stroke.pts.length + ':' + last?.time + ':' + last?.pressure + ':' + ctrl.generation;
+      const changed = signature !== ctrl.signature; ctrl.signature = signature;
+      if (changed || newStroke) paintInkLivePreview(ctrl);
+      const animated = stroke.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) &&
+        !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (!ctrl.job && (ctrl.sentGeneration !== ctrl.generation || ctrl.sentSignature !== signature ||
+          (animated && performance.now() - ctrl.lastSent >= 75))) dispatchInkLive(ctrl);
+    }
+
     function getStrokePlayback(stroke, now) {
       const entry = strokePlayback.get(stroke);
       if (!entry) return null;
@@ -8187,6 +8847,11 @@ function renderFineline(ctx, stroke, w, h) {
       const maxDpr = options.highRes ? 3 : 2;
       const dpr = Math.min(Math.max(window.devicePixelRatio || 1, options.minDpr || 1), maxDpr);
       const pxW = Math.round(w * dpr), pxH = Math.round(h * dpr);
+      if (!options.highRes && (inkFixedCanvases.has(canvas.id) || canvas.isConnected)) {
+        const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
+        const config = { kind: 'card', side, w, h, dpr, pxW, pxH };
+        if (requestInkScene(canvas, card, strokes, config, () => renderCardToCanvas(canvas, card, side, options))) return;
+      }
       if ((canvas.id === 'frontCanvas' || canvas.id === 'backCanvas') &&
           renderCardPlaybackFrame(canvas, card, side, w, h, dpr, performance.now())) return;
       const key = cardCanvasRenderKey(card, side, w, h, dpr);
@@ -8217,6 +8882,16 @@ function renderFineline(ctx, stroke, w, h) {
       const pixelWidth = Math.round(width * dpr);
       const pixelHeight = Math.round(height * dpr);
       const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
+      const config = { kind: 'card', side, w: width, h: height, dpr, pxW: pixelWidth, pxH: pixelHeight };
+      if (getInkWorker('scene')) {
+        // Keep the just-finished stroke visible while the full frame is prepared.
+        const ctrl = inkScenes.get(canvas);
+        if (ctrl?.paintedOwner === card && canvas.width === pixelWidth && canvas.height === pixelHeight) {
+          const ctx = canvas.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          drawFastInk(ctx, stroke, width, height);
+        }
+        if (requestInkScene(canvas, card, strokes, config, () => renderCardToCanvas(canvas, card, side))) return true;
+      }
       if (firstPlayingStroke(strokes, performance.now()) >= 0) {
         renderCardToCanvas(canvas, card, side);
         return false;
@@ -8255,7 +8930,9 @@ function renderFineline(ctx, stroke, w, h) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
           ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      const entry = { stroke, card, start: performance.now(), duration: brushPlaybackLength(stroke.brush) };
+      const collection = side === 'tree' ? state.treeStrokes : side === 'front' ? card?.frontStrokes : card?.backStrokes;
+      const entry = { stroke, card, index: (collection?.length || 1) - 1,
+        start: performance.now(), duration: brushPlaybackLength(stroke.brush) };
       strokePlayback.set(stroke, entry);
       wetStrokes[side].push(entry);
       if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
@@ -8263,15 +8940,16 @@ function renderFineline(ctx, stroke, w, h) {
 
     function animateWetInk(now) {
       wetFrame = 0;
-      if (now - wetLast < 32) { wetFrame = requestAnimationFrame(animateWetInk); return; }
+      if (now - wetLast < 50) { wetFrame = requestAnimationFrame(animateWetInk); return; }
       wetLast = now;
       let active = false;
       for (const side of ['front', 'back', 'tree']) {
         const list = wetStrokes[side];
         if (!list.length) continue;
         wetStrokes[side] = list.filter(entry => {
-          const present = side === 'tree' ? state.treeStrokes.includes(entry.stroke)
-            : (side === 'front' ? entry.card.frontStrokes : entry.card.backStrokes)?.includes(entry.stroke);
+          const collection = side === 'tree' ? state.treeStrokes
+            : side === 'front' ? entry.card.frontStrokes : entry.card.backStrokes;
+          const present = collection?.[entry.index] === entry.stroke;
           const visible = present && (side === 'tree' ? state.mode === 'tree' : state.mode === 'flip' && entry.card === activeCard());
           if (!visible || now - entry.start >= entry.duration) {
             strokePlayback.delete(entry.stroke);
@@ -8356,14 +9034,7 @@ function renderFineline(ctx, stroke, w, h) {
       const w = Math.max(1, rect.width), h = Math.max(1, rect.height);
       const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const pixelWidth = Math.round(w * dpr), pixelHeight = Math.round(h * dpr);
-      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
-        canvas.width = pixelWidth;
-        canvas.height = pixelHeight;
-      }
-      const ctx = canvas.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-      if (stroke) renderStroke(ctx, stroke, w, h, { live: true });
+      paintInkLive(canvas, stroke, { kind: 'card', w, h, dpr, pxW: pixelWidth, pxH: pixelHeight });
     }
 
     function attachCardFlipGesture() {
@@ -8421,6 +9092,7 @@ function renderFineline(ctx, stroke, w, h) {
       let currentStroke = null;
       let filterState = null;
       let drawingRenderFrame = 0;
+      let lastDrawingInput = 0;
 
       const scheduleDrawingRender = () => {
         if (drawingRenderFrame || !currentStroke) return;
@@ -8433,6 +9105,7 @@ function renderFineline(ctx, stroke, w, h) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
           if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
+              && performance.now() - lastDrawingInput < 3500
               && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) scheduleDrawingRender();
         });
       };
@@ -8450,9 +9123,11 @@ function renderFineline(ctx, stroke, w, h) {
         return Math.max(0, Math.min(1, tilt || (Number.isFinite(e.altitudeAngle) ? 1 - e.altitudeAngle / (Math.PI / 2) : 0)));
       };
 
-      const getPos = (e) => {
+      const getInputRect = () => {
         const surface = side === 'tree' ? document.getElementById('treeWorkspace') : canvas;
-        const rect = surface.getBoundingClientRect();
+        return surface.getBoundingClientRect();
+      };
+      const getPos = (e, rect = getInputRect()) => {
         const px = e.clientX - rect.left, py = e.clientY - rect.top;
         if (side === 'tree') {
           const zoom = state.treeZoom || 1;
@@ -8464,6 +9139,7 @@ function renderFineline(ctx, stroke, w, h) {
       };
 
       const paintChangedStroke = (firstNewPoint) => {
+        lastDrawingInput = performance.now();
         scheduleDrawingRender();
       };
 
@@ -8533,12 +9209,13 @@ function renderFineline(ctx, stroke, w, h) {
             && (sample.pointerType == null || ['pen', 'mouse'].includes(sample.pointerType)))
           .sort((a, b) => eventTime(a) - eventTime(b) || (a === event ? 1 : b === event ? -1 : 0));
         const unique = new Set();
+        const inputRect = getInputRect();
         let moved = false;
         for (const sample of events) {
           const sampleKey = `${eventTime(sample)}:${sample.clientX}:${sample.clientY}:${sample.pressure}`;
           if (unique.has(sampleKey) && sample !== event) continue;
           unique.add(sampleKey);
-          const pos = getPos(sample);
+          const pos = getPos(sample, inputRect);
           let time = eventTime(sample);
           const now = performance.now();
           if (!Number.isFinite(time) || time > now + 8 || now - time > 120) time = Math.max(filterState.time + 0.5, now);
@@ -8580,8 +9257,6 @@ function renderFineline(ctx, stroke, w, h) {
         e.preventDefault?.();
         const firstNewPoint = currentStroke.pts.length;
         if (!collectPointerSamples(e)) return;
-        const pos = getPos(e);
-        
         paintChangedStroke(firstNewPoint);
       };
 
@@ -8613,7 +9288,16 @@ function renderFineline(ctx, stroke, w, h) {
         }
         if (completedStroke?.pts?.length) queueWetStroke(side, completedStroke, completedCard);
         try {
-          if (side === 'tree') renderTreeInkCanvas();
+          if (side === 'tree') {
+            const ink = document.getElementById('treeInkCanvas'), b = treeInkBase;
+            if (ink && completedStroke && b.width && getInkWorker('scene')) {
+              const ctx = ink.getContext('2d');
+              ctx.setTransform(b.dpr, 0, 0, b.dpr, b.padX * b.dpr, b.padY * b.dpr);
+              ctx.translate(b.panX, b.panY); ctx.scale(b.zoom, b.zoom);
+              drawFastInk(ctx, completedStroke, TREE_WORLD_W, TREE_WORLD_H);
+            }
+            renderTreeInkCanvas();
+          }
           else if (completedCard && completedStroke?.pts?.length) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
         } catch (error) {
           reportRendererError(`Final stroke render failed: ${side}`, error);
@@ -9502,6 +10186,13 @@ function renderFineline(ctx, stroke, w, h) {
     let treeInkBase = { zoom: .74, panX: 0, panY: 0, padX: 0, padY: 0, width: 0, height: 0 };
     let treePlaybackBase = null;
     let treeInkTimer = 0, treeInkRefreshTimer = 0, treeInkLastDraw = 0;
+    function alignTreeInkCanvas(ink, base) {
+      const k = state.treeZoom / base.zoom;
+      const dx = state.treePanX - base.panX * k, dy = state.treePanY - base.panY * k;
+      ink.style.transformOrigin = '0 0';
+      ink.style.transform = Math.abs(k - 1) < .00001 && Math.abs(dx) < .01 && Math.abs(dy) < .01
+        ? '' : 'translate(' + (dx + (1 - k) * base.padX) + 'px,' + (dy + (1 - k) * base.padY) + 'px) scale(' + k + ')';
+    }
     function applyTreeCameraTransform({ immediateInk = false } = {}) {
       const world = document.getElementById('treeWorld');
       state.treeZoom = Math.max(TREE_ZOOM_MIN, Math.min(TREE_ZOOM_MAX, finiteNum(state.treeZoom, .74)));
@@ -9514,14 +10205,13 @@ function renderFineline(ctx, stroke, w, h) {
       if (immediateInk) { renderTreeInkCanvas(); return; }
       const ink = document.getElementById('treeInkCanvas');
       if (ink) {
-        const base = treeInkBase, k = state.treeZoom / base.zoom;
+        const base = inkScenes.get(ink)?.paintedConfig || treeInkBase, k = state.treeZoom / base.zoom;
         const dx = state.treePanX - base.panX * k, dy = state.treePanY - base.panY * k;
         const workspace = document.getElementById('treeWorkspace');
         if (k < .72 || k > 1.4 || dx - k * base.padX > -24 || dy - k * base.padY > -24 ||
             dx + k * (base.width + base.padX) < workspace.clientWidth + 24 ||
             dy + k * (base.height + base.padY) < workspace.clientHeight + 24) scheduleTreeInkRedraw();
-        ink.style.transformOrigin = '0 0';
-        ink.style.transform = `translate(${dx + (1 - k) * base.padX}px,${dy + (1 - k) * base.padY}px) scale(${k})`;
+        alignTreeInkCanvas(ink, base);
       }
       treeInkTimer = setTimeout(renderTreeInkCanvas, 180);
     }
@@ -9544,7 +10234,7 @@ function renderFineline(ctx, stroke, w, h) {
       ink.style.setProperty('--tree-ink-top', `${-padY}px`);
       ink.style.setProperty('--tree-ink-width', `${fullW}px`);
       ink.style.setProperty('--tree-ink-height', `${fullH}px`);
-      ink.style.transform = '';
+      if (!getInkWorker('scene')) ink.style.transform = '';
       treeInkBase = { zoom: state.treeZoom, panX: finiteNum(state.treePanX, 0), panY: finiteNum(state.treePanY, 0), padX, padY, width, height, dpr };
       paintTreeInkFrame(performance.now());
     }
@@ -9552,7 +10242,13 @@ function renderFineline(ctx, stroke, w, h) {
     function paintTreeInkFrame(now) {
       const ink = document.getElementById('treeInkCanvas'), b = treeInkBase;
       if (!ink || !b.width || !b.height) return;
-      const strokes = state.treeStrokes || [], first = firstPlayingStroke(strokes, now);
+      const strokes = state.treeStrokes || [];
+      const config = { kind: 'tree', w: TREE_WORLD_W, h: TREE_WORLD_H, dpr: b.dpr,
+        pxW: ink.width, pxH: ink.height, padX: b.padX, padY: b.padY,
+        zoom: b.zoom, panX: b.panX, panY: b.panY, width: b.width, height: b.height };
+      if (requestInkScene(ink, 'tree', strokes, config, () => paintTreeInkFrame(performance.now()))) return;
+      ink.style.transform = '';
+      const first = firstPlayingStroke(strokes, now);
       const { zoom, panX, panY, padX, padY, width, height, dpr } = b;
       const pad = 140 / Math.max(TREE_ZOOM_MIN, zoom);
       const minX = (-panX - padX) / zoom - pad, minY = (-panY - padY) / zoom - pad;
@@ -9593,13 +10289,9 @@ function renderFineline(ctx, stroke, w, h) {
       const width = Math.max(1,workspace.clientWidth), height = Math.max(1,workspace.clientHeight);
       const dpr = Math.min(window.devicePixelRatio||1,2);
       const pxW=Math.round(width*dpr),pxH=Math.round(height*dpr);
-      if (live.width!==pxW || live.height!==pxH) { live.width=pxW; live.height=pxH; }
       live.style.width=`${width}px`; live.style.height=`${height}px`;
-      const ctx=live.getContext('2d');
-      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
-      if (!stroke) return;
-      ctx.save(); ctx.translate(finiteNum(state.treePanX,0),finiteNum(state.treePanY,0)); ctx.scale(state.treeZoom||.82,state.treeZoom||.82);
-      renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true }); ctx.restore();
+      paintInkLive(live, stroke, { kind: 'tree', w: TREE_WORLD_W, h: TREE_WORLD_H, dpr, pxW, pxH,
+        zoom: state.treeZoom || .82, panX: finiteNum(state.treePanX, 0), panY: finiteNum(state.treePanY, 0) });
     }
 
     function renderTreeLinks() {
@@ -9971,31 +10663,10 @@ function renderFineline(ctx, stroke, w, h) {
         btn.append(preview, label);
         list.appendChild(btn);
 
-        const cv = preview;
-        const ctx = cv.getContext('2d');
-        try {
-          renderStroke(ctx, {
-            tool: 'pen',
-            brush: b.id,
-            colorId: state.colorId,
-            size: 's',
-            seed: 777,
-            pts: [
-              { x: 0.12, y: 0.65 },
-              { x: 0.34, y: 0.35 },
-              { x: 0.62, y: 0.62 },
-              { x: 0.88, y: 0.32 }
-            ]
-          }, cv.width, cv.height);
-        } catch (error) {
-          reportRendererError(`Brush preview fallback: ${b.id}`, error);
-          ctx.save();
-          ctx.strokeStyle = getColorObj(state.colorId).hex || '#ff684e';
-          ctx.lineWidth = 2.5;
-          ctx.lineCap = 'round';
-          ctx.beginPath(); ctx.moveTo(7, 15); ctx.quadraticCurveTo(28, 5, 51, 9); ctx.stroke();
-          ctx.restore();
-        }
+        requestInkThumb(preview, {
+          tool: 'pen', brush: b.id, colorId: state.colorId, size: 's', seed: 777,
+          pts: [{ x: .12, y: .65 }, { x: .34, y: .35 }, { x: .62, y: .62 }, { x: .88, y: .32 }]
+        });
       });
 
       // Colour-group tabs. Switching shelves or groups never overwrites the selected colour.
