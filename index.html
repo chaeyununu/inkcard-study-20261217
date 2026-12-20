@@ -4,11 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>InkCard Studio — 레이저 필기 플래시카드 스튜디오</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
+  <style id="inkcard-offline-utilities">*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid}html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:system-ui,sans-serif}body{margin:0}button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}button{background:transparent;cursor:pointer}h1,h2,h3,h4,p{margin:0}svg,canvas,img{display:block}img,svg{max-width:100%}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.absolute{position:absolute}.fixed{position:fixed}.relative{position:relative}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.col-span-full{grid-column:1 / -1}.content-start{align-content:flex-start}.items-center{align-items:center}.items-end{align-items:flex-end}.justify-between{justify-content:space-between}.justify-center{justify-content:center}.justify-end{justify-content:flex-end}.-left-14{left:calc(3.5rem * -1)}.-right-14{right:calc(3.5rem * -1)}.-right-2{right:calc(0.5rem * -1)}.-top-2{top:calc(0.5rem * -1)}.bottom-28{bottom:7rem}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-2{height:0.5rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-full{height:100%}.h-screen{height:100vh}.inset-0{inset:0rem}.left-1\/2{left:50%}.w-10{width:2.5rem}.w-2{width:0.5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-9{width:2.25rem}.w-\[180px\]{width:180px}.w-\[88px\]{width:88px}.w-full{width:100%}.w-px{width:1px}.w-screen{width:100vw}.max-h-\[600px\]{max-height:600px}.max-w-\[1080px\]{max-width:1080px}.max-w-\[1200px\]{max-width:1200px}.max-w-\[1260px\]{max-width:1260px}.max-w-\[1280px\]{max-width:1280px}.max-w-\[1320px\]{max-width:1320px}.max-w-\[1380px\]{max-width:1380px}.max-w-\[1460px\]{max-width:1460px}.max-w-\[260px\]{max-width:260px}.max-w-\[280px\]{max-width:280px}.max-w-\[960px\]{max-width:960px}.max-w-none{max-width:none}.min-h-0{min-height:0rem}.min-h-\[260px\]{min-height:260px}.min-w-0{min-width:0rem}.overflow-auto{overflow:auto}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.rounded-2xl{border-radius:1rem}.rounded-3xl{border-radius:1.5rem}.rounded-\[24px\]{border-radius:24px}.rounded-\[26px\]{border-radius:26px}.rounded-\[28px\]{border-radius:28px}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-xl{border-radius:.75rem}.border{border-width:1px}.border-0{border-width:0}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-dashed{border-style:dashed}.border-\[\#22be96\]\/30{border-color:rgb(34 190 150 / 0.3)}.border-\[\#d9d8d4\]{border-color:#d9d8d4}.border-\[\#ff684e\]\/30{border-color:rgb(255 104 78 / 0.3)}.border-amber-500{border-color:#f59e0b}.border-black\/10{border-color:rgb(0 0 0 / 0.1)}.border-black\/15{border-color:rgb(0 0 0 / 0.15)}.border-black\/\[0\.06\]{border-color:rgb(0 0 0 / 0.0006)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-white\/75{border-color:rgb(255 255 255 / 0.75)}.border-white\/80{border-color:rgb(255 255 255 / 0.8)}.bg-\[\#22be96\]{background-color:#22be96}.bg-\[\#22be96\]\/20{background-color:rgb(34 190 150 / 0.2)}.bg-\[\#22be96\]\/90{background-color:rgb(34 190 150 / 0.9)}.bg-\[\#e7f7f1\]{background-color:#e7f7f1}.bg-\[\#e8896c\]{background-color:#e8896c}.bg-\[\#f4a020\]{background-color:#f4a020}.bg-\[\#ff684e\]{background-color:#ff684e}.bg-\[\#ff684e\]\/20{background-color:rgb(255 104 78 / 0.2)}.bg-\[\#ff684e\]\/90{background-color:rgb(255 104 78 / 0.9)}.bg-\[\#fff0ea\]{background-color:#fff0ea}.bg-amber-300\/40{background-color:rgb(252 211 77 / 0.4)}.bg-amber-50\/40{background-color:rgb(255 251 235 / 0.4)}.bg-black\/10{background-color:rgb(0 0 0 / 0.1)}.bg-black\/\[0\.06\]{background-color:rgb(0 0 0 / 0.0006)}.bg-neutral-100{background-color:#f5f5f5}.bg-neutral-900{background-color:#171717}.bg-neutral-900\/95{background-color:rgb(23 23 23 / 0.95)}.bg-red-500\/20{background-color:rgb(239 68 68 / 0.2)}.bg-transparent{background-color:transparent}.bg-white{background-color:#ffffff}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/12{background-color:rgb(255 255 255 / 0.12)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/55{background-color:rgb(255 255 255 / 0.55)}.bg-white\/65{background-color:rgb(255 255 255 / 0.65)}.bg-white\/75{background-color:rgb(255 255 255 / 0.75)}.bg-white\/80{background-color:rgb(255 255 255 / 0.8)}.bg-gradient-to-br{background-image:linear-gradient(to bottom right,var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.from-\[\#ff684e\]{--tw-gradient-from:#ff684e;--tw-gradient-to:transparent;--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-\[\#22be96\]{--tw-gradient-to:#22be96}.to-\[\#e95486\]{--tw-gradient-to:#e95486}.gap-0\.5{gap:0.125rem}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.p-0{padding:0rem}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.mt-1{margin-top:0.25rem}.mt-2{margin-top:0.5rem}.mt-3{margin-top:0.75rem}.mt-4{margin-top:1rem}.mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}.pb-1{padding-bottom:0.25rem}.pb-2\.5{padding-bottom:0.625rem}.pb-5{padding-bottom:1.25rem}.pb-6{padding-bottom:1.5rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.px-0{padding-left:0rem;padding-right:0rem}.px-0\.5{padding-left:0.125rem;padding-right:0.125rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-14{padding-top:3.5rem;padding-bottom:3.5rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-4{padding-top:1rem;padding-bottom:1rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[12px\]{font-size:12px}.text-\[13px\]{font-size:13px}.text-\[14px\]{font-size:14px}.text-\[15px\]{font-size:15px}.text-\[20px\]{font-size:20px}.text-\[26px\]{font-size:26px}.text-\[9px\]{font-size:9px}.text-center{text-align:center}.text-left{text-align:left}.text-right{text-align:right}.leading-5{line-height:1.25rem}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-.025em}.tracking-wide{letter-spacing:.025em}.text-\[\#14745f\]{color:#14745f}.text-\[\#18755f\]{color:#18755f}.text-\[\#a35445\]{color:#a35445}.text-\[\#a94335\]{color:#a94335}.text-\[\#b94d3c\]{color:#b94d3c}.text-\[\#df8d73\]{color:#df8d73}.text-amber-700{color:#b45309}.text-emerald-700{color:#047857}.text-neutral-400{color:#a3a3a3}.text-neutral-500{color:#737373}.text-neutral-600{color:#525252}.text-neutral-700{color:#404040}.text-neutral-800{color:#262626}.text-neutral-900{color:#171717}.text-red-200{color:#fecaca}.text-red-600{color:#dc2626}.text-white{color:#ffffff}.text-white\/40{color:rgb(255 255 255 / 0.4)}.text-white\/75{color:rgb(255 255 255 / 0.75)}.text-white\/80{color:rgb(255 255 255 / 0.8)}.text-white\/90{color:rgb(255 255 255 / 0.9)}.shadow{box-shadow:0 1px 3px #0002,0 1px 2px #0001}.shadow-\[0_12px_32px_rgba\(48\,54\,63\,\.08\)\]{box-shadow:0 12px 32px rgba(48,54,63,.08)}.shadow-\[0_18px_45px_rgba\(49\,56\,68\,\.08\)\]{box-shadow:0 18px 45px rgba(49,56,68,.08)}.shadow-md{box-shadow:0 4px 6px -1px #0002,0 2px 4px -2px #0002}.shadow-sm{box-shadow:0 1px 2px #0001}.shadow-xl{box-shadow:0 20px 25px -5px #0002,0 8px 10px -6px #0002}.tabular-nums{font-variant-numeric:tabular-nums}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.-translate-x-1\/2{transform:translateX(calc(50% * -1))}.accent-\[\#e86d61\]{accent-color:#e86d61}.backdrop-blur-md{backdrop-filter:blur(12px)}.outline-none{outline:2px solid transparent;outline-offset:2px}.placeholder-white\/55::placeholder{color:rgb(255 255 255 / 0.55)}.pointer-events-none{pointer-events:none}.select-none{user-select:none}.transition{transition:color .15s,background-color .15s,border-color .15s,box-shadow .15s,transform .15s}.transition-all{transition:all .15s}.z-20{z-index:20}.z-40{z-index:40}.z-50{z-index:50}.duration-300{transition-duration:300ms}.focus\:bg-white:focus{background-color:#ffffff}.focus\:bg-white\/95:focus{background-color:rgb(255 255 255 / 0.95)}.hover\:bg-\[\#22be96\]:hover{background-color:#22be96}.hover\:bg-\[\#dc795c\]:hover{background-color:#dc795c}.hover\:bg-\[\#ff684e\]:hover{background-color:#ff684e}.hover\:bg-neutral-100:hover{background-color:#f5f5f5}.hover\:bg-neutral-800:hover{background-color:#262626}.hover\:bg-red-50:hover{background-color:#fef2f2}.hover\:bg-red-500\/70:hover{background-color:rgb(239 68 68 / 0.7)}.hover\:bg-red-500\/80:hover{background-color:rgb(239 68 68 / 0.8)}.hover\:bg-white:hover{background-color:#ffffff}.hover\:bg-white\/15:hover{background-color:rgb(255 255 255 / 0.15)}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:bg-white\/70:hover{background-color:rgb(255 255 255 / 0.7)}.focus\:text-neutral-900:focus{color:#171717}.hover\:text-neutral-900:hover{color:#171717}.hover\:text-white:hover{color:#ffffff}@media(min-width:640px){.sm\:flex{display:flex}.sm\:flex-nowrap{flex-wrap:nowrap}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:w-\[220px\]{width:220px}}@media(min-width:768px){.md\:flex{display:flex}}@media(min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1280px){.xl\:px-12{padding-left:3rem;padding-right:3rem}}@media(min-width:1536px){.\32 xl\:flex{display:flex}.\32 xl\:hidden{display:none}}</style>
+<style>
     :root {
       --desk-bg: #eef0f2;
       --paper-bg: #fffdf9;
@@ -412,7 +409,6 @@ body.focus-write #viewFlip{max-width:none}
 @keyframes dust{to{transform:translateY(24px) scale(0) rotate(90deg);opacity:0}}
 @media(prefers-reduced-motion:reduce){#tarot *{transition:none!important;animation-duration:.01s!important}}
   </style>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 html body{display:flex!important;flex-direction:column}
 html body>header#drawer{position:fixed!important;inset:0 auto 0 0;width:220px;z-index:70;display:block!important;padding:16px 12px!important;background:#fff!important;box-shadow:20px 0 50px -20px #7a2b5266;transform:translateX(-110%);visibility:hidden;transition:.22s;overflow:auto}
@@ -1192,6 +1188,163 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
 }
 </style>
 
+
+<style id="studio-finish">
+:root {
+  --studio-ink:#343746; --studio-muted:#747888; --studio-line:#e4e1e6;
+  --studio-accent:#a64c69; --studio-pink:#f5e4eb; --studio-paper:#fffefa;
+}
+html body {
+  display:flex!important; flex-direction:column!important; width:100%; height:100dvh;
+  background:radial-gradient(ellipse at 12% 0%,#fffdf7 0%,transparent 45%),
+    radial-gradient(ellipse at 96% 94%,#eee2e9 0%,transparent 44%),#f1eef0!important;
+  color:var(--studio-ink); font-family:'Pretendard Variable',Pretendard,'Noto Sans KR',system-ui,sans-serif;
+}
+html body > header {
+  position:relative!important; inset:auto!important; width:100%!important; height:auto!important;
+  display:block!important; padding:10px clamp(12px,2.6vw,40px)!important;
+  background:rgba(255,253,250,.92)!important; border:0!important; border-bottom:1px solid var(--studio-line)!important;
+  box-shadow:0 4px 20px rgba(54,38,52,.035)!important; z-index:40; overflow:visible!important;
+}
+html body > header .studio-chrome {
+  height:auto!important; width:100%!important; max-width:1600px!important; margin:0 auto;
+  display:flex!important; flex-direction:row!important; align-items:center!important;
+  justify-content:space-between!important; flex-wrap:nowrap!important; gap:18px!important;
+  padding:0!important; background:transparent!important; border:0!important; box-shadow:none!important; backdrop-filter:none;
+}
+body > header .studio-chrome > div:first-child { color:var(--studio-ink)!important; }
+body > header .studio-chrome > div:first-child div { color:var(--studio-ink)!important; }
+body > header .studio-chrome > div:first-child .text-\[10px\] { color:var(--studio-muted)!important; }
+html body > header .studio-chrome > div:last-child {
+  display:flex!important; flex-direction:row!important; align-items:center!important; margin:0!important; padding:0!important; gap:7px!important;
+}
+html body > header #modeNav {
+  display:flex!important; flex-direction:row!important; align-items:center!important; gap:3px!important;
+  padding:4px!important; overflow-x:auto!important; background:#f1edf1!important; border-radius:15px!important;
+}
+html body > header #modeNav .mode-btn {
+  flex:0 0 auto; width:auto!important; padding:8px 11px!important; border:1px solid transparent!important;
+  border-radius:11px!important; background:transparent!important; color:#616477!important;
+  font-size:12px!important; font-weight:700; gap:6px!important; box-shadow:none!important;
+}
+html body > header #modeNav .mode-btn[aria-current] {
+  color:#733b55!important; background:#fff!important; border-color:#ead7df!important;
+  box-shadow:0 2px 5px rgba(88,58,75,.10)!important;
+}
+html body > header #modeNav .mode-btn:hover { background:#fff8fb!important; }
+html #toggleDockBtn, html #newCardTopBtn {
+  min-height:38px; padding:0 13px!important; font-size:12px!important; border-radius:12px!important;
+  display:flex!important; align-items:center; justify-content:center; white-space:nowrap;
+}
+html #toggleDockBtn { color:#494558!important; background:#fff!important; border:1px solid #ded8e0!important; }
+html #toggleDockBtn.hidden { display:none!important; }
+html #toggleDockBtn[aria-pressed="true"] { background:#f5e4eb!important; color:#873d59!important; }
+html #newCardTopBtn { color:#fff!important; background:linear-gradient(135deg,#a64c69,#793e61)!important; border:0!important; }
+#studioMenuBtn { display:none; border:1px solid var(--studio-line); color:var(--studio-ink); background:#fff; border-radius:11px; width:38px; height:38px; font-size:18px; }
+html body #workspace {
+  flex:1 1 0!important; min-height:0!important; min-width:0!important;
+  padding:clamp(8px,1.6vw,24px)!important; overflow:hidden; display:flex!important;
+}
+#workspace::before,#workspace::after { display:none!important; }
+html #viewFlip,html #viewMask,html #viewGrid,html #viewTree { max-width:1500px!important; }
+html #viewFlip { gap:12px!important; }
+html #viewFlip .flip-perspective { max-height:none!important; }
+html #viewFlip .paper-card,html #viewReview .paper-card {
+  background-color:var(--studio-paper)!important; border:1px solid #ded7dc!important;
+  border-radius:18px!important; box-shadow:0 18px 50px -28px rgba(68,41,59,.32),0 2px 7px rgba(68,41,59,.07)!important;
+}
+html #viewFlip .flip-face::after { display:none!important; }
+html #viewFlip > div:has(#cardTitleInput),html #viewFlip > div:has(#flipBtn) {
+  color:var(--studio-ink)!important; background:rgba(255,253,250,.72); border:1px solid #e4dce3;
+  border-radius:15px; padding:9px 12px!important;
+}
+html #cardTitleInput {
+  color:var(--studio-ink)!important; background:#fff!important; border:1px solid #e0dae0!important;
+  border-radius:10px!important; padding:7px 12px!important;
+}
+html #cardTitleInput::placeholder { color:#858493!important; }
+html #cardIndexBadge,html #masteryText { color:#625e70!important; }
+html #cardIndexBadge { background:#eee9ef!important; }
+html #viewFlip button,html #viewReview button,html #brushDock button { transition:background .16s,box-shadow .16s,transform .16s; }
+html #viewFlip button:active,html #viewReview button:active,html #brushDock button:active { transform:scale(.97); }
+html #flipBtn { background:#793e61!important; color:white!important; }
+html #prevCardBtnMobile,html #nextCardBtnMobile,html #toggleLinesBtn,html #deleteCardBtn {
+  color:#545264!important; background:#f5f1f4!important; border:1px solid #e2dce2!important;
+}
+html #markAgainBtn { background:#f9e9ef!important; color:#873d59!important; }
+html #markKnownBtn { background:#e2f1e9!important; color:#27694d!important; }
+html #focusWriteBtn { display:inline-flex!important; }
+html #viewMask #maskDrawToggleBtn { display:inline-flex!important; }
+html #viewMask .paper-card > div:first-child { display:flex!important; }
+html #viewMask .paper-card,html #viewReview .paper-card {
+  background-color:var(--studio-paper)!important; border-color:#ded7dc!important; border-radius:18px!important;
+}
+html #viewGrid .filter-btn,html #viewMask #maskSideFrontBtn,html #viewMask #maskSideBackBtn,
+html #viewMask #maskHideAllBtn,html #viewMask #maskShowAllBtn,html #viewMask #maskClearBtn {
+  color:#5d5868!important; background:#fff!important; border:1px solid #ded8e0!important;
+}
+html #viewGrid .filter-btn.text-neutral-900,html #viewMask #maskSideFrontBtn.text-neutral-900,
+html #viewMask #maskSideBackBtn.text-neutral-900 {
+  background:#f5e4eb!important; color:#873d59!important; border-color:#e2c4d1!important;
+}
+html #viewMask #maskClearBtn { color:#a34d61!important; }
+html #gridSearchInput,html #prevCardBtn,html #nextCardBtn {
+  background:#fff!important; color:#494558!important; border:1px solid #ded8e0!important;
+}
+html #gridSearchInput::placeholder { color:#858493!important; }
+html #viewFlip .paper-lines,html #viewReview .paper-lines {
+  background-image:linear-gradient(to bottom,transparent 39px,rgba(148,129,142,.13) 40px)!important;
+  background-size:100% 40px!important; background-position:0 16px!important;
+}
+html #brushDock {
+  top:calc(66px + env(safe-area-inset-top,0px))!important; width:min(920px,calc(100vw - 24px))!important;
+}
+html #brushDock .studio-chrome {
+  max-height:min(60vh,440px)!important; padding:14px!important; gap:11px!important; overflow:auto!important;
+  background:rgba(255,253,250,.98)!important; border:1px solid #e1d8e0!important;
+  border-radius:18px!important; box-shadow:0 20px 55px -22px rgba(64,40,58,.35),0 2px 9px rgba(64,40,58,.08)!important;
+}
+html #brushDock .brush-dock-lower { display:grid!important; grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important; gap:12px!important; }
+html #brushDock #brushList,html #brushDock #colorPanel {
+  padding:7px!important; border-radius:12px; background:#f5f1f3; min-width:0;
+}
+html #brushDock .brush-item { border-radius:11px!important; min-height:46px; border:1px solid transparent!important; padding:5px 7px!important; }
+html #brushDock .brush-item.is-active { background:#fff!important; border:1px solid #c17a94!important; box-shadow:0 2px 6px rgba(100,53,77,.13)!important; }
+html #brushDock .brush-item.is-active .brush-name { color:#873d59!important; }
+html #brushDock .brush-thumb { background:#343643!important; border-radius:7px!important; }
+html #brushDock .ink-fx-select {
+  display:flex; align-items:center; gap:7px; color:#615a69; font-size:11px; font-weight:700;
+  background:#f5f1f3; border-radius:10px; padding:5px 8px;
+}
+html #reviewFxSelect { max-width:120px; padding:4px 5px; border:1px solid #ded4dd; border-radius:7px; background:#fff; color:#4b4050; font:inherit; }
+html button:focus-visible,html select:focus-visible,html input:focus-visible {
+  outline:2px solid #a64c69!important; outline-offset:2px!important;
+}
+.wet-tree-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+#frontFxCanvas,#backFxCanvas { pointer-events:none; z-index:3; }
+@media(max-width:1250px) {
+  #studioMenuBtn { display:inline-grid; place-items:center; }
+  html body > header .studio-chrome { gap:8px!important; }
+  html body > header #modeNav {
+    position:absolute; top:calc(100% + 4px); left:12px; right:12px; display:none!important;
+    flex-wrap:wrap; padding:8px!important; border:1px solid var(--studio-line);
+    background:#fffdfa!important; box-shadow:0 12px 28px rgba(56,37,52,.15); z-index:45;
+  }
+  html body.studio-menu-open > header #modeNav { display:flex!important; }
+}
+@media(max-width:600px) {
+  html body > header { padding:7px 9px!important; }
+  body > header .studio-chrome > div:first-child .text-\[10px\] { display:none!important; }
+  html #toggleDockBtn,html #newCardTopBtn { padding:0 8px!important; min-height:34px; }
+  html #brushDock { top:calc(55px + env(safe-area-inset-top,0px))!important; }
+  html #brushDock .brush-dock-lower { grid-template-columns:1fr!important; }
+  html #workspace { padding:6px!important; }
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }
+}
+</style>
+
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1235,6 +1388,8 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="2.6"/><ellipse cx="12" cy="12" rx="9" ry="4.6" transform="rotate(-28 12 12)"/><circle cx="19.2" cy="8.2" r="1.3" fill="currentColor" stroke="none"/></svg>
           카드 궤도
         </button>
+      <button data-mode="tree" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg>개념 트리</button>
       <button data-mode="map" class="mode-btn px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap flex items-center gap-1.5"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4v16h6M4 10h6M14 7h6v6h-6zM14 17h6"/></svg>공부 맵</button>
       </nav>
 
@@ -1573,6 +1728,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
           <button data-size="m" class="size-btn w-7 h-6 rounded-lg text-[11px] font-bold transition">M</button>
           <button data-size="l" class="size-btn w-7 h-6 rounded-lg text-[11px] font-bold transition">L</button>
         </div>
+        <label class="ink-fx-select"><span>빛 효과</span><select id="reviewFxSelect" aria-label="빛 효과 선택"></select></label>
         <label class="flex items-center gap-2 rounded-xl bg-white/75 border border-black/[0.06] px-2.5 py-1" title="펜 굵기 세밀 조절">
           <span class="text-[10px] font-bold text-neutral-500 whitespace-nowrap">굵기</span>
           <input id="widthFineSlider" type="range" min="55" max="165" step="5" value="100" class="w-[88px] accent-[#e86d61]" aria-label="펜 굵기 미세 조절" />
@@ -1626,6 +1782,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       { id: 'drafting',  name: 'Drafting',  shelf: 'light', label: '제도펜' },
       { id: 'filament',  name: 'Filament',  shelf: 'light', label: '필라멘트' },
       { id: 'duoline',   name: 'DuoLine',   shelf: 'light', label: '듀얼 라인' },
+      { id: 'neon', name: 'Neon', shelf: 'light', label: '네온' },
       // Shine
       { id: 'glitter',  name: 'Glitter',  shelf: 'shine', label: '글리터' },
       { id: 'sparkle',  name: 'Sparkle',  shelf: 'shine', label: '스파클' },
@@ -1635,6 +1792,9 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       { id: 'moonstone',  name: 'Moonstone',   shelf: 'shine', label: '문스톤 오팔' },
       { id: 'rhinestone', name: 'TennisChain', shelf: 'shine', label: '다이아 테니스' },
       { id: 'hologram',   name: 'HoloFoil',    shelf: 'shine', label: '홀로그램 호일' },
+      { id: 'glossy', name: 'Gloss', shelf: 'shine', label: '글로시' },
+      { id: 'rosegold', name: 'Rose Gold', shelf: 'shine', label: '로즈골드' },
+      { id: 'diamond', name: 'Diamond', shelf: 'shine', label: '다이아몬드' },
       // Sweet
       { id: 'cream',   name: 'Cream',   shelf: 'sweet', label: '생크림' },
       { id: 'cookie',  name: 'Cookie',  shelf: 'sweet', label: '쿠키' },
@@ -1665,11 +1825,16 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       { id: 'pudding',     name: 'Pudding',     shelf: 'sweet', label: '커스터드 푸딩' },
       { id: 'glazeddonut', name: 'GlazedDonut', shelf: 'sweet', label: '글레이즈 도넛' },
       { id: 'berrytart',   name: 'BerryTart',   shelf: 'sweet', label: '베리 타르트' },
+      { id: 'caramel', name: 'Caramel', shelf: 'sweet', label: '캐러멜' },
+      { id: 'glaze', name: 'Donut', shelf: 'sweet', label: '도넛 글레이즈' },
+      { id: 'peppermint', name: 'Peppermint', shelf: 'sweet', label: '페퍼민트' },
+      { id: 'ginger', name: 'Gingerbread', shelf: 'sweet', label: '진저브레드' },
       // Game
       { id: 'aura',   name: 'Aura',   shelf: 'game', label: '오라' },
       { id: 'slash',  name: 'Slash',  shelf: 'game', label: '슬래시' },
       { id: 'magma',  name: 'Magma',  shelf: 'game', label: '마그마' },
       { id: 'chrome', name: 'Chrome', shelf: 'game', label: '크롬' },
+      { id: 'lightning', name: 'Lightning', shelf: 'game', label: '번개' },
     ];
 
     // 48-colour palette: every group is available on every brush shelf.
@@ -1708,6 +1873,15 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       { id: 'cobaltglow',   hex: '#3a5bff', label: '코발트 글로우', group: 'neon' },
       { id: 'cyberteal',    hex: '#00d9c0', label: '사이버 틸', group: 'neon' },
 
+      { id: 'rosegold', hex: '#e29286', label: '로즈골드', group: 'glitter', glitter: true },
+      { id: 'champagne', hex: '#e8be68', label: '샴페인 골드', group: 'glitter', glitter: true },
+      { id: 'silver', hex: '#e2ebfa', label: '실버', group: 'glitter', glitter: true },
+      { id: 'caramel', hex: '#ce7c2a', label: '캐러멜', group: 'basic' },
+      { id: 'glaze', hex: '#fa96c0', label: '핑크 글레이즈', group: 'pastel' },
+      { id: 'peppermint', hex: '#d6203a', label: '페퍼민트 레드', group: 'basic' },
+      { id: 'ginger', hex: '#a86434', label: '진저브레드', group: 'basic' },
+      { id: 'nude', hex: '#e8b0b0', label: '누드 핑크', group: 'pastel' },
+      { id: 'macaron', grad: ['#ff9ebc','#94dec4','#b69ef6','#ffd476','#ff9ebc'], label: '마카롱 믹스', group: 'gradient' },
       // Glitter · 10
       { id: 'glitChampagne', grad: ['#fff7d6','#f3cf7a','#fffbe8','#d89e3c'], glitter: true, label: '샴페인 글리터', group: 'glitter' },
       { id: 'glitRoseGold',  grad: ['#ffe2ea','#f29bb4','#fff1f5','#cf6b8a'], glitter: true, label: '로즈골드 글리터', group: 'glitter' },
@@ -1766,6 +1940,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
       colorGroup: 'basic',
       size: 'm',
       widthGain: 1,
+      reviewFx: 'auto',
       dockOpen: false,
       // Mask mode state
       maskSide: 'front',
@@ -1875,6 +2050,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
           colorGroup: state.colorGroup,
           size: state.size,
           widthGain: state.widthGain,
+        reviewFx: state.reviewFx || 'auto',
           shelf: state.shelf,
           showLines: state.showLines,
           concepts: state.concepts,
@@ -1915,6 +2091,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
           state.colorGroup = COLOR_GROUPS.some(group => group.id === parsed.colorGroup) ? parsed.colorGroup : (COLORS.find(color => color.id === state.colorId)?.group || 'basic');
           state.size = parsed.size || 'm';
           state.widthGain = Math.max(0.55, Math.min(1.65, Number(parsed.widthGain) || 1));
+          state.reviewFx = parsed.reviewFx === 'none' || RV_FX[parsed.reviewFx] ? parsed.reviewFx : 'auto';
           state.shelf = ['light', 'shine', 'sweet', 'game'].includes(parsed.shelf) ? parsed.shelf : 'light';
           if (typeof parsed.showLines === 'boolean') state.showLines = parsed.showLines;
           state.concepts = Array.isArray(parsed.concepts) ? parsed.concepts.filter(node => node && typeof node.id === 'string').map((node, index) => ({
@@ -2031,6 +2208,7 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
         colorGroup: state.colorGroup,
         size: state.size,
         widthGain: state.widthGain,
+        reviewFx: state.reviewFx || 'auto',
         shelf: state.shelf,
         showLines: state.showLines,
         concepts: state.concepts,
@@ -2404,12 +2582,132 @@ body.brush-dock-visible #viewFlip .flip-perspective { max-height:none !important
     ] }
 };
 Object.entries(REVIEW_BRUSHES).forEach(([id, brush]) => brush.layers.forEach((layer, index) => { layer.id = `${id}${index}`; }));
+const REVIEW_ORIGINAL_BRUSHES = {
+    laser: { label: "Laser", life: 1050, taper: [0.92, 0.3], speedW: 0, alphaPow: 0.36, layers: [
+      { R: 9,    stops: [[0, 0.08], [0.5, 0.035], [1, 0]],   stride: 3, white: 0 },
+      { R: 3.8,  stops: [[0, 0.78], [0.6, 0.42], [1, 0]],    stride: 1, white: 0.05 },
+      { R: 1.55, stops: [[0, 1], [0.8, 0.97], [1, 0]],       stride: 1, white: 0.4 }
+    ] },
+    comet: { label: "Comet", kind: "comet", life: 2100, taper: [0.05, 1], speedW: 0, alphaPow: 0.8,
+      dust: { shape: "speck", every: 20, prob: 0.8, size: [1.1, 2.5], life: 1500, spread: 2.6 }, layers: [
+      { R: 22,  stops: [[0, 0.075], [0.4, 0.045], [0.8, 0.012], [1, 0]], stride: 3, white: 0,    fade: 0.85, taper: [0.12, 1.15] },
+      { R: 7.5, stops: [[0, 0.34], [0.55, 0.25], [0.9, 0.07], [1, 0]],   stride: 1, white: 0.1,  fade: 1.4,  taper: [0.02, 2.3] },
+      { R: 2.8, stops: [[0, 0.92], [0.6, 0.6], [1, 0]],                  stride: 1, white: 0.78, fade: 2.6,  taper: [0.02, 3.4] }
+    ] },
+    veil: { label: "Veil", life: 2200, taper: [0.5, 0.5], speedW: 0.1, layers: [
+      { R: 30,  stops: [[0, 0.05], [0.5, 0.032], [0.85, 0.01], [1, 0]], stride: 4, white: 0 },
+      { R: 13,  stops: [[0, 0.12], [0.5, 0.085], [1, 0]],               stride: 2, white: 0 },
+      { R: 2.2, stops: [[0, 0.55], [0.6, 0.3], [1, 0]],                 stride: 1, white: 0.6 }
+    ] },
+    ribbon: { label: "Ribbon", life: 1800, taper: [0.3, 0.7], speedW: 0.7, layers: [
+      { R: 11,  stops: [[0, 0.04], [0.6, 0.015], [1, 0]],               stride: 3, white: 0 },
+      { R: 5.4, stops: [[0, 0.62], [0.6, 0.55], [0.9, 0.2], [1, 0]],    stride: 1, white: 0 },
+      { R: 2.2, stops: [[0, 0.7], [0.6, 0.4], [1, 0]],                  stride: 1, white: 0.6 }
+    ] },
+    glitter: { label: "Glitter", kind: "glitter", life: 2000, taper: [0.5, 0.5], speedW: 0.05, layers: [
+      { R: 12,  stops: [[0, 0.05], [0.45, 0.03], [0.8, 0.008], [1, 0]], stride: 3, white: 0 },
+      { R: 5.4, stops: [[0, 0.5], [0.75, 0.45], [0.95, 0.16], [1, 0]],   stride: 1, white: 0.08, mix: [[70, 18, 52], 0.1] }
+    ] },
+    sparkle: { label: "Sparkle", kind: "glitter", flash: true, life: 2000, taper: [0.5, 0.5], speedW: 0.05,
+      flare: { shape: "glint", every: 22, prob: 0.9, size: [2.4, 9.5], life: 600, spread: 1.15 }, layers: [
+      { R: 12,  stops: [[0, 0.05], [0.45, 0.03], [0.8, 0.008], [1, 0]], stride: 3, white: 0 },
+      { R: 5.4, stops: [[0, 0.5], [0.75, 0.45], [0.95, 0.16], [1, 0]],   stride: 1, white: 0.08, mix: [[70, 18, 52], 0.1] }
+    ] },
+    dazzle: { label: "Dazzling", kind: "gems", life: 2100, taper: [0.35, 0.6], speedW: 0,
+      flare: { shape: "prism", every: 64, prob: 0.42, size: [5.5, 10], life: 720, spread: 0.9 }, layers: [
+      { R: 12,  stops: [[0, 0.04], [0.5, 0.02], [1, 0]], stride: 4, white: 0 }
+    ] },
+    gloss: { label: "Lip Oil", kind: "gloss", life: 2000, taper: [0.35, 0.6], speedW: 0.25, layers: [
+      { R: 8.2, stops: [[0, 0], [0.55, 0], [0.76, 0.3], [0.92, 0.36], [1, 0]],      stride: 1, white: 0, mix: [[104, 58, 66], 0.34] },
+      { R: 6.8, stops: [[0, 0.21], [0.7, 0.19], [0.93, 0.1], [1, 0]],               stride: 1, white: 0.36 },
+      { R: 4.2, stops: [[0, 0.34], [1, 0]],                                          stride: 1, white: 0.72 }
+    ] },
+    glossy: { label: "Gloss", kind: "gloss", smooth: true, life: 2000, taper: [0.35, 0.6], speedW: 0.25, layers: [
+      { R: 8.2, stops: [[0, 0], [0.55, 0], [0.76, 0.3], [0.92, 0.36], [1, 0]],      stride: 1, white: 0, mix: [[104, 58, 66], 0.34] },
+      { R: 6.8, stops: [[0, 0.21], [0.7, 0.19], [0.93, 0.1], [1, 0]],               stride: 1, white: 0.36 },
+      { R: 4.2, stops: [[0, 0.34], [1, 0]],                                          stride: 1, white: 0.72 }
+    ] },
+    jelly: { label: "Jelly", kind: "jelly", life: 2100, taper: [0.45, 0.6], speedW: 0.2, layers: [
+      { R: 10.2, stops: [[0, 0], [0.5, 0], [0.76, 0.54], [0.92, 0.66], [1, 0]],     stride: 1, white: 0, mix: [[40, 6, 64], 0.5] },
+      { R: 8.6, stops: [[0, 0.34], [0.78, 0.32], [0.95, 0.2], [1, 0]],              stride: 1, white: 0.02 },
+      { R: 5.6, stops: [[0, 0.52], [1, 0]],                                          stride: 1, white: 0.52 }
+    ] },
+    cream: { label: "Cream", kind: "cream", life: 2400, taper: [0.55, 0.5], speedW: 0, layers: [
+      { R: 6.6, stops: [[0, 0.97], [0.85, 0.94], [1, 0]], stride: 1, white: 0.18, mix: [[190, 110, 130], 0.12] }
+    ] },
+    puff: { label: "Marshmallow", kind: "puff", life: 2500, taper: [0.55, 0.5], speedW: 0, layers: [] },
+    ganache: { label: "Ganache", kind: "ganache", life: 2300, taper: [0.45, 0.6], speedW: 0.18, layers: [
+      { R: 8.6, stops: [[0, 0], [0.5, 0], [0.74, 0.55], [0.92, 0.72], [1, 0]],      stride: 1, white: 0, mix: [[16, 7, 5], 0.62] },
+      { R: 7.2, stops: [[0, 0.97], [0.82, 0.95], [0.96, 0.55], [1, 0]],             stride: 1, white: 0 },
+      { R: 4.6, stops: [[0, 0.36], [1, 0]],                                          stride: 1, white: 0.12, mix: [[196, 134, 98], 0.2] }
+    ] },
+    matcha: { label: "Matcha", kind: "matcha", life: 2300, taper: [0.5, 0.5], speedW: 0.1, layers: [
+      { R: 13,   stops: [[0, 0.26], [0.6, 0.18], [1, 0]],                           stride: 2, white: 0.62 },
+      { R: 8.2,  stops: [[0, 0.7], [0.72, 0.62], [0.94, 0.16], [1, 0]],             stride: 1, white: 0.02 },
+      { R: 4.2,  stops: [[0, 0.4], [1, 0]],                                          stride: 1, white: 0, mix: [[56, 88, 38], 0.4] }
+    ] },
+    aura: { label: "Aura", kind: "aura", life: 1500, taper: [0.2, 1], speedW: 0, alphaPow: 0.9, layers: [
+      { R: 22,  stops: [[0, 0.09], [0.4, 0.05], [0.8, 0.012], [1, 0]],              stride: 3, white: 0,    fade: 0.7, taper: [0.3, 0.8] },
+      { R: 7.5, stops: [[0, 0.5], [0.55, 0.35], [0.9, 0.1], [1, 0]],                stride: 1, white: 0.1,  fade: 1.0, taper: [0.2, 1.1] },
+      { R: 2.6, stops: [[0, 1], [0.7, 0.9], [1, 0]],                                stride: 1, white: 0.85, fade: 1.2, taper: [0.15, 1.2] }
+    ] },
+    slash: { label: "Slash", kind: "slash", life: 720, taper: [1, 1], speedW: 0, layers: [] },
+    magma: { label: "Magma", kind: "magma", life: 2200, taper: [0.45, 0.6], speedW: 0.12, layers: [
+      { R: 18,  stops: [[0, 0.08], [0.5, 0.04], [1, 0]],                            stride: 3, white: 0, fade: 0.9 },
+      { R: 7.6, stops: [[0, 0.9], [0.8, 0.86], [0.96, 0.5], [1, 0]],                stride: 1, white: 0, mix: [[28, 15, 15], 0.88] }
+    ] },
+    chrome: { label: "Chrome", kind: "chrome", life: 2000, taper: [0.4, 0.6], speedW: 0.2, layers: [
+      { R: 8.2, stops: [[0, 0], [0.52, 0], [0.74, 0.7], [0.93, 0.86], [1, 0]],      stride: 1, white: 0, mix: [[16, 20, 34], 0.72] },
+      { R: 6.8, stops: [[0, 0.95], [0.84, 0.92], [0.97, 0.5], [1, 0]],              stride: 1, white: 0 }
+    ] },
+    crumb: { label: "Cookie", kind: "crumb", life: 2400, taper: [0.5, 0.5], speedW: 0.06, layers: [
+      { R: 8.2, stops: [[0, 0], [0.5, 0], [0.72, 0.66], [0.93, 0.74], [1, 0]],      stride: 1, white: 0, mix: [[94, 50, 22], 0.62] },
+      { R: 6.4, stops: [[0, 0.92], [0.84, 0.88], [0.97, 0.42], [1, 0]],             stride: 1, white: 0.08, mix: [[226, 172, 98], 0.16] }
+    ] }
+  };
+const RV_NEW_BRUSHES = {
+  neon: { label: "Neon", kind: "neon", life: 1700, taper: [0.55, 0.45], speedW: 0, alphaPow: 0.55, layers: [
+    { R: 32,  stops: [[0, 0.075], [0.35, 0.05], [0.75, 0.014], [1, 0]], stride: 3, white: 0, fade: 0.9 },
+    { R: 13,  stops: [[0, 0.34], [0.5, 0.2], [1, 0]],                    stride: 2, white: 0, fade: 0.8 },
+    { R: 4.6, stops: [[0, 1], [0.7, 0.97], [0.9, 0.55], [1, 0]],         stride: 1, white: 0, mix: [[52, 0, 64], 0.14] },
+    { R: 3.4, stops: [[0, 1], [0.78, 0.92], [1, 0]],                     stride: 1, white: 0.42 },
+    { R: 1.5, stops: [[0, 1], [0.7, 0.96], [1, 0]],                      stride: 1, white: 0.92 }
+  ] },
+  caramel: { label: "Caramel", kind: "caramel", life: 3000, taper: [0.5, 0.5], speedW: 0.12, layers: [
+    { R: 10.4, stops: [[0, 0], [0.5, 0], [0.78, 0.5], [0.94, 0.78], [1, 0]],  stride: 1, white: 0, mix: [[92, 36, 8], 0.55] },
+    { R: 9,    stops: [[0, 0.97], [0.86, 0.95], [0.97, 0.45], [1, 0]],         stride: 1, white: 0 },
+    { R: 6.2,  stops: [[0, 0.9], [0.55, 0.55], [1, 0]],                         stride: 1, white: 0.1, mix: [[255, 206, 96], 0.5] }
+  ] },
+  glaze: { label: "Donut", kind: "glaze", life: 2500, taper: [0.5, 0.5], speedW: 0.12, layers: [
+    { R: 9.2, stops: [[0, 0], [0.5, 0], [0.76, 0.58], [0.93, 0.78], [1, 0]], stride: 1, white: 0, mix: [[150, 40, 86], 0.5] },
+    { R: 7.8, stops: [[0, 0.98], [0.84, 0.96], [0.97, 0.55], [1, 0]],        stride: 1, white: 0.04 },
+    { R: 5.4, stops: [[0, 0.5], [0.7, 0.22], [1, 0]],                        stride: 1, white: 0.5 }
+  ] },
+  macaron: { label: "Macaron", kind: "macaron", life: 2700, taper: [0.5, 0.5], speedW: 0, layers: [
+    { R: 3.3, stops: [[0, 1], [0.55, 0.96], [0.9, 0.7], [1, 0]], stride: 1, white: 0.1 },   // 껍데기(윗/아랫)
+    { R: 2.9, stops: [[0, 1], [0.7, 0.96], [1, 0]],              stride: 1, white: 0.6 }    // 크림
+  ] },
+  peppermint: { label: "Peppermint", kind: "candy", life: 2700, taper: [0.5, 0.5], speedW: 0.04, layers: [] },
+  ginger: { label: "Gingerbread", kind: "ginger", life: 2700, taper: [0.5, 0.5], speedW: 0.06, layers: [
+    { R: 8.4, stops: [[0, 0], [0.5, 0], [0.72, 0.66], [0.93, 0.78], [1, 0]],   stride: 1, white: 0, mix: [[64, 30, 12], 0.62] },
+    { R: 6.6, stops: [[0, 0.94], [0.84, 0.9], [0.97, 0.42], [1, 0]],           stride: 1, white: 0.04, mix: [[190, 124, 66], 0.14] }
+  ] },
+  pearl: { label: "Pearl", kind: "pearl", life: 3000, taper: [0.5, 0.5], speedW: 0, layers: [] },
+  lightning: { label: "Lightning", kind: "bolt", life: 1500, taper: [0.5, 0.5], speedW: 0, layers: [] }
+};
+
+Object.assign(REVIEW_BRUSHES, REVIEW_ORIGINAL_BRUSHES, RV_NEW_BRUSHES);
+Object.entries(REVIEW_BRUSHES).forEach(([id, brush]) => {
+  brush.id = id;
+  brush.layers.forEach((layer, index) => { layer.id = id + index; });
+});
+
 const REVIEW_MATERIAL_SIZES = { s: 0.74, m: 1, l: 1.45 };
-const review = { dpr: 1, sprites: new Map(), tiles: new Map(), gems: new Map(), dollops: new Map(), vx: [], vy: [], vt: [], vl: [], vs: [], va: [], vnx: [], vny: [], vi: [], vc: [], vw: [] };
+const review = { dpr: 1, settled: true, now: 0, pal: null, vp: [], vq: [], sprites: new Map(), tiles: new Map(), gems: new Map(), dollops: new Map(), vx: [], vy: [], vt: [], vl: [], vs: [], va: [], vnx: [], vny: [], vi: [], vc: [], vw: [] };
 const RV_SOFT = { id: 'soft', R: 10, stops: [[0, 0.85], [0.5, 0.5], [1, 0]], white: 0 };
 const RV_SPEC = { id: 'spec', R: 3, stops: [[0, 0.95], [0.45, 0.6], [1, 0]], white: 1 };
 const RV_DARK = { id: 'dark', R: 10, stops: [[0, 0.5], [0.55, 0.25], [1, 0]], white: 0, mix: [[40, 20, 30], 0.9] };
-const reducedMotionQuery = { get matches() { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } };
+const reducedMotionQuery = { get matches() { return review.settled || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } };
 function rvMix(a, b, t) { return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)]; }
 function rvHash(n) { const h = Math.sin(n * 12.9898 + 78.233) * 43758.5453; return h - Math.floor(h); }
 function rvRgba(a, al) { return `rgba(${a[0]},${a[1]},${a[2]},${al})`; }
@@ -2734,32 +3032,10 @@ function paintShadow(S, R, alpha, dx, dy) {           // a soft contact shadow s
   }
   c.globalAlpha = 1;
 }
-function paintGlints(S, spec) {
-  if (!spec || S.n < 2) return;
-  const interval = Math.max(12, (spec.every || 42) * 0.72);
-  const start = interval * 0.48;
-  let k = 0;
-  for (let arc = start; arc < S.va[S.n - 1]; arc += interval, k++) {
-    if (rvHash(S.seed + k * 17.31) > (spec.prob == null ? 0.58 : spec.prob)) continue;
-    let i = 0;
-    while (i < S.n - 1 && S.va[i] < arc) i++;
-    const shape = Array.isArray(spec.shape) ? spec.shape[0][0] : spec.shape;
-    const size = spec.size || [3, 6];
-    const radius = (size[0] + (size[1] - size[0]) * rvHash(k * 8.7 + S.seed)) * 0.72;
-    const color = S.vc[i] || S.pal.base;
-    const x = S.vx[i] + S.vnx[i] * (rvHash(k * 2.8) - 0.5) * 5;
-    const y = S.vy[i] + S.vny[i] * (rvHash(k * 3.7) - 0.5) * 5;
-    if (shape === 'prism' || shape === 'crystal') drawPersistentPrism(S.c, x, y, radius, color, 0.82, k + S.seed);
-    else if (shape === 'speck' || shape === 'dot') {
-      const r = Math.max(0.8, radius * 0.38);
-      S.c.globalAlpha = 0.78;
-      S.c.fillStyle = `rgb(${color[0]},${color[1]},${color[2]})`;
-      S.c.beginPath(); S.c.arc(x, y, r, 0, Math.PI * 2); S.c.fill();
-      S.c.globalAlpha = 0.88; S.c.fillStyle = '#fff';
-      S.c.beginPath(); S.c.arc(x - r * 0.25, y - r * 0.25, Math.max(0.45, r * 0.3), 0, Math.PI * 2); S.c.fill();
-    } else drawPersistentSpark(S.c, x, y, radius, color, 0.84, k + S.seed);
-  }
-  S.c.globalAlpha = 1;
+function paintGlints(S, spec) {                       // a brush's own flares / glints / dust, through the shared shimmer routine
+  if (!spec) return;
+  if (!spec.__st) spec.__st = { shimmer: spec };
+  drawShimmer(S.c, spec.__st, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz);
 }
 
 function paintGlitter(S) {                            // dense micro-grain tiles. Glitter = pure material; Sparkle also shines
@@ -2811,7 +3087,7 @@ function paintGems(S) {                               // a chain of cut stones: 
           }
         }
         c.restore();
-        if (tw > 0.1 && r > 2.2) { drawPersistentPrism(c, x, y, r * (1.2 + 1.5 * tw), rvMix(col, [255, 255, 255], 0.55), tw, k); rvAdd(x, y, r * 4.5); }
+        if (tw > 0.1 && r > 2.2) { drawGlyph(c, "prism", x, y, r * (1.2 + 1.5 * tw), 0, rvMix(col, [255, 255, 255], 0.55), tw, 0.5, k); rvAdd(x, y, r * 4.5); }
         rvAdd(x, y, r * 1.6);
       }
     }
@@ -3065,8 +3341,6 @@ function paintMatcha(S) {
 }
 
 // energy aura: a white-hot core and a coloured glow, with tongues of energy that lick upward and never repeat
-
-// 퀄리티 업 Sweet 펜 (솜사탕은 index(3) 버전 이식)
 function sweetPro(S){
 const k0=S.kind,T=Math.PI*2,{c,n,vx,vy,vi,vw,va,vc,seed,sizeMul,penK}=S,u=sizeMul*penK;
 if(n<2)return false;
@@ -4129,7 +4403,7 @@ function paintSlash(S) {
   const sm = (a, b, x) => { const q = Math.min(1, Math.max(0, (x - a) / (b - a))); return q * q * (3 - 2 * q); };
   const Dmax = Math.min(520, Math.max(150, va[n - 1] - va[0])), Wmax = 13 * sizeMul * penK, w = [];
   for (let i = 0; i < n; i++) { const d = va[n - 1] - va[i]; w.push(Wmax * sm(0, 42, d) * Math.pow(1 - sm(50, Dmax, d), 1.2) * Math.pow(Math.max(0, vi[i]), 0.5)); }
-  const col = rvMix(vc[n - 1], [14, 46, 120], 0.3), light = rvMix(col, [255, 255, 255], 0.45);
+  const col = rvMix(rvAt(pal, vt[n - 1]), [14, 46, 120], 0.3), light = rvMix(col, [255, 255, 255], 0.45);
   const aH = 0.98 * Math.pow(vi[n - 1], 0.5), aT = 0.7 * Math.pow(vi[0], 0.5);
   if (Math.hypot(vx[n - 1] - vx[0], vy[n - 1] - vy[0]) < 2) return;
   const fill = c.createLinearGradient(vx[0], vy[0], vx[n - 1], vy[n - 1]);
@@ -4211,7 +4485,6 @@ function paintChrome(S) {
   c.globalAlpha = 1;
 }
 
-// Starlight: a continuous satin glow carrying crisp four-point stars and tiny spectral pinpricks.
 function paintStarlight(S) {
   const { c, n, vx, vy, vi, vc, va, sizeMul, penK, seed } = S;
   if (!n) return;
@@ -4690,72 +4963,48 @@ function paintTrace(S) {
 
 // Macaron: matte-satin pastel almond-shell dome with a crisp ruffled "pied" (foot), creamy ganache sandwich rim, and fine almond flour pores.
 function paintMacaron(S) {
-  const { c, n, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
-  paintShadow(S, 8.6, 0.16, 1.0, 3.0);
-  // 1) Crisp ruffled pied (macaron foot) + creamy filling underneath the shell
-  rvWalk(S, 3.6 * sizeMul * penK, (j, k) => {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  const k = sizeMul * penK, shellL = S.brush.layers[0], creamL = S.brush.layers[1];
+  const cw = [];
+  for (let i = 0; i < n; i++) cw.push(1 + 0.2 * rvNoise(va[i] / 17, seed + 2.3));        // 크림이 살짝 삐져나온 듯한 불규칙
+  paintShadow(S, 9.4, 0.16, 1, 3);
+  const soft = reviewSprite(RV_SOFT, [255, 255, 255]), shade = reviewSprite(RV_SOFT, [120, 50, 80]);
+  for (let side = -1; side <= 1; side += 2) {                                        // 껍데기(윗/아랫): 돔 — 빛 쪽은 밝게, 반대쪽은 어둡게
+    for (let i = 0; i < n; i++) {
+      const I = vi[i];
+      if (I < 0.015 || !vc[i]) continue;
+      const m = (0.45 + 0.55 * Math.pow(I, 0.5)) * vw[i], off = side * 5.7 * k * m, r = 3.8 * k * m;
+      const x = vx[i] + vnx[i] * off, y = vy[i] + vny[i] * off, a = Math.min(1, Math.pow(I, 0.7)), base = vc[i];
+      const dot = (vnx[i] * -0.62 + vny[i] * -0.78) * side, lo = dot * r * 0.5;
+      c.globalAlpha = a * 0.6; c.drawImage(reviewSprite({ ...shellL, id: "macrim", stops: [[0, 0], [0.6, 0], [0.8, 0.9], [1, 0]] }, rvMix(base, [140, 60, 90], 0.4)), x - r * 1.16, y - r * 1.16, r * 2.32, r * 2.32);
+      c.globalAlpha = a; c.drawImage(reviewSprite(shellL, base), x - r, y - r, r * 2, r * 2);
+      c.globalAlpha = a * 0.2 * (0.4 + 0.6 * Math.max(0, dot)); c.drawImage(shade, x - vnx[i] * lo * 0.9 - r * 0.9, y - vny[i] * lo * 0.9 - r * 0.9, r * 1.8, r * 1.8);
+      c.globalAlpha = a * 0.5 * Math.max(0, dot); c.drawImage(soft, x + vnx[i] * lo - r * 0.75, y + vny[i] * lo - r * 0.75, r * 1.5, r * 1.5);
+    }
+  }
+  for (let i = 0; i < n; i++) {                                                    // 크림
+    const I = vi[i];
+    if (I < 0.015 || !vc[i]) continue;
+    const m = (0.45 + 0.55 * Math.pow(I, 0.5)) * vw[i] * cw[i], r = 3.3 * k * m;
+    c.globalAlpha = Math.min(1, Math.pow(I, 0.7));
+    c.drawImage(reviewSprite(creamL, rvMix([255, 247, 238], vc[i], 0.14)), vx[i] - r, vy[i] - r, r * 2, r * 2);
+  }
+  c.lineCap = "round";
+  rvWalk(S, 1.55 * k, (j, q) => {                                                  // 주름(피에): 껍데기와 크림 사이의 잔주름
     const I = vi[j];
-    if (I < 0.04) return;
-    const rad = (2.1 + 1.5 * rvHash(seed + k * 2.9)) * sizeMul * penK * vw[j];
-    const footOff = 5.6 * sizeMul * penK * vw[j];
-    const x = vx[j] + vnx[j] * footOff * 0.14, y = vy[j] + footOff;
-    // Slight dark crevice under pied
-    c.globalAlpha = 0.34 * Math.pow(I, 0.72);
-    c.fillStyle = `rgb(${rvMix(vc[j], [112, 68, 62], 0.42)})`;
-    c.beginPath(); c.arc(x, y + rad * 0.48, rad * 0.68, 0, Math.PI * 2); c.fill();
-    // Baked porous pied puff
-    c.globalAlpha = 0.88 * Math.pow(I, 0.7);
-    c.fillStyle = `rgb(${rvMix(vc[j], [255, 244, 232], 0.46)})`;
-    c.beginPath(); c.arc(x, y, rad, 0, Math.PI * 2); c.fill();
-    // Tiny pied air-bubble pit
-    if (rvHash(seed + k * 5.7) > 0.42) {
-      c.globalAlpha = 0.55 * Math.pow(I, 0.72);
-      c.fillStyle = `rgb(${rvMix(vc[j], [128, 82, 72], 0.44)})`;
-      c.beginPath();
-      c.arc(x + (rvHash(k * 3.1) - 0.5) * rad * 0.8, y + (rvHash(k * 4.3) - 0.5) * rad * 0.5, Math.max(0.45, rad * 0.24), 0, Math.PI * 2);
-      c.fill();
+    if (I < 0.05 || !vc[j]) return;
+    const m = (0.45 + 0.55 * Math.pow(I, 0.5)) * vw[j], odd = q & 1, al = Math.pow(I, 0.8);
+    for (let side = -1; side <= 1; side += 2) {
+      const o0 = side * 2.3 * k * m, o1 = side * (4.1 + 0.6 * rvHash(q * 1.7 + side)) * k * m;
+      c.beginPath(); c.moveTo(vx[j] + vnx[j] * o0, vy[j] + vny[j] * o0); c.lineTo(vx[j] + vnx[j] * o1, vy[j] + vny[j] * o1);
+      c.strokeStyle = `rgb(${odd ? rvMix(vc[j], [255, 255, 255], 0.62) : rvMix(vc[j], [150, 70, 96], 0.32)})`;
+      c.lineWidth = 0.95 * k; c.globalAlpha = (odd ? 0.95 : 0.7) * al; c.stroke();
     }
   });
-  // 2) Thin cream filling peek line between shell and foot
-  c.save();
-  c.lineCap = c.lineJoin = 'round';
-  c.strokeStyle = 'rgba(255, 250, 242, 0.82)';
-  c.lineWidth = Math.max(1.1, 1.8 * sizeMul * penK);
-  c.beginPath();
-  for (let i = 0; i < n; i++) {
-    const x = vx[i], y = vy[i] + 3.6 * sizeMul * penK * vw[i];
-    if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
-  }
-  c.stroke();
-  c.restore();
-  // 3) Smooth eggshell-matte macaron dome
-  stampLayers(S);
-  const soft = reviewSprite(RV_SOFT, [255, 255, 255]);
-  for (let i = 0; i < n; i += 2) {
-    const I = vi[i];
-    if (I < 0.04) continue;
-    const r = 4.2 * sizeMul * penK * vw[i];
-    c.globalAlpha = 0.26 * Math.pow(I, 0.75);
-    c.drawImage(soft, vx[i] - 1.3 * sizeMul - r, vy[i] - 2.8 * sizeMul - r, r * 2, r * 2);
-  }
-  // 4) Fine almond flour micro-specks across the matte shell
-  rvWalk(S, 5.2 * sizeMul * penK, (j, k) => {
-    if (rvHash(seed + k * 4.3) > 0.44) return;
-    const I = vi[j];
-    if (I < 0.05) return;
-    const off = (rvHash(k * 2.1 + seed) - 0.5) * 10.5 * sizeMul * penK;
-    c.globalAlpha = 0.28 * Math.pow(I, 0.7);
-    c.fillStyle = rvHash(k * 9.1 + seed) > 0.45
-      ? `rgb(${rvMix(vc[j], [148, 102, 86], 0.48)})`
-      : 'rgba(255, 250, 245, 0.75)';
-    c.beginPath();
-    c.arc(vx[j] + vnx[j] * off, vy[j] + vny[j] * off, 0.45 + 0.55 * rvHash(k * 7.1), 0, Math.PI * 2);
-    c.fill();
-  });
+  paintHighlights(S, { bodyR: 8.6, specR: 1.2, specA: 0.55, softK: 3.2, softA: 0.14, backA: 0.08 });
   c.globalAlpha = 1;
 }
-
-// Honey: thick, sticky, translucent golden liquid honey with warm caustic glow, viscous pooling, silky liquid-glass sheen, and stretchy hanging honey drips.
+// ---- 진주: 한 알 한 알 픽셀 단위로 빛을 계산해 구워 둔 진주(은은한 속빛 + 가장자리 무지갯빛 + 선명한 반사)를 줄에 꿴 진주 목걸이
 function paintHoneycomb(S) {
   const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
   const wid = [];
@@ -5733,6 +5982,8 @@ function paintTiramisu(S) {
 function buildPath(pts, i0, i1, spacing, arcBase) {
   const vx = review.vx, vy = review.vy, vt = review.vt, vl = review.vl, vs = review.vs, va = review.va, vnx = review.vnx, vny = review.vny;
   vx.length = vy.length = vt.length = vl.length = vs.length = va.length = vnx.length = vny.length = 0;
+  const vp = review.vp, vq = review.vq;
+  vp.length = vq.length = 0;
   const n = i1 - i0;
   let sp = [];
   for (let k = 0; k < n; k++) sp.push({ x: pts[i0 + k].x, y: pts[i0 + k].y, t: pts[i0 + k].t });
@@ -5752,6 +6003,16 @@ function buildPath(pts, i0, i1, spacing, arcBase) {
     for (let k = 1; k < n - 1; k++) nv[k] = pv[k - 1] * 0.25 + pv[k] * 0.5 + pv[k + 1] * 0.25;
     for (let k = 0; k < n; k++) pv[k] = nv[k];
   }
+  const pp = [], pt = [];
+  for (let k = 0; k < n; k++) { const q = pts[i0 + k]; pp.push(q.pr > 0 ? q.pr : 0.45); pt.push(q.tl || 0); }
+  for (let pass = 0; pass < 2 && n > 2; pass++) {
+    const np = pp.slice(), nt = pt.slice();
+    for (let k = 1; k < n - 1; k++) {
+      np[k] = pp[k - 1] * 0.25 + pp[k] * 0.5 + pp[k + 1] * 0.25;
+      nt[k] = pt[k - 1] * 0.25 + pt[k] * 0.5 + pt[k + 1] * 0.25;
+    }
+    for (let k = 0; k < n; k++) { pp[k] = np[k]; pt[k] = nt[k]; }
+  }
   const L = pts[i0].l;
   const at = (k) => sp[k];
   for (let k = 0; k < n - 1; k++) {
@@ -5760,7 +6021,7 @@ function buildPath(pts, i0, i1, spacing, arcBase) {
     const p3 = k < n - 2 ? at(k + 2) : { x: 2 * p2.x - p1.x, y: 2 * p2.y - p1.y };
     const d12 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
     const steps = Math.max(1, Math.min(300, Math.ceil(d12 / spacing)));
-    if (k === 0) { vx.push(p1.x); vy.push(p1.y); vt.push(p1.t); vl.push(L); vs.push(pv[0]); }
+    if (k === 0) { vx.push(p1.x); vy.push(p1.y); vt.push(p1.t); vl.push(L); vs.push(pv[0]); vp.push(pp[0]); vq.push(pt[0]); }
     const t0 = 0;
     const t1 = t0 + Math.sqrt(Math.max(1e-3, Math.hypot(p1.x - p0.x, p1.y - p0.y)));
     const t2 = t1 + Math.sqrt(Math.max(1e-3, d12));
@@ -5777,6 +6038,8 @@ function buildPath(pts, i0, i1, spacing, arcBase) {
       vt.push(p1.t + (p2.t - p1.t) * f);
       vl.push(L);
       vs.push(pv[k] + (pv[k + 1] - pv[k]) * f);
+      vp.push(pp[k] + (pp[k + 1] - pp[k]) * f);
+      vq.push(pt[k] + (pt[k + 1] - pt[k]) * f);
     }
   }
   const m = vx.length;
@@ -5790,7 +6053,35 @@ function buildPath(pts, i0, i1, spacing, arcBase) {
   }
 }
 
-
+// ==== Accents ====================================================================================================
+// Each accent is born from the beam (on the same canvas, in the beam's colour, tied to the beam's age) and has its own
+// character: soft glows / pixel-glitch dashes / lightning arcs / pearl pigment / cut crystal / soap bubbles ...
+// Typing-FX presets that overlapped (Magnetic Flip, Mosaic Shift, Ripple Lens, Plasma Thread, Keycap Pop, Velvet Smoke)
+// are folded into the survivors below; the typing effects themselves are untouched.
+const RV_META = {
+  "moon-pearl":    { primary: "#ead9ee", secondary: "#bfe3f2" },
+  "crystal-glass": { primary: "#cfe3fa", secondary: "#f2e6ff" },
+  "neon-rain":     { primary: "#ff72d2", secondary: "#54e5ff" },
+  "paper-fiber":   { primary: "#e4d6bd", secondary: "#faf4e8" },
+  "bubble":        { primary: "#9fd8ff", secondary: "#ffc2e8" },
+  "electric":      { primary: "#906fff", secondary: "#ffe45f" },
+  "cyber-pink":    { primary: "#ff3fa4", secondary: "#3fe0ff" },
+  "glitter-dust":  { label: "Glitter Dust",  primary: "#e8549e", secondary: "#ffe4f2" },
+  "sw-crumbs":     { label: "Cookie Crumbs", primary: "#d29856", secondary: "#5c3a26" },
+  "sw-sprinkles":  { label: "Sprinkles",     primary: "#ff80a0", secondary: "#ffc454" },
+  "sw-berry":      { label: "Berries",       primary: "#e83e56", secondary: "#ffd2dc" },
+  "sw-sugar":      { label: "Sugar Crystals",primary: "#ffffff", secondary: "#e9dcff" },
+  "sw-honey":      { label: "Honey Drip",    primary: "#eea824", secondary: "#ffd98a" }
+};
+const RV_ACCENT_GROUPS = [
+  ["Light & sparkle", ["soft-spark", "star-dust", "constellation", "moon-pearl", "crystal-glass", "firefly-glow", "ember-glow", "aurora-veil"]],
+  ["Soft & playful", ["bubble", "candy-pop", "petal-bloom", "ink", "paper-fiber"]],
+  ["Pixel & neon", ["pixel", "cyber-pink", "electric", "neon-rain", "laser-etch"]],
+  ["Shine", ["glitter-dust"]],
+  ["Sweet", ["sw-crumbs", "sw-sprinkles", "sw-berry", "sw-sugar", "sw-honey"]]
+];
+const RV_ALIAS = { "velvet-smoke": "aurora-veil", "keycap-pop": "pixel", "magnetic-flip": "pixel", "mosaic-shift": "pixel", "ripple-lens": "bubble",
+  "plasma-thread": "electric", "sw-pearls": "moon-pearl", "sw-hearts": "candy-pop", "sw-cocoa": "sw-crumbs" };
 function rvAdd() { /* Persistent notes do not need the review trail's dirty-rectangle bounds. */ }
 function drawPersistentSpark(ctx, x, y, radius, rgb, alpha, seed) {
   ctx.save(); ctx.translate(x, y);
@@ -5824,103 +6115,1215 @@ function materialPalette(colorObj, progress) {
   if (!colorObj.grad || colorObj.grad.length < 2) return toRgb(colorObj.hex);
   return rvGrad(colorObj.grad.map(toRgb), Math.max(0, Math.min(0.999999, progress)));
 }
-function renderPersistentReviewBrush(ctx, stroke, w, h, brushId) {
-  const brush = REVIEW_BRUSHES[brushId];
-  if (!brush || !w || !h) return;
-  review.dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const source = stroke.pts || [];
-  const pts = [];
-  let priorTime = -Infinity;
-  source.forEach((point, index) => {
-    const fallbackTime = index * 16;
-    let time = Number.isFinite(point.time) ? point.time : fallbackTime;
-    if (time <= priorTime) time = priorTime + 0.5;
-    priorTime = time;
-    pts.push({ x: point.x * w, y: point.y * h, t: time, l: brush.life || 2000, pressure: Math.max(0.08, Math.min(1, Number.isFinite(point.pressure) ? point.pressure : 0.52)) });
-  });
-  if (!pts.length) return;
-  const totalLength = pts.slice(1).reduce((sum, point, index) => sum + Math.hypot(point.x - pts[index].x, point.y - pts[index].y), 0);
-  if (pts.length > 1) buildPath(pts, 0, pts.length, Math.max(1.4, totalLength / 1800), 0);
-  else {
-    review.vx.length = review.vy.length = review.vt.length = review.vl.length = review.vs.length = review.va.length = review.vnx.length = review.vny.length = 0;
-    review.vx.push(pts[0].x); review.vy.push(pts[0].y); review.vt.push(pts[0].t); review.vl.push(pts[0].l); review.vs.push(0); review.va.push(0); review.vnx.push(0); review.vny.push(0);
+const IRIS = Array.from({ length: 24 }, (_, i) => {   // 24 hue buckets (HSL s=.7 l=.6), pre-converted to rgb
+  const h = i / 24, a = 0.28;
+  const f = (n) => { const k = (n + h * 12) % 12; return Math.round(255 * (0.6 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); };
+  return [f(0), f(8), f(4)];
+});
+const RV_PEN = {
+  laser:  { p: 0.7, t: 0,   a: 0 },
+  neon:   { p: 0.7, t: 0.2, a: 0 },     // 네온 튜브: 누르는 만큼 굵게      // 레이저: 누르는 만큼 또렷하게 굵어짐 (농도는 일정)
+  ribbon: { p: 1.0, t: 0.9, a: 0.35 },   // 리본(캘리그라피): 필압 + 기울기 모두 강하게
+  veil:   { p: 0.5, t: 0.6, a: 0.5 },    // 베일: 부드럽게 번짐
+  comet:  { p: 0.4, t: 0,   a: 0.35 }    // 혜성: 꼬리 굵기만 살짝
+};
+function rvPenWidth(cfg, p, tl) {
+  const pr = Math.pow(Math.min(1, Math.max(0, p)), 0.8);
+  let f = 1 + cfg.p * 1.25 * (pr - 0.45);   // 보통 힘(0.45)에서 원래 굵기
+  f *= 1 + cfg.t * 0.9 * (tl || 0);          // 펜을 눕힐수록 넓게
+  return Math.min(1.9, Math.max(0.42, f));
+}
+// 포인터 이벤트에서 펜의 실제 pressure / tiltX / tiltY 를 읽어 부드럽게 보정해 review.penP / review.penT 에 둔다.
+const RV_SPR = [[255, 128, 160], [255, 196, 84], [110, 208, 178], [160, 140, 236], [255, 150, 100]];
+const RV_FX = {
+  "soft-spark": {   // warm and round: glowing motes, small twinkles, slow drift
+    shimmer: { shape: "star4", every: 44, prob: 0.66, size: [6, 11], life: 900 },
+    shed: { gap: 22, shape: "dot", size: [2.2, 4.6], speed: [12, 36], dir: "normal", lift: -8, life: [600, 1000] },
+    rest: { count: 6, shape: "star4", size: [4, 7], speed: [26, 62], life: [560, 900] },
+    line: { halo: 1.35, core: 1.1 }
+  },
+  "star-dust": {    // fine, dense, many tiny stars
+    shimmer: { shape: "star4", every: 30, prob: 0.8, size: [3, 6.5], life: 760 },
+    shed: { gap: 10, shape: "dot", size: [1, 2.2], speed: [10, 40], dir: "normal", life: [700, 1200] },
+    rest: { count: 10, shape: [["dot", 3], ["star4", 1]], size: [1.4, 4], speed: [20, 70], life: [600, 1000] },
+    line: { halo: 1.2, core: 1.1 }
+  },
+  "constellation": { // stars on the beam joined by hairlines
+    shimmer: { shape: "star4", every: 55, prob: 0.75, size: [4, 7], life: 1400, link: true }, shed: null,
+    rest: { count: 5, shape: "star4", size: [3.5, 6], speed: [26, 60], life: [700, 1100] },
+    line: { halo: 1.2, core: 1.1 }
+  },
+  "moon-pearl": {   // pearl pigment: iridescent spheres + pearl powder, always in its own pearl palette
+    own: [[248, 234, 242], [226, 240, 252], [252, 242, 226], [238, 228, 250]],
+    shimmer: { shape: "pearl2", every: 58, prob: 0.55, size: [4.2, 7], life: 1300 },
+    shed: { gap: 14, shape: [["powder", 6], ["pearl2", 1]], size: [1.4, 3.2], speed: [8, 26], dir: "normal", lift: -6, life: [800, 1300] },
+    rest: { count: 8, shape: [["powder", 4], ["pearl2", 1]], size: [1.6, 3.8], speed: [14, 40], life: [800, 1200] },
+    line: { halo: 1.15, core: 1.05 }
+  },
+  "crystal-glass": { // cut crystal shards with a prism flash, always clear/icy
+    own: [[236, 244, 255], [206, 226, 252], [246, 236, 255]],
+    shimmer: { shape: "crystal", every: 64, prob: 0.5, size: [5, 9], life: 980 },
+    shed: { gap: 28, shape: "crystal", size: [3, 5.4], speed: [6, 22], dir: "down", grav: 60, spin: 2, life: [800, 1300] },
+    rest: { count: 5, shape: "crystal", size: [3.4, 6], speed: [20, 54], grav: 60, spin: 2, life: [800, 1200] },
+    line: { halo: 1.25, core: 1.15 }
+  },
+  "firefly-glow": {  // Orbit Pulse: slow pulsing orbs rising
+    shimmer: { shape: "dot", every: 70, prob: 0.4, size: [3, 6], life: 1000 },
+    shed: { gap: 24, shape: "ember", size: [3, 5.8], speed: [8, 22], dir: "up", lift: -26, life: [1100, 1800], flicker: true },
+    rest: { count: 5, shape: "ember", size: [3, 5.4], speed: [12, 30], lift: -26, life: [1000, 1600], flicker: true },
+    line: { halo: 1.4, core: 1.05 }
+  },
+  "ember-glow": {    // Comet Tail: embers streaming backwards behind the head
+    shed: { gap: 11, shape: "ember", size: [2, 4.2], speed: [14, 46], dir: "back", life: [600, 1100], flicker: true },
+    shimmer: null,
+    rest: { count: 6, shape: "ember", size: [2.4, 4.4], speed: [20, 54], life: [600, 1000], flicker: true },
+    line: { halo: 1.3, core: 1.1 }
+  },
+  "aurora-veil": {   // drifting colour haze
+    hue: true, shimmer: null,
+    shed: { gap: 16, shape: "smoke", size: [7, 13], speed: [6, 18], dir: "normal", lift: -22, life: [760, 1250], alpha: 0.2 },
+    rest: { count: 5, shape: "smoke", size: [8, 14], speed: [10, 26], life: [800, 1200], alpha: 0.22 },
+    line: { halo: 1.3, core: 0.9 }
+  },
+  "bubble": {        // iridescent soap bubbles that rise and pop
+    own: [[255, 255, 255]],
+    shimmer: { shape: "bubble", every: 84, prob: 0.38, size: [5, 10], life: 1100 },
+    shed: { gap: 30, shape: "bubble", size: [3.5, 8], speed: [6, 18], dir: "up", lift: -38, life: [1000, 1600] },
+    rest: { count: 4, shape: "bubble", size: [4, 8], speed: [10, 30], lift: -38, life: [1000, 1500] },
+    line: { halo: 1, core: 1 }
+  },
+  "candy-pop": {     // pastel confetti
+    shimmer: { shape: "dot", every: 58, prob: 0.5, size: [3, 6], life: 900 },
+    shed: { gap: 18, shape: [["sprinkle", 3], ["dot", 2]], size: [2.4, 4.4], speed: [22, 64], dir: "out", grav: 150, spin: 4, life: [460, 820] },
+    rest: { count: 8, shape: [["sprinkle", 3], ["dot", 2]], size: [2.6, 4.6], speed: [30, 80], grav: 150, spin: 4, life: [500, 860] },
+    line: { halo: 1.1, core: 1 }
+  },
+  "petal-bloom": {   // Origami Fold: folded-paper planes and kites, creased and two-toned
+    shimmer: { shape: "fold", every: 90, prob: 0.3, size: [3.6, 5.6], life: 1100 },
+    shed: { gap: 30, shape: [["plane", 1], ["fold", 3]], size: [4.4, 7], speed: [10, 30], dir: "normal", lift: -8, grav: 50, spin: 2.2, life: [900, 1400] },
+    rest: { count: 6, shape: [["plane", 1], ["fold", 3]], size: [4.4, 7], speed: [20, 50], grav: 50, spin: 2.2, life: [900, 1300] },
+    line: { halo: 0.9, core: 0.95 }
+  },
+  "ink": {           // drops that gather and fall
+    shimmer: { shape: "drop", every: 90, prob: 0.35, size: [2, 3.6], life: 520 },
+    shed: { gap: 22, shape: "drop", size: [1.8, 3.6], speed: [8, 26], dir: "down", grav: 240, life: [520, 920] },
+    rest: { count: 4, shape: "drop", size: [2.2, 4], speed: [14, 40], grav: 240, life: [560, 900] },
+    line: { halo: 0.45, core: 1 }
+  },
+  "paper-fiber": {   // the faintest inclusions of fine paper: tiny warm flecks, no strands
+    own: [[250, 244, 232], [236, 224, 206], [216, 202, 180], [255, 252, 246]], tintBeam: 0.14,
+    shimmer: { shape: "speck", every: 34, prob: 0.6, size: [1.3, 2.6], life: 1500, spread: 5 },
+    shed: { gap: 14, shape: "speck", size: [1, 2.2], speed: [3, 10], dir: "normal", life: [1000, 1700], alpha: 0.75 },
+    rest: { count: 6, shape: "speck", size: [1.2, 2.4], speed: [6, 18], life: [900, 1500], alpha: 0.75 },
+    line: { halo: 0.5, core: 0.85 }
+  },
+  "pixel": {         // crisp blocks on a grid, shaded in three tones, dissolving by dither
+    shimmer: { shape: "pxstar", every: 56, prob: 0.5, size: [2.6, 4.2], life: 640, snap: 3 },
+    shed: { gap: 18, shape: "pxsq", size: [1.8, 3], speed: [14, 52], dir: "normal", grav: 120, life: [460, 800], snap: 3 },
+    rest: { count: 8, shape: "pxsq", size: [1.8, 3], speed: [24, 70], grav: 120, life: [480, 820], snap: 3 },
+    line: { halo: 0.5, core: 1.05 }
+  },
+  "cyber-pink": {    // digital glitch: duotone split dashes and data blocks
+    shimmer: { shape: "glitchdash", every: 46, prob: 0.62, size: [8, 14], life: 400 },
+    shed: { gap: 16, shape: "pxsq", size: [1.6, 2.6], speed: [20, 70], dir: "normal", life: [260, 520], snap: 2 },
+    rest: { count: 5, shape: "glitchdash", size: [6, 10], speed: [20, 60], life: [300, 520] },
+    line: { halo: 1.6, core: 1.2 }
+  },
+  "electric": {      // faithful to the older Electric CSS: tiny 7x12 bolt cuts, a 10px violet/yellow core, and a thin 32px flash
+    elec: true,
+    shimmer: { shape: "ecore", every: 58, prob: 0.52, size: [5, 5], life: 350, spread: 0.38, raw: true },
+    shed: { gap: 17, shape: "bolt", size: [6, 6], speed: [118, 190], dir: "normal", spin: 7, life: [330, 370], raw: true },
+    shedExtra: { prob: 0.2, spec: { shape: "eflash", size: [1, 1], speed: [0, 0], dir: "normal", life: [300, 350], raw: true } },
+    rest: { count: 7, shape: "bolt", size: [6, 6], speed: [125, 205], spin: 7, life: [330, 390], raw: true },
+    restExtra: { shape: "eflash", size: [1, 1], speed: [0, 0], life: [320, 360], raw: true },
+    line: { halo: 1.35, core: 1.12 }
+  },
+  "neon-rain": {     // one lone neon tube in the night: rain falling at one angle, puddle ripples when still
+    own: [[255, 63, 164], [63, 224, 255]],
+    shimmer: null,
+    shed: { gap: 26, shape: "rain", size: [7, 12], speed: [340, 420], angle: -0.22, nodrag: true, life: [300, 480] },
+    rest: { count: 2, shape: "ripple", size: [6, 10], speed: [0, 0], life: [900, 1200] },
+    line: { halo: 2.1, core: 1.3, flicker: true }
+  },
+  "laser-etch": {    // measured ticks like a gauge
+    shimmer: { shape: "tick", every: 34, prob: 0.8, size: [4, 7], life: 520 }, shed: null,
+    rest: { count: 6, shape: "tick", size: [4, 7], speed: [30, 70], life: [300, 520] },
+    line: { halo: 0.8, core: 1.35 }
+  },
+  "glitter-dust": {  // fine glitter confetti catching light
+    shimmer: { shape: "glint", every: 40, prob: 0.7, size: [3, 7], life: 700 },
+    shed: { gap: 13, shape: "flake", size: [1.4, 3], speed: [14, 50], dir: "normal", grav: 30, life: [620, 1100], flicker: true },
+    rest: { count: 10, shape: "flake", size: [1.6, 3.2], speed: [30, 90], grav: 30, life: [650, 1000], flicker: true },
+    line: { halo: 1.1, core: 1.1 }
+  },
+  "sw-crumbs": {     // chocolate chips set in the line, crumbs falling
+    shimmer: { shape: "chip", every: 92, prob: 0.32, size: [3.4, 5], life: 1700 },
+    shed: { gap: 22, shape: [["crumb", 3], ["chip", 1]], size: [2, 4.2], speed: [10, 36], dir: "down", grav: 320, life: [600, 1000] },
+    rest: { count: 6, shape: [["crumb", 3], ["chip", 1]], size: [2.4, 4.4], speed: [24, 70], grav: 320, life: [650, 1050] },
+    line: { halo: 0.5, core: 0.95 }
+  },
+  "sw-sprinkles": {
+    shimmer: { shape: "sprinkle", every: 64, prob: 0.5, size: [3, 4.5], life: 1100 },
+    shed: { gap: 20, shape: "sprinkle", size: [2.4, 4], speed: [16, 50], dir: "down", grav: 200, spin: 4, life: [700, 1100] },
+    rest: { count: 6, shape: "sprinkle", size: [2.6, 4.2], speed: [24, 70], grav: 200, spin: 4, life: [700, 1100] },
+    line: { halo: 0.6, core: 0.95 }
+  },
+  "sw-berry": {      // strawberries sitting on the cream, sprinkles falling
+    shimmer: { shape: "berry", every: 130, prob: 0.3, size: [4.2, 5.6], life: 1900 },
+    shed: { gap: 22, shape: [["sprinkle", 5], ["bead", 2]], size: [2.4, 4], speed: [14, 44], dir: "down", grav: 220, spin: 4, life: [650, 1050] },
+    rest: { count: 6, shape: [["sprinkle", 5], ["bead", 2], ["berry", 1]], size: [2.6, 4.4], speed: [24, 70], grav: 220, spin: 4, life: [700, 1100] },
+    line: { halo: 0.6, core: 0.95 }
+  },
+  "sw-sugar": {      // sugar crystals glinting on the surface
+    shimmer: { shape: "sugar", every: 36, prob: 0.7, size: [2, 4], life: 800, spread: 1.1 },
+    shed: { gap: 18, shape: "sugar", size: [1.4, 2.6], speed: [8, 30], dir: "normal", grav: 40, life: [600, 1000] },
+    rest: { count: 8, shape: "sugar", size: [1.6, 3], speed: [20, 60], grav: 40, life: [600, 950] },
+    line: { halo: 0.8, core: 1 }
+  },
+  "sw-honey": {      // slow golden drips
+    shimmer: { shape: "bead", every: 100, prob: 0.3, size: [3, 4.6], life: 1100 },
+    shed: { gap: 30, shape: "honey", size: [2.8, 4.4], speed: [4, 14], dir: "down", grav: 160, life: [700, 1100] },
+    rest: { count: 4, shape: "honey", size: [3, 4.6], speed: [8, 26], grav: 160, life: [760, 1100] },
+    line: { halo: 0.7, core: 1 }
   }
-  const n = review.vx.length;
-  if (!n) return;
-  const colorObj = getColorObj(stroke.colorId);
-  review.vi.length = review.vc.length = review.vw.length = 0;
-  let rawIndex = 0;
-  for (let i = 0; i < n; i++) {
-    const time = review.vt[i];
-    while (rawIndex < pts.length - 2 && pts[rawIndex + 1].t < time) rawIndex++;
-    const a = pts[rawIndex], b = pts[Math.min(rawIndex + 1, pts.length - 1)];
-    const t = b.t > a.t ? Math.max(0, Math.min(1, (time - a.t) / (b.t - a.t))) : 0;
-    const pressure = a.pressure + (b.pressure - a.pressure) * t;
-    const intensity = brushId === 'sparkle' ? 0.36 + pressure * 0.64 : 0.2 + pressure * 1.15;
-    const speedWidth = 1 + (brush.speedW || 0) * (0.5 - Math.min(1, review.vs[i] / 1.6));
-    review.vi.push(intensity);
-    review.vw.push(Math.max(0.35, speedWidth * (0.55 + Math.pow(pressure, 0.85))));
-    review.vc.push(materialPalette(colorObj, totalLength > 0 ? review.va[i] / totalLength : 0));
+};
+const RV_ENV = { a: 0, s: 1 };
+function rvEnvelope(u) {                           // pop in, hold, ease out
+  RV_ENV.a = u < 0.1 ? u / 0.1 : Math.pow(Math.max(0, 1 - (u - 0.1) / 0.9), 1.25);
+  RV_ENV.s = u < 0.16 ? 0.3 + 0.9 * (u / 0.16) : 1.2 - 0.5 * ((u - 0.16) / 0.84);
+  return RV_ENV;
+}
+function rvIntensity(t, l) { const a = (review.now - t) / l; return a >= 1 ? 0 : Math.pow(1 - Math.max(0, a), 1.5); }
+function rvPick(shape, u) {
+  if (!Array.isArray(shape)) return shape;
+  let tot = 0; for (const [, w] of shape) tot += w;
+  let x = u * tot;
+  for (const [s, w] of shape) { x -= w; if (x <= 0) return s; }
+  return shape[0][0];
+}
+
+// colour of one particle: the accent's own palette if it has one, else the beam's colour (or Auto palette)
+function rvColor(st, t, seed) {
+  const pal = review.pal;
+  let c;
+  if (st.own) { c = st.own[Math.floor(rvHash(seed) * st.own.length)]; if (st.tintBeam) c = rvMix(c, pal.base, st.tintBeam); return c; }
+  if (pal.auto) c = rvHash(seed) > 0.45 ? pal.p1 : pal.p2;
+  else if (pal.grad) c = rvGrad(pal.grad, t / pal.period);
+  else c = pal.base;
+  if (st.hue) c = rvMix(c, IRIS[Math.floor(rvHash(seed + 3) * 24)], 0.4);
+  if (!pal.auto && rvHash(seed + 9) > 0.55) c = rvMix(c, [255, 255, 255], 0.3);
+  return c;
+}
+
+function rvAt(pal, t) { return pal.grad ? rvGrad(pal.grad, t / pal.period) : pal.base; }
+
+// ---- soft sprites (radial ramps), cached per colour
+function rvRay(c, len, w, rot) {
+  c.save(); c.rotate(rot); c.beginPath(); c.moveTo(-len, 0);
+  c.lineTo(0, -w); c.lineTo(len, 0); c.lineTo(0, w); c.closePath(); c.fill(); c.restore();
+}
+let rvBubbleCache = null;
+function rvBubble() {                                // a soap-bubble sprite: thin-film rim, faint body, two specular arcs
+  const dpr = review.dpr;
+  if (rvBubbleCache && rvBubbleCache.dpr === dpr) return rvBubbleCache.cv;
+  const px = Math.ceil(64 * dpr), cv = document.createElement("canvas");
+  cv.width = cv.height = px;
+  const c = cv.getContext("2d"), m = px / 2, R = px * 0.46;
+  let g;
+  g = c.createConicGradient ? c.createConicGradient(0.6, m, m) : null;
+  if (g) {
+    [[0, "255,150,220"], [0.18, "255,236,150"], [0.38, "150,234,255"], [0.58, "200,160,255"], [0.78, "170,255,206"], [1, "255,150,220"]].forEach(([t, col]) => g.addColorStop(t, `rgba(${col},0.78)`));
+  } else { g = c.createLinearGradient(0, 0, px, px); g.addColorStop(0, "rgba(255,160,224,.75)"); g.addColorStop(0.5, "rgba(150,234,255,.75)"); g.addColorStop(1, "rgba(210,170,255,.75)"); }
+  c.fillStyle = g; c.beginPath(); c.arc(m, m, R, 0, 6.2832); c.fill();
+  c.globalCompositeOperation = "destination-out";
+  const cut = c.createRadialGradient(m, m, 0, m, m, R);
+  cut.addColorStop(0, "rgba(0,0,0,1)"); cut.addColorStop(0.68, "rgba(0,0,0,1)"); cut.addColorStop(0.97, "rgba(0,0,0,0.05)"); cut.addColorStop(1, "rgba(0,0,0,0)");
+  c.fillStyle = cut; c.fillRect(0, 0, px, px);
+  c.globalCompositeOperation = "source-over";
+  const body = c.createRadialGradient(m - R * 0.25, m - R * 0.3, R * 0.1, m, m, R);
+  body.addColorStop(0, "rgba(255,255,255,0.22)"); body.addColorStop(0.7, "rgba(210,232,255,0.07)"); body.addColorStop(1, "rgba(210,232,255,0)");
+  c.fillStyle = body; c.beginPath(); c.arc(m, m, R, 0, 6.2832); c.fill();
+  c.lineCap = "round"; c.strokeStyle = "rgba(255,255,255,0.95)"; c.lineWidth = px * 0.045;
+  c.beginPath(); c.arc(m, m, R * 0.7, 3.5, 4.35); c.stroke();
+  c.strokeStyle = "rgba(255,255,255,0.55)"; c.lineWidth = px * 0.03;
+  c.beginPath(); c.arc(m, m, R * 0.72, 0.5, 0.9); c.stroke();
+  rvBubbleCache = { cv, dpr };
+  return cv;
+}
+
+// every glyph is drawn translated to its centre; r = radius, a = alpha, prog = 0..1 through its life
+function drawGlyph(c, shape, x, y, r, rot, rgb, a, prog, seed) {
+  if (shape !== "bubble" && (a <= 0.01 || r <= 0.25)) return;
+  const solid = `rgb(${rgb[0]},${rgb[1]},${rgb[2]})`;
+  c.save();
+  c.translate(x, y);
+  switch (shape) {
+    case "star4": {
+      c.globalAlpha = a * 0.34; c.drawImage(reviewSprite(RV_SOFT, rgb), -r * 1.5, -r * 1.5, r * 3, r * 3);
+      c.rotate(rot); c.globalAlpha = a; c.fillStyle = solid;
+      c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(0, 0, r, 0); c.quadraticCurveTo(0, 0, 0, r);
+      c.quadraticCurveTo(0, 0, -r, 0); c.quadraticCurveTo(0, 0, 0, -r); c.fill();
+      c.globalAlpha = a * 0.9; c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, Math.max(0.5, r * 0.2), 0, 6.283); c.fill();
+      break;
+    }
+    case "glint": {                                  // glitter sparkle: white-hot core, soft bloom, fine cross rays
+      c.globalAlpha = a * 0.55; c.drawImage(reviewSprite(RV_SOFT, rvMix(rgb, [255, 255, 255], 0.55)), -r * 1.5, -r * 1.5, r * 3, r * 3);
+      c.fillStyle = "#fff"; c.globalAlpha = a * 0.95; rvRay(c, r * 2.5, r * 0.1, 0); rvRay(c, r * 2.5, r * 0.1, 1.5708);
+      c.globalAlpha = a * 0.55; rvRay(c, r * 1.2, r * 0.07, 0.7854); rvRay(c, r * 1.2, r * 0.07, -0.7854);
+      c.globalAlpha = a; c.beginPath(); c.arc(0, 0, Math.max(0.5, r * 0.27), 0, 6.283); c.fill();
+      break;
+    }
+    case "prism": {                                  // gemstone flash: coloured rays, prismatic rings, lens ghosts
+      c.globalAlpha = a * 0.5; c.drawImage(reviewSprite(RV_SOFT, rvMix(rgb, [255, 255, 255], 0.5)), -r * 1.7, -r * 1.7, r * 3.4, r * 3.4);
+      c.fillStyle = solid; c.globalAlpha = a * 0.9; rvRay(c, r * 2.0, r * 0.11, 0); rvRay(c, r * 2.0, r * 0.11, 1.5708);
+      c.globalAlpha = a * 0.5; rvRay(c, r * 1.3, r * 0.08, 0.7854); rvRay(c, r * 1.3, r * 0.08, -0.7854);
+      c.fillStyle = "#fff"; c.globalAlpha = a * 0.95; rvRay(c, r * 1.6, r * 0.06, 0); rvRay(c, r * 1.6, r * 0.06, 1.5708);
+      c.lineWidth = Math.max(0.7, r * 0.08);
+      for (let i = 0; i < 3; i++) { const h = IRIS[(Math.floor(seed * 7) + i * 8) % 24]; c.strokeStyle = `rgb(${h})`; c.globalAlpha = a * 0.5; c.beginPath(); c.arc(0, 0, r * (0.5 + i * 0.14), 0, 6.283); c.stroke(); }
+      [[1.55, 5], [-1.9, 13], [2.5, 19]].forEach(([dx, hi]) => { const h = IRIS[(hi + Math.floor(seed * 5)) % 24]; c.globalAlpha = a * 0.55; c.fillStyle = `rgb(${h})`; c.beginPath(); c.arc(r * dx, 0, r * 0.1, 0, 6.283); c.fill(); });
+      c.globalAlpha = a; c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, Math.max(0.5, r * 0.2), 0, 6.283); c.fill();
+      break;
+    }
+    case "dot": case "smoke": case "ember": {
+      const k = shape === "smoke" ? 3.2 : shape === "ember" ? 3.2 : 3;
+      c.globalAlpha = a * (shape === "ember" ? 0.9 : 1);
+      c.drawImage(reviewSprite(RV_SOFT, rgb), -r * k / 2, -r * k / 2, r * k, r * k);
+      if (shape !== "smoke") {
+        c.globalAlpha = a * 0.85; c.fillStyle = shape === "ember" ? `rgb(255,${Math.min(255, rgb[1] + 90)},${Math.min(255, rgb[2] + 110)})` : "#fff";
+        c.beginPath(); c.arc(0, 0, Math.max(0.5, r * 0.36), 0, 6.283); c.fill();
+      }
+      break;
+    }
+    case "pearl2": {                                 // pearl pigment: warm-white sphere, soft shading, thin-film iridescence
+      const g = c.createRadialGradient(-r * 0.32, -r * 0.36, r * 0.08, 0, 0, r * 1.05);
+      g.addColorStop(0, "#fff"); g.addColorStop(0.32, `rgb(${rvMix(rgb, [255, 255, 255], 0.78)})`);
+      g.addColorStop(0.78, solid); g.addColorStop(1, `rgb(${rvMix(rgb, [150, 130, 160], 0.38)})`);
+      c.globalAlpha = a * 0.22; c.drawImage(reviewSprite(RV_DARK, [0, 0, 0]), -r * 1.3 + r * 0.15, -r * 1.3 + r * 0.4, r * 2.6, r * 2.6);
+      c.globalAlpha = a; c.fillStyle = g; c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.fill();
+      c.globalAlpha = a * 0.5; c.strokeStyle = "rgba(150,126,176,0.7)"; c.lineWidth = 0.7; c.stroke();
+      c.save(); c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.clip();
+      const ir = c.createLinearGradient(-r, -r * 0.6, r, r * 0.8);
+      ir.addColorStop(0, "rgba(255,186,220,0.0)"); ir.addColorStop(0.3, "rgba(255,196,226,0.42)"); ir.addColorStop(0.55, "rgba(176,232,255,0.42)");
+      ir.addColorStop(0.8, "rgba(255,238,184,0.38)"); ir.addColorStop(1, "rgba(255,196,226,0)");
+      c.globalAlpha = a * (0.7 + 0.3 * Math.sin(prog * 9 + seed)); c.fillStyle = ir; c.fillRect(-r, -r, r * 2, r * 2);
+      c.restore();
+      c.globalAlpha = a * 0.55; c.strokeStyle = "rgba(255,255,255,0.8)"; c.lineWidth = 0.6; c.beginPath(); c.arc(0, 0, r - 0.3, 0, 6.283); c.stroke();
+      c.globalAlpha = a * 0.95; c.fillStyle = "#fff"; c.beginPath(); c.ellipse(-r * 0.36, -r * 0.4, r * 0.28, r * 0.15, -0.6, 0, 6.283); c.fill();
+      break;
+    }
+    case "powder": {                                 // pearl powder: tiny shimmering motes, each a different pastel flash
+      const tw = 0.55 + 0.45 * Math.sin(prog * 14 + seed * 6);
+      const h = IRIS[Math.floor(seed * 24) % 24], tint = rvMix(rgb, h, 0.35);
+      c.globalAlpha = a * 0.8 * tw; c.drawImage(reviewSprite(RV_SOFT, tint), -r * 1.6, -r * 1.6, r * 3.2, r * 3.2);
+      c.globalAlpha = a * tw; c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, Math.max(0.4, r * 0.34), 0, 6.283); c.fill();
+      break;
+    }
+    case "drop": {
+      c.globalAlpha = a * 0.88; c.fillStyle = solid; c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.fill();
+      c.globalAlpha = a * 0.7; c.fillStyle = "#fff"; c.beginPath(); c.arc(-r * 0.3, -r * 0.3, Math.max(0.4, r * 0.28), 0, 6.283); c.fill();
+      break;
+    }
+    case "bead": {                                   // glossy translucent bead: rim, refraction crescent, specular
+      c.globalAlpha = a * 0.62; c.fillStyle = solid; c.beginPath(); c.arc(0, 0, r, 0, 6.283); c.fill();
+      c.globalAlpha = a * 0.55; c.strokeStyle = `rgb(${rvMix(rgb, [90, 40, 50], 0.45)})`; c.lineWidth = 0.9; c.stroke();
+      c.globalAlpha = a * 0.38; c.fillStyle = "#fff"; c.beginPath(); c.ellipse(r * 0.15, r * 0.45, r * 0.5, r * 0.22, 0.3, 0, 6.283); c.fill();
+      c.globalAlpha = a * 0.95; c.beginPath(); c.arc(-r * 0.34, -r * 0.36, Math.max(0.5, r * 0.3), 0, 6.283); c.fill();
+      break;
+    }
+    case "bubble": {                                 // soap bubble: wobbles, rises, then pops into a ring and droplets
+      const wob = 1 + 0.06 * Math.sin(prog * 22 + seed * 9);
+      if (prog < 0.9) {
+        const al = Math.min(1, prog / 0.08);
+        c.globalAlpha = al * 0.95; c.rotate(seed * 6);
+        c.drawImage(rvBubble(), -r * wob, -r / wob, r * 2 * wob, r * 2 / wob);
+      } else {
+        const t = (prog - 0.9) / 0.1;
+        c.strokeStyle = `rgba(210,236,255,${(0.75 * (1 - t)).toFixed(3)})`; c.lineWidth = 1.1 * (1 - t) + 0.3;
+        c.beginPath(); c.arc(0, 0, r * (1 + 0.55 * t), 0, 6.283); c.stroke();
+        c.fillStyle = `rgba(255,255,255,${(0.8 * (1 - t)).toFixed(3)})`;
+        for (let i = 0; i < 7; i++) { const ang = i * 0.898 + seed * 7, d = r * (1.05 + 0.9 * t); c.beginPath(); c.arc(Math.cos(ang) * d, Math.sin(ang) * d, Math.max(0.3, r * 0.1 * (1 - t)), 0, 6.283); c.fill(); }
+      }
+      break;
+    }
+    case "pxsq": {                                   // pixel block: 2x2 sub-pixels, three tones, dissolves by dither
+      const cell = Math.max(2, Math.round(r * 1.1));
+      const tones = [rvMix(rgb, [255, 255, 255], 0.5), rgb, rgb, rvMix(rgb, [20, 8, 34], 0.38)], th = [0, 0.5, 0.75, 0.25];
+      for (let s = 0; s < 4; s++) {
+        if (a < th[s] * 0.9) continue;
+        c.globalAlpha = 1; c.fillStyle = `rgb(${tones[s]})`;
+        c.fillRect(((s % 2) - 1) * cell, ((s >> 1) - 1) * cell, cell, cell);
+      }
+      break;
+    }
+    case "pxstar": {                                 // plus-shaped pixel sparkle, shrinks in steps
+      const cell = Math.max(2, Math.round(r * 0.7));
+      c.fillStyle = `rgb(${rvMix(rgb, [255, 255, 255], 0.35)})`;
+      if (a > 0.3) { c.fillRect(-cell / 2, -cell * 1.5, cell, cell); c.fillRect(-cell / 2, cell * 0.5, cell, cell); }
+      if (a > 0.6) { c.fillRect(-cell * 1.5, -cell / 2, cell, cell); c.fillRect(cell * 0.5, -cell / 2, cell, cell); }
+      c.fillStyle = "#fff"; c.fillRect(-cell / 2, -cell / 2, cell, cell);
+      break;
+    }
+    case "glitchdash": {                             // RGB-split data dash
+      const L = r * 3.2, h = Math.max(1.2, r * 0.34), off = 1.4, comp = rvComplement(rgb);
+      c.globalAlpha = a * 0.85; c.fillStyle = `rgb(${comp})`; c.fillRect(-L / 2 - off, -h / 2, L, h);
+      c.fillStyle = solid; c.fillRect(-L / 2 + off, -h / 2, L, h);
+      c.globalAlpha = a * 0.55; c.fillRect(-L * 0.1 + off * 2, h * 1.3, L * 0.34, h * 0.6);
+      c.globalAlpha = a * 0.9; c.fillStyle = "#fff"; c.fillRect(-L * 0.18, -h * 0.22, L * 0.34, h * 0.44);
+      break;
+    }
+    case "crystal": {                                // cut shard: bright table, light and dark facets, prism edge flash
+      c.rotate(rot);
+      const f = (poly, col, al) => { c.globalAlpha = a * al; c.fillStyle = `rgb(${col})`; rvPoly(c, poly); c.fill(); };
+      f([[0, -r * 1.5], [r * 0.62, -r * 0.6], [0, -r * 0.1], [-r * 0.62, -r * 0.6]], rvMix(rgb, [255, 255, 255], 0.8), 0.9);
+      f([[-r * 0.62, -r * 0.6], [0, -r * 0.1], [0, r * 1.5], [-r * 0.62, r * 0.6]], rvMix(rgb, [255, 255, 255], 0.35), 0.8);
+      f([[r * 0.62, -r * 0.6], [0, -r * 0.1], [0, r * 1.5], [r * 0.62, r * 0.6]], rvMix(rgb, [120, 150, 205], 0.55), 0.82);
+      c.globalAlpha = a * 0.85; c.strokeStyle = "#fff"; c.lineWidth = 0.7;
+      rvPoly(c, [[0, -r * 1.5], [r * 0.62, -r * 0.6], [r * 0.62, r * 0.6], [0, r * 1.5], [-r * 0.62, r * 0.6], [-r * 0.62, -r * 0.6]]); c.stroke();
+      c.globalAlpha = a * 0.5; c.beginPath(); c.moveTo(0, -r * 0.1); c.lineTo(0, r * 1.5); c.stroke();
+      const tw = Math.pow(Math.max(0, Math.sin(prog * 14 + seed * 9)), 4);
+      if (tw > 0.05) {
+        const lg = c.createLinearGradient(r * 0.62, -r * 0.6, r * 0.62, r * 0.6);
+        lg.addColorStop(0, "rgb(255,150,210)"); lg.addColorStop(0.5, "rgb(150,236,255)"); lg.addColorStop(1, "rgb(255,236,150)");
+        c.globalAlpha = a * tw * 0.9; c.strokeStyle = lg; c.lineWidth = 1.4; c.beginPath(); c.moveTo(r * 0.62, -r * 0.6); c.lineTo(r * 0.62, r * 0.6); c.stroke();
+        c.globalAlpha = a * tw; c.fillStyle = "#fff"; c.beginPath(); c.arc(0, -r * 0.7, r * 0.18 * (1 + tw), 0, 6.283); c.fill();
+      }
+      break;
+    }
+    case "fold": case "plane": {                     // origami: creased, two-toned folded paper
+      c.rotate(rot);
+      const sx = Math.max(0.28, Math.abs(Math.cos(prog * 8 + seed * 7))), light = rvMix(rgb, [255, 255, 255], 0.5), dark = rvMix(rgb, [90, 50, 70], 0.28);
+      c.scale(sx, 1);
+      const f = (poly, col, al) => { c.globalAlpha = a * al; c.fillStyle = `rgb(${col})`; rvPoly(c, poly); c.fill(); };
+      if (shape === "plane") {
+        f([[0, -r * 1.25], [r * 1.0, r * 0.9], [0, r * 0.35]], light, 0.95);
+        f([[0, -r * 1.25], [-r * 1.0, r * 0.9], [0, r * 0.35]], rgb, 0.95);
+        f([[0, r * 0.35], [r * 0.34, r * 0.9], [-r * 0.34, r * 0.9]], dark, 0.9);
+        c.globalAlpha = a * 0.55; c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 0.6; c.beginPath(); c.moveTo(0, -r * 1.25); c.lineTo(0, r * 0.35); c.stroke();
+      } else {                                       // a square folded on its diagonal, with a second corner fold
+        f([[0, -r * 1.1], [r * 1.1, 0], [0, r * 1.1], [-r * 1.1, 0]], rgb, 0.95);
+        f([[0, -r * 1.1], [r * 1.1, 0], [0, 0]], light, 0.95);
+        f([[0, r * 1.1], [-r * 1.1, 0], [0, 0]], dark, 0.9);
+        c.globalAlpha = a * 0.6; c.strokeStyle = "rgba(255,255,255,0.9)"; c.lineWidth = 0.6;
+        c.beginPath(); c.moveTo(-r * 1.1, 0); c.lineTo(r * 1.1, 0); c.moveTo(0, -r * 1.1); c.lineTo(0, r * 1.1); c.stroke();
+      }
+      break;
+    }
+    case "speck": {                                  // fine paper inclusion: a tiny irregular fleck
+      c.rotate(rot); c.globalAlpha = a * 0.78; c.fillStyle = solid;
+      c.beginPath();
+      for (let i = 0; i < 5; i++) { const ang = (i / 5) * 6.2832, rr = r * (0.55 + 0.5 * rvHash(seed + i * 3.7)); i ? c.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) : c.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+      c.closePath(); c.fill();
+      c.globalAlpha = a * 0.28; c.fillStyle = `rgb(${rvMix(rgb, [120, 96, 70], 0.5)})`; c.fillRect(r * 0.1, r * 0.1, r * 0.5, r * 0.4);
+      break;
+    }
+    case "rain": {                                   // a neon-lit raindrop: tapering tail, bright head, soft bloom
+      c.rotate(rot); c.lineCap = "round";
+      const L = r * 2.8;
+      const tail = c.createLinearGradient(-L, 0, 0, 0);
+      tail.addColorStop(0, rvRgba(rgb, 0)); tail.addColorStop(1, rvRgba(rgb, (a * 0.95).toFixed(3)));
+      c.strokeStyle = tail; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-L, 0); c.lineTo(0, 0); c.stroke();
+      const wide = c.createLinearGradient(-L, 0, 0, 0);
+      wide.addColorStop(0, rvRgba(rgb, 0)); wide.addColorStop(1, rvRgba(rgb, (a * 0.28).toFixed(3)));
+      c.strokeStyle = wide; c.lineWidth = r * 0.7; c.beginPath(); c.moveTo(-L, 0); c.lineTo(0, 0); c.stroke();
+      c.globalAlpha = a * 0.5; c.drawImage(reviewSprite(RV_SOFT, rgb), -r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+      c.globalAlpha = a; c.fillStyle = "#fff"; c.beginPath(); c.arc(0, 0, 1.05, 0, 6.283); c.fill();
+      break;
+    }
+    case "ripple": {                                 // puddle ripples: three flattened rings, each lit and softly glowing
+      const u = prog;
+      c.strokeStyle = solid;
+      for (let m = 0; m < 3; m++) {
+        const um = (u - m * 0.15) / (1 - m * 0.15);
+        if (um <= 0) continue;
+        const rr = r * (0.3 + 3.2 * (1 - Math.pow(1 - um, 2))), al = Math.pow(1 - um, 1.4) * (m ? 0.62 : 0.9);
+        c.globalAlpha = al * 0.25; c.lineWidth = 3.6; c.beginPath(); c.ellipse(0, 0, rr, rr * 0.34, 0, 0, 6.283); c.stroke();
+        c.globalAlpha = al; c.lineWidth = 1.2 - m * 0.25; c.beginPath(); c.ellipse(0, 0, rr, rr * 0.34, 0, 0, 6.283); c.stroke();
+      }
+      if (u < 0.3) { c.globalAlpha = (1 - u / 0.3) * 0.7; c.drawImage(reviewSprite(RV_SOFT, rgb), -r * 1.4, -r * 0.6, r * 2.8, r * 1.2); }
+      break;
+    }
+    case "bolt": case "ecore": case "eflash": {      // REVIEW Accent / Electric: mirror the older Electric CSS proportions and timing
+      const e = typeof EFFECT_PRESETS !== "undefined" && EFFECT_PRESETS.electric ? EFFECT_PRESETS.electric : { primary: "#906fff", secondary: "#ffe45f" };
+      const P = hexToRgbArray(e.primary), Sx = hexToRgbArray(e.secondary);
+      if (shape === "bolt") {
+        // Original .typing-particle was 7x12px with the lightning clip-path. r=6 is that exact base box.
+        // electric-snap: scale .32 -> .2, invisible at 0%, full by 12%, then a hard fade while translating/spinning.
+        const k = r / 6, sc = 0.32 - 0.12 * prog;
+        const al = prog < 0.12 ? prog / 0.12 : Math.max(0, 1 - (prog - 0.12) / 0.88);
+        const w = 7 * k, h = 12 * k;
+        c.rotate(rot); c.scale(sc, sc);
+        c.globalAlpha = a * al * 0.34;
+        c.drawImage(reviewSprite(RV_SOFT, P), -h * 0.95, -h * 0.95, h * 1.9, h * 1.9);
+        const g = c.createLinearGradient(0, -h / 2, 0, h / 2);
+        g.addColorStop(0, `rgb(${Sx})`);
+        g.addColorStop(1, `rgb(${P})`);
+        c.globalAlpha = a * al; c.fillStyle = g;
+        rvPoly(c, [[0.46, 0], [1, 0], [0.62, 0.42], [1, 0.42], [0.28, 1], [0.48, 0.55], [0, 0.55]].map(([px, py]) => [(px - 0.5) * w, (py - 0.5) * h]));
+        c.fill();
+      } else if (shape === "ecore") {
+        // Original core was 10x10px. electric-core: .32 -> 1.416 at 38%, then 1.7 while fading out.
+        const k = r / 5;
+        const sc = prog < 0.38 ? 0.32 + (1.416 - 0.32) * (prog / 0.38) : 1.416 + (1.7 - 1.416) * ((prog - 0.38) / 0.62);
+        const al = prog < 0.38 ? 1 : Math.max(0, 1 - (prog - 0.38) / 0.62);
+        const R0 = 5 * k * sc;
+        // CSS box-shadow order: yellow inner glow, violet/aura outer glow.
+        c.globalAlpha = a * al * 0.28;
+        c.drawImage(reviewSprite(RV_SOFT, P), -R0 * 3.1, -R0 * 3.1, R0 * 6.2, R0 * 6.2);
+        c.globalAlpha = a * al * 0.58;
+        c.drawImage(reviewSprite(RV_SOFT, Sx), -R0 * 2.0, -R0 * 2.0, R0 * 4.0, R0 * 4.0);
+        c.globalAlpha = a * al;
+        c.fillStyle = `rgb(${rvMix(Sx, [255, 255, 255], 0.38)})`;
+        c.beginPath(); c.arc(0, 0, R0, 0, 6.283); c.fill();
+      } else {
+        // Original special flash was 32x1px: transparent -> yellow -> violet -> transparent.
+        const k = r;
+        const half = 16 * k;
+        const al = prog < 0.1 ? prog / 0.1 : Math.pow(Math.max(0, 1 - (prog - 0.1) / 0.9), 1.2);
+        const g = c.createLinearGradient(-half, 0, half, 0);
+        g.addColorStop(0, rvRgba(Sx, 0));
+        g.addColorStop(0.35, `rgb(${Sx})`);
+        g.addColorStop(0.65, `rgb(${P})`);
+        g.addColorStop(1, rvRgba(P, 0));
+        c.lineCap = "round"; c.strokeStyle = g;
+        c.globalAlpha = a * al * 0.22; c.lineWidth = 7 * k;
+        c.beginPath(); c.moveTo(-half, 0); c.lineTo(half, 0); c.stroke();
+        c.globalAlpha = a * al; c.lineWidth = Math.max(1, 1 * k);
+        c.beginPath(); c.moveTo(-half, 0); c.lineTo(half, 0); c.stroke();
+      }
+      break;
+    }
+    case "flake": {                                  // glitter confetti: a tiny faceted flake that flashes
+      const tw = Math.pow(Math.max(0, Math.sin(prog * 16 + seed * 8)), 5);
+      c.rotate(rot); c.globalAlpha = a; c.fillStyle = tw > 0.4 ? `rgb(${rvMix(rgb, [255, 255, 255], 0.7)})` : solid;
+      c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.78, 0); c.lineTo(0, r); c.lineTo(-r * 0.78, 0); c.closePath(); c.fill();
+      c.globalAlpha = a * (0.5 + 0.5 * tw); c.fillStyle = "#fff"; c.beginPath(); c.arc(-r * 0.2, -r * 0.2, Math.max(0.4, r * 0.3), 0, 6.283); c.fill();
+      break;
+    }
+    case "sugar": {                                  // sugar crystal: pale rhombus with an occasional glint
+      const tw = Math.pow(Math.max(0, Math.sin(prog * 12 + seed * 8)), 6);
+      c.rotate(rot); c.globalAlpha = a * 0.9; c.fillStyle = `rgb(${rvMix(rgb, [255, 255, 255], 0.75)})`;
+      c.beginPath(); c.moveTo(0, -r); c.lineTo(r * 0.7, 0); c.lineTo(0, r); c.lineTo(-r * 0.7, 0); c.closePath(); c.fill();
+      c.globalAlpha = a * 0.45; c.strokeStyle = `rgb(${rvMix(rgb, [160, 130, 170], 0.4)})`; c.lineWidth = 0.4; c.stroke();
+      if (tw > 0.2) { c.rotate(-rot); c.globalAlpha = a * tw; c.fillStyle = "#fff"; rvRay(c, r * 2.2, r * 0.1, 0); rvRay(c, r * 2.2, r * 0.1, 1.5708); }
+      break;
+    }
+    case "tick": {
+      c.rotate(rot); c.lineCap = "round"; c.strokeStyle = solid; c.globalAlpha = a * 0.85; c.lineWidth = 1.5;
+      c.beginPath(); c.moveTo(0, -r * 0.55); c.lineTo(0, r * 0.55); c.stroke();
+      c.strokeStyle = "#fff"; c.globalAlpha = a * 0.6; c.lineWidth = 0.7; c.beginPath(); c.moveTo(0, -r * 0.4); c.lineTo(0, r * 0.4); c.stroke();
+      break;
+    }
+    case "chip": {                                   // chocolate chunk: faceted, dark, with a soft sheen on the top-left facet
+      c.rotate(rot);
+      const f = (poly, col, al) => { c.globalAlpha = a * al; c.fillStyle = `rgb(${col})`; rvPoly(c, poly); c.fill(); };
+      const P = [[-0.1, -1.05], [0.95, -0.55], [1.0, 0.55], [0.1, 1.05], [-0.95, 0.6], [-1.0, -0.4]].map(([x, y]) => [x * r, y * r]);
+      f(P, [66, 38, 26], 1);
+      f([P[0], P[1], [0.15 * r, 0], P[5]], [110, 70, 50], 0.95);
+      f([P[1], P[2], P[3], [0.15 * r, 0]], [48, 27, 18], 0.9);
+      c.globalAlpha = a * 0.5; c.strokeStyle = "rgb(30,16,10)"; c.lineWidth = 0.6; rvPoly(c, P); c.stroke();
+      c.globalAlpha = a * 0.6; c.fillStyle = "rgb(190,140,110)"; c.beginPath(); c.ellipse(-r * 0.32, -r * 0.4, r * 0.26, r * 0.12, -0.6, 0, 6.283); c.fill();
+      break;
+    }
+    case "crumb": {
+      c.rotate(rot); c.globalAlpha = a; c.fillStyle = solid;
+      c.beginPath();
+      for (let i = 0; i < 6; i++) { const ang = (i / 6) * 6.2832, rr = r * (0.62 + 0.5 * rvHash(seed * 1.7 + i * 3.1)); i ? c.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) : c.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); }
+      c.closePath(); c.fill();
+      c.globalAlpha = a * 0.5; c.strokeStyle = `rgb(${rvMix(rgb, [60, 30, 14], 0.4)})`; c.lineWidth = 0.6; c.stroke();
+      break;
+    }
+    case "sprinkle": {
+      const col = RV_SPR[Math.floor(rvHash(seed * 3.7) * RV_SPR.length)];
+      c.rotate(rot); c.lineCap = "round"; c.strokeStyle = `rgb(${col})`; c.globalAlpha = a; c.lineWidth = Math.max(1, r * 0.78);
+      c.beginPath(); c.moveTo(-r * 0.9, 0); c.lineTo(r * 0.9, 0); c.stroke();
+      c.strokeStyle = "#fff"; c.globalAlpha = a * 0.5; c.lineWidth = Math.max(0.5, r * 0.2); c.beginPath(); c.moveTo(-r * 0.6, -r * 0.18); c.lineTo(r * 0.5, -r * 0.18); c.stroke();
+      break;
+    }
+    case "berry": {                                  // a strawberry: body, seeds, leaves, glossy highlight
+      c.globalAlpha = a; c.fillStyle = "rgb(228,56,82)";
+      c.beginPath(); c.moveTo(0, r * 1.15); c.bezierCurveTo(-r * 1.25, r * 0.5, -r * 1.15, -r * 0.7, 0, -r * 0.75); c.bezierCurveTo(r * 1.15, -r * 0.7, r * 1.25, r * 0.5, 0, r * 1.15); c.closePath(); c.fill();
+      c.fillStyle = "rgb(255,222,176)"; c.globalAlpha = a * 0.9;
+      [[-0.45, 0.1], [0.45, 0.1], [0, 0.35], [-0.3, 0.7], [0.3, 0.7], [0, -0.2]].forEach(([sx, sy]) => { c.beginPath(); c.ellipse(sx * r, sy * r, r * 0.08, r * 0.12, 0, 0, 6.283); c.fill(); });
+      c.fillStyle = "rgb(84,166,96)"; c.globalAlpha = a;
+      [[-0.5, -0.78, -0.5], [0.5, -0.78, 0.5], [0, -0.9, 0]].forEach(([lx, ly, ang]) => { c.save(); c.translate(lx * r, ly * r); c.rotate(ang); c.beginPath(); c.ellipse(0, 0, r * 0.42, r * 0.16, 0, 0, 6.283); c.fill(); c.restore(); });
+      c.globalAlpha = a * 0.7; c.fillStyle = "#fff"; c.beginPath(); c.ellipse(-r * 0.5, -r * 0.25, r * 0.2, r * 0.12, -0.6, 0, 6.283); c.fill();
+      break;
+    }
+    case "honey": {                                  // honey drip: a golden teardrop with a bright core
+      c.globalAlpha = a * 0.9; c.fillStyle = solid;
+      c.beginPath(); c.moveTo(0, -r * 1.8); c.bezierCurveTo(r * 0.2, -r, r, -r * 0.1, r, r * 0.55); c.arc(0, r * 0.55, r, 0, 3.1416); c.bezierCurveTo(-r, -r * 0.1, -r * 0.2, -r, 0, -r * 1.8); c.closePath(); c.fill();
+      c.globalAlpha = a * 0.5; c.strokeStyle = `rgb(${rvMix(rgb, [120, 60, 10], 0.4)})`; c.lineWidth = 0.7; c.stroke();
+      c.globalAlpha = a * 0.75; c.fillStyle = "#fff"; c.beginPath(); c.ellipse(-r * 0.38, r * 0.3, r * 0.2, r * 0.38, 0.2, 0, 6.283); c.fill();
+      break;
+    }
   }
-  const widthGain = Math.max(0.55, Math.min(1.65, Number(stroke.widthGain) || 1));
-  const sizeMul = (REVIEW_MATERIAL_SIZES[stroke.size] || 1) * widthGain;
-  const gain = brush.layers.map(() => 1);
-  const now = 1400 + ((stroke.seed || 0) % 2100);
-  const S = {
-    c: ctx, now, n, vx: review.vx, vy: review.vy, vt: review.vt, vl: review.vl, vs: review.vs, va: review.va,
-    vnx: review.vnx, vny: review.vny, vi: review.vi, vc: review.vc, vw: review.vw,
-    brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, 0.6) * 1.45,
-    pal: { base: materialPalette(colorObj, 0.5), grad: colorObj.grad ? colorObj.grad.map(hex => { const c = hexToRgb(hex); return [c.r, c.g, c.b]; }) : null, scatter: false },
-    flick: 1, gain, seed: stroke.seed || 1
+  c.restore();
+}
+
+// ---- along-the-beam glyphs: stateless. Time is cut into short cells; a cell may place a glyph on the beam at the spot the
+// pointer was passing at that moment, and it lives and fades with that stretch of beam.
+function drawShimmer(c, st, now, vx, vy, vt, vl, n, sz) {
+  const sp = st.shimmer;
+  if (!sp || n < 2) return;
+  const t0 = vt[0], t1 = vt[n - 1];
+  const k0 = Math.floor((now - sp.life) / sp.every), k1 = Math.floor(now / sp.every);
+  let prev = null;
+  for (let k = k0; k <= k1; k++) {
+    if (rvHash(k) > sp.prob) continue;
+    const tc = (k + rvHash(k + 977)) * sp.every;
+    if (tc < t0 || tc > t1) continue;
+    const age = now - tc;
+    if (age < 0 || age > sp.life) continue;
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (vt[mid] <= tc) lo = mid; else hi = mid; }
+    const f = vt[hi] > vt[lo] ? (tc - vt[lo]) / (vt[hi] - vt[lo]) : 0;
+    const dx = vx[hi] - vx[lo], dy = vy[hi] - vy[lo], dl = Math.hypot(dx, dy) || 1;
+    const nx = -dy / dl, ny = dx / dl, off = (rvHash(k + 31) - 0.5) * (sp.spread != null ? sp.spread * 10 : 5) * sz;
+    const x = vx[lo] + dx * f + nx * off, y = vy[lo] + dy * f + ny * off;
+    const u = age / sp.life, env = rvEnvelope(u);
+    const a = (sp.raw ? 1 : env.a) * (0.25 + 0.75 * rvIntensity(tc, vl[lo]));
+    const r = (sp.size[0] + (sp.size[1] - sp.size[0]) * rvHash(k + 57)) * sz * (sp.raw ? 1 : env.s);
+    const shape = rvPick(sp.shape, rvHash(k + 13));
+    const rot = shape === "tick" ? Math.atan2(ny, nx) + Math.PI / 2 : rvHash(k + 5) * 1.57 + age * 0.0012;
+    const col = rvColor(st, tc, k);
+    if (sp.link && prev && Math.hypot(prev.x - x, prev.y - y) < 170) {      // constellation: hairlines between neighbours
+      c.globalAlpha = 0.5 * Math.min(prev.a, a); c.strokeStyle = `rgb(${col[0]},${col[1]},${col[2]})`; c.lineWidth = 0.8;
+      c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(x, y); c.stroke();
+    }
+    drawGlyph(c, shape, x, y, r, rot, col, a, u, k);
+    rvAdd(x, y, r * 3.4);
+    prev = { x, y, a };
+  }
+  c.globalAlpha = 1;
+}
+
+// ---- shed particles: born on the beam as it passes (distance based), drift away, fade
+function paintNeon(S) {
+  const hum = reducedMotionQuery.matches ? 1 : 0.97 + 0.03 * Math.sin(S.now * 0.021);
+  S.flick = S.flick * hum;
+  const L = S.brush.layers;
+  stampLayers({ ...S, brush: { ...S.brush, layers: L.slice(0, 2) }, gain: S.gain.slice(0, 2), sizeMul: Math.pow(S.sizeMul, 0.62) });
+  stampLayers({ ...S, brush: { ...S.brush, layers: L.slice(2) }, gain: S.gain.slice(2) });
+}
+
+// ---- 번개: 획을 따라 지그재그로 갈라지는 번개. 모양은 획의 호장(arc)에 고정돼 흔들리지 않고, 밝기만 번쩍인다.
+function paintLightning(S) {
+  const { c, now, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  if (n < 2) return;
+  const k = sizeMul * penK, step = 14 * Math.pow(k, 0.55), amp = 13 * Math.pow(k, 0.8);
+  const surge = reducedMotionQuery.matches ? 1 : (0.86 + 0.14 * rvNoise(now / 52, seed)) * (rvHash(Math.floor(now / 90) + seed) > 0.93 ? 1.16 : 1);
+  const main = [{ x: vx[0], y: vy[0], j: 0, ai: -1 }];
+  let j = 0;
+  let ai = 0;
+  for (let a = va[0] + step * 0.5; a <= va[n - 1]; ai++) {
+    while (j < n - 1 && va[j] < a) j++;
+    const sgn = rvHash(ai * 3.7 + seed * 1.3) > 0.5 ? 1 : -1;
+    const d = sgn * amp * (0.2 + 1.15 * Math.pow(rvHash(ai * 1.9 + seed), 2.0));
+    a += step * (0.55 + 0.95 * rvHash(ai * 2.3 + seed * 0.4));
+    main.push({ x: vx[j] + vnx[j] * d, y: vy[j] + vny[j] * d, j, ai });
+  }
+  main.push({ x: vx[n - 1], y: vy[n - 1], j: n - 1, ai: 99999 });
+  const jag = (P) => {                                    // 마디마다 한 번 더 꺾어 프랙탈처럼
+    const out = [];
+    for (let i = 0; i < P.length - 1; i++) {
+      const p = P[i], q = P[i + 1], dx = q.x - p.x, dy = q.y - p.y, len = Math.hypot(dx, dy) || 1, m = (rvHash(p.ai * 7.1 + seed * 2.2 + i) * 2 - 1) * len * 0.16;
+      out.push(p, { x: (p.x + q.x) / 2 - dy / len * m, y: (p.y + q.y) / 2 + dx / len * m, j: p.j, ai: p.ai });
+    }
+    out.push(P[P.length - 1]);
+    return out;
   };
-  ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-  if (!sweetPro(S) && !shinePro(S) && !sweetPaint(S)) switch (S.kind) {
-    case 'glitter': paintGlitter(S); break;
-    case 'gems': paintGems(S); break;
-    case 'gloss': paintGloss(S); break;
-    case 'jelly': paintJelly(S); break;
-    case 'cream': paintCream(S); break;
-    case 'crumb': paintCrumb(S); break;
-    case 'comet': paintComet(S); break;
-    case 'puff': paintPuff(S); break;
-    case 'ganache': paintGanache(S); break;
-    case 'matcha': paintMatcha(S); break;
-    case 'aurora': paintAurora(S); break;
-    case 'prism': paintPrism(S); break;
-    case 'orbit': paintOrbit(S); break;
-    case 'syrup': paintSyrup(S); break;
-    case 'sprinkle': paintSprinkle(S); break;
-    case 'sorbet': paintSorbet(S); break;
-    case 'aura': paintAura(S); break;
-    case 'slash': paintSlash(S); break;
-    case 'magma': paintMagma(S); break;
-    case 'chrome': paintChrome(S); break;
-    case 'daylight': paintDaylight(S); break;
-    case 'glassline': paintGlassline(S); break;
-    case 'trace': paintTrace(S); break;
-    case 'starlight': paintStarlight(S); break;
-    case 'neonpulse': paintNeonPulse(S); break;
-    case 'prismbeam': paintPrismBeam(S); break;
-    case 'macaron': paintMacaron(S); break;
-    case 'honeycomb': paintHoneycomb(S); break;
-    case 'marble': paintMarble(S); break;
-    case 'boba': paintBoba(S); break;
-    case 'tiramisu': paintTiramisu(S); break;
-    case 'brulee': paintBrulee(S); break;
-    case 'candy': paintCandy(S); break;
-    case 'waffle': paintWaffle(S); break;
-    case 'tanghulu': paintTanghulu(S); break;
-    case 'cotton': paintCotton(S); break;
-    case 'lace': paintLace(S); break;
-    case 'creamsoda': paintCreamSoda(S); break;
-    case 'kohakuto': paintKohakuto(S); break;
-    case 'montblanc': paintMontBlanc(S); break;
-    case 'millefeuille': paintMilleFeuille(S); break;
-    case 'nougat': paintNougat(S); break;
-    default: stampLayers(S);
+  const bolts = [{ P: jag(main), w: 1, a: 1 }];
+  for (const m of main) {                                 // 가지
+    if (m.ai < 0 || m.ai > 90000 || vi[m.j] < 0.25 || rvHash(m.ai * 5.3 + seed * 0.7) > 0.1) continue;
+    const t = Math.atan2(vnx[m.j], vny[m.j]) * 1 + 0, side = rvHash(m.ai * 2.9) > 0.5 ? 1 : -1;
+    let ang = Math.atan2(-vnx[m.j], vny[m.j]) + side * (0.5 + 0.7 * rvHash(m.ai * 4.1)), x = m.x, y = m.y;
+    const segs = 3 + Math.floor(rvHash(m.ai * 6.3) * 3), P = [{ x, y, j: m.j, ai: m.ai }];
+    for (let s = 0; s < segs; s++) {
+      ang += (rvHash(m.ai * 9.1 + s * 3.3) - 0.5) * 0.8;
+      const L = (9 + 4 * rvHash(m.ai + s)) * k;
+      x += Math.cos(ang) * L; y += Math.sin(ang) * L;
+      P.push({ x, y, j: m.j, ai: m.ai + s * 0.01 });
+    }
+    bolts.push({ P, w: 0.5, a: 0.8 });
   }
-  if (colorObj.glitter) paintColorGlitterOverlay(S);
-  ctx.globalAlpha = 1; ctx.restore();
+  const glow = reviewSprite(RV_SOFT, [255, 255, 255]);
+  for (const b of bolts) {                                // 번짐
+    const P = b.P;
+    for (let i = 1; i < P.length; i++) {
+      const p = P[i - 1], q = P[i], I = vi[q.j], len = Math.hypot(q.x - p.x, q.y - p.y), cnt = Math.max(1, Math.ceil(len / 4));
+      if (I < 0.03 || !vc[q.j]) continue;
+      const sp = reviewSprite(RV_SOFT, vc[q.j]);
+      for (let s = 0; s < cnt; s++) {
+        const f = s / cnt, x = p.x + (q.x - p.x) * f, y = p.y + (q.y - p.y) * f;
+        const R1 = 30 * k * b.w * (0.5 + 0.5 * Math.pow(I, 0.6)), R2 = 11 * k * b.w * (0.5 + 0.5 * Math.pow(I, 0.6));
+        c.globalAlpha = 0.05 * b.a * Math.pow(I, 0.9) * surge; c.drawImage(sp, x - R1, y - R1, R1 * 2, R1 * 2);
+        c.globalAlpha = 0.17 * b.a * Math.pow(I, 0.9) * surge; c.drawImage(sp, x - R2, y - R2, R2 * 2, R2 * 2);
+        const R3 = 8 * k * b.w; c.globalAlpha = 0.7 * b.a * Math.pow(I, 0.9) * surge; c.drawImage(glow, x - R3, y - R3, R3 * 2, R3 * 2);
+      }
+      rvAdd(q.x, q.y, 34 * k);
+    }
+  }
+  c.lineCap = "round"; c.lineJoin = "round";
+  const stroke = (P, width, mixW, alpha, wf) => {         // 밝기 구간별로 이어서 한 번에 그림
+    let i = 1;
+    while (i < P.length) {
+      const q0 = Math.round(vi[P[i].j] * 5);
+      let e = i;
+      while (e + 1 < P.length && Math.round(vi[P[e + 1].j] * 5) === q0) e++;
+      const jj = P[i].j, I = vi[jj];
+      if (I >= 0.03 && vc[jj]) {
+        c.beginPath(); c.moveTo(P[i - 1].x, P[i - 1].y);
+        for (let s = i; s <= e; s++) c.lineTo(P[s].x, P[s].y);
+        c.strokeStyle = `rgb(${mixW < 0 ? rvMix(vc[jj], [28, 12, 120], -mixW) : rvMix(vc[jj], [255, 255, 255], mixW)})`;
+        c.lineWidth = Math.max(0.5, width * (0.4 + 0.6 * Math.pow(I, 0.5)) * vw[jj] * wf);
+        c.globalAlpha = Math.min(1, alpha * Math.pow(I, 0.55) * surge);
+        c.stroke();
+      }
+      i = e + 1;
+    }
+  };
+  for (const b of bolts) {
+    stroke(b.P, 8 * k, -0.2, 0.42, b.w);                  // 진한 외곽(흰 종이 위에서도 보이게)
+    stroke(b.P, 4.2 * k, 0.1, 0.95, b.w);
+    stroke(b.P, 2.8 * k, 0.78, 1, b.w);
+    stroke(b.P, 1.3 * k, 1, 1, b.w);                     // 흰 열기 코어
+  }
+  c.globalAlpha = 1;
+}
+
+// 도넛 글레이즈: 불투명하고 두툼한 핑크 아이싱 + 알록달록 스프링클
+function paintGlaze(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vw, sizeMul, penK, seed } = S;
+  const wid = [];
+  for (let i = 0; i < n; i++) wid.push(1 + 0.07 * Math.sin(va[i] * 0.06) + 0.05 * Math.sin(va[i] * 0.17 + 1.3) + 0.06 * (rvNoise(va[i] / 18, seed + 3.1) - 0.5));
+  S.wid = wid;
+  const warm = reviewSprite(RV_SOFT, [120, 52, 70]);
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.03) continue;
+    const r = 9.2 * sizeMul * penK * (0.5 + 0.5 * Math.pow(I, 0.6)) * vw[i] * wid[i];
+    c.globalAlpha = 0.2 * Math.pow(I, 0.8);
+    c.drawImage(warm, vx[i] + 1 * sizeMul - r, vy[i] + 2.8 * sizeMul - r * 0.85, r * 2, r * 1.7);
+  }
+  c.globalAlpha = 1;
+  stampLayers(S);
+  paintHighlights(S, { bodyR: 7.8, specR: 1.55, specA: 0.9, softK: 4.2, softA: 0.4, backA: 0.3 });
+  const R = 7.4 * sizeMul * penK;
+  rvWalk(S, 6.4 * sizeMul * penK, (j, k) => {            // 스프링클: 제자리에 박힌 작은 캡슐
+    const I = vi[j];
+    if (I < 0.05 || rvHash(k * 1.9 + 5) > 0.42) return;
+    const off = (rvHash(k * 2.3) - 0.5) * 2 * R * 0.78 * vw[j] * wid[j];
+    const x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off, ang = rvHash(k * 4.7) * 3.1416;
+    const col = RV_SPR[Math.floor(rvHash(k * 3.3) * RV_SPR.length)], len = (2.7 + 1.3 * rvHash(k * 6.1)) * sizeMul * penK, lw = 1.8 * sizeMul * penK;
+    const dx = Math.cos(ang) * len, dy = Math.sin(ang) * len, al = Math.pow(I, 0.8);
+    c.lineCap = "round";
+    c.globalAlpha = 0.28 * al; c.strokeStyle = "rgb(110,30,60)"; c.lineWidth = lw; c.beginPath(); c.moveTo(x - dx + 0.5, y - dy + 1); c.lineTo(x + dx + 0.5, y + dy + 1); c.stroke();
+    c.globalAlpha = al; c.strokeStyle = `rgb(${col})`; c.beginPath(); c.moveTo(x - dx, y - dy); c.lineTo(x + dx, y + dy); c.stroke();
+    c.globalAlpha = 0.6 * al; c.strokeStyle = "#fff"; c.lineWidth = lw * 0.32; c.beginPath(); c.moveTo(x - dx * 0.7 - 0.25, y - dy * 0.7 - 0.35); c.lineTo(x + dx * 0.3 - 0.25, y + dy * 0.3 - 0.35); c.stroke();
+  });
+  c.globalAlpha = 1;
+}
+
+// ---- 카라멜: 펜 자체가 점성 있는 시럽. 몸통과 '같은 재질'(어두운 가장자리 → 호박색 → 황금빛 속살)이 중력으로 아래로 늘어져 내려오고,
+//      흘러내릴 자리는 몸통이 먼저 묵직하게 처지며(부풀며), 매끈한 깔때기(메니스커스) → 가는 목 → 볼록한 끝방울로 이어진다. 시간이 지나며 천천히 길어진다.
+function paintCaramel(S) {
+  const { c, now, n, va, vt, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  const k = sizeMul * penK, R = 9 * k, layers = S.brush.layers;
+  const drips = [];
+  rvWalk(S, 36 * sizeMul, (j, q) => {                      // 흘러내릴 자리(가로에 가까운 구간의 아래쪽)
+    const I = vi[j];
+    if (I < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
+    drips.push({ j, q, age: Math.max(0, now - vt[j]) });
+  });
+  const wid = [];
+  for (let i = 0; i < n; i++) wid.push(0.94 + 0.16 * rvNoise(va[i] / 30, seed + 1.7));
+  let lo = -1;                                             // 가장 낮은 곳에는 시럽이 고임
+  for (let i = 0; i < n; i++) {
+    let isLow = true;
+    for (let q = Math.max(0, i - 22); q <= Math.min(n - 1, i + 22); q++) if (vy[q] > vy[i]) { isLow = false; break; }
+    if (isLow && i - lo > 18 && i > 6 && i < n - 6) { lo = i; for (let q = Math.max(0, i - 20); q <= Math.min(n - 1, i + 20); q++) wid[q] *= 1 + 0.3 * Math.exp(-Math.pow((q - i) / 11, 2)); }
+  }
+  for (const d of drips) {                                 // 흘러내릴 자리는 무게로 묵직하게 처짐: 서서히 부풀어 오름
+    const sag = 0.1 + 0.2 * (1 - Math.exp(-d.age / 900));
+    for (let q = Math.max(0, d.j - 16); q <= Math.min(n - 1, d.j + 16); q++) wid[q] *= 1 + sag * Math.exp(-Math.pow((q - d.j) / 8, 2));
+  }
+  S.wid = wid;
+  const warm = reviewSprite(RV_SOFT, [96, 46, 12]);
+  for (let i = 0; i < n; i += 2) {
+    const I = vi[i];
+    if (I < 0.03) continue;
+    const r = 10.4 * sizeMul * penK * (0.5 + 0.5 * Math.pow(I, 0.6)) * vw[i] * wid[i];
+    c.globalAlpha = 0.26 * Math.pow(I, 0.8);
+    c.drawImage(warm, vx[i] + 1.3 * sizeMul - r, vy[i] + 3.8 * sizeMul - r * 0.85, r * 2, r * 1.7);
+  }
+  c.globalAlpha = 1;
+  stampLayers(S);
+  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  const hl = [];
+  for (const d of drips) {                                 // 방울: 몸통과 같은 겹(가장자리/몸/속살)을 아래로 이어 쌓는다
+    const j = d.j, I = vi[j], al = Math.pow(I, 0.8), col = vc[j];
+    if (!col) continue;
+    const g = Math.pow(1 - Math.exp(-d.age / 1200), 0.85), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
+    const rt = R * 0.85 * vw[j] * wid[j], wn = (2.1 + 0.9 * rvHash(d.q * 1.3)) * k * (0.78 + 0.22 * (1 - g)), rb = wn * (1.45 + 0.75 * g);
+    const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 3 * k, y0 = vy[j] + R * 0.4 * vw[j] * wid[j];
+    if (L < 2.5) continue;
+    const rAt = (t) => {
+      if (t <= L) return wn + (rt - wn) * Math.exp(-t / (6.5 * k)) + (rb - wn) * Math.exp(-Math.pow((t - (L - rb * 0.2)) / (rb * 1.25), 2));
+      const dd = t - L; return dd >= rb ? 0 : Math.sqrt(rb * rb - dd * dd);
+    };
+    for (let li = 0; li < layers.length; li++) {
+      const Ly = layers[li], ratio = Ly.R / 9, sp = reviewSprite(Ly, col, S.gain[li]);
+      for (let t = 0; t <= L + rb; t += 0.9) {
+        const r = rAt(t) * ratio;
+        if (r < 0.4) continue;
+        const x = x0 + Math.sin(t / 9 + d.q) * 0.5 * k * (t / Math.max(L, 1)), y = y0 + t;
+        c.globalAlpha = al * (li === 0 ? sm(0, 8 * k, t) : 1);   // 가장자리 선은 목 아래부터 서서히 생겨 몸통과 매끈하게 이어짐
+        c.drawImage(sp, x - r, y - r, r * 2, r * 2);
+      }
+    }
+    hl.push({ x0, y0, L, rb, wn, rt, al, col, q: d.q });
+    rvAdd(x0, y0 + L + rb, rb * 3 + 10 * k);
+  }
+  for (let i = 0; i < n; i += 2) {                         // 빛이 시럽을 통과해 아래쪽 가장자리에 모이는 주황빛
+    const I = vi[i];
+    if (I < 0.05) continue;
+    const dot = vnx[i] * -0.62 + vny[i] * -0.78, off = -dot * R * 0.5 * vw[i] * wid[i], r = R * 0.55 * vw[i] * wid[i];
+    c.globalAlpha = 0.46 * Math.abs(dot) * Math.pow(I, 0.8);
+    c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 160, 50], 0.55)), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
+  }
+  paintHighlights(S, { bodyR: 9, specR: 1.5, specA: 0.9, softK: 3.4, softA: 0.14, backA: 0.12 });
+  rvWalk(S, 31 * sizeMul, (j, q) => {                      // 창문 모양 반사
+    const I = vi[j];
+    if (I < 0.08) return;
+    const dot = vnx[j] * -0.62 + vny[j] * -0.78, off = dot * R * 0.46 * vw[j] * wid[j], tx = vny[j], ty = -vnx[j];
+    const half = (5 + 4 * rvHash(q * 1.3)) * sizeMul * vw[j], cx = vx[j] + vnx[j] * off, cy = vy[j] + vny[j] * off;
+    c.lineCap = "round";
+    c.globalAlpha = 0.9 * Math.pow(I, 0.8) * (0.5 + 0.5 * Math.abs(dot)); c.strokeStyle = "#fff"; c.lineWidth = 2.2 * sizeMul;
+    c.beginPath(); c.moveTo(cx - tx * half, cy - ty * half); c.lineTo(cx + tx * half, cy + ty * half); c.stroke();
+    c.globalAlpha *= 0.7; c.lineWidth = 0.9 * sizeMul;
+    c.beginPath(); c.moveTo(cx + tx * (half + 3.4 * sizeMul), cy + ty * (half + 3.4 * sizeMul)); c.lineTo(cx + tx * (half + 5 * sizeMul), cy + ty * (half + 5 * sizeMul)); c.stroke();
+  });
+  for (const h of hl) {                                    // 방울 하이라이트: 목을 따라 흐르는 가는 반사 + 끝방울의 둥근 반사 + 아래로 비치는 황금빛
+    const gold = rvMix(h.col, [255, 224, 130], 0.55), yb = h.y0 + h.L;
+    c.lineCap = "round"; c.strokeStyle = "#fff";
+    c.globalAlpha = 0.6 * h.al; c.lineWidth = Math.max(0.7, h.wn * 0.42);
+    c.beginPath(); c.moveTo(h.x0 - h.wn * 0.45, h.y0 + h.rt * 0.9); c.quadraticCurveTo(h.x0 - h.wn * 0.5, h.y0 + h.L * 0.55, h.x0 - h.rb * 0.55, yb - h.rb * 0.4); c.stroke();
+    c.globalAlpha = 0.95 * h.al; c.fillStyle = "#fff";
+    c.beginPath(); c.ellipse(h.x0 - h.rb * 0.34, yb - h.rb * 0.15, h.rb * 0.25, h.rb * 0.4, 0.15, 0, 6.283); c.fill();
+    const rg = h.rb * 1.1; c.globalAlpha = 0.5 * h.al; c.drawImage(reviewSprite(RV_SOFT, gold), h.x0 + h.rb * 0.15 - rg, yb + h.rb * 0.45 - rg * 0.7, rg * 2, rg * 1.4);
+  }
+  c.globalAlpha = 1;
+}
+
+// ---- 마카롱: 획 자체가 길게 늘어난 마카롱 단면. 파스텔 껍데기 / 주름(피에) / 하얀 크림 / 주름 / 파스텔 껍데기가 획을 따라 흐르고, 껍데기 맛(색)이 흐르듯 바뀐다.
+function rvPearlBall(rgb, hue) {
+  const q = (v) => (v & 0xf0) | 8, col = [q(rgb[0]), q(rgb[1]), q(rgb[2])], key = `pearl:${col}:${hue}:${review.dpr}`;
+  let cv = review.dollops.get(key);
+  if (cv) return cv;
+  const white = [255, 255, 255], body = rvMix(col, [255, 249, 242], 0.72), shadeC = rvMix(col, [166, 146, 160], 0.46), RN = 12 / 14;
+  cv = rvBake(28, (u, v) => {
+    const rn = Math.hypot(u, v) / RN;
+    if (rn >= 1.04) return [0, 0, 0, 0];
+    const edge = rvSmooth(1.0, 0.93, rn), nx = u / RN, ny = v / RN, nz = Math.sqrt(Math.max(0, 1 - Math.min(0.9999, rn * rn)));
+    const diff = Math.max(0, nx * RV_LV[0] + ny * RV_LV[1] + nz * RV_LV[2]), hv = Math.max(0, nx * RV_HV[0] + ny * RV_HV[1] + nz * RV_HV[2]), fres = Math.pow(1 - nz, 2.4);
+    const t = 0.42 + 0.58 * Math.pow(diff, 0.8);
+    let c = t < 0.78 ? rvMix(shadeC, body, (t - 0.42) / 0.36) : rvMix(body, white, ((t - 0.78) / 0.22) * 0.5);
+    const ang = Math.atan2(ny, nx) / 6.2832 + 0.5, ir = IRIS[Math.floor((((ang + nz * 0.7 + hue / 24) % 1) + 1) % 1 * 24) % 24];
+    c = rvMix(c, ir, 0.04 + 0.22 * fres * (0.35 + 0.65 * diff));                       // 얇은 막 간섭(무지갯빛)
+    c = rvMix(c, [255, 244, 236], 0.12 * nz * diff);                                  // 속에서 번지는 따뜻한 빛
+    c = rvMix(c, shadeC, 0.34 * fres * (1 - diff));                                   // 가장자리는 살짝 차갑고 어둡게
+    c = rvMix(c, [255, 236, 236], Math.exp(-(Math.pow(nx - 0.45, 2) + Math.pow(ny - 0.5, 2)) / 0.05) * 0.2);   // 아래쪽 반사광
+    const win = Math.exp(-(Math.pow((nx + 0.36) / 0.17, 2) + Math.pow((ny + 0.4) / 0.09, 2)));                  // 창문 반사
+    c = rvMix(c, white, Math.min(0.96, Math.pow(hv, 46) * 0.95 + Math.pow(hv, 9) * 0.14 + win * 0.55));
+    return [c[0], c[1], c[2], Math.round(255 * edge)];
+  });
+  if (review.dollops.size > 260) review.dollops.clear();
+  review.dollops.set(key, cv);
+  return cv;
+}
+function paintPearl(S) {
+  const { c, vx, vy, vi, vc, vw, sizeMul, penK } = S;
+  const k = sizeMul * penK, d = 15.5 * k, beads = [];
+  rvWalk(S, d * 0.93, (j, q) => { if (vi[j] >= 0.03 && vc[j]) beads.push([j, q]); });
+  const dark = reviewSprite(RV_SOFT, [70, 50, 80]);
+  for (const [j, q] of beads) {                                  // 접촉 그림자
+    const I = vi[j], sc = (0.55 + 0.45 * Math.pow(I, 0.5)) * vw[j] * (0.96 + 0.08 * rvHash(q * 2.7)), dd = d * sc, al = Math.min(1, Math.pow(I, 0.7));
+    c.globalAlpha = 0.32 * al; c.drawImage(dark, vx[j] - dd * 0.55 + 0.6 * k, vy[j] + dd * 0.18, dd * 1.1, dd * 0.58);
+  }
+  for (const [j, q] of beads) {
+    const I = vi[j], sc = (0.55 + 0.45 * Math.pow(I, 0.5)) * vw[j] * (0.96 + 0.08 * rvHash(q * 2.7)), dd = d * sc, w = dd * (28 / 24), al = Math.min(1, Math.pow(I, 0.7));
+    c.globalAlpha = al;
+    c.drawImage(rvPearlBall(rvMix(vc[j], [255, 255, 255], 0.74), Math.floor(rvHash(q * 1.9) * 6) * 4), vx[j] - w / 2, vy[j] - w / 2, w, w);
+  }
+  c.globalAlpha = 1;
+}
+
+// ---- 페퍼민트: 빨강/흰 줄무늬가 비스듬히 감긴 윤기 나는 사탕 막대. 줄무늬 경계가 칼같이 또렷하고, 원통처럼 가장자리는 어둡고 빛 쪽은 밝다.
+function paintGinger(S) {
+  const { c, now, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  if (n < 2) return;
+  const k = sizeMul * penK, wid = [];
+  for (let i = 0; i < n; i++) wid.push(0.86 + 0.28 * rvNoise(va[i] / 9, seed + 1.3) + 0.08 * rvNoise(va[i] / 3, seed + 5.1));
+  S.wid = wid;
+  paintShadow(S, 8, 0.17, 1, 2.4);
+  stampLayers(S);
+  rvWalk(S, 3.4 * sizeMul * penK, (j, q) => {
+    const I = vi[j];
+    if (I < 0.02 || !vc[j]) return;
+    const rad = 8.8 * k * (0.5 + 0.5 * Math.pow(I, 0.5)) * vw[j] * wid[j];
+    c.globalAlpha = Math.pow(I, 0.65);
+    c.drawImage(rvCookieTile(vc[j], Math.floor(rvHash(q * 1.9) * 3)), vx[j] - rad, vy[j] - rad, rad * 2, rad * 2);
+  });
+  c.globalAlpha = 1;
+  const lam = 15 * k, amp = 2.8 * k;
+  const off = (i) => Math.sin((va[i] * 6.2832) / lam) * amp * (0.85 + 0.3 * rvNoise(va[i] / 24, seed + 8)) * vw[i];
+  const run = (dx, dy, width, color, alpha) => {                                    // 밝기 구간별로 이어서 물결선을 그림
+    c.lineCap = "round"; c.lineJoin = "round";
+    let i = 1;
+    while (i < n) {
+      const lvl = Math.round(vi[i] * 6);
+      let e = i;
+      while (e + 1 < n && Math.round(vi[e + 1] * 6) === lvl) e++;
+      const I = vi[i];
+      if (I >= 0.03) {
+        c.beginPath();
+        for (let q = i - 1; q <= e; q++) { const o = off(q), x = vx[q] + vnx[q] * o + dx, y = vy[q] + vny[q] * o + dy; if (q === i - 1) c.moveTo(x, y); else c.lineTo(x, y); }
+        c.strokeStyle = color; c.lineWidth = Math.max(0.5, width * (0.5 + 0.5 * Math.pow(I, 0.5)) * vw[i]); c.globalAlpha = Math.min(1, alpha * Math.pow(I, 0.7)); c.stroke();
+      }
+      i = e + 1;
+    }
+  };
+  run(0.8 * k, 1.5 * k, 4.6 * k, "rgb(60,28,10)", 0.34);                              // 아이싱이 만드는 그림자
+  run(0, 0, 4 * k, "rgb(206,210,228)", 0.95);                                     // 살짝 푸른 윤곽
+  run(0, 0, 3 * k, "rgb(255,250,242)", 1);                                        // 아이싱
+  run(-0.6 * k, -0.8 * k, 1 * k, "rgb(255,255,255)", 0.95);                       // 윗면 하이라이트
+  run(0.6 * k, 0.9 * k, 0.8 * k, "rgb(222,226,242)", 0.7);                          // 아랫면 음영
+  c.globalAlpha = 1;
+  rvWalk(S, 21 * k, (j, q) => {                                                     // 반짝이는 설탕 알갱이
+    const I = vi[j];
+    if (I < 0.1 || rvHash(q * 1.7 + 3) > 0.6) return;
+    const tw = Math.pow(Math.max(0, Math.sin(now * 0.0055 + q * 2.3)), 8);
+    if (tw < 0.04) return;
+    const o = (rvHash(q * 2.9) - 0.5) * 2 * 7 * k * vw[j], x = vx[j] + vnx[j] * o, y = vy[j] + vny[j] * o, r = (2.2 + 2 * rvHash(q * 4.1)) * k, al = tw * Math.pow(I, 0.8);
+    c.globalAlpha = 0.55 * al; c.drawImage(reviewSprite(RV_SOFT, [255, 250, 235]), x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2);
+    c.strokeStyle = "#fff"; c.lineCap = "round"; c.lineWidth = 0.7 * k; c.globalAlpha = al;
+    c.beginPath(); c.moveTo(x - r, y); c.lineTo(x + r, y); c.moveTo(x, y - r); c.lineTo(x, y + r); c.stroke();
+    c.globalAlpha = 0.6 * al; c.beginPath(); c.moveTo(x - r * 0.6, y - r * 0.6); c.lineTo(x + r * 0.6, y + r * 0.6); c.moveTo(x - r * 0.6, y + r * 0.6); c.lineTo(x + r * 0.6, y - r * 0.6); c.stroke();
+  });
+  c.globalAlpha = 1;
+}
+
+// ---- 굵기 / 투명도 (연속값). 예전 S·M·L 값(reviewSize)만 저장돼 있으면 거기서 시작한다.
+function paintPeppermintReview(S) {
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK } = S;
+  if (n < 2) return;
+  const k = sizeMul * penK, R = 8.2 * k, NS = 20, period = 21 * k, slant = 1.25, cream = [255, 250, 246];
+  paintShadow(S, 8.8, 0.16, 1, 2.8);
+  const rimL = { id: "candyrim", R: 9, stops: [[0, 0.98], [0.82, 0.96], [0.97, 0.5], [1, 0]], white: 0, mix: [[110, 12, 34], 0.5] };
+  for (let i = 0; i < n; i++) {                                                     // 부드러운 둥근 윤곽(진한 테두리)
+    const I = vi[i];
+    if (I < 0.02 || !vc[i]) continue;
+    const r = R * 1.1 * (0.5 + 0.5 * Math.pow(I, 0.5)) * vw[i];
+    c.globalAlpha = Math.min(1, Math.pow(I, 0.7));
+    c.drawImage(reviewSprite(rimL, vc[i]), vx[i] - r, vy[i] - r, r * 2, r * 2);
+  }
+  c.lineCap = "butt"; c.lineJoin = "round";
+  for (let s = 0; s < NS; s++) {                                                    // 비스듬한 줄무늬: 폭을 따라 나눈 띠마다 호장 위상을 어긋나게
+    const f = ((s + 0.5) / NS) * 2 - 1, strip = ((2 * R) / NS) * 1.55;
+    let i = 1;
+    while (i < n) {
+      const ph0 = (va[i] + f * R * slant) / period, red = ph0 - Math.floor(ph0) < 0.5, lvl = Math.round(vi[i] * 7);
+      let e = i;
+      while (e + 1 < n) {
+        const ph = (va[e + 1] + f * R * slant) / period;
+        if ((ph - Math.floor(ph) < 0.5) !== red || Math.round(vi[e + 1] * 7) !== lvl) break;
+        e++;
+      }
+      const I = vi[i];
+      if (I >= 0.03 && vc[i]) {
+        const dot = vnx[i] * -0.62 + vny[i] * -0.78, lit = Math.max(-1, Math.min(1, f * (dot / 0.7))), edge = f * f;
+        let col = red ? vc[i] : cream;
+        col = rvMix(col, [70, 6, 26], (red ? 0.36 : 0.22) * edge + Math.max(0, -lit) * 0.14);
+        col = rvMix(col, [255, 255, 255], Math.max(0, lit - 0.1) * (red ? 0.3 : 0.1));
+        const m0 = (0.5 + 0.5 * Math.pow(I, 0.5)) * vw[i];
+        c.beginPath();
+        for (let q = i - 1; q <= e; q++) {
+          const m = (0.5 + 0.5 * Math.pow(vi[q], 0.5)) * vw[q], x = vx[q] + vnx[q] * f * R * m, y = vy[q] + vny[q] * f * R * m;
+          if (q === i - 1) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.strokeStyle = `rgb(${col})`; c.lineWidth = Math.max(0.6, strip * m0); c.globalAlpha = Math.min(1, Math.pow(I, 0.7)); c.stroke();
+      }
+      i = e + 1;
+    }
+  }
+  c.globalAlpha = 1;
+  paintHighlights(S, { bodyR: 8.4, specR: 1.55, specA: 0.9, softK: 3.4, softA: 0.2, backA: 0.14 });
+  rvWalk(S, 30 * sizeMul, (j, q) => {                                               // 창문 모양 반사
+    const I = vi[j];
+    if (I < 0.08) return;
+    const dot = vnx[j] * -0.62 + vny[j] * -0.78, off = dot * R * 0.5 * vw[j], tx = vny[j], ty = -vnx[j];
+    const half = (4.5 + 3.5 * rvHash(q * 1.3)) * sizeMul * vw[j], cx = vx[j] + vnx[j] * off, cy = vy[j] + vny[j] * off;
+    c.lineCap = "round"; c.strokeStyle = "#fff";
+    c.globalAlpha = 0.85 * Math.pow(I, 0.8) * (0.5 + 0.5 * Math.abs(dot)); c.lineWidth = 2 * sizeMul;
+    c.beginPath(); c.moveTo(cx - tx * half, cy - ty * half); c.lineTo(cx + tx * half, cy + ty * half); c.stroke();
+    c.globalAlpha *= 0.7; c.lineWidth = 0.9 * sizeMul;
+    c.beginPath(); c.moveTo(cx + tx * (half + 3.2 * sizeMul), cy + ty * (half + 3.2 * sizeMul)); c.lineTo(cx + tx * (half + 4.6 * sizeMul), cy + ty * (half + 4.6 * sizeMul)); c.stroke();
+  });
+  c.globalAlpha = 1;
+}
+
+// ---- 진저브레드: 향신료 빛 쿠키 반죽 + 가운데를 따라 물결치는 하얀 로열 아이싱 + 반짝이는 설탕
+
+
+function reviewInkPalette(color) {
+  const toRgb = (hex) => { const c = hexToRgb(hex); return [c.r, c.g, c.b]; };
+  const grad = color.grad && color.grad.length > 1 ? color.grad.map(toRgb) : null;
+  return { base: grad ? grad[1] : toRgb(color.hex), grad, period: color.id === 'macaron' ? 1500 : 5200, scatter: false };
+}
+const REVIEW_DEFAULT_FX = {
+  laser: 'star-dust', comet: 'star-dust', rosegold: 'star-dust', diamond: 'star-dust',
+  dazzling: 'crystal-glass', cream: 'sw-berry', cookie: 'sw-crumbs',
+  aura: 'firefly-glow', magma: 'ember-glow'
+};
+function reviewFxFor(stroke, color) {
+  const chosen = stroke.reviewFx || 'auto';
+  if (chosen !== 'auto') return RV_FX[chosen] || null;
+  if (REVIEW_DEFAULT_FX[stroke.brush]) return RV_FX[REVIEW_DEFAULT_FX[stroke.brush]] || null;
+  if (color.glitter && /rose.?gold/i.test(stroke.colorId || '')) return RV_FX['star-dust'];
+  return null;
+}
+function paintSettledGlints(S, spec) {
+  if (!spec || S.n < 2) return;
+  const step = Math.max(15, spec.every || 28) * S.sizeMul;
+  rvWalk(S, step, (j, k) => {
+    if (rvHash(S.seed + k * 17.31) > (spec.prob || 0.65)) return;
+    const r = (1.4 + 2.2 * rvHash(k * 8.7 + S.seed)) * S.sz;
+    const off = (rvHash(k + 31) - 0.5) * 4 * S.sizeMul;
+    drawGlyph(S.c, 'glint', S.vx[j] + S.vnx[j] * off, S.vy[j] + S.vny[j] * off,
+      r, rvHash(k + 5) * 1.57, S.vc[j], 0.26, 0.4, k);
+  });
+}
+function paintReviewParticle(S, style, spec, j, born, key, burst) {
+  const h = (q) => rvHash(S.seed + key * 13.7 + q * 7.9);
+  const age = S.now - born, life = (spec.life[0] + (spec.life[1] - spec.life[0]) * h(1)) * (burst ? .92 : 1);
+  if (age < 0 || age >= life) return;
+  const travel = Math.atan2(-S.vnx[j], S.vny[j]);
+  const ang = spec.angle != null ? Math.PI / 2 - spec.angle
+    : burst || spec.dir === 'out' ? h(2) * 6.283
+    : spec.dir === 'up' ? -Math.PI / 2 + (h(2) - .5) * 1.4
+    : spec.dir === 'down' ? Math.PI / 2 + (h(2) - .5) * 1.1
+    : spec.dir === 'back' ? travel + Math.PI + (h(2) - .5) * .7
+    : travel + (h(2) < .5 ? -1 : 1) * Math.PI / 2 + (h(3) - .5);
+  const speed = (spec.speed[0] + (spec.speed[1] - spec.speed[0]) * h(4)) * (burst ? 1.3 : 1);
+  const t = age / 1000, u = age / life, drag = spec.nodrag ? t : (1 - Math.exp(-2.4 * t)) / 2.4;
+  const back = spec.upstream ? spec.upstream[0] + (spec.upstream[1] - spec.upstream[0]) * h(8) : 0;
+  const scatter = spec.scatter || 0;
+  let x = S.vx[j] + Math.cos(ang) * (speed * drag - back) + (h(9) - .5) * 2 * scatter;
+  let y = S.vy[j] + Math.sin(ang) * (speed * drag - back) + (h(10) - .5) * scatter
+    + .5 * ((spec.grav || 0) + (spec.lift || 0)) * t * t;
+  if (spec.snap) { x = Math.round(x / spec.snap) * spec.snap; y = Math.round(y / spec.snap) * spec.snap; }
+  const env = rvEnvelope(u), shape = rvPick(spec.shape, h(6));
+  const r = (spec.size[0] + (spec.size[1] - spec.size[0]) * h(5)) * S.sz * (spec.raw ? 1 : env.s);
+  let alpha = (spec.raw ? 1 : env.a) * (spec.alpha || 1);
+  if (spec.flicker) alpha *= .75 + .25 * Math.sin(age * .03 + key);
+  const rot = shape === 'streak' || shape === 'rain' ? ang : h(7) * 6.283 + (spec.spin || 0) * (h(11) - .5) * 2 * t;
+  drawGlyph(S.c, shape, x, y, r, rot, rvColor(style, born, S.seed + key), alpha, u, S.seed + key);
+}
+function paintReviewAccent(S, style) {
+  if (!style || S.settled || !S.n) return;
+  if (style.shimmer && S.n > 1) drawShimmer(S.c, style, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz);
+  const spec = style.shed;
+  if (spec && S.n > 1) {
+    const gap = Math.max(3, spec.gap || 18);
+    let j = 0, k = 0;
+    for (let a = gap * .5; a <= S.va[S.n - 1] && k < 300; a += gap, k++) {
+      while (j < S.n - 1 && S.va[j] < a) j++;
+      paintReviewParticle(S, style, spec, j, S.vt[j], k, false);
+      if (style.shedExtra && rvHash(S.seed + k * 3.1) < style.shedExtra.prob)
+        paintReviewParticle(S, style, style.shedExtra.spec, j, S.vt[j], k + 500, false);
+    }
+  }
+  const head = S.n - 1, born = S.vt[head] + (S.n > 1 ? 150 : 0);
+  if (style.rest && S.now >= born) {
+    for (let k = 0; k < style.rest.count; k++) paintReviewParticle(S, style, style.rest, head, born, k + 900, true);
+    if (style.restExtra) paintReviewParticle(S, style, style.restExtra, head, born, 1900, true);
+  }
+  S.c.globalAlpha = 1;
+}
+function paintReviewLine(S, st) {
+  if (!st?.line || S.settled) return;
+  const { c, n, now, vi, vc, vx, vy, va, sizeMul, penK, flick } = S;
+      if (st && st.line) {                               // neon: a coloured haze around the tube and its wet-street reflection, drawn beneath
+        const { rim, reflect } = st.line;
+        if (rim) {
+          const soft = reviewSprite(RV_SOFT, rim);
+          for (let i = 0; i < n; i += 3) {
+            const I = vi[i];
+            if (I < 0.03) continue;
+            const r = 17 * sizeMul * penK * (0.4 + 0.6 * Math.pow(I, 0.6));
+            c.globalAlpha = 0.34 * Math.pow(I, 0.9) * flick;
+            c.drawImage(soft, S.vx[i] - r, S.vy[i] - r, r * 2, r * 2);
+          }
+        }
+        if (reflect) {
+          for (let i = 0; i < n; i += 2) {
+            const I = vi[i];
+            if (I < 0.04) continue;
+            const w = 10 * sizeMul * (0.5 + 0.5 * Math.pow(I, 0.6)), h = 34 * sizeMul, x = S.vx[i] + Math.sin(now * 0.004 + va[i] * 0.2) * 1.4;
+            c.globalAlpha = 0.3 * Math.pow(I, 0.9) * flick;
+            c.drawImage(reviewSprite(RV_SOFT, vc[i]), x - w, S.vy[i] + 8 * sizeMul, w * 2, h);
+          }
+        }
+        c.globalAlpha = 1;
+      }
+
+}
+function paintWetSheen(S, color, brushId) {
+  if (!color.glitter && !['laser', 'neon', 'comet', 'sparkle', 'glitter', 'dazzle', 'gloss', 'jelly', 'chrome'].includes(brushId)) return;
+  const { c, n, now, vi, vc, vx, vy, vt, va, vw, sizeMul, penK } = S;
+  for (let i = 0; i < n; i += 3) {
+    const I = vi[i];
+    if (I < .025) continue;
+    const wave = Math.pow(Math.max(0, Math.sin(now * .006 - va[i] * .045 + vt[i] * .002)), 5);
+    const r = Math.max(1, 5.5 * sizeMul * penK * vw[i]);
+    c.globalAlpha = .42 * I * (.18 + .82 * wave);
+    c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 255, 255], .55)), vx[i] - r, vy[i] - r, r * 2, r * 2);
+  }
+  c.globalAlpha = 1;
+}
+function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
+  const brush = REVIEW_BRUSHES[brushId];
+  if (!brush || !w || !h || !stroke.pts?.length) return;
+  const settled = options.settled !== false;
+  const previous = { settled: review.settled, now: review.now, pal: review.pal };
+  review.settled = settled;
+  review.dpr = Math.min(window.devicePixelRatio || 1, 2);
+  try {
+    const source = stroke.pts, firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
+    const seed = Number(stroke.seed) || 1, offset = seed % 4000;
+    let priorTime = -Infinity;
+    const pts = source.map((p, i) => {
+      let t = offset + (Number.isFinite(p.time) ? p.time - firstTime : i * 16);
+      if (t <= priorTime) t = priorTime + .5;
+      priorTime = t;
+      return { x: p.x * w, y: p.y * h, t, l: 3200,
+        pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 };
+    });
+    const now = settled ? pts[pts.length - 1].t + 5000
+      : Math.max(pts[pts.length - 1].t, offset + (performance.now() - firstTime));
+    review.now = now;
+    const color = getColorObj(stroke.colorId), pal = reviewInkPalette(color);
+    review.pal = pal;
+    const total = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
+    if (pts.length > 1) buildPath(pts, 0, pts.length, Math.max(1.4, total / 1800), 0);
+    else {
+      review.vx.length = review.vy.length = review.vt.length = review.vl.length = 0;
+      review.vs.length = review.va.length = review.vnx.length = review.vny.length = 0;
+      review.vp.length = review.vq.length = 0;
+      review.vx.push(pts[0].x); review.vy.push(pts[0].y); review.vt.push(pts[0].t);
+      review.vl.push(pts[0].l); review.vs.push(0); review.va.push(0);
+      review.vnx.push(0); review.vny.push(1); review.vp.push(pts[0].pr); review.vq.push(pts[0].tl);
+    }
+    const n = review.vx.length, vi = review.vi, vc = review.vc, vw = review.vw;
+    vi.length = vc.length = vw.length = 0;
+    const penCfg = RV_PEN[brushId], cov = [];
+    for (let i = 0; i < n; i++) {
+      vi.push(settled ? 1 : rvIntensity(review.vt[i], review.vl[i]));
+      vc.push(rvAt(pal, review.vt[i]));
+      let width = 1 + (brush.speedW || 0) * (.5 - Math.min(1, review.vs[i] / 1.6));
+      if (penCfg) {
+        width *= rvPenWidth(penCfg, review.vp[i], review.vq[i]);
+        cov.push(1 - penCfg.a * .6 * (1 - Math.min(1, Math.max(0, (Math.pow(review.vp[i], .8) - .15) / .7))));
+      } else if (options.extra) {
+        width *= Math.max(.35, .55 + Math.pow(review.vp[i], .85));
+      }
+      vw.push(Math.max(.35, width));
+    }
+    const gain = Math.max(.55, Math.min(1.65, Number(stroke.widthGain) || 1));
+    const sizeMul = (REVIEW_MATERIAL_SIZES[stroke.size] || 1) * gain;
+    const style = reviewFxFor(stroke, color), line = style?.line || {};
+    const layers = brush.layers.length;
+    const S = { c: ctx, now, n, vx: review.vx, vy: review.vy, vt: review.vt, vl: review.vl,
+      vs: review.vs, va: review.va, vnx: review.vnx, vny: review.vny, vi, vc, vw,
+      brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45,
+      pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
+      gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
+      seed, settled, cov: penCfg?.a ? cov : null };
+    ctx.save();
+    try {
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      paintReviewLine(S, style);
+      if (options.glowOnly) {
+        paintWetSheen(S, color, brushId);
+        if (brush.flash) paintGlints(S, brush.flare);
+        if (brush.dust) paintGlints(S, brush.dust);
+        paintReviewAccent(S, style);
+        return;
+      }
+      if (REVIEW_ORIGINAL_BRUSHES[brushId] || RV_NEW_BRUSHES[brushId] ||
+          (!sweetPro(S) && !shinePro(S) && !sweetPaint(S))) {
+        switch (S.kind) {
+          case 'glitter': paintGlitter(S); break;
+          case 'gems': paintGems(S); break;
+          case 'gloss': paintGloss(S); break;
+          case 'jelly': paintJelly(S); break;
+          case 'cream': paintCream(S); break;
+          case 'crumb': paintCrumb(S); break;
+          case 'comet': paintComet(S); break;
+          case 'puff': paintPuff(S); break;
+          case 'ganache': paintGanache(S); break;
+          case 'matcha': paintMatcha(S); break;
+          case 'aura': paintAura(S); break;
+          case 'slash': paintSlash(S); break;
+          case 'magma': paintMagma(S); break;
+          case 'chrome': paintChrome(S); break;
+          case 'neon': paintNeon(S); break;
+          case 'bolt': paintLightning(S); break;
+          case 'caramel': paintCaramel(S); break;
+          case 'glaze': paintGlaze(S); break;
+          case 'macaron': paintMacaron(S); break;
+          case 'pearl': paintPearl(S); break;
+          case 'peppermint': paintPeppermintReview(S); break;
+          case 'ginger': paintGinger(S); break;
+          case 'aurora': paintAurora(S); break;
+          case 'prism': paintPrism(S); break;
+          case 'orbit': paintOrbit(S); break;
+          case 'syrup': paintSyrup(S); break;
+          case 'sprinkle': paintSprinkle(S); break;
+          case 'sorbet': paintSorbet(S); break;
+          case 'daylight': paintDaylight(S); break;
+          case 'glassline': paintGlassline(S); break;
+          case 'trace': paintTrace(S); break;
+          case 'starlight': paintStarlight(S); break;
+          case 'neonpulse': paintNeonPulse(S); break;
+          case 'prismbeam': paintPrismBeam(S); break;
+          case 'honeycomb': paintHoneycomb(S); break;
+          case 'marble': paintMarble(S); break;
+          case 'boba': paintBoba(S); break;
+          case 'tiramisu': paintTiramisu(S); break;
+          case 'brulee': paintBrulee(S); break;
+          case 'candy': brushId === 'peppermint' ? paintPeppermintReview(S) : paintCandy(S); break;
+          case 'waffle': paintWaffle(S); break;
+          case 'tanghulu': paintTanghulu(S); break;
+          case 'cotton': paintCotton(S); break;
+          case 'lace': paintLace(S); break;
+          case 'creamsoda': paintCreamSoda(S); break;
+          case 'kohakuto': paintKohakuto(S); break;
+          case 'montblanc': paintMontBlanc(S); break;
+          case 'millefeuille': paintMilleFeuille(S); break;
+          case 'nougat': paintNougat(S); break;
+          default: stampLayers(S);
+        }
+      }
+      if (settled && brush.flash) paintSettledGlints(S, brush.flare);
+      if (settled && brush.dust) paintSettledGlints(S, brush.dust);
+      paintReviewAccent(S, style);
+      if (color.glitter && !['sparkle', 'rosegold', 'glitter'].includes(stroke.brush)) paintColorGlitterOverlay(S);
+    } finally { ctx.restore(); }
+  } finally {
+    review.settled = previous.settled; review.now = previous.now; review.pal = previous.pal;
+  }
 }
 
     const rendererErrorsReported = new Set();
@@ -6316,17 +7719,19 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
-    function renderStroke(ctx, stroke, w, h) {
+    function renderStroke(ctx, stroke, w, h, options = {}) {
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
-      if (stroke.tool !== 'eraser' && ['laser', 'ink'].includes(stroke.brush || 'laser')) {
+      if (stroke.tool !== 'eraser' && stroke.brush === 'ink') {
         renderStudyLaser(ctx, stroke, w, h);
         return;
       }
-      const materialBrushId = ({ dazzling: 'dazzle', lipoil: 'gloss', pearl: 'glossy', cookie: 'crumb', mallow: 'puff' })[stroke.brush] || stroke.brush || 'laser';
+      const materialBrushId = ({ dazzling: 'dazzle', lipoil: 'gloss', cookie: 'crumb', mallow: 'puff', rosegold: 'sparkle', diamond: 'dazzle' })[stroke.brush] || stroke.brush || 'laser';
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
-          renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId);
+          renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
+          settled: !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
+        });
           return;
         } catch (error) {
           reportRendererError(`Brush renderer fallback: ${materialBrushId}`, error);
@@ -6386,7 +7791,7 @@ function renderFineline(ctx, stroke, w, h) {
 
       // ---- LIGHT SHELF ----
       if (brush === 'laser') {
-        renderReviewLaser(ctx, stroke, w, h, colorObj);
+        renderStudyLaser(ctx, stroke, w, h);
       } else if (brush === 'comet') {
         for (let i = 1; i < pts.length; i++) {
           const t = i / pts.length;
@@ -6801,6 +8206,75 @@ function renderFineline(ctx, stroke, w, h) {
     /* =====================================================================
        5. REAL-TIME SHIMMER FX (Fades while stroke stays permanent)
        ===================================================================== */
+
+    const wetStrokes = { front: [], back: [], tree: [] };
+    const wetCanvases = {};
+    let wetFrame = 0, wetLast = 0;
+    function queueWetStroke(side, stroke, card) {
+      if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
+          ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
+          window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      wetStrokes[side].push({ stroke, card, start: performance.now() });
+      if (wetStrokes[side].length > 5) wetStrokes[side].shift();
+      if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
+    }
+    function wetSurface(side) {
+      if (side !== 'tree') return document.getElementById(side + 'FxCanvas');
+      if (!wetCanvases.tree) {
+        const parent = document.getElementById('treeWorkspace');
+        if (!parent) return null;
+        const canvas = document.createElement('canvas');
+        canvas.className = 'wet-tree-canvas';
+        canvas.setAttribute('aria-hidden', 'true');
+        parent.append(canvas); wetCanvases.tree = canvas;
+      }
+      return wetCanvases.tree;
+    }
+    function animateWetInk(now) {
+      wetFrame = 0;
+      if (now - wetLast < 32) { wetFrame = requestAnimationFrame(animateWetInk); return; }
+      wetLast = now;
+      let active = false;
+      for (const side of ['front', 'back', 'tree']) {
+        const list = wetStrokes[side];
+        if (!list.length && !wetCanvases[side + 'Drawn']) continue;
+        const canvas = wetSurface(side);
+        if (!canvas) { list.length = 0; continue; }
+        const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+        wetCanvases[side + 'Drawn'] = false;
+        wetStrokes[side] = list.filter(item => {
+          const age = now - item.start;
+          if (age >= 4400 || (side === 'tree' ? state.mode !== 'tree' : state.mode !== 'flip' || item.card !== activeCard())) return false;
+          const u = Math.max(0, age / 4400);
+          const glow = Math.pow(1 - u, 2);
+          ctx.save();
+          if (side === 'tree') {
+            ctx.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
+            ctx.scale(state.treeZoom || .82, state.treeZoom || .82);
+          }
+          // Composite a separate surface so material painters may use their own alpha.
+          const layer = wetCanvases[side + 'Layer'] || (wetCanvases[side + 'Layer'] = document.createElement('canvas'));
+          const lw = side === 'tree' ? TREE_WORLD_W : w, lh = side === 'tree' ? TREE_WORLD_H : h;
+          const scale = side === 'tree' ? 1 : dpr;
+          if (layer.width !== Math.round(lw * scale) || layer.height !== Math.round(lh * scale)) {
+            layer.width = Math.round(lw * scale); layer.height = Math.round(lh * scale);
+          }
+          const lc = layer.getContext('2d');
+          lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
+          renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: true });
+          ctx.globalAlpha = .48 * glow; ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
+          active = true; wetCanvases[side + 'Drawn'] = true;
+          return true;
+        });
+      }
+      if (active || Object.keys(wetCanvases).some(k => k.endsWith('Drawn') && wetCanvases[k])) wetFrame = requestAnimationFrame(animateWetInk);
+    }
+
     const fxParticles = { front: [], back: [] };
     let fxRaf = null;
 
@@ -6874,7 +8348,7 @@ function renderFineline(ctx, stroke, w, h) {
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      if (stroke) renderStroke(ctx, stroke, w, h);
+      if (stroke) renderStroke(ctx, stroke, w, h, { live: true });
     }
 
     function attachCardFlipGesture() {
@@ -6884,7 +8358,7 @@ function renderFineline(ctx, stroke, w, h) {
       let drag = null;
 
       stage.addEventListener('pointerdown', (event) => {
-        if (event.pointerType === 'pen' || event.button !== 0) return;
+        if (event.pointerType === 'pen' || event.button !== 0 || event.target.closest('canvas, button, input, textarea, select, a')) return;
         if (event.target.closest('button, input, textarea, select, a')) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false, base: state.isFlipped ? 180 : 0 };
       });
@@ -6943,16 +8417,23 @@ function renderFineline(ctx, stroke, w, h) {
           } catch (error) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
+          if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
+              && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) scheduleDrawingRender();
         });
       };
 
       const getPressure = (e) => {
         const fallback = filterState ? filterState.pressure : 0.52;
         const raw = Number(e.pressure);
+        if (e.pointerType === 'mouse') return .45;
         if (!Number.isFinite(raw) || raw <= 0) return fallback;
         return Math.max(0.04, Math.min(1, raw));
       };
       const eventTime = (e) => Number.isFinite(e.timeStamp) ? e.timeStamp : performance.now();
+      const getTilt = (e) => {
+        const tilt = Math.hypot(Number(e.tiltX) || 0, Number(e.tiltY) || 0) / 75;
+        return Math.max(0, Math.min(1, tilt || (Number.isFinite(e.altitudeAngle) ? 1 - e.altitudeAngle / (Math.PI / 2) : 0)));
+      };
 
       const getPos = (e) => {
         const rect = canvas.getBoundingClientRect();
@@ -6979,7 +8460,7 @@ function renderFineline(ctx, stroke, w, h) {
 
       const startDrawing = (e, source, touchId = null) => {
         if (side === 'tree' && !state.treeDrawMode) return;
-        if (source === 'pointer' && (e.pointerType !== 'pen' || e.button !== 0)) return;
+        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button !== 0)) return;
         if (drawing) {
           // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
           if (source === 'touch' && inputSource === 'pointer') {
@@ -7008,15 +8489,16 @@ function renderFineline(ctx, stroke, w, h) {
           colorGroup: state.colorGroup,
           size: state.size,
           widthGain: state.widthGain,
+        reviewFx: state.reviewFx || 'auto',
           seed: Math.floor(Math.random() * 999999),
-          pts: [{ x: pos.x, y: pos.y, pressure, time }]
+          pts: [{ x: pos.x, y: pos.y, pressure, time, tilt: getTilt(e) }]
         };
-        filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time };
+        filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time, tilt: getTilt(e) };
         paintChangedStroke(0);
         state.dockOpen = false;
         document.getElementById('toggleDockBtn')?.setAttribute('aria-pressed', 'false');
         hideBrushDock(true);
-        if (state.tool === 'pen' && !['laser','fineline',...THIN_PEN_IDS].includes(currentStroke.brush) && side !== 'tree') spawnSpark(side, pos.px, pos.py);
+        
       };
 
       canvas.addEventListener('pointerdown', event => startDrawing(event, 'pointer'));
@@ -7032,7 +8514,7 @@ function renderFineline(ctx, stroke, w, h) {
         }
         events = [...events, event]
           .filter(sample => sample && (sample.pointerId == null || sample.pointerId === event.pointerId)
-            && (sample.pointerType == null || sample.pointerType === 'pen'))
+            && (sample.pointerType == null || ['pen', 'mouse'].includes(sample.pointerType)))
           .sort((a, b) => eventTime(a) - eventTime(b) || (a === event ? 1 : b === event ? -1 : 0));
         const unique = new Set();
         let moved = false;
@@ -7061,7 +8543,7 @@ function renderFineline(ctx, stroke, w, h) {
           const prev = currentStroke.pts[currentStroke.pts.length - 1];
           const cssDistance = Math.hypot((sx - prev.x) * scaleW, (sy - prev.y) * scaleH);
           if (cssDistance >= 0.14 || (includeTiny && cssDistance >= 0.025)) {
-            currentStroke.pts.push({ x: sx, y: sy, pressure, time });
+            currentStroke.pts.push({ x: sx, y: sy, pressure, time, tilt: filterState.tilt });
             moved = true;
           } else if (Math.abs(pressure - prev.pressure) > 0.004) {
             // Preserve pressure changes even when the nib is nearly stationary.
@@ -7072,6 +8554,7 @@ function renderFineline(ctx, stroke, w, h) {
           filterState.x = sx; filterState.y = sy;
           filterState.rawX = pos.x; filterState.rawY = pos.y;
           filterState.pressure = pressure; filterState.time = time;
+          filterState.tilt += (getTilt(sample) - filterState.tilt) * (1 - Math.exp(-dt / 18));
         }
         return moved;
       };
@@ -7082,12 +8565,12 @@ function renderFineline(ctx, stroke, w, h) {
         const firstNewPoint = currentStroke.pts.length;
         if (!collectPointerSamples(e)) return;
         const pos = getPos(e);
-        if (state.tool === 'pen' && !['laser','fineline',...THIN_PEN_IDS].includes(currentStroke.brush) && side !== 'tree') spawnSpark(side, pos.px, pos.py);
+        
         paintChangedStroke(firstNewPoint);
       };
 
       canvas.addEventListener('pointermove', event => {
-        if (event.pointerType === 'pen') moveDrawing(event, 'pointer');
+        if (['pen', 'mouse'].includes(event.pointerType)) moveDrawing(event, 'pointer');
       });
 
       const endDraw = (e, source) => {
@@ -7121,6 +8604,7 @@ function renderFineline(ctx, stroke, w, h) {
           if (side === 'tree') renderTreeLiveCanvas(null);
           else renderLiveStroke(liveCanvas, null, 2);
         }
+        if (completedStroke?.pts?.length) queueWetStroke(side, completedStroke, completedCard);
         saveState();
       };
       canvas.addEventListener('pointerup', event => endDraw(event, 'pointer'));
@@ -8055,7 +9539,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
       if (!stroke) return;
       ctx.save(); ctx.translate(finiteNum(state.treePanX,0),finiteNum(state.treePanY,0)); ctx.scale(state.treeZoom||.82,state.treeZoom||.82);
-      renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H); ctx.restore();
+      renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true }); ctx.restore();
     }
 
     function renderTreeLinks() {
@@ -8325,7 +9809,27 @@ function renderFineline(ctx, stroke, w, h) {
       });
     }
 
+    function setupReviewFxSelect() {
+      const select = document.getElementById('reviewFxSelect');
+      if (!select || select.options.length) return;
+      const labels = {
+        'soft-spark': '부드러운 빛', 'star-dust': '별가루', 'constellation': '별자리',
+        'moon-pearl': '달빛 진주', 'crystal-glass': '크리스털', 'firefly-glow': '반딧불',
+        'ember-glow': '잔불', 'aurora-veil': '오로라', 'bubble': '비눗방울',
+        'candy-pop': '캔디', 'petal-bloom': '꽃잎', 'ink': '잉크', 'paper-fiber': '종이 섬유',
+        'pixel': '픽셀', 'cyber-pink': '핑크 네온', 'electric': '전기빛',
+        'neon-rain': '네온 비', 'laser-etch': '레이저 각인', 'glitter-dust': '글리터',
+        'sw-crumbs': '쿠키 부스러기', 'sw-sprinkles': '스프링클', 'sw-berry': '베리',
+        'sw-sugar': '설탕 결정', 'sw-honey': '꿀'
+      };
+      for (const [value, label] of [['auto', '재질에 맞춤'], ['none', '없음'], ...Object.keys(RV_FX).map(k => [k, labels[k] || k])]) {
+        const option = document.createElement('option'); option.value = value; option.textContent = label; select.append(option);
+      }
+      select.addEventListener('change', () => { state.reviewFx = select.value; saveState(); scheduleBrushDockRender(); });
+    }
     function renderBrushDock() {
+      setupReviewFxSelect();
+      document.getElementById('reviewFxSelect').value = state.reviewFx || 'auto';
       document.getElementById('brushDock').dataset.shelf = state.shelf;
       // Shelf tabs
       document.querySelectorAll('.shelf-btn').forEach(btn => {
@@ -9494,8 +10998,9 @@ function renderFineline(ctx, stroke, w, h) {
       document.getElementById('viewMask').classList.toggle('flex', mode === 'mask');
       document.getElementById('viewGrid').classList.toggle('hidden', mode !== 'grid');
       document.getElementById('viewGrid').classList.toggle('flex', mode === 'grid');
-      document.getElementById('viewTree').classList.add('hidden');
-      document.getElementById('viewTree').classList.remove('flex');
+      document.getElementById('viewTree').classList.toggle('hidden', mode !== 'tree');
+      document.getElementById('viewTree').classList.toggle('flex', mode === 'tree');
+      if (mode === 'tree') requestAnimationFrame(renderConceptTree);
       document.getElementById('viewOrbit').classList.toggle('hidden', mode !== 'orbit');
       document.getElementById('viewOrbit').classList.toggle('flex', mode === 'orbit');
       document.getElementById('viewReview').classList.toggle('hidden', mode !== 'review');
@@ -9544,6 +11049,9 @@ function renderFineline(ctx, stroke, w, h) {
 
       document.getElementById('toggleDockBtn').addEventListener('click', () => {
         state.dockOpen = !state.dockOpen;
+        if (state.mode === 'tree' && state.dockOpen) {
+          state.treeDrawMode = true; state.treeLinkMode = false; treeLinkSource = null; updateConceptControls();
+        }
         document.getElementById('toggleDockBtn').setAttribute('aria-pressed', String(state.dockOpen));
         if (state.dockOpen) showBrushDock();
         else hideBrushDock(true);
@@ -9631,6 +11139,16 @@ function renderFineline(ctx, stroke, w, h) {
         if (brushButton) {
           state.brush = brushButton.dataset.brushId;
           state.shelf = BRUSHES.find(brush => brush.id === state.brush)?.shelf || state.shelf;
+          const preset = {
+            rosegold: ['rosegold', 'star-dust'], diamond: ['silver', 'star-dust'],
+            neon: ['hyperpink', 'none'], caramel: ['caramel', 'none'], glaze: ['glaze', 'none'],
+            peppermint: ['peppermint', 'none'], ginger: ['ginger', 'none'], macaron: ['macaron', 'none'], glossy: ['nude', 'none'],
+            lightning: ['violet', 'none']
+          }[state.brush];
+          if (preset) {
+            state.colorId = preset[0]; state.reviewFx = preset[1];
+            state.colorGroup = COLORS.find(c => c.id === state.colorId)?.group || 'basic';
+          } else state.reviewFx = 'auto';
           state.tool = 'pen'; saveState(); scheduleBrushDockRender(); return;
         }
         const colorGroupButton = event.target.closest('[data-color-group]');
@@ -10161,23 +11679,41 @@ function renderFineline(ctx, stroke, w, h) {
     });
   })();
   </script>
+
 <script>
-(()=>{
-const $=i=>document.getElementById(i), h=document.querySelector('body>header');h.id='drawer';
-const top=document.createElement('div');top.id='top';top.innerHTML='<button id="menuBtn" aria-label="메뉴">☰</button>';
-document.body.prepend(top);top.append($('toggleDockBtn'),$('newCardTopBtn'));
-const sc=document.createElement('div');sc.id='scrim';document.body.append(sc);
-const nav=v=>{document.body.classList.toggle('nav-open',v);setTimeout(()=>dispatchEvent(new Event('resize')),240);};
-$('menuBtn').onclick=()=>nav(true);sc.onclick=()=>nav(false);
-$('modeNav').addEventListener('click',()=>nav(false));
-addEventListener('keydown',e=>{if(e.key==='Escape')nav(false);});
-// 보드에서 좌우로 덱을 쓸어도 실제 카드 순서를 패킷 리플 셔플로 바꿔요.
-const g=$('gridContainer');let x=null,dir=0,n=0,t=0,block=0;
-function shuffle(){window.inkcardShuffleCards?.();}
-g.addEventListener('pointerdown',e=>{x=e.clientX;dir=n=0;t=Date.now();});
-g.addEventListener('pointermove',e=>{if(x===null)return;const d=e.clientX-x;if(Math.abs(d)<30)return;const s=Math.sign(d);if(dir&&s!==dir)n++;dir=s;x=e.clientX;if(Date.now()-t>1200){n=0;t=Date.now();}if(n>=2){n=0;x=null;block=Date.now();shuffle();}});
-addEventListener('pointerup',()=>x=null);addEventListener('pointercancel',()=>x=null);
-g.addEventListener('click',e=>{if(Date.now()-block<600)e.stopPropagation();},true);
+(() => {
+  const header = document.querySelector('body > header');
+  const nav = document.getElementById('modeNav');
+  const brand = header.querySelector('.studio-chrome > div:first-child');
+  const menu = document.createElement('button');
+  menu.id = 'studioMenuBtn'; menu.type = 'button'; menu.textContent = '☰';
+  menu.setAttribute('aria-label', '학습 모드 메뉴'); menu.setAttribute('aria-expanded', 'false');
+  brand.prepend(menu);
+  const toggle = (open) => {
+    document.body.classList.toggle('studio-menu-open', open);
+    menu.setAttribute('aria-expanded', String(open));
+  };
+  menu.addEventListener('click', () => toggle(!document.body.classList.contains('studio-menu-open')));
+  nav.addEventListener('click', () => toggle(false));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+  document.addEventListener('pointerdown', e => { if (!header.contains(e.target)) toggle(false); });
+  const grid = document.getElementById('gridContainer');
+  let x = null, dir = 0, turns = 0, t = 0, block = 0;
+  if (grid) {
+    grid.addEventListener('pointerdown', e => { x = e.clientX; dir = turns = 0; t = Date.now(); });
+    grid.addEventListener('pointermove', e => {
+      if (x === null) return;
+      const d = e.clientX - x; if (Math.abs(d) < 30) return;
+      const s = Math.sign(d); if (dir && s !== dir) turns++;
+      dir = s; x = e.clientX;
+      if (Date.now() - t > 1200) { turns = 0; t = Date.now(); }
+      if (turns >= 2) { turns = 0; x = null; block = Date.now(); window.inkcardShuffleCards?.(); }
+    });
+    window.addEventListener('pointerup', () => x = null);
+    window.addEventListener('pointercancel', () => x = null);
+    grid.addEventListener('click', e => { if (Date.now() - block < 600) e.stopPropagation(); }, true);
+  }
 })();
-</script></body>
+</script>
+</body>
 </html>
