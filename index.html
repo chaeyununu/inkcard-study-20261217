@@ -1838,10 +1838,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'lightning', name: 'Lightning', shelf: 'game', label: '번개' },
     ];
 
-    const brushMotionScale = (() => {
-      const shelves = new Map(BRUSHES.map(brush => [brush.id, brush.shelf]));
-      return id => id === 'caramel' ? 3 : ['light', 'shine'].includes(shelves.get(id)) ? 1.25 : 1.1;
-    })();
+    const brushPlaybackLength = id => 4400 * (id === 'caramel' ? 3 : 2);
 
     // 48-colour palette: every group is available on every brush shelf.
     const COLORS = [
@@ -3041,7 +3038,7 @@ function paintShadow(S, R, alpha, dx, dy) {           // a soft contact shadow s
 function paintGlints(S, spec) {                       // a brush's own flares / glints / dust, through the shared shimmer routine
   if (!spec) return;
   if (!spec.__st) spec.__st = { shimmer: spec };
-  drawShimmer(S.c, spec.__st, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz, S.animScale);
+  drawShimmer(S.c, spec.__st, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz, S.playback);
 }
 
 function paintGlitter(S) {                            // dense micro-grain tiles. Glitter = pure material; Sparkle also shines
@@ -3053,8 +3050,10 @@ function paintGlitter(S) {                            // dense micro-grain tiles
     const sc = (0.5 + 0.5 * Math.pow(I, 0.5)) * vw[j], rad = 9.6 * sizeMul * penK * sc, rot = rvHash(k * 1.3) * 6.283;
     rvStamp(c, rvTile("glitter", vc[j]), S.vx[j], S.vy[j], rad, rot, Math.pow(I, 0.6));
     if (brush.flash) {                                  // a travelling sheen that lights the brightest grains
-      const sh = (reducedMotionQuery.matches ? 0.4 : Math.pow(Math.max(0, Math.sin(vt[j] * 0.0075 - now * 0.0062 + rvHash(k) * 1.4)), 2.2)) * Math.pow(I, 0.7);
-      if (sh > 0.04) rvStamp(c, rvTile("glitterHi", vc[j]), S.vx[j], S.vy[j], rad, rot, Math.min(1, sh));
+      const sh = 0.4 + (Math.pow(Math.max(0, Math.sin(vt[j] * 0.0075 - now * 0.0062 + rvHash(k) * 1.4)), 2.2) - 0.4) *
+        (reducedMotionQuery.matches ? 0 : (S.playback?.fade ?? 1));
+      const brightness = sh * Math.pow(I, 0.7);
+      if (brightness > 0.04) rvStamp(c, rvTile("glitterHi", vc[j]), S.vx[j], S.vy[j], rad, rot, Math.min(1, brightness));
     }
   });
   c.globalAlpha = 1;
@@ -3084,7 +3083,7 @@ function paintGems(S) {                               // a chain of cut stones: 
         c.globalAlpha = al * 0.22; c.drawImage(dark, x + 0.6 - r * 1.5, y + 1.5 - r * 1.5, r * 3, r * 3);
         c.save(); c.translate(x, y); c.rotate(rot); if (shape === "oval") c.scale(1, 0.78);
         c.globalAlpha = al; c.drawImage(rvGem(shape === "oval" ? "round" : shape, col), -w / 2, -w / 2, w, w);
-        const tw = reducedMotionQuery.matches ? 0 : Math.pow(Math.max(0, Math.sin(now * (0.0045 + 0.006 * rvHash(k * 6.1)) + rvHash(k * 2.2) * 6.283)), 9) * al;
+        const tw = reducedMotionQuery.matches ? 0 : Math.pow(Math.max(0, Math.sin(now * (0.0045 + 0.006 * rvHash(k * 6.1)) + rvHash(k * 2.2) * 6.283)), 9) * al * (S.playback?.fade ?? 1);
         if (tw > 0.1 && r > 2.2) {
           if (shape === "round" || shape === "oval") {            // one facet flares white
             const f = Math.floor(rvHash(k) * 8 + Math.floor(now / 300)) % 8, R = r * 0.98;
@@ -3115,7 +3114,7 @@ function paintHighlights(S, o) {
     if (I < 0.03 || cv < 0.05) continue;
     const k = (0.35 + 0.65 * Math.pow(I, 0.6)) * vw[i] * (wid ? wid[i] : 1), dot = vnx[i] * -0.62 + vny[i] * -0.78, off = dot * R * 0.5 * k;
     const x = vx[i] + vnx[i] * off, y = vy[i] + vny[i] * off;
-    const sheen = reducedMotionQuery.matches ? 0.7 : 0.5 + 0.5 * Math.sin(vt[i] * 0.0065 - now * 0.0042);
+    const sheen = reducedMotionQuery.matches ? 0.7 : 0.7 + (0.5 + 0.5 * Math.sin(vt[i] * 0.0065 - now * 0.0042) - 0.7) * (S.playback?.fade ?? 1);
     const face = 0.55 + 0.45 * Math.abs(dot), al = Math.pow(I, 0.8) * (0.4 + 0.6 * sheen) * face * cv;
     const rr = o.specR * sizeMul * penK * k * (0.6 + 0.4 * face);
     c.globalAlpha = al * o.specA; c.drawImage(spec, x - rr, y - rr, rr * 2, rr * 2);
@@ -3261,7 +3260,7 @@ function paintPuff(S) {
   rvWalk(S, 3.8 * sizeMul * penK, (j, k) => {
     const I = vi[j];
     if (I < 0.03) return;
-    const sc = (0.6 + 0.4 * Math.pow(I, 0.5)) * sizeMul * penK, breathe = reducedMotionQuery.matches ? 1 : 1 + 0.045 * Math.sin(now * 0.0028 + k * 0.7);
+    const sc = (0.6 + 0.4 * Math.pow(I, 0.5)) * sizeMul * penK, breathe = reducedMotionQuery.matches ? 1 : 1 + 0.045 * Math.sin(now * 0.0028 + k * 0.7) * (S.playback?.fade ?? 1);
     const rad = (6.4 + 5.6 * Math.pow(rvHash(k * 1.7 + 2), 1.2)) * sc * breathe;
     const off = (rvHash(k * 2.9 + 5) - 0.5) * 2 * 4.8 * sc, x = vx[j] + vnx[j] * off, y = vy[j] + vny[j] * off, al = Math.min(1, Math.pow(I, 0.7));
     const ball = rvPuffBall(vc[j]), w = rad * 2 * (28 / 24);
@@ -3299,7 +3298,7 @@ function paintGanache(S) {
     const I = vi[i];
     if (I < 0.04) continue;
     const k = (0.4 + 0.6 * Math.pow(I, 0.6)) * vw[i] * wid[i], dot = vnx[i] * -0.62 + vny[i] * -0.78, face = 0.5 + 0.5 * Math.abs(dot), a = Math.pow(I, 0.8);
-    const sheen = reducedMotionQuery.matches ? 0.7 : 0.6 + 0.4 * Math.sin(vt[i] * 0.003 - now * 0.002);
+    const sheen = reducedMotionQuery.matches ? 0.7 : 0.7 + (0.6 + 0.4 * Math.sin(vt[i] * 0.003 - now * 0.002) - 0.7) * (S.playback?.fade ?? 1);
     let r = R * 0.58 * k, off = dot * R * 0.36 * k;
     c.globalAlpha = 0.4 * face * a * sheen;
     c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [214, 156, 118], 0.42)), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
@@ -3327,9 +3326,12 @@ function paintMatcha(S) {
     for (let i = 0; i < n; i++) {
       const I = vi[i];
       if (I < 0.04) continue;
-      const q = rvNoise(va[i] / 20 + (j ? 1 : -1) * drift * 0.0005, seed + 9 + j * 4), sa = Math.min(1, Math.max(0, (q - 0.45) / 0.3));
+      const still = rvNoise(va[i] / 20, seed + 9 + j * 4);
+      const q = still + (rvNoise(va[i] / 20 + (j ? 1 : -1) * drift * 0.0005, seed + 9 + j * 4) - still) * (S.playback?.fade ?? 1);
+      const sa = Math.min(1, Math.max(0, (q - 0.45) / 0.3));
       if (sa < 0.05) continue;
-      const off = Math.sin(va[i] * 0.05 + j * 2.1 + drift * 0.0008) * R * 0.45 * wid[i] * vw[i], r = 2.5 * sizeMul;
+      const stillOff = Math.sin(va[i] * 0.05 + j * 2.1);
+      const off = (stillOff + (Math.sin(va[i] * 0.05 + j * 2.1 + drift * 0.0008) - stillOff) * (S.playback?.fade ?? 1)) * R * 0.45 * wid[i] * vw[i], r = 2.5 * sizeMul;
       const col = j ? rvMix(vc[i], [64, 98, 44], 0.5) : rvMix(vc[i], [255, 255, 255], 0.72);
       c.globalAlpha = sa * 0.5 * Math.pow(I, 0.8);
       c.drawImage(reviewSprite(RV_SOFT, col), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
@@ -4391,9 +4393,12 @@ function paintAura(S) {
   rvWalk(S, 5.4 * sizeMul * penK, (j, k) => {
     const I = vi[j];
     if (I < 0.04) return;
-    const h = (14 + 30 * rvNoise(k * 0.3 - t, seed)) * Math.pow(I, 0.8) * sizeMul * penK * (0.6 + 0.8 * rvHash(k * 2.3));
+    const fade = S.playback?.fade ?? 1, still = rvNoise(k * 0.3, seed);
+    const noise = still + (rvNoise(k * 0.3 - t, seed) - still) * fade;
+    const h = (14 + 30 * noise) * Math.pow(I, 0.8) * sizeMul * penK * (0.6 + 0.8 * rvHash(k * 2.3));
     const w = (6.2 + 4 * rvHash(k * 1.7)) * sizeMul * penK * (0.5 + 0.5 * Math.pow(I, 0.5));
-    const sway = (rvNoise(k * 0.45 + t * 1.5, seed + 4) - 0.5) * 12 * sizeMul;
+    const base = rvNoise(k * 0.45, seed + 4);
+    const sway = (base + (rvNoise(k * 0.45 + t * 1.5, seed + 4) - base) * fade - 0.5) * 12 * sizeMul;
     c.save(); c.translate(vx[j], vy[j]); c.rotate(sway / Math.max(8, h) * 0.9);
     c.globalAlpha = Math.min(1, Math.pow(I, 0.7)) * 0.78; c.drawImage(rvFlame(vc[j]), -w, -h, w * 2, h * 1.08);
     c.restore();
@@ -4460,7 +4465,8 @@ function paintMagma(S) {
       if (I < 0.04) continue;
       const q = rvNoise(va[i] / (j === 1 ? 20 : 13), seed + j * 5), lo = j === 1 ? 0.28 : 0.46, cov = Math.min(1, Math.max(0, (q - lo) / 0.22));
       if (cov < 0.05) continue;
-      const pulse = 0.75 + 0.25 * Math.sin(heat * 0.004 + va[i] * 0.08), o = off * R * wid[i] * vw[i], r = (2.8 + 1.5 * cov) * sizeMul;
+      const still = 0.75 + 0.25 * Math.sin(va[i] * 0.08);
+      const pulse = still + (0.75 + 0.25 * Math.sin(heat * 0.004 + va[i] * 0.08) - still) * (S.playback?.fade ?? 1), o = off * R * wid[i] * vw[i], r = (2.8 + 1.5 * cov) * sizeMul;
       c.globalAlpha = 0.8 * cov * Math.pow(I, 0.8) * pulse * (j === 1 ? 1 : 0.72);
       c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 218, 120], 0.35)), vx[i] + vnx[i] * o - r, vy[i] + vny[i] * o - r, r * 2, r * 2);
       if (j === 1 && cov > 0.7) { const r2 = 1.1 * sizeMul; c.globalAlpha = 0.8 * Math.pow(I, 0.8) * pulse; c.drawImage(reviewSprite(RV_SPEC, [255, 255, 255]), vx[i] - r2, vy[i] - r2, r2 * 2, r2 * 2); }
@@ -4480,7 +4486,7 @@ function paintChrome(S) {
     const I = vi[i];
     if (I < 0.04) continue;
     const k = (0.4 + 0.6 * Math.pow(I, 0.6)) * vw[i], dot = vnx[i] * -0.62 + vny[i] * -0.78, face = 0.5 + 0.5 * Math.abs(dot), a = Math.pow(I, 0.8);
-    const wob = reducedMotionQuery.matches ? 1 : 1 + 0.22 * Math.sin(va[i] * 0.11 - now * 0.003);
+    const wob = reducedMotionQuery.matches ? 1 : 1 + 0.22 * Math.sin(va[i] * 0.11 - now * 0.003) * (S.playback?.fade ?? 1);
     let r = 2.6 * sizeMul * k, off = -dot * R * 0.3 * k * wob;
     c.globalAlpha = 0.88 * face * a; c.drawImage(dark, vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
     r = 3.2 * sizeMul * k; off = dot * R * 0.42 * k * wob;
@@ -6668,31 +6674,33 @@ function drawGlyph(c, shape, x, y, r, rot, rgb, a, prog, seed) {
 
 // ---- along-the-beam glyphs: stateless. Time is cut into short cells; a cell may place a glyph on the beam at the spot the
 // pointer was passing at that moment, and it lives and fades with that stretch of beam.
-function drawShimmer(c, st, now, vx, vy, vt, vl, n, sz, animScale = 1) {
+function drawShimmer(c, st, now, vx, vy, vt, vl, n, sz, playback = null) {
   const sp = st.shimmer;
   if (!sp || n < 2) return;
   const t0 = vt[0], t1 = vt[n - 1];
-  const life = sp.life * animScale;
+  const life = sp.life;
   const k0 = Math.floor((now - life) / sp.every), k1 = Math.floor(now / sp.every);
   let prev = null;
   for (let k = k0; k <= k1; k++) {
     if (rvHash(k) > sp.prob) continue;
     const tc = (k + rvHash(k + 977)) * sp.every;
-    if (tc < t0 || tc > t1) continue;
+    if (tc < t0 || (tc > t1 && !playback)) continue;
+    const cycle = t1 - t0;
+    const sourceTime = tc > t1 ? (cycle > 0 ? t0 + ((tc - t1) % cycle) : t1) : tc;
     const age = now - tc;
     if (age < 0 || age > life) continue;
     let lo = 0, hi = n - 1;
-    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (vt[mid] <= tc) lo = mid; else hi = mid; }
-    const f = vt[hi] > vt[lo] ? (tc - vt[lo]) / (vt[hi] - vt[lo]) : 0;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (vt[mid] <= sourceTime) lo = mid; else hi = mid; }
+    const f = vt[hi] > vt[lo] ? (sourceTime - vt[lo]) / (vt[hi] - vt[lo]) : 0;
     const dx = vx[hi] - vx[lo], dy = vy[hi] - vy[lo], dl = Math.hypot(dx, dy) || 1;
     const nx = -dy / dl, ny = dx / dl, off = (rvHash(k + 31) - 0.5) * (sp.spread != null ? sp.spread * 10 : 5) * sz;
     const x = vx[lo] + dx * f + nx * off, y = vy[lo] + dy * f + ny * off;
     const u = age / life, env = rvEnvelope(u);
-    const a = (sp.raw ? 1 : env.a) * (0.25 + 0.75 * rvIntensity(tc, vl[lo]));
+    const a = (sp.raw ? 1 : env.a) * (0.25 + 0.75 * rvIntensity(tc, vl[lo])) * (playback?.fade ?? 1);
     const r = (sp.size[0] + (sp.size[1] - sp.size[0]) * rvHash(k + 57)) * sz * (sp.raw ? 1 : env.s);
     const shape = rvPick(sp.shape, rvHash(k + 13));
-    const rot = shape === "tick" ? Math.atan2(ny, nx) + Math.PI / 2 : rvHash(k + 5) * 1.57 + age / animScale * 0.0012;
-    const col = rvColor(st, tc, k);
+    const rot = shape === "tick" ? Math.atan2(ny, nx) + Math.PI / 2 : rvHash(k + 5) * 1.57 + age * 0.0012;
+    const col = rvColor(st, sourceTime, k);
     if (sp.link && prev && Math.hypot(prev.x - x, prev.y - y) < 170) {      // constellation: hairlines between neighbours
       c.globalAlpha = 0.5 * Math.min(prev.a, a); c.strokeStyle = `rgb(${col[0]},${col[1]},${col[2]})`; c.lineWidth = 0.8;
       c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(x, y); c.stroke();
@@ -6706,7 +6714,7 @@ function drawShimmer(c, st, now, vx, vy, vt, vl, n, sz, animScale = 1) {
 
 // ---- shed particles: born on the beam as it passes (distance based), drift away, fade
 function paintNeon(S) {
-  const hum = reducedMotionQuery.matches ? 1 : 0.97 + 0.03 * Math.sin(S.now * 0.021);
+  const hum = reducedMotionQuery.matches ? 1 : 1 + (-0.03 + 0.03 * Math.sin(S.now * 0.021)) * (S.playback?.fade ?? 1);
   S.flick = S.flick * hum;
   const L = S.brush.layers;
   stampLayers({ ...S, brush: { ...S.brush, layers: L.slice(0, 2) }, gain: S.gain.slice(0, 2), sizeMul: Math.pow(S.sizeMul, 0.62) });
@@ -6718,7 +6726,7 @@ function paintLightning(S) {
   const { c, now, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
   if (n < 2) return;
   const k = sizeMul * penK, step = 14 * Math.pow(k, 0.55), amp = 13 * Math.pow(k, 0.8);
-  const surge = reducedMotionQuery.matches ? 1 : (0.86 + 0.14 * rvNoise(now / 52, seed)) * (rvHash(Math.floor(now / 90) + seed) > 0.93 ? 1.16 : 1);
+  const surge = reducedMotionQuery.matches ? 1 : 1 + ((0.86 + 0.14 * rvNoise(now / 52, seed)) * (rvHash(Math.floor(now / 90) + seed) > 0.93 ? 1.16 : 1) - 1) * (S.playback?.fade ?? 1);
   const main = [{ x: vx[0], y: vy[0], j: 0, ai: -1 }];
   let j = 0;
   let ai = 0;
@@ -6851,7 +6859,7 @@ function paintCaramel(S) {
     if (isLow && i - lo > 18 && i > 6 && i < n - 6) { lo = i; for (let q = Math.max(0, i - 20); q <= Math.min(n - 1, i + 20); q++) wid[q] *= 1 + 0.3 * Math.exp(-Math.pow((q - i) / 11, 2)); }
   }
   for (const d of drips) {                                 // 흘러내릴 자리는 무게로 묵직하게 처짐: 서서히 부풀어 오름
-    const sag = S.settled ? 0.3 : 0.1 + 0.2 * (1 - Math.exp(-d.age / (900 * S.animScale)));
+    const sag = S.settled ? 0.3 : 0.1 + 0.2 * (1 - Math.exp(-d.age / 900));
     for (let q = Math.max(0, d.j - 16); q <= Math.min(n - 1, d.j + 16); q++) wid[q] *= 1 + sag * Math.exp(-Math.pow((q - d.j) / 8, 2));
   }
   S.wid = wid;
@@ -6870,7 +6878,10 @@ function paintCaramel(S) {
   for (const d of drips) {                                 // 방울: 몸통과 같은 겹(가장자리/몸/속살)을 아래로 이어 쌓는다
     const j = d.j, I = vi[j], al = Math.pow(I, 0.8), col = vc[j];
     if (!col) continue;
-    const g = S.settled ? 1 : Math.pow(1 - Math.exp(-d.age / (1200 * S.animScale)), 0.85), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
+    const g = S.settled ? 1 : Math.pow(1 - Math.exp(-d.age / 1200), 0.85);
+    const flowIn = Math.min(1, Math.max(0, (d.age - 1200) / 1000));
+    const flow = S.settled ? 0 : .07 * flowIn * Math.sin((d.age - 1200) * .0045 + d.q) * (S.playback?.fade ?? 1);
+    const maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g * (1 + flow);
     const rt = R * 0.85 * vw[j] * wid[j], wn = (2.1 + 0.9 * rvHash(d.q * 1.3)) * k * (0.78 + 0.22 * (1 - g)), rb = wn * (1.45 + 0.75 * g);
     const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 3 * k, y0 = vy[j] + R * 0.4 * vw[j] * wid[j];
     if (L < 2.5) continue;
@@ -7112,7 +7123,7 @@ function paintSettledGlints(S, spec) {
 }
 function paintReviewParticle(S, style, spec, j, born, key, burst) {
   const h = (q) => rvHash(S.seed + key * 13.7 + q * 7.9);
-  const age = S.now - born, life = (spec.life[0] + (spec.life[1] - spec.life[0]) * h(1)) * (burst ? .92 : 1) * S.animScale;
+  const age = S.now - born, life = (spec.life[0] + (spec.life[1] - spec.life[0]) * h(1)) * (burst ? .92 : 1);
   if (age < 0 || age >= life) return;
   const travel = Math.atan2(-S.vnx[j], S.vny[j]);
   const ang = spec.angle != null ? Math.PI / 2 - spec.angle
@@ -7122,7 +7133,7 @@ function paintReviewParticle(S, style, spec, j, born, key, burst) {
     : spec.dir === 'back' ? travel + Math.PI + (h(2) - .5) * .7
     : travel + (h(2) < .5 ? -1 : 1) * Math.PI / 2 + (h(3) - .5);
   const speed = (spec.speed[0] + (spec.speed[1] - spec.speed[0]) * h(4)) * (burst ? 1.3 : 1);
-  const t = age / (1000 * S.animScale), u = age / life, drag = spec.nodrag ? t : (1 - Math.exp(-2.4 * t)) / 2.4;
+  const t = age / 1000, u = age / life, drag = spec.nodrag ? t : (1 - Math.exp(-2.4 * t)) / 2.4;
   const back = spec.upstream ? spec.upstream[0] + (spec.upstream[1] - spec.upstream[0]) * h(8) : 0;
   const scatter = spec.scatter || 0;
   let x = S.vx[j] + Math.cos(ang) * (speed * drag - back) + (h(9) - .5) * 2 * scatter;
@@ -7131,14 +7142,14 @@ function paintReviewParticle(S, style, spec, j, born, key, burst) {
   if (spec.snap) { x = Math.round(x / spec.snap) * spec.snap; y = Math.round(y / spec.snap) * spec.snap; }
   const env = rvEnvelope(u), shape = rvPick(spec.shape, h(6));
   const r = (spec.size[0] + (spec.size[1] - spec.size[0]) * h(5)) * S.sz * (spec.raw ? 1 : env.s);
-  let alpha = (spec.raw ? 1 : env.a) * (spec.alpha || 1);
+  let alpha = (spec.raw ? 1 : env.a) * (spec.alpha || 1) * (S.playback?.fade ?? 1);
   if (spec.flicker) alpha *= .75 + .25 * Math.sin(age * .03 + key);
   const rot = shape === 'streak' || shape === 'rain' ? ang : h(7) * 6.283 + (spec.spin || 0) * (h(11) - .5) * 2 * t;
   drawGlyph(S.c, shape, x, y, r, rot, rvColor(style, born, S.seed + key), alpha, u, S.seed + key);
 }
 function paintReviewAccent(S, style) {
   if (!style || S.settled || !S.n) return;
-  if (style.shimmer && S.n > 1) drawShimmer(S.c, style, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz, S.animScale);
+  if (style.shimmer && S.n > 1) drawShimmer(S.c, style, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz, S.playback);
   const spec = style.shed;
   if (spec && S.n > 1) {
     const gap = Math.max(3, spec.gap || 18);
@@ -7148,18 +7159,36 @@ function paintReviewAccent(S, style) {
       paintReviewParticle(S, style, spec, j, S.vt[j], k, false);
       if (style.shedExtra && rvHash(S.seed + k * 3.1) < style.shedExtra.prob)
         paintReviewParticle(S, style, style.shedExtra.spec, j, S.vt[j], k + 500, false);
+      if (S.playback) {
+        const first = S.vt[S.n - 1] + 80 + ((S.vt[j] - S.vt[0]) % 2100);
+        if (S.now >= first) {
+          const cycle = Math.floor((S.now - first) / 2100), born = first + cycle * 2100;
+          paintReviewParticle(S, style, spec, j, born, k + (cycle + 1) * 2000, false);
+          if (style.shedExtra && rvHash(S.seed + k * 3.1) < style.shedExtra.prob)
+            paintReviewParticle(S, style, style.shedExtra.spec, j, born, k + 500 + (cycle + 1) * 2000, false);
+        }
+      }
     }
   }
   const head = S.n - 1, born = S.vt[head] + (S.n > 1 ? 150 : 0);
   if (style.rest && S.now >= born) {
     for (let k = 0; k < style.rest.count; k++) paintReviewParticle(S, style, style.rest, head, born, k + 900, true);
     if (style.restExtra) paintReviewParticle(S, style, style.restExtra, head, born, 1900, true);
+    if (S.playback) {
+      const cycle = Math.floor((S.now - born) / 2100);
+      if (cycle > 0) {
+        const repeat = born + cycle * 2100;
+        for (let k = 0; k < style.rest.count; k++) paintReviewParticle(S, style, style.rest, head, repeat, k + 900 + cycle * 2000, true);
+        if (style.restExtra) paintReviewParticle(S, style, style.restExtra, head, repeat, 1900 + cycle * 2000, true);
+      }
+    }
   }
   S.c.globalAlpha = 1;
 }
 function paintReviewLine(S, st) {
   if (!st?.line || S.settled) return;
   const { c, n, now, vi, vc, vx, vy, va, sizeMul, penK, flick } = S;
+  const fade = S.playback?.fade ?? 1;
       if (st && st.line) {                               // neon: a coloured haze around the tube and its wet-street reflection, drawn beneath
         const { rim, reflect } = st.line;
         if (rim) {
@@ -7168,7 +7197,7 @@ function paintReviewLine(S, st) {
             const I = vi[i];
             if (I < 0.03) continue;
             const r = 17 * sizeMul * penK * (0.4 + 0.6 * Math.pow(I, 0.6));
-            c.globalAlpha = 0.34 * Math.pow(I, 0.9) * flick;
+            c.globalAlpha = 0.34 * Math.pow(I, 0.9) * flick * fade;
             c.drawImage(soft, S.vx[i] - r, S.vy[i] - r, r * 2, r * 2);
           }
         }
@@ -7176,8 +7205,8 @@ function paintReviewLine(S, st) {
           for (let i = 0; i < n; i += 2) {
             const I = vi[i];
             if (I < 0.04) continue;
-            const w = 10 * sizeMul * (0.5 + 0.5 * Math.pow(I, 0.6)), h = 34 * sizeMul, x = S.vx[i] + Math.sin(now * 0.004 + va[i] * 0.2) * 1.4;
-            c.globalAlpha = 0.3 * Math.pow(I, 0.9) * flick;
+            const w = 10 * sizeMul * (0.5 + 0.5 * Math.pow(I, 0.6)), h = 34 * sizeMul, x = S.vx[i] + Math.sin(now * 0.004 + va[i] * 0.2) * 1.4 * fade;
+            c.globalAlpha = 0.3 * Math.pow(I, 0.9) * flick * fade;
             c.drawImage(reviewSprite(RV_SOFT, vc[i]), x - w, S.vy[i] + 8 * sizeMul, w * 2, h);
           }
         }
@@ -7191,25 +7220,26 @@ function paintWetSheen(S, color, brushId) {
     const k = sizeMul * penK;
     rvWalk(S, 36 * sizeMul, (j, q) => {
       if (rvHash(q * 2.7 + 1) > .55 || Math.abs(S.vny[j]) < .4) return;
-      const age = now - vt[j], u = Math.max(0, Math.min(1, age / (4400 * S.animScale)));
-      if (u <= 0 || u >= 1) return;
+      const age = now - vt[j];
+      if (age <= 0) return;
+      const u = (age % 2400) / 2400;
       const x = vx[j] + (rvHash(q * 5.1) - .5) * 3 * k;
       const y = vy[j] + 9 * k * .4 * vw[j] + (24 + 48 * rvHash(q * 3.9 + 2)) * k * u;
       const r = Math.max(1, 1.7 * k);
-      c.globalAlpha = .85 * Math.sin(Math.PI * u);
+      c.globalAlpha = .85 * Math.sin(Math.PI * u) * (S.playback?.fade ?? 1);
       c.drawImage(reviewSprite(RV_SOFT, [255, 222, 153]), x - r, y - r * 2, r * 2, r * 4);
     });
     c.globalAlpha = 1;
     return;
   }
-  if (!color.glitter && S.animScale !== 1.25 && !['laser', 'neon', 'comet', 'sparkle', 'glitter', 'dazzle', 'gloss', 'jelly', 'chrome'].includes(brushId)) return;
+  if (!color.glitter && !['laser', 'neon', 'comet', 'sparkle', 'glitter', 'dazzle', 'gloss', 'jelly', 'chrome'].includes(brushId)) return;
   const { c, n, now, vi, vc, vx, vy, vt, va, vw, sizeMul, penK } = S;
   for (let i = 0; i < n; i += 3) {
     const I = vi[i];
     if (I < .025) continue;
     const wave = Math.pow(Math.max(0, Math.sin(now * .006 - va[i] * .045 + vt[i] * .002)), 5);
     const r = Math.max(1, 5.5 * sizeMul * penK * vw[i]);
-    c.globalAlpha = .42 * I * (.18 + .82 * wave);
+    c.globalAlpha = .42 * I * (.18 + .82 * wave) * (S.playback?.fade ?? 1);
     c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 255, 255], .55)), vx[i] - r, vy[i] - r, r * 2, r * 2);
   }
   c.globalAlpha = 1;
@@ -7224,16 +7254,20 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
   try {
     const source = stroke.pts, firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
     const seed = Number(stroke.seed) || 1, offset = seed % 4000;
-    const animScale = brushMotionScale(stroke.brush);
+    const playback = Number.isFinite(options.playbackAge) ? (() => {
+      const age = Math.max(0, options.playbackAge), duration = brushPlaybackLength(stroke.brush);
+      const t = Math.max(0, Math.min(1, (age / duration - .76) / .24));
+      return { age, duration, fade: 1 - t * t * (3 - 2 * t) };
+    })() : null;
     let priorTime = -Infinity;
     const pts = source.map((p, i) => {
       let t = offset + (Number.isFinite(p.time) ? p.time - firstTime : i * 16);
       if (t <= priorTime) t = priorTime + .5;
       priorTime = t;
-      return { x: p.x * w, y: p.y * h, t, l: 3200 * animScale,
+      return { x: p.x * w, y: p.y * h, t, l: 3200,
         pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 };
     });
-    const now = settled ? pts[pts.length - 1].t + 5000
+    const now = playback ? pts[pts.length - 1].t + playback.age : settled ? pts[pts.length - 1].t + 5000
       : Math.max(pts[pts.length - 1].t, offset + (performance.now() - firstTime));
     review.now = now;
     const color = getColorObj(stroke.colorId), pal = reviewInkPalette(color);
@@ -7252,7 +7286,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     vi.length = vc.length = vw.length = 0;
     const penCfg = RV_PEN[brushId], cov = [];
     for (let i = 0; i < n; i++) {
-      vi.push(settled ? 1 : rvIntensity(review.vt[i], review.vl[i]));
+      vi.push(settled || playback ? 1 : rvIntensity(review.vt[i], review.vl[i]));
       vc.push(rvAt(pal, review.vt[i]));
       let width = 1 + (brush.speedW || 0) * (.5 - Math.min(1, review.vs[i] / 1.6));
       if (penCfg) {
@@ -7269,8 +7303,8 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     const layers = brush.layers.length;
     const S = { c: ctx, now, n, vx: review.vx, vy: review.vy, vt: review.vt, vl: review.vl,
       vs: review.vs, va: review.va, vnx: review.vnx, vny: review.vny, vi, vc, vw,
-      brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45, animScale,
-      pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
+      brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45, playback,
+      pal, flick: !settled && line.flicker ? 1 + ((rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) - 1) * (playback?.fade ?? 1) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
       seed, settled, cov: penCfg?.a ? cov : null };
     ctx.save();
@@ -7278,13 +7312,6 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       paintReviewLine(S, style);
-      if (options.glowOnly) {
-        paintWetSheen(S, color, brushId);
-        if (brush.flash) paintGlints(S, brush.flare);
-        if (brush.dust) paintGlints(S, brush.dust);
-        paintReviewAccent(S, style);
-        return;
-      }
       if (REVIEW_ORIGINAL_BRUSHES[brushId] || RV_NEW_BRUSHES[brushId] ||
           (!sweetPro(S) && !shinePro(S) && !sweetPaint(S))) {
         switch (S.kind) {
@@ -7340,6 +7367,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
           default: stampLayers(S);
         }
       }
+      if (playback) paintWetSheen(S, color, brushId);
       if (settled && brush.flash) paintSettledGlints(S, brush.flare);
       if (settled && brush.dust) paintSettledGlints(S, brush.dust);
       paintReviewAccent(S, style);
@@ -7743,61 +7771,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
-    const wetPenSamples = new WeakMap();
-    function paintWetWritingPen(ctx, stroke, w, h, age) {
-      if (!stroke.pts?.length) return;
-      let cached = wetPenSamples.get(stroke);
-      if (!cached || cached.w !== w || cached.h !== h) {
-        cached = { w, h, points: thinSamples(stroke, w, h) };
-        wetPenSamples.set(stroke, cached);
-      }
-      const points = cached.points, id = stroke.brush;
-      const gain = thinClamp(Number(stroke.widthGain) || 1, .55, 1.65);
-      const sizeIndex = ({ s: 0, m: 1, l: 2 })[stroke.size] ?? 1;
-      const width = id === 'ink' ? laserStrokeWidth(stroke) : id === 'fineline'
-        ? [1.5, 2.1, 3][sizeIndex] * gain : THIN_PEN_WIDTH[id][sizeIndex] * gain;
-      const u = Math.max(0, Math.min(1, age / (4400 * brushMotionScale(id))));
-      if (!points?.length || u <= 0 || u >= 1) return;
-      const total = points.total, span = Math.min(60, Math.max(12, total * .1));
-      const center = (total + span * 2) * u - span, fade = Math.sin(Math.PI * u);
-      const offset = id === 'duoline' ? width * 1.6 : 0;
-      ctx.save(); ctx.strokeStyle = '#fff8e8'; ctx.fillStyle = '#fff8e8'; ctx.lineCap = 'round';
-      ctx.lineWidth = Math.max(.45, width * .3);
-      if (total < 1) {
-        ctx.globalAlpha = .3 * fade; ctx.beginPath(); ctx.arc(points[0].x, points[0].y, Math.max(.5, width * .2), 0, Math.PI * 2); ctx.fill();
-      } else {
-        const bands = [[], [], [], []];
-        let lo = 0, hi = points.length - 1;
-        while (lo < hi) {
-          const mid = (lo + hi) >> 1;
-          if (points[mid].s < center - span) lo = mid + 1; else hi = mid;
-        }
-        for (let i = Math.max(1, lo); i < points.length && points[i - 1].s <= center + span; i++) {
-          const a = points[i - 1], b = points[i], d = Math.abs((a.s + b.s) / 2 - center) / span;
-          if (d >= 1) continue;
-          const band = Math.min(3, Math.floor(Math.pow(Math.cos(d * Math.PI / 2), 2) * 4));
-          bands[band].push([a, b]);
-        }
-        bands.forEach((segments, i) => {
-          if (!segments.length) return;
-          ctx.globalAlpha = (id === 'ink' ? .22 : .38) * fade * (i + .5) / 4;
-          ctx.beginPath();
-          for (const [a, b] of segments) {
-            ctx.moveTo(a.x + a.nx * offset, a.y + a.ny * offset);
-            ctx.lineTo(b.x + b.nx * offset, b.y + b.ny * offset);
-          }
-          ctx.stroke();
-        });
-      }
-      ctx.restore();
-    }
-
     function renderStroke(ctx, stroke, w, h, options = {}) {
-      if (options.glowOnly && stroke.tool === 'pen' &&
-          (stroke.brush === 'ink' || stroke.brush === 'fineline' || THIN_PENS[stroke.brush])) {
-        paintWetWritingPen(ctx, stroke, w, h, options.wetAge || 0);
-        return;
-      }
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'ink') {
@@ -7808,7 +7782,8 @@ function renderFineline(ctx, stroke, w, h) {
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
           renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
-          settled: !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
+          settled: !options.live && !Number.isFinite(options.playbackAge), playbackAge: options.playbackAge,
+          extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
         });
           return;
         } catch (error) {
@@ -8208,6 +8183,50 @@ function renderFineline(ctx, stroke, w, h) {
     }
 
     const cardCanvasRenderCache = new WeakMap();
+    const strokePlayback = new WeakMap(), cardPlaybackBases = new WeakMap();
+
+    function getStrokePlayback(stroke, now) {
+      const entry = strokePlayback.get(stroke);
+      if (!entry) return null;
+      const age = Math.max(0, now - entry.start);
+      return age < entry.duration ? { playbackAge: age } : null;
+    }
+
+    function firstPlayingStroke(strokes, now) {
+      return strokes.findIndex(stroke => getStrokePlayback(stroke, now));
+    }
+
+    function renderStrokeAt(ctx, stroke, w, h, now) {
+      renderStroke(ctx, stroke, w, h, getStrokePlayback(stroke, now) || {});
+    }
+
+    function renderCardPlaybackFrame(canvas, card, side, w, h, dpr, now) {
+      const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
+      const first = firstPlayingStroke(strokes, now);
+      if (first < 0) { cardPlaybackBases.delete(canvas); return false; }
+      const last = strokes[first - 1] || null, lastCount = last?.pts?.length || 0;
+      let base = cardPlaybackBases.get(canvas);
+      if (!base || base.card !== card || base.strokes !== strokes || base.first !== first || base.last !== last ||
+          base.lastCount !== lastCount || base.w !== w || base.h !== h || base.dpr !== dpr) {
+        const surface = document.createElement('canvas');
+        surface.width = Math.round(w * dpr); surface.height = Math.round(h * dpr);
+        const ctx = surface.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawCardStructure(ctx, w, h, side);
+        for (let i = 0; i < first; i++) renderStroke(ctx, strokes[i], w, h);
+        base = { card, strokes, first, last, lastCount, w, h, dpr, surface };
+        cardPlaybackBases.set(canvas, base);
+      }
+      if (canvas.width !== base.surface.width || canvas.height !== base.surface.height) {
+        canvas.width = base.surface.width; canvas.height = base.surface.height;
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(base.surface, 0, 0); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (let i = first; i < strokes.length; i++) renderStrokeAt(ctx, strokes[i], w, h, now);
+      ctx.restore(); cardCanvasRenderCache.delete(canvas);
+      return true;
+    }
 
     function cardCanvasRenderKey(card, side, w, h, dpr) {
       const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
@@ -8229,6 +8248,8 @@ function renderFineline(ctx, stroke, w, h) {
       const maxDpr = options.highRes ? 3 : 2;
       const dpr = Math.min(Math.max(window.devicePixelRatio || 1, options.minDpr || 1), maxDpr);
       const pxW = Math.round(w * dpr), pxH = Math.round(h * dpr);
+      if ((canvas.id === 'frontCanvas' || canvas.id === 'backCanvas') &&
+          renderCardPlaybackFrame(canvas, card, side, w, h, dpr, performance.now())) return;
       const key = cardCanvasRenderKey(card, side, w, h, dpr);
       const prior = cardCanvasRenderCache.get(canvas);
       if (canvas.width === pxW && canvas.height === pxH && sameCardCanvasKey(prior, key)) return;
@@ -8257,6 +8278,10 @@ function renderFineline(ctx, stroke, w, h) {
       const pixelWidth = Math.round(width * dpr);
       const pixelHeight = Math.round(height * dpr);
       const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
+      if (firstPlayingStroke(strokes, performance.now()) >= 0) {
+        renderCardToCanvas(canvas, card, side);
+        return false;
+      }
       const previous = cardCanvasRenderCache.get(canvas);
       const previousLast = strokes.length > 1 ? strokes[strokes.length - 2] : null;
       const canAppend = canvas.width === pixelWidth && canvas.height === pixelHeight
@@ -8286,34 +8311,17 @@ function renderFineline(ctx, stroke, w, h) {
        ===================================================================== */
 
     const wetStrokes = { front: [], back: [], tree: [] };
-    const wetCanvases = {};
     let wetFrame = 0, wetLast = 0;
     function queueWetStroke(side, stroke, card) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
+          ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      wetStrokes[side].push({ stroke, card, start: performance.now() });
-      if (wetStrokes[side].length > 8) {
-        const list = wetStrokes[side];
-        const end = item => item.start + 4400 * brushMotionScale(item.stroke.brush);
-        let earliest = 0;
-        for (let i = 1; i < list.length; i++) if (end(list[i]) < end(list[earliest])) earliest = i;
-        const [expired] = list.splice(earliest, 1);
-        wetPenSamples.delete(expired.stroke);
-      }
+      const entry = { stroke, card, start: performance.now(), duration: brushPlaybackLength(stroke.brush) };
+      strokePlayback.set(stroke, entry);
+      wetStrokes[side].push(entry);
       if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
     }
-    function wetSurface(side) {
-      if (side !== 'tree') return document.getElementById(side + 'FxCanvas');
-      if (!wetCanvases.tree) {
-        const parent = document.getElementById('treeWorkspace');
-        if (!parent) return null;
-        const canvas = document.createElement('canvas');
-        canvas.className = 'wet-tree-canvas';
-        canvas.setAttribute('aria-hidden', 'true');
-        parent.append(canvas); wetCanvases.tree = canvas;
-      }
-      return wetCanvases.tree;
-    }
+
     function animateWetInk(now) {
       wetFrame = 0;
       if (now - wetLast < 32) { wetFrame = requestAnimationFrame(animateWetInk); return; }
@@ -8321,54 +8329,26 @@ function renderFineline(ctx, stroke, w, h) {
       let active = false;
       for (const side of ['front', 'back', 'tree']) {
         const list = wetStrokes[side];
-        if (!list.length && !wetCanvases[side + 'Drawn']) continue;
-        const canvas = wetSurface(side);
-        if (!canvas) { list.length = 0; continue; }
-        const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
-        if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
-        const ctx = canvas.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
-        wetCanvases[side + 'Drawn'] = false;
-        wetStrokes[side] = list.filter(item => {
-          const age = now - item.start;
-          const duration = 4400 * brushMotionScale(item.stroke.brush);
-          if (age >= duration || (side === 'tree' ? state.mode !== 'tree' : state.mode !== 'flip' || item.card !== activeCard())) {
-            wetPenSamples.delete(item.stroke);
+        if (!list.length) continue;
+        wetStrokes[side] = list.filter(entry => {
+          const present = side === 'tree' ? state.treeStrokes.includes(entry.stroke)
+            : (side === 'front' ? entry.card.frontStrokes : entry.card.backStrokes)?.includes(entry.stroke);
+          const visible = present && (side === 'tree' ? state.mode === 'tree' : state.mode === 'flip' && entry.card === activeCard());
+          if (!visible || now - entry.start >= entry.duration) {
+            strokePlayback.delete(entry.stroke);
             return false;
           }
-          const u = Math.max(0, age / duration);
-          const glow = Math.pow(1 - u, item.stroke.brush === 'caramel' ? 1.35 : 2);
-          active = true;
-          if (side === 'tree') {
-            const bb = getTreeStrokeBounds(item.stroke), z = state.treeZoom || .74;
-            const x = finiteNum(state.treePanX, 0), y = finiteNum(state.treePanY, 0), pad = 220;
-            if (bb && (bb.maxX < -x / z - pad || bb.minX > (w - x) / z + pad ||
-                       bb.maxY < -y / z - pad || bb.minY > (h - y) / z + pad)) return true;
-          }
-          ctx.save();
-          // Composite a separate surface so material painters may use their own alpha.
-          const layer = wetCanvases[side + 'Layer'] || (wetCanvases[side + 'Layer'] = document.createElement('canvas'));
-          const lw = w, lh = h, scale = dpr;
-          if (layer.width !== Math.round(lw * scale) || layer.height !== Math.round(lh * scale)) {
-            layer.width = Math.round(lw * scale); layer.height = Math.round(lh * scale);
-          }
-          const lc = layer.getContext('2d');
-          lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
-          if (side === 'tree') {
-            lc.save();
-            lc.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
-            lc.scale(state.treeZoom || .82, state.treeZoom || .82);
-            renderStroke(lc, item.stroke, TREE_WORLD_W, TREE_WORLD_H, { live: true, glowOnly: true, wetAge: age });
-            lc.restore();
-          } else renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: true, wetAge: age });
-          ctx.globalAlpha = .48 * glow; ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
-          active = true; wetCanvases[side + 'Drawn'] = true;
           return true;
         });
+        if (side === 'tree') {
+          if (state.mode === 'tree') paintTreeInkFrame(now);
+        } else if (state.mode === 'flip' && list.some(entry => entry.card === activeCard())) {
+          const canvas = document.getElementById(side + 'Canvas');
+          if (canvas) renderCardToCanvas(canvas, activeCard(), side);
+        }
+        if (wetStrokes[side].length) active = true;
       }
-      if (active || Object.keys(wetCanvases).some(k => k.endsWith('Drawn') && wetCanvases[k])) wetFrame = requestAnimationFrame(animateWetInk);
+      if (active) wetFrame = requestAnimationFrame(animateWetInk);
     }
 
     const fxParticles = { front: [], back: [] };
@@ -8692,6 +8672,7 @@ function renderFineline(ctx, stroke, w, h) {
             else completedCard.backStrokes.push(completedStroke);
           }
         }
+        if (completedStroke?.pts?.length) queueWetStroke(side, completedStroke, completedCard);
         try {
           if (side === 'tree') renderTreeInkCanvas();
           else if (completedCard && completedStroke?.pts?.length) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
@@ -8701,7 +8682,6 @@ function renderFineline(ctx, stroke, w, h) {
           if (side === 'tree') renderTreeLiveCanvas(null);
           else renderLiveStroke(liveCanvas, null, 2);
         }
-        if (completedStroke?.pts?.length) queueWetStroke(side, completedStroke, completedCard);
         saveState();
       };
       canvas.addEventListener('pointerup', event => endDraw(event, 'pointer'));
@@ -9581,6 +9561,7 @@ function renderFineline(ctx, stroke, w, h) {
     }
 
     let treeInkBase = { zoom: .74, panX: 0, panY: 0, padX: 0, padY: 0, width: 0, height: 0 };
+    let treePlaybackBase = null;
     let treeInkTimer = 0, treeInkRefreshTimer = 0, treeInkLastDraw = 0;
     function applyTreeCameraTransform({ immediateInk = false } = {}) {
       const world = document.getElementById('treeWorld');
@@ -9625,20 +9606,45 @@ function renderFineline(ctx, stroke, w, h) {
       ink.style.setProperty('--tree-ink-width', `${fullW}px`);
       ink.style.setProperty('--tree-ink-height', `${fullH}px`);
       ink.style.transform = '';
-      treeInkBase = { zoom: state.treeZoom, panX: finiteNum(state.treePanX, 0), panY: finiteNum(state.treePanY, 0), padX, padY, width, height };
+      treeInkBase = { zoom: state.treeZoom, panX: finiteNum(state.treePanX, 0), panY: finiteNum(state.treePanY, 0), padX, padY, width, height, dpr };
+      paintTreeInkFrame(performance.now());
+    }
+
+    function paintTreeInkFrame(now) {
+      const ink = document.getElementById('treeInkCanvas'), b = treeInkBase;
+      if (!ink || !b.width || !b.height) return;
+      const strokes = state.treeStrokes || [], first = firstPlayingStroke(strokes, now);
+      const { zoom, panX, panY, padX, padY, width, height, dpr } = b;
+      const pad = 140 / Math.max(TREE_ZOOM_MIN, zoom);
+      const minX = (-panX - padX) / zoom - pad, minY = (-panY - padY) / zoom - pad;
+      const maxX = (width + padX - panX) / zoom + pad, maxY = (height + padY - panY) / zoom + pad;
+      const drawRange = (ctx, start, end, animated) => {
+        ctx.save(); ctx.translate(panX, panY); ctx.scale(zoom, zoom);
+        for (let i = start; i < end; i++) {
+          const stroke = strokes[i], bb = getTreeStrokeBounds(stroke);
+          if (bb && (bb.maxX < minX || bb.minX > maxX || bb.maxY < minY || bb.minY > maxY)) continue;
+          if (animated) renderStrokeAt(ctx, stroke, TREE_WORLD_W, TREE_WORLD_H, now);
+          else renderStroke(ctx, stroke, TREE_WORLD_W, TREE_WORLD_H);
+        }
+        ctx.restore();
+      };
       const ctx = ink.getContext('2d');
-      ctx.setTransform(dpr,0,0,dpr,padX*dpr,padY*dpr); ctx.clearRect(-padX,-padY,fullW,fullH);
-      const zoom = state.treeZoom || .82, panX = finiteNum(state.treePanX,0), panY = finiteNum(state.treePanY,0);
-      const pad = 140 / Math.max(TREE_ZOOM_MIN,zoom);
-      const minX = ((-panX-padX)/zoom)-pad, minY=((-panY-padY)/zoom)-pad;
-      const maxX = ((width+padX-panX)/zoom)+pad, maxY=((height+padY-panY)/zoom)+pad;
-      ctx.save(); ctx.translate(panX,panY); ctx.scale(zoom,zoom);
-      for (const stroke of (state.treeStrokes||[])) {
-        const bb = getTreeStrokeBounds(stroke);
-        if (bb && (bb.maxX<minX || bb.minX>maxX || bb.maxY<minY || bb.minY>maxY)) continue;
-        renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H);
+      const reset = c => { c.setTransform(dpr, 0, 0, dpr, padX * dpr, padY * dpr); };
+      if (first < 0) {
+        treePlaybackBase = null;
+        reset(ctx); ctx.clearRect(-padX, -padY, width + padX * 2, height + padY * 2);
+        drawRange(ctx, 0, strokes.length, false);
+        return;
       }
-      ctx.restore();
+      const last = strokes[first - 1] || null, lastCount = last?.pts?.length || 0;
+      let base = treePlaybackBase;
+      if (!base || base.camera !== b || base.strokes !== strokes || base.first !== first || base.last !== last || base.lastCount !== lastCount) {
+        const surface = document.createElement('canvas'); surface.width = ink.width; surface.height = ink.height;
+        const sc = surface.getContext('2d'); reset(sc); drawRange(sc, 0, first, false);
+        base = { camera: b, strokes, first, last, lastCount, surface }; treePlaybackBase = base;
+      }
+      ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ink.width, ink.height);
+      ctx.drawImage(base.surface, 0, 0); reset(ctx); drawRange(ctx, first, strokes.length, true); ctx.restore();
     }
 
     function renderTreeLiveCanvas(stroke) {
