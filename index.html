@@ -792,19 +792,20 @@ html body > #scrim { position:fixed; inset:0; background:rgba(18,22,30,.28); opa
 html body.nav-open > #scrim { opacity:1; pointer-events:auto; }
 
 /* Tree: viewport-sized drawing layers + a transformable world camera. */
-#treeWorkspace { position:relative !important; overflow:hidden !important; touch-action:none !important; cursor:grab; }
+#treeWorkspace { position:relative !important; overflow:hidden !important; overflow:clip !important; overscroll-behavior:none; touch-action:none !important; cursor:grab; }
 #treeWorkspace.is-panning { cursor:grabbing; }
 #treeWorkspace.is-drawing { cursor:crosshair; }
 #treePlane { position:absolute !important; inset:0 !important; width:100% !important; height:100% !important; overflow:visible !important; pointer-events:none !important; }
-#treeWorld { position:absolute !important; left:0 !important; top:0 !important; width:2400px !important; height:1500px !important; transform-origin:0 0 !important; overflow:visible !important; pointer-events:none !important; will-change:transform; }
+#treeWorld { position:absolute !important; left:0 !important; top:0 !important; width:2400px !important; height:1500px !important; transform-origin:0 0 !important; overflow:visible !important; pointer-events:none !important; will-change:auto !important; }
 #treeLinks,#treeRoots { overflow:visible !important; pointer-events:none !important; }
 #treeLinks .tree-link-path.manual { pointer-events:stroke !important; cursor:pointer; }
 #treeRoots { display:block !important; width:2400px !important; height:1500px !important; min-width:0 !important; min-height:0 !important; padding:0 !important; }
 #treeRoots .tree-node { pointer-events:auto !important; min-height:142px; height:auto !important; }
 #treeInkCanvas,#treeLiveCanvas { position:absolute !important; inset:0 !important; left:0 !important; top:0 !important; width:100% !important; height:100% !important; max-width:none !important; max-height:none !important; }
-#treeInkCanvas { z-index:20 !important; pointer-events:none; }
+#treeInkCanvas { left:var(--tree-ink-left,0px) !important; top:var(--tree-ink-top,0px) !important; right:auto !important; bottom:auto !important; width:var(--tree-ink-width,100%) !important; height:var(--tree-ink-height,100%) !important; z-index:20 !important; pointer-events:none !important; }
 #treeLiveCanvas { z-index:21 !important; pointer-events:none; }
-#treeWorkspace.is-drawing #treeInkCanvas { pointer-events:auto !important; }
+#treeWorkspace.is-drawing #treeInkCanvas { pointer-events:none !important; }
+#treeWorkspace.is-drawing #treeLiveCanvas { pointer-events:auto !important; cursor:crosshair; touch-action:none; }
 #treeWorkspace.is-drawing #treeRoots { pointer-events:none !important; }
 #treeEmptyState { z-index:30; }
 
@@ -1320,7 +1321,7 @@ html #reviewFxSelect { max-width:120px; padding:4px 5px; border:1px solid #ded4d
 html button:focus-visible,html select:focus-visible,html input:focus-visible {
   outline:2px solid #a64c69!important; outline-offset:2px!important;
 }
-.wet-tree-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:5; }
+.wet-tree-canvas { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:22; }
 #frontFxCanvas,#backFxCanvas { pointer-events:none; z-index:3; }
 @media(max-width:1250px) {
   #studioMenuBtn { display:inline-grid; place-items:center; }
@@ -1837,6 +1838,11 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'lightning', name: 'Lightning', shelf: 'game', label: '번개' },
     ];
 
+    const brushMotionScale = (() => {
+      const shelves = new Map(BRUSHES.map(brush => [brush.id, brush.shelf]));
+      return id => id === 'caramel' ? 3 : ['light', 'shine'].includes(shelves.get(id)) ? 1.25 : 1.1;
+    })();
+
     // 48-colour palette: every group is available on every brush shelf.
     const COLORS = [
       // Basic · 10
@@ -1961,7 +1967,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       treeStrokes: [],
       treeDrawMode: false,
       treeLinkMode: false,
-      treeZoom: 0.82,
+      treeZoom: 0.74,
       treePanX: 0,
       treePanY: 0,
       reviewMaskMode: false,
@@ -2121,7 +2127,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
             });
             node.ink = []; migratedConceptInk = true;
           });
-          state.treeZoom = Math.max(0.15, Math.min(4.0, Number(parsed.treeZoom) || 0.82));
+          state.treeZoom = Math.max(0.15, Math.min(4.0, Number(parsed.treeZoom) || 0.74));
           state.treePanX = Number.isFinite(Number(parsed.treePanX)) ? Number(parsed.treePanX) : 0;
           state.treePanY = Number.isFinite(Number(parsed.treePanY)) ? Number(parsed.treePanY) : 0;
           state.reviewMaskMode = Boolean(parsed.reviewMaskMode);
@@ -3035,7 +3041,7 @@ function paintShadow(S, R, alpha, dx, dy) {           // a soft contact shadow s
 function paintGlints(S, spec) {                       // a brush's own flares / glints / dust, through the shared shimmer routine
   if (!spec) return;
   if (!spec.__st) spec.__st = { shimmer: spec };
-  drawShimmer(S.c, spec.__st, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz);
+  drawShimmer(S.c, spec.__st, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz, S.animScale);
 }
 
 function paintGlitter(S) {                            // dense micro-grain tiles. Glitter = pure material; Sparkle also shines
@@ -6662,29 +6668,30 @@ function drawGlyph(c, shape, x, y, r, rot, rgb, a, prog, seed) {
 
 // ---- along-the-beam glyphs: stateless. Time is cut into short cells; a cell may place a glyph on the beam at the spot the
 // pointer was passing at that moment, and it lives and fades with that stretch of beam.
-function drawShimmer(c, st, now, vx, vy, vt, vl, n, sz) {
+function drawShimmer(c, st, now, vx, vy, vt, vl, n, sz, animScale = 1) {
   const sp = st.shimmer;
   if (!sp || n < 2) return;
   const t0 = vt[0], t1 = vt[n - 1];
-  const k0 = Math.floor((now - sp.life) / sp.every), k1 = Math.floor(now / sp.every);
+  const life = sp.life * animScale;
+  const k0 = Math.floor((now - life) / sp.every), k1 = Math.floor(now / sp.every);
   let prev = null;
   for (let k = k0; k <= k1; k++) {
     if (rvHash(k) > sp.prob) continue;
     const tc = (k + rvHash(k + 977)) * sp.every;
     if (tc < t0 || tc > t1) continue;
     const age = now - tc;
-    if (age < 0 || age > sp.life) continue;
+    if (age < 0 || age > life) continue;
     let lo = 0, hi = n - 1;
     while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (vt[mid] <= tc) lo = mid; else hi = mid; }
     const f = vt[hi] > vt[lo] ? (tc - vt[lo]) / (vt[hi] - vt[lo]) : 0;
     const dx = vx[hi] - vx[lo], dy = vy[hi] - vy[lo], dl = Math.hypot(dx, dy) || 1;
     const nx = -dy / dl, ny = dx / dl, off = (rvHash(k + 31) - 0.5) * (sp.spread != null ? sp.spread * 10 : 5) * sz;
     const x = vx[lo] + dx * f + nx * off, y = vy[lo] + dy * f + ny * off;
-    const u = age / sp.life, env = rvEnvelope(u);
+    const u = age / life, env = rvEnvelope(u);
     const a = (sp.raw ? 1 : env.a) * (0.25 + 0.75 * rvIntensity(tc, vl[lo]));
     const r = (sp.size[0] + (sp.size[1] - sp.size[0]) * rvHash(k + 57)) * sz * (sp.raw ? 1 : env.s);
     const shape = rvPick(sp.shape, rvHash(k + 13));
-    const rot = shape === "tick" ? Math.atan2(ny, nx) + Math.PI / 2 : rvHash(k + 5) * 1.57 + age * 0.0012;
+    const rot = shape === "tick" ? Math.atan2(ny, nx) + Math.PI / 2 : rvHash(k + 5) * 1.57 + age / animScale * 0.0012;
     const col = rvColor(st, tc, k);
     if (sp.link && prev && Math.hypot(prev.x - x, prev.y - y) < 170) {      // constellation: hairlines between neighbours
       c.globalAlpha = 0.5 * Math.min(prev.a, a); c.strokeStyle = `rgb(${col[0]},${col[1]},${col[2]})`; c.lineWidth = 0.8;
@@ -6844,7 +6851,7 @@ function paintCaramel(S) {
     if (isLow && i - lo > 18 && i > 6 && i < n - 6) { lo = i; for (let q = Math.max(0, i - 20); q <= Math.min(n - 1, i + 20); q++) wid[q] *= 1 + 0.3 * Math.exp(-Math.pow((q - i) / 11, 2)); }
   }
   for (const d of drips) {                                 // 흘러내릴 자리는 무게로 묵직하게 처짐: 서서히 부풀어 오름
-    const sag = 0.1 + 0.2 * (1 - Math.exp(-d.age / 900));
+    const sag = S.settled ? 0.3 : 0.1 + 0.2 * (1 - Math.exp(-d.age / (900 * S.animScale)));
     for (let q = Math.max(0, d.j - 16); q <= Math.min(n - 1, d.j + 16); q++) wid[q] *= 1 + sag * Math.exp(-Math.pow((q - d.j) / 8, 2));
   }
   S.wid = wid;
@@ -6863,7 +6870,7 @@ function paintCaramel(S) {
   for (const d of drips) {                                 // 방울: 몸통과 같은 겹(가장자리/몸/속살)을 아래로 이어 쌓는다
     const j = d.j, I = vi[j], al = Math.pow(I, 0.8), col = vc[j];
     if (!col) continue;
-    const g = Math.pow(1 - Math.exp(-d.age / 1200), 0.85), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
+    const g = S.settled ? 1 : Math.pow(1 - Math.exp(-d.age / (1200 * S.animScale)), 0.85), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
     const rt = R * 0.85 * vw[j] * wid[j], wn = (2.1 + 0.9 * rvHash(d.q * 1.3)) * k * (0.78 + 0.22 * (1 - g)), rb = wn * (1.45 + 0.75 * g);
     const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 3 * k, y0 = vy[j] + R * 0.4 * vw[j] * wid[j];
     if (L < 2.5) continue;
@@ -7105,7 +7112,7 @@ function paintSettledGlints(S, spec) {
 }
 function paintReviewParticle(S, style, spec, j, born, key, burst) {
   const h = (q) => rvHash(S.seed + key * 13.7 + q * 7.9);
-  const age = S.now - born, life = (spec.life[0] + (spec.life[1] - spec.life[0]) * h(1)) * (burst ? .92 : 1);
+  const age = S.now - born, life = (spec.life[0] + (spec.life[1] - spec.life[0]) * h(1)) * (burst ? .92 : 1) * S.animScale;
   if (age < 0 || age >= life) return;
   const travel = Math.atan2(-S.vnx[j], S.vny[j]);
   const ang = spec.angle != null ? Math.PI / 2 - spec.angle
@@ -7115,7 +7122,7 @@ function paintReviewParticle(S, style, spec, j, born, key, burst) {
     : spec.dir === 'back' ? travel + Math.PI + (h(2) - .5) * .7
     : travel + (h(2) < .5 ? -1 : 1) * Math.PI / 2 + (h(3) - .5);
   const speed = (spec.speed[0] + (spec.speed[1] - spec.speed[0]) * h(4)) * (burst ? 1.3 : 1);
-  const t = age / 1000, u = age / life, drag = spec.nodrag ? t : (1 - Math.exp(-2.4 * t)) / 2.4;
+  const t = age / (1000 * S.animScale), u = age / life, drag = spec.nodrag ? t : (1 - Math.exp(-2.4 * t)) / 2.4;
   const back = spec.upstream ? spec.upstream[0] + (spec.upstream[1] - spec.upstream[0]) * h(8) : 0;
   const scatter = spec.scatter || 0;
   let x = S.vx[j] + Math.cos(ang) * (speed * drag - back) + (h(9) - .5) * 2 * scatter;
@@ -7131,7 +7138,7 @@ function paintReviewParticle(S, style, spec, j, born, key, burst) {
 }
 function paintReviewAccent(S, style) {
   if (!style || S.settled || !S.n) return;
-  if (style.shimmer && S.n > 1) drawShimmer(S.c, style, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz);
+  if (style.shimmer && S.n > 1) drawShimmer(S.c, style, S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz, S.animScale);
   const spec = style.shed;
   if (spec && S.n > 1) {
     const gap = Math.max(3, spec.gap || 18);
@@ -7179,7 +7186,23 @@ function paintReviewLine(S, st) {
 
 }
 function paintWetSheen(S, color, brushId) {
-  if (!color.glitter && !['laser', 'neon', 'comet', 'sparkle', 'glitter', 'dazzle', 'gloss', 'jelly', 'chrome'].includes(brushId)) return;
+  if (brushId === 'caramel') {
+    const { c, now, vt, vx, vy, vw, sizeMul, penK } = S;
+    const k = sizeMul * penK;
+    rvWalk(S, 36 * sizeMul, (j, q) => {
+      if (rvHash(q * 2.7 + 1) > .55 || Math.abs(S.vny[j]) < .4) return;
+      const age = now - vt[j], u = Math.max(0, Math.min(1, age / (4400 * S.animScale)));
+      if (u <= 0 || u >= 1) return;
+      const x = vx[j] + (rvHash(q * 5.1) - .5) * 3 * k;
+      const y = vy[j] + 9 * k * .4 * vw[j] + (24 + 48 * rvHash(q * 3.9 + 2)) * k * u;
+      const r = Math.max(1, 1.7 * k);
+      c.globalAlpha = .85 * Math.sin(Math.PI * u);
+      c.drawImage(reviewSprite(RV_SOFT, [255, 222, 153]), x - r, y - r * 2, r * 2, r * 4);
+    });
+    c.globalAlpha = 1;
+    return;
+  }
+  if (!color.glitter && S.animScale !== 1.25 && !['laser', 'neon', 'comet', 'sparkle', 'glitter', 'dazzle', 'gloss', 'jelly', 'chrome'].includes(brushId)) return;
   const { c, n, now, vi, vc, vx, vy, vt, va, vw, sizeMul, penK } = S;
   for (let i = 0; i < n; i += 3) {
     const I = vi[i];
@@ -7201,12 +7224,13 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
   try {
     const source = stroke.pts, firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
     const seed = Number(stroke.seed) || 1, offset = seed % 4000;
+    const animScale = brushMotionScale(stroke.brush);
     let priorTime = -Infinity;
     const pts = source.map((p, i) => {
       let t = offset + (Number.isFinite(p.time) ? p.time - firstTime : i * 16);
       if (t <= priorTime) t = priorTime + .5;
       priorTime = t;
-      return { x: p.x * w, y: p.y * h, t, l: 3200,
+      return { x: p.x * w, y: p.y * h, t, l: 3200 * animScale,
         pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 };
     });
     const now = settled ? pts[pts.length - 1].t + 5000
@@ -7245,7 +7269,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     const layers = brush.layers.length;
     const S = { c: ctx, now, n, vx: review.vx, vy: review.vy, vt: review.vt, vl: review.vl,
       vs: review.vs, va: review.va, vnx: review.vnx, vny: review.vny, vi, vc, vw,
-      brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45,
+      brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45, animScale,
       pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
       seed, settled, cov: penCfg?.a ? cov : null };
@@ -7719,7 +7743,61 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
+    const wetPenSamples = new WeakMap();
+    function paintWetWritingPen(ctx, stroke, w, h, age) {
+      if (!stroke.pts?.length) return;
+      let cached = wetPenSamples.get(stroke);
+      if (!cached || cached.w !== w || cached.h !== h) {
+        cached = { w, h, points: thinSamples(stroke, w, h) };
+        wetPenSamples.set(stroke, cached);
+      }
+      const points = cached.points, id = stroke.brush;
+      const gain = thinClamp(Number(stroke.widthGain) || 1, .55, 1.65);
+      const sizeIndex = ({ s: 0, m: 1, l: 2 })[stroke.size] ?? 1;
+      const width = id === 'ink' ? laserStrokeWidth(stroke) : id === 'fineline'
+        ? [1.5, 2.1, 3][sizeIndex] * gain : THIN_PEN_WIDTH[id][sizeIndex] * gain;
+      const u = Math.max(0, Math.min(1, age / (4400 * brushMotionScale(id))));
+      if (!points?.length || u <= 0 || u >= 1) return;
+      const total = points.total, span = Math.min(60, Math.max(12, total * .1));
+      const center = (total + span * 2) * u - span, fade = Math.sin(Math.PI * u);
+      const offset = id === 'duoline' ? width * 1.6 : 0;
+      ctx.save(); ctx.strokeStyle = '#fff8e8'; ctx.fillStyle = '#fff8e8'; ctx.lineCap = 'round';
+      ctx.lineWidth = Math.max(.45, width * .3);
+      if (total < 1) {
+        ctx.globalAlpha = .3 * fade; ctx.beginPath(); ctx.arc(points[0].x, points[0].y, Math.max(.5, width * .2), 0, Math.PI * 2); ctx.fill();
+      } else {
+        const bands = [[], [], [], []];
+        let lo = 0, hi = points.length - 1;
+        while (lo < hi) {
+          const mid = (lo + hi) >> 1;
+          if (points[mid].s < center - span) lo = mid + 1; else hi = mid;
+        }
+        for (let i = Math.max(1, lo); i < points.length && points[i - 1].s <= center + span; i++) {
+          const a = points[i - 1], b = points[i], d = Math.abs((a.s + b.s) / 2 - center) / span;
+          if (d >= 1) continue;
+          const band = Math.min(3, Math.floor(Math.pow(Math.cos(d * Math.PI / 2), 2) * 4));
+          bands[band].push([a, b]);
+        }
+        bands.forEach((segments, i) => {
+          if (!segments.length) return;
+          ctx.globalAlpha = (id === 'ink' ? .22 : .38) * fade * (i + .5) / 4;
+          ctx.beginPath();
+          for (const [a, b] of segments) {
+            ctx.moveTo(a.x + a.nx * offset, a.y + a.ny * offset);
+            ctx.lineTo(b.x + b.nx * offset, b.y + b.ny * offset);
+          }
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+    }
+
     function renderStroke(ctx, stroke, w, h, options = {}) {
+      if (options.glowOnly && stroke.tool === 'pen' &&
+          (stroke.brush === 'ink' || stroke.brush === 'fineline' || THIN_PENS[stroke.brush])) {
+        paintWetWritingPen(ctx, stroke, w, h, options.wetAge || 0);
+        return;
+      }
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'ink') {
@@ -8212,10 +8290,16 @@ function renderFineline(ctx, stroke, w, h) {
     let wetFrame = 0, wetLast = 0;
     function queueWetStroke(side, stroke, card) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
-          ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       wetStrokes[side].push({ stroke, card, start: performance.now() });
-      if (wetStrokes[side].length > 5) wetStrokes[side].shift();
+      if (wetStrokes[side].length > 8) {
+        const list = wetStrokes[side];
+        const end = item => item.start + 4400 * brushMotionScale(item.stroke.brush);
+        let earliest = 0;
+        for (let i = 1; i < list.length; i++) if (end(list[i]) < end(list[earliest])) earliest = i;
+        const [expired] = list.splice(earliest, 1);
+        wetPenSamples.delete(expired.stroke);
+      }
       if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
     }
     function wetSurface(side) {
@@ -8249,24 +8333,36 @@ function renderFineline(ctx, stroke, w, h) {
         wetCanvases[side + 'Drawn'] = false;
         wetStrokes[side] = list.filter(item => {
           const age = now - item.start;
-          if (age >= 4400 || (side === 'tree' ? state.mode !== 'tree' : state.mode !== 'flip' || item.card !== activeCard())) return false;
-          const u = Math.max(0, age / 4400);
-          const glow = Math.pow(1 - u, 2);
-          ctx.save();
-          if (side === 'tree') {
-            ctx.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
-            ctx.scale(state.treeZoom || .82, state.treeZoom || .82);
+          const duration = 4400 * brushMotionScale(item.stroke.brush);
+          if (age >= duration || (side === 'tree' ? state.mode !== 'tree' : state.mode !== 'flip' || item.card !== activeCard())) {
+            wetPenSamples.delete(item.stroke);
+            return false;
           }
+          const u = Math.max(0, age / duration);
+          const glow = Math.pow(1 - u, item.stroke.brush === 'caramel' ? 1.35 : 2);
+          active = true;
+          if (side === 'tree') {
+            const bb = getTreeStrokeBounds(item.stroke), z = state.treeZoom || .74;
+            const x = finiteNum(state.treePanX, 0), y = finiteNum(state.treePanY, 0), pad = 220;
+            if (bb && (bb.maxX < -x / z - pad || bb.minX > (w - x) / z + pad ||
+                       bb.maxY < -y / z - pad || bb.minY > (h - y) / z + pad)) return true;
+          }
+          ctx.save();
           // Composite a separate surface so material painters may use their own alpha.
           const layer = wetCanvases[side + 'Layer'] || (wetCanvases[side + 'Layer'] = document.createElement('canvas'));
-          const lw = side === 'tree' ? TREE_WORLD_W : w, lh = side === 'tree' ? TREE_WORLD_H : h;
-          const scale = side === 'tree' ? 1 : dpr;
+          const lw = w, lh = h, scale = dpr;
           if (layer.width !== Math.round(lw * scale) || layer.height !== Math.round(lh * scale)) {
             layer.width = Math.round(lw * scale); layer.height = Math.round(lh * scale);
           }
           const lc = layer.getContext('2d');
           lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
-          renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: true });
+          if (side === 'tree') {
+            lc.save();
+            lc.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
+            lc.scale(state.treeZoom || .82, state.treeZoom || .82);
+            renderStroke(lc, item.stroke, TREE_WORLD_W, TREE_WORLD_H, { live: true, glowOnly: true, wetAge: age });
+            lc.restore();
+          } else renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: true, wetAge: age });
           ctx.globalAlpha = .48 * glow; ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
           active = true; wetCanvases[side + 'Drawn'] = true;
           return true;
@@ -8436,7 +8532,8 @@ function renderFineline(ctx, stroke, w, h) {
       };
 
       const getPos = (e) => {
-        const rect = canvas.getBoundingClientRect();
+        const surface = side === 'tree' ? document.getElementById('treeWorkspace') : canvas;
+        const rect = surface.getBoundingClientRect();
         const px = e.clientX - rect.left, py = e.clientY - rect.top;
         if (side === 'tree') {
           const zoom = state.treeZoom || 1;
@@ -9475,48 +9572,66 @@ function renderFineline(ctx, stroke, w, h) {
     }
 
     function scheduleTreeInkRedraw() {
-      if (treeInkRaf) return;
-      treeInkRaf = requestAnimationFrame(() => { treeInkRaf = 0; renderTreeInkCanvas(); });
+      if (treeInkRaf || treeInkRefreshTimer) return;
+      const delay = Math.max(0, 90 - (performance.now() - treeInkLastDraw));
+      treeInkRefreshTimer = setTimeout(() => {
+        treeInkRefreshTimer = 0;
+        treeInkRaf = requestAnimationFrame(() => { treeInkRaf = 0; renderTreeInkCanvas(); });
+      }, delay);
     }
 
-    let treeInkBase = { zoom: .82, panX: 0, panY: 0 }, treeInkTimer = 0;
+    let treeInkBase = { zoom: .74, panX: 0, panY: 0, padX: 0, padY: 0, width: 0, height: 0 };
+    let treeInkTimer = 0, treeInkRefreshTimer = 0, treeInkLastDraw = 0;
     function applyTreeCameraTransform({ immediateInk = false } = {}) {
       const world = document.getElementById('treeWorld');
-      state.treeZoom = Math.max(TREE_ZOOM_MIN, Math.min(TREE_ZOOM_MAX, finiteNum(state.treeZoom, .82)));
+      state.treeZoom = Math.max(TREE_ZOOM_MIN, Math.min(TREE_ZOOM_MAX, finiteNum(state.treeZoom, .74)));
       state.treePanX = finiteNum(state.treePanX, 0);
       state.treePanY = finiteNum(state.treePanY, 0);
-      if (world) world.style.transform = `translate(${state.treePanX.toFixed(2)}px,${state.treePanY.toFixed(2)}px) scale(${state.treeZoom.toFixed(4)})`; // 2D transform: 3D transform made a giant GPU layer that blanked out when zoomed
+      if (world) world.style.transform = `translate(${state.treePanX}px,${state.treePanY}px) scale(${state.treeZoom})`;
       const label = document.getElementById('treeZoomLabel');
       if (label) label.textContent = `${Math.round(state.treeZoom * 100)}%`;
       clearTimeout(treeInkTimer);
       if (immediateInk) { renderTreeInkCanvas(); return; }
       const ink = document.getElementById('treeInkCanvas');
       if (ink) {
-        const k = state.treeZoom / treeInkBase.zoom;
-        if (k < .55 || k > 1.8) { scheduleTreeInkRedraw(); }
+        const base = treeInkBase, k = state.treeZoom / base.zoom;
+        const dx = state.treePanX - base.panX * k, dy = state.treePanY - base.panY * k;
+        const workspace = document.getElementById('treeWorkspace');
+        if (k < .72 || k > 1.4 || dx - k * base.padX > -24 || dy - k * base.padY > -24 ||
+            dx + k * (base.width + base.padX) < workspace.clientWidth + 24 ||
+            dy + k * (base.height + base.padY) < workspace.clientHeight + 24) scheduleTreeInkRedraw();
         ink.style.transformOrigin = '0 0';
-        ink.style.transform = `translate(${state.treePanX - treeInkBase.panX * k}px,${state.treePanY - treeInkBase.panY * k}px) scale(${k})`;
+        ink.style.transform = `translate(${dx + (1 - k) * base.padX}px,${dy + (1 - k) * base.padY}px) scale(${k})`;
       }
-      treeInkTimer = setTimeout(renderTreeInkCanvas, 140);
+      treeInkTimer = setTimeout(renderTreeInkCanvas, 180);
     }
 
     function renderTreeInkCanvas() {
+      clearTimeout(treeInkTimer); treeInkTimer = 0;
+      clearTimeout(treeInkRefreshTimer); treeInkRefreshTimer = 0;
+      if (treeInkRaf) { cancelAnimationFrame(treeInkRaf); treeInkRaf = 0; }
+      treeInkLastDraw = performance.now();
       const layers = ensureTreeCanvasLayers();
       if (!layers) return;
       const { workspace, ink } = layers;
       const width = Math.max(1,workspace.clientWidth), height = Math.max(1,workspace.clientHeight);
-      const dpr = Math.min(window.devicePixelRatio||1,2);
-      const pxW = Math.round(width*dpr), pxH = Math.round(height*dpr);
+      const padX = Math.min(300, Math.round(width * .28)), padY = Math.min(240, Math.round(height * .28));
+      const fullW = width + 2 * padX, fullH = height + 2 * padY;
+      const dpr = Math.min(window.devicePixelRatio||1,1.5);
+      const pxW = Math.round(fullW*dpr), pxH = Math.round(fullH*dpr);
       if (ink.width !== pxW || ink.height !== pxH) { ink.width=pxW; ink.height=pxH; }
-      ink.style.width = `${width}px`; ink.style.height = `${height}px`;
+      ink.style.setProperty('--tree-ink-left', `${-padX}px`);
+      ink.style.setProperty('--tree-ink-top', `${-padY}px`);
+      ink.style.setProperty('--tree-ink-width', `${fullW}px`);
+      ink.style.setProperty('--tree-ink-height', `${fullH}px`);
       ink.style.transform = '';
-      treeInkBase = { zoom: state.treeZoom, panX: finiteNum(state.treePanX, 0), panY: finiteNum(state.treePanY, 0) };
+      treeInkBase = { zoom: state.treeZoom, panX: finiteNum(state.treePanX, 0), panY: finiteNum(state.treePanY, 0), padX, padY, width, height };
       const ctx = ink.getContext('2d');
-      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
+      ctx.setTransform(dpr,0,0,dpr,padX*dpr,padY*dpr); ctx.clearRect(-padX,-padY,fullW,fullH);
       const zoom = state.treeZoom || .82, panX = finiteNum(state.treePanX,0), panY = finiteNum(state.treePanY,0);
       const pad = 140 / Math.max(TREE_ZOOM_MIN,zoom);
-      const minX = (-panX/zoom)-pad, minY=(-panY/zoom)-pad;
-      const maxX = ((width-panX)/zoom)+pad, maxY=((height-panY)/zoom)+pad;
+      const minX = ((-panX-padX)/zoom)-pad, minY=((-panY-padY)/zoom)-pad;
+      const maxX = ((width+padX-panX)/zoom)+pad, maxY=((height+padY-panY)/zoom)+pad;
       ctx.save(); ctx.translate(panX,panY); ctx.scale(zoom,zoom);
       for (const stroke of (state.treeStrokes||[])) {
         const bb = getTreeStrokeBounds(stroke);
@@ -9663,29 +9778,60 @@ function renderFineline(ctx, stroke, w, h) {
       applyTreeCameraTransform({immediateInk:true});renderTreeLinks();updateConceptControls();
     }
 
-    function setTreeZoom(value,anchorX=null,anchorY=null) {
+    let treeWheelFrame = 0, treeWheelTarget = null, treeWheelAnchor = null, treeWheelTime = 0;
+    function stopTreeWheelZoom(persist = false) {
+      const moving = treeWheelTarget !== null;
+      if (treeWheelFrame) cancelAnimationFrame(treeWheelFrame);
+      treeWheelFrame = 0; treeWheelTarget = null; treeWheelTime = 0;
+      if (moving && persist) saveState();
+    }
+
+    function queueTreeWheelZoom(delta, x, y) {
+      const current = state.treeZoom || .74;
+      treeWheelTarget = Math.max(TREE_ZOOM_MIN, Math.min(TREE_ZOOM_MAX,
+        (treeWheelTarget ?? current) * Math.exp(-Math.max(-120, Math.min(120, delta)) * .0018)));
+      treeWheelAnchor = { x, y };
+      if (treeWheelFrame) return;
+      const tick = time => {
+        treeWheelFrame = 0;
+        if (state.mode !== 'tree' || treeWheelTarget === null) { stopTreeWheelZoom(); return; }
+        const dt = Math.max(8, Math.min(40, treeWheelTime ? time - treeWheelTime : 16));
+        treeWheelTime = time;
+        const zoom = state.treeZoom || .74, gap = Math.log(treeWheelTarget / zoom);
+        const next = Math.abs(gap) < .0005 ? treeWheelTarget : zoom * Math.exp(gap * (1 - Math.exp(-dt / 75)));
+        setTreeZoom(next, treeWheelAnchor.x, treeWheelAnchor.y, { save:false, fromMotion:true });
+        if (Math.abs(Math.log(treeWheelTarget / next)) < .0005) { stopTreeWheelZoom(); saveState(); }
+        else treeWheelFrame = requestAnimationFrame(tick);
+      };
+      treeWheelFrame = requestAnimationFrame(tick);
+    }
+
+    function setTreeZoom(value,anchorX=null,anchorY=null,{save=true,fromMotion=false}={}) {
+      if (!fromMotion) stopTreeWheelZoom();
       const workspace=document.getElementById('treeWorkspace');
       const old=Math.max(TREE_ZOOM_MIN,state.treeZoom||.82), next=Math.max(TREE_ZOOM_MIN,Math.min(TREE_ZOOM_MAX,value));
       const sx=anchorX??workspace.clientWidth/2,sy=anchorY??workspace.clientHeight/2;
       const wx=(sx-finiteNum(state.treePanX,0))/old,wy=(sy-finiteNum(state.treePanY,0))/old;
       state.treeZoom=next;state.treePanX=sx-wx*next;state.treePanY=sy-wy*next;
-      applyTreeCameraTransform();saveState();
+      applyTreeCameraTransform();if(save)saveState();
     }
 
     function resetTreeView() {
       const workspace=document.getElementById('treeWorkspace');
       if(!workspace)return;
+      stopTreeWheelZoom();
       // 처음 개념 트리에 진입했을 때의 기준 배율과 원점으로 복귀합니다.
-      state.treeZoom=.82;state.treePanX=0;state.treePanY=0;
+      state.treeZoom=.74;state.treePanX=0;state.treePanY=0;
       workspace.scrollLeft=0;workspace.scrollTop=0;
       applyTreeCameraTransform({immediateInk:true});saveState();
     }
 
     function fitConceptTree() {
+      stopTreeWheelZoom();
       const workspace=document.getElementById('treeWorkspace'),points=[];
       state.concepts.forEach(node=>{const x=finiteNum(node.x,0),y=finiteNum(node.y,0);points.push([x,y],[x+TREE_NODE_W,y+TREE_NODE_H]);});
       (state.treeStrokes||[]).forEach(stroke=>{const bb=getTreeStrokeBounds(stroke);if(bb)points.push([bb.minX,bb.minY],[bb.maxX,bb.maxY]);});
-      if(!points.length){state.treeZoom=.82;state.treePanX=0;state.treePanY=0;applyTreeCameraTransform({immediateInk:true});saveState();return;}
+      if(!points.length){state.treeZoom=.74;state.treePanX=0;state.treePanY=0;applyTreeCameraTransform({immediateInk:true});saveState();return;}
       const minX=Math.min(...points.map(p=>p[0])),minY=Math.min(...points.map(p=>p[1]));
       const maxX=Math.max(...points.map(p=>p[0])),maxY=Math.max(...points.map(p=>p[1]));
       const bw=Math.max(100,maxX-minX),bh=Math.max(100,maxY-minY);
@@ -9701,6 +9847,7 @@ function renderFineline(ctx, stroke, w, h) {
     }
 
     function focusTreeConcept(id) {
+      stopTreeWheelZoom();
       const node=getConcept(id),workspace=document.getElementById('treeWorkspace');
       if(!node||!workspace)return;
       const element=Array.from(document.querySelectorAll('.tree-node')).find(item=>item.dataset.conceptId===id);
@@ -9748,7 +9895,7 @@ function renderFineline(ctx, stroke, w, h) {
       const draw=document.getElementById('treeDrawToggleBtn');draw.setAttribute('aria-pressed',String(state.treeDrawMode));
       const link=document.getElementById('treeLinkToggleBtn');link.setAttribute('aria-pressed',String(state.treeLinkMode));
       document.getElementById('treeWorkspace').classList.toggle('is-drawing',state.treeDrawMode);
-      document.getElementById('treeInkCanvas').classList.toggle('cursor-eraser',state.tool==='eraser');
+      document.getElementById('treeLiveCanvas').classList.toggle('cursor-eraser',state.tool==='eraser');
       document.getElementById('treeZoomLabel').textContent=`${Math.round((state.treeZoom||.82)*100)}%`;
       document.querySelectorAll('.tree-node').forEach(node=>{
         node.classList.toggle('is-selected',node.dataset.conceptId===state.selectedConceptId);
@@ -9763,6 +9910,8 @@ function renderFineline(ctx, stroke, w, h) {
       const fingers=event=>Array.from(event.touches||[]).filter(touch=>touch.touchType!=='stylus');
       workspace.addEventListener('touchstart',event=>{
         const list=fingers(event);if(list.length!==2){pinch=null;return;}
+        stopTreeWheelZoom(true);
+        if(pan){try{workspace.releasePointerCapture(pan.id);}catch(_){}pan=null;workspace.classList.remove('is-panning');}
         const [a,b]=list,rect=workspace.getBoundingClientRect();
         const midX=(a.clientX+b.clientX)/2-rect.left,midY=(a.clientY+b.clientY)/2-rect.top,zoom=state.treeZoom||.82;
         pinch={active:false,distance:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)),midX,midY,zoom,anchorX:(midX-state.treePanX)/zoom,anchorY:(midY-state.treePanY)/zoom};
@@ -9778,7 +9927,9 @@ function renderFineline(ctx, stroke, w, h) {
       const finishPinch=()=>{if(!pinch)return;const moved=pinch.active;pinch=null;if(moved){renderTreeInkCanvas();saveState();}};
       workspace.addEventListener('touchend',finishPinch,{passive:true});workspace.addEventListener('touchcancel',finishPinch,{passive:true});
       workspace.addEventListener('pointerdown',event=>{
+        stopTreeWheelZoom(true);
         if(event.pointerType==='pen'||event.button!==0||pinch)return;
+        if(event.pointerType!=='touch'&&event.target.closest('#treeLiveCanvas'))return;
         if(event.target.closest('.tree-node,.tree-link-path.manual,button,input,textarea,select,label,a,#brushDock'))return;
         pan={id:event.pointerId,x:event.clientX,y:event.clientY,panX:state.treePanX,panY:state.treePanY,moved:false};
         workspace.classList.add('is-panning');try{workspace.setPointerCapture(event.pointerId);}catch(_){}
@@ -9792,7 +9943,8 @@ function renderFineline(ctx, stroke, w, h) {
       workspace.addEventListener('pointerup',endPan);workspace.addEventListener('pointercancel',endPan);
       workspace.addEventListener('wheel',event=>{
         if(event.target.closest('textarea,input'))return;event.preventDefault();const rect=workspace.getBoundingClientRect();
-        const factor=Math.exp(-event.deltaY*(event.ctrlKey ? 0.008 : 0.0018));setTreeZoom((state.treeZoom||.82)*factor,event.clientX-rect.left,event.clientY-rect.top);
+        const unit=event.deltaMode===1?16:event.deltaMode===2?workspace.clientHeight:1;
+        queueTreeWheelZoom(event.deltaY*unit,event.clientX-rect.left,event.clientY-rect.top);
       },{passive:false});
     }
 
@@ -9855,7 +10007,7 @@ function renderFineline(ctx, stroke, w, h) {
       document.getElementById('toolEraserBtn').className = `px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${state.tool === 'eraser' ? 'bg-white text-neutral-900 shadow-sm' : 'text-neutral-600'}`;
       document.getElementById('frontCanvas').classList.toggle('cursor-eraser', state.tool === 'eraser');
       document.getElementById('backCanvas').classList.toggle('cursor-eraser', state.tool === 'eraser');
-      document.getElementById('treeInkCanvas').classList.toggle('cursor-eraser', state.tool === 'eraser');
+      document.getElementById('treeLiveCanvas').classList.toggle('cursor-eraser', state.tool === 'eraser');
 
       // Brush list with live canvas thumbnails
       const list = document.getElementById('brushList');
@@ -11668,7 +11820,7 @@ function renderFineline(ctx, stroke, w, h) {
       await loadAllFromStorage();
       attachDrawing('frontCanvas', 'front');
       attachDrawing('backCanvas', 'back');
-      attachDrawing('treeInkCanvas', 'tree');
+      attachDrawing('treeLiveCanvas', 'tree');
       attachCardFlipGesture();
       attachTreePinchZoom();
       setupMaskDrawing();
