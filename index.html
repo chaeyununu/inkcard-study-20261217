@@ -1383,6 +1383,117 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
 #viewReview .review-tile-status[data-status="known"]{color:#18755f!important}
 #viewReview .review-tile-status[data-status="again"]{color:#a35445!important}
 </style>
+<style id="recall-layout">
+/* Quiet, text-free covers shared by the mask quiz and review lounge. */
+#maskLayer .mask-tape:nth-child(n),.review-mask-layer .mask-tape:nth-child(n){
+  --cover:#e2d9f3;--cover-edge:#bdaed6;
+  background:linear-gradient(155deg,#ffffff50,transparent 47%),var(--cover)!important;
+  border:1px solid var(--cover-edge)!important;border-radius:10px!important;
+  box-shadow:inset 0 1px 0 #ffffffa8,0 3px 8px -5px #55456a65!important;
+  overflow:hidden!important;opacity:1!important;transform:none!important;
+}
+#maskLayer .mask-tape:nth-child(3n+2),.review-mask-layer .mask-tape:nth-child(3n+2){--cover:#f2d9e2;--cover-edge:#d6adbf}
+#maskLayer .mask-tape:nth-child(3n+3),.review-mask-layer .mask-tape:nth-child(3n+3){--cover:#cfe9e2;--cover-edge:#a0c9bc}
+#maskLayer .mask-tape:nth-child(n)::before,.review-mask-layer .mask-tape:nth-child(n)::before{
+  content:"";position:absolute;inset:3px;border:0;border-radius:7px;pointer-events:none;
+  background:repeating-linear-gradient(125deg,transparent 0 7px,#ffffff27 7px 8px)!important;opacity:1
+}
+#maskLayer .mask-tape:nth-child(n).is-revealed,.review-mask-layer .mask-tape:nth-child(n).is-revealed{
+  background:transparent!important;border:1px dashed #b6a9c980!important;box-shadow:none!important;opacity:1!important
+}
+#maskLayer .mask-tape.is-revealed::before,.review-mask-layer .mask-tape.is-revealed::before{display:none}
+#maskLayer .mask-tape>span,.review-mask-layer .mask-tape>span{display:none!important}
+.mask-tape:focus-visible{outline:2px solid #8057ac;outline-offset:2px}
+.mask-tape .mask-del-btn{z-index:4;opacity:0}
+.mask-tape:hover .mask-del-btn,.mask-tape:focus-within .mask-del-btn{opacity:1}
+
+/* Match the writing surface without stretching it to fill the lounge. */
+#viewReview{max-width:1500px!important}
+#viewReview .review-focus-perspective{
+  width:min(100%,calc((100vh - 260px) * var(--surface-ratio,1.6)));
+  width:min(100%,calc((100dvh - 260px) * var(--surface-ratio,1.6)));
+  height:auto!important;min-height:0!important;aspect-ratio:var(--surface,16/10);
+  flex:0 1 auto!important
+}
+#viewReview .review-focus-perspective .review-face>div:first-child{display:none!important}
+#viewReview .review-focus-perspective .review-face{overflow:hidden}
+#viewReview .review-ink-preview{width:100%;height:100%}
+
+/* Keep the flip workspace focused on the writing surface. */
+#viewFlip{gap:8px!important;max-width:1500px!important}
+#viewFlip .flip-meta,#viewFlip .flip-controls{
+  display:flex;align-items:center;gap:8px;width:100%;max-width:none!important;
+  padding:5px 8px!important;border:0!important;background:transparent!important;flex-wrap:nowrap
+}
+#viewFlip .flip-meta{justify-content:flex-start}
+#viewFlip .flip-meta #cardTitleInput{flex:1;min-width:0;max-width:400px}
+#viewFlip .flip-meta #cardSideBadge{margin-left:auto}
+#viewFlip .flip-stage{padding:0!important;max-width:none!important}
+#viewFlip .flip-controls{justify-content:space-between}
+#viewFlip .flip-nav,#viewFlip .flip-grades{display:flex;align-items:center;gap:6px}
+#viewFlip [hidden]{display:none!important}
+#flipOptions{position:relative;flex:none}
+#flipOptions summary{
+  display:grid;place-items:center;list-style:none;cursor:pointer;width:36px;height:34px;
+  border:1px solid #ded7df;background:#fff;border-radius:10px;color:#65576a;font-size:20px;line-height:1
+}
+#flipOptions summary::-webkit-details-marker{display:none}
+#flipOptions .flip-menu{
+  position:absolute;right:0;top:39px;z-index:35;display:grid;gap:4px;min-width:132px;
+  padding:7px;border:1px solid #e2dce5;border-radius:12px;background:#fff;box-shadow:0 10px 24px #49354b20
+}
+#flipOptions .flip-menu button{display:block!important;text-align:left;border:0!important;border-radius:7px!important;background:#f7f3f7!important;color:#56465c!important;padding:7px 9px!important;font-size:12px!important}
+#flipOptions .flip-menu #deleteCardBtn{color:#a34a58!important}
+#viewFlip .flip-nav button{width:36px;height:34px;display:grid;place-items:center;background:#fff!important;color:#594b60!important;border:1px solid #ded7df;border-radius:10px;font-size:19px}
+#viewFlip #flipBtn,#viewFlip .flip-grades button{min-height:36px;padding:7px 15px!important;border-radius:10px!important;font-size:12px!important}
+#viewFlip .flip-grades button{color:#65465a!important;background:#f3e8ef!important}
+#viewFlip .flip-grades #markKnownBtn{color:#28654f!important;background:#e0f1e9!important}
+#viewFlip .flip-progress{font-size:11px;color:#746a79;white-space:nowrap}
+
+/* A compact recall session for the board and the one-card draw. */
+#gridContainer .bd-card{cursor:pointer}
+#gridContainer .bd-study-cue{margin-left:auto;color:#80627a;font-size:11px;font-weight:650;white-space:nowrap}
+#gridContainer .bd-status-btn{cursor:default}
+#boardRecallDialog{
+  position:fixed;inset:0;margin:auto;width:min(94vw,960px);max-width:none;max-height:94dvh;
+  padding:clamp(12px,2vw,22px);border:1px solid #ded5e0;border-radius:22px;background:#faf7fa;
+  color:#403446;box-shadow:0 20px 70px #38243938;overflow:auto
+}
+#boardRecallDialog::backdrop{background:#30233170}
+#boardRecallDialog [hidden]{display:none!important}
+#boardRecallDialog .br-head,#boardRecallDialog .br-actions,#boardRecallDialog .br-tools{
+  display:flex;align-items:center;gap:8px
+}
+#boardRecallDialog .br-head{justify-content:space-between;margin-bottom:10px}
+#boardRecallDialog .br-heading{font-size:16px;font-weight:750}
+#boardRecallDialog .br-progress{font-size:11px;color:#75687c}
+#boardRecallDialog .br-track{height:4px;border-radius:8px;background:#e7dfe9;overflow:hidden;margin-bottom:12px}
+#boardRecallDialog .br-track i{display:block;height:100%;background:#a17db5;transition:width .18s}
+#boardRecallDialog .br-surface{
+  margin:0 auto;width:min(100%,calc((100dvh - 245px) * var(--surface-ratio,1.6)));
+  aspect-ratio:var(--surface,16/10);background:#fffdfa;border:1px solid #e2dbe2;border-radius:14px;overflow:hidden
+}
+#boardRecallCanvas{display:block;width:100%;height:100%}
+#boardRecallDialog .br-actions{justify-content:center;margin-top:13px;flex-wrap:wrap}
+#boardRecallDialog button{
+  cursor:pointer;border:1px solid #ded4e0;background:#fff;color:#59465d;border-radius:10px;
+  padding:8px 13px;font-size:12px;font-weight:700
+}
+#boardRecallDialog #boardRecallReveal{background:#704361;color:#fff;border-color:#704361;min-width:140px}
+#boardRecallDialog #boardRecallKnown{background:#e0f2e8;color:#29664e;border-color:#c9e4d5}
+#boardRecallDialog #boardRecallAgain{background:#f5e6eb;color:#88485c}
+#boardRecallDialog .br-finish{text-align:center;padding:26px 8px}
+#boardRecallDialog .br-finish h3{font-size:19px;font-weight:750;margin-bottom:8px}
+#boardRecallDialog .br-finish p{font-size:13px;color:#75687c;margin-bottom:14px}
+@media(max-width:600px){
+  #viewFlip .flip-meta,#viewFlip .flip-controls{padding:3px!important;gap:5px}
+  #viewFlip .flip-progress{display:none}
+  #viewFlip .flip-grades button{padding:6px 8px!important}
+  #viewReview .review-focus-perspective{width:min(100%,calc((100dvh - 230px) * var(--surface-ratio,1.6)))}
+  #boardRecallDialog .br-surface{width:100%}
+}
+@media(prefers-reduced-motion:reduce){#boardRecallDialog .br-track i{transition:none}}
+</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1451,29 +1562,21 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
     <!-- ==================== MODE 1: FLIP CARD ==================== -->
     <section id="viewFlip" class="w-full h-full max-w-[1460px] flex flex-col items-center justify-between gap-2 min-h-0">
       <div id="deckStrip" aria-label="카드 덱"></div>
-      <!-- Card meta bar -->
-      <div class="w-full max-w-[1260px] flex items-center justify-between gap-2 px-1 shrink-0">
-        <div class="flex items-center gap-2 min-w-0 flex-1">
-          <span id="cardIndexBadge" class="px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] font-bold shrink-0">1 / 1</span>
-          <input id="cardTitleInput" type="text" placeholder="단원이나 카드 제목..." class="bg-white/10 hover:bg-white/15 focus:bg-white/95 focus:text-neutral-900 text-white placeholder-white/55 text-[12px] font-semibold px-3 py-1 rounded-full outline-none border border-white/15 transition w-full max-w-[280px]" />
-          <span id="cardSideBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ff684e]/90 text-white shrink-0">앞면 (질문)</span>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="focusWriteBtn" class="map-btn" aria-pressed="false">집중 필기</button>
-            <button id="toggleLinesBtn" title="줄노트 가이드 토글" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/10 hover:bg-white/20 text-white/90 transition">줄노트</button>
-          <button id="deleteCardBtn" title="현재 카드 삭제" class="p-1.5 rounded-full bg-white/10 hover:bg-red-500/80 text-white/80 hover:text-white transition">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>
-          </button>
-        </div>
+      <div class="flip-meta">
+        <span id="cardIndexBadge" class="shrink-0">1 / 1</span>
+        <input id="cardTitleInput" type="text" placeholder="카드 제목" aria-label="카드 제목">
+        <span id="cardSideBadge">앞면 (질문)</span>
+        <details id="flipOptions">
+          <summary aria-label="카드 옵션" title="카드 옵션">⋯</summary>
+          <div class="flip-menu">
+            <button id="focusWriteBtn" type="button" aria-pressed="false">집중 필기</button>
+            <button id="toggleLinesBtn" type="button" aria-pressed="true">줄노트</button>
+            <button id="deleteCardBtn" type="button">카드 삭제</button>
+          </div>
+        </details>
       </div>
 
-      <!-- Huge 3D Flip Card Stage -->
-      <div class="relative flex-1 min-h-0 w-full max-w-[1320px] flex items-center justify-center px-0 xl:px-12">
-        <!-- Prev arrow -->
-        <button id="prevCardBtn" class="hidden 2xl:flex absolute -left-14 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition border border-white/15">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-
+      <div class="flip-stage relative flex-1 min-h-0 w-full flex items-center justify-center">
         <div class="flip-perspective w-full h-full">
           <div id="flipInner" class="flip-inner">
             <!-- FRONT FACE -->
@@ -1510,35 +1613,19 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
           </div>
         </div>
 
-        <!-- Next arrow -->
-        <button id="nextCardBtn" class="hidden 2xl:flex absolute -right-14 z-20 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white items-center justify-center backdrop-blur-md transition border border-white/15">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
       </div>
-
-      <!-- Bottom Card Controls (Flip & Self-grading) -->
-      <div class="w-full max-w-[1260px] flex items-center justify-between gap-2 px-1 shrink-0 flex-wrap">
-        <div class="flex items-center gap-2">
-          <button id="prevCardBtnMobile" class="2xl:hidden px-3 py-1.5 rounded-xl bg-white/15 text-white text-[12px] font-bold">이전</button>
-          <button id="flipBtn" class="px-4 py-1.5 rounded-xl bg-white text-neutral-900 hover:bg-neutral-100 text-[12px] font-extrabold shadow-md transition flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
-            카드 뒤집기
-          </button>
-          <button id="nextCardBtnMobile" class="2xl:hidden px-3 py-1.5 rounded-xl bg-white/15 text-white text-[12px] font-bold">다음</button>
+      <div class="flip-controls">
+        <div class="flip-nav">
+          <button id="prevCardBtn" type="button" aria-label="이전 카드">‹</button>
+          <button id="nextCardBtn" type="button" aria-label="다음 카드">›</button>
         </div>
-
-        <!-- Progress bar -->
-        <div class="hidden md:flex items-center gap-2.5 flex-1 max-w-[260px]">
-          <div class="h-1.5 flex-1 rounded-full bg-white/15 overflow-hidden">
-            <div id="progressBarFill" class="h-full bg-gradient-to-r from-[#ff684e] to-[#22be96] transition-all duration-300" style="width:50%"></div>
-          </div>
-          <span id="masteryText" class="text-[11px] font-semibold text-white/75 shrink-0">0/2 암기</span>
+        <span id="masteryText" class="flip-progress">0/1 암기</span>
+        <button id="flipBtn" type="button"><span id="flipBtnLabel">정답 보기</span></button>
+        <div class="flip-grades" id="flipGrades" hidden>
+          <button id="markAgainBtn" type="button">다시 보기</button>
+          <button id="markKnownBtn" type="button">기억했어요</button>
         </div>
-
-        <div class="flex items-center gap-1.5">
-          <button id="markAgainBtn" class="px-3.5 py-1.5 rounded-xl text-[12px] font-bold bg-[#ff684e]/20 hover:bg-[#ff684e] text-[#a94335] hover:text-white border border-[#ff684e]/30 transition">다시 보기</button>
-          <button id="markKnownBtn" class="px-3.5 py-1.5 rounded-xl text-[12px] font-bold bg-[#22be96]/20 hover:bg-[#22be96] text-[#14745f] hover:text-white border border-[#22be96]/30 transition">외웠어요</button>
-        </div>
+        <div hidden><i id="progressBarFill"></i></div>
       </div>
     </section>
 
@@ -1583,12 +1670,35 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
           <button data-filter="known" class="filter-btn px-3 py-1.5 rounded-full text-[11px] font-bold bg-white/12 text-white">외웠어요</button>
         </div>
         <div class="flex items-center gap-2">
-          <button id="gridShuffleBtn" class="map-btn on" type="button">카드 섞기</button>
-          <button id="tarotBtn" class="map-btn">랜덤 뽑기</button>
+          <button id="gridShuffleBtn" class="map-btn on" type="button">섞어 복습</button>
+          <button id="tarotBtn" class="map-btn" type="button">한 장 뽑기</button>
           <input id="gridSearchInput" type="text" placeholder="제목/태그 검색..." class="bg-white/12 focus:bg-white text-white focus:text-neutral-900 placeholder-white/55 text-[12px] px-3.5 py-1.5 rounded-full outline-none border border-white/15 w-[180px] sm:w-[220px] transition" />
         </div>
       </div>
       <div id="gridContainer" class="flex-1 min-h-0 overflow-y-auto slim-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-6 pr-1 content-start"></div>
+      <dialog id="boardRecallDialog" aria-labelledby="boardRecallHeading" tabindex="-1">
+        <div class="br-head">
+          <div><div id="boardRecallHeading" class="br-heading">회상 복습</div><div id="boardRecallProgress" class="br-progress"></div></div>
+          <div class="br-tools">
+            <button id="boardRecallEdit" type="button">필기 열기</button>
+            <button id="boardRecallClose" type="button" aria-label="복습 닫기">×</button>
+          </div>
+        </div>
+        <div class="br-track" role="progressbar" aria-label="복습 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="boardRecallFill"></i></div>
+        <div id="boardRecallStudy">
+          <div id="boardRecallSide" class="br-progress" style="margin-bottom:6px">질문</div>
+          <div class="br-surface"><canvas id="boardRecallCanvas"></canvas></div>
+          <div class="br-actions">
+            <button id="boardRecallReveal" type="button">정답 확인</button>
+            <button id="boardRecallAgain" type="button" hidden>다시 볼게요</button>
+            <button id="boardRecallKnown" type="button" hidden>기억했어요</button>
+          </div>
+        </div>
+        <div id="boardRecallFinish" class="br-finish" hidden>
+          <h3>복습 완료</h3><p id="boardRecallSummary"></p>
+          <button id="boardRecallDone" type="button">보드로 돌아가기</button>
+        </div>
+      </dialog>
     </section>
 
     <!-- ==================== MODE 4: EDITABLE CONCEPT TREE ==================== -->
@@ -8807,10 +8917,13 @@ function renderFineline(ctx, stroke, w, h) {
         el.style.width = (m.w * 100) + '%';
         el.style.height = (m.h * 100) + '%';
         el.innerHTML = `
-          <span class="mask-copy"></span>
           <button title="삭제" class="mask-del-btn absolute -top-2 -right-2 w-5 h-5 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center shadow">×</button>
         `;
-        el.querySelector('.mask-copy').textContent = m.revealed ? '✧ 확인했어요' : (m.label || '기억을 꺼내봐요');
+        el.tabIndex=0; el.setAttribute('role','button');
+        el.setAttribute('aria-label',m.revealed?'가림막 닫기':'가림막 열기');
+        el.addEventListener('keydown',event=>{
+          if (event.target===el && (event.key==='Enter'||event.key===' ')) {event.preventDefault();el.click();}
+        });
         el.addEventListener('click', (e) => {
           if (e.target.closest('.mask-del-btn')) {
             e.stopPropagation();
@@ -8974,19 +9087,17 @@ function renderFineline(ctx, stroke, w, h) {
         item.className = 'bd-card ' + card.status;
         item.dataset.cardId = card.id;
         item.draggable = true;
+        item.tabIndex = 0;
+        item.setAttribute('role', 'button');
+        item.setAttribute('aria-label', (card.title || '카드 ' + (index + 1)) + ' 복습');
+        item.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openBoardRecall([card.id], 'card'); }
+        });
         item.style.setProperty('--h', BOARD_ACCENTS[index % BOARD_ACCENTS.length]);
-        item.innerHTML = '<canvas></canvas><div class="bd-name"><button type="button" class="bd-status-btn" title="상태 변경"><i></i><span></span></button><span class="bd-title"></span><span class="bd-drag-handle" title="드래그해 순서 변경">⋮⋮</span></div>';
+        item.innerHTML = '<canvas></canvas><div class="bd-name"><span class="bd-status-btn"><i></i><span></span></span><span class="bd-title"></span><span class="bd-study-cue">복습 ›</span><span class="bd-drag-handle" title="드래그해 순서 변경">⋮⋮</span></div>';
         item.querySelector('.bd-title').textContent = card.title || `카드 ${index + 1}`;
         const statusBtn = item.querySelector('.bd-status-btn');
         statusBtn.querySelector('span').textContent = BOARD_STATUS_LABEL[card.status] || '학습 중';
-        statusBtn.addEventListener('click', event => {
-          event.stopPropagation();
-          const next = BOARD_STATUS_ORDER[(BOARD_STATUS_ORDER.indexOf(card.status) + 1) % BOARD_STATUS_ORDER.length];
-          card.status = next;
-          saveState();
-          renderGrid();
-          showToast(`상태를 '${BOARD_STATUS_LABEL[next]}'로 바꿨어요`);
-        });
         item.addEventListener('dragstart', event => {
           boardDragId = card.id;
           item.classList.add('is-dragging-card');
@@ -9019,9 +9130,7 @@ function renderFineline(ctx, stroke, w, h) {
         });
         item.addEventListener('click', event => {
           if (event.target.closest('.bd-status-btn,.bd-drag-handle')) return;
-          state.activeIndex = index;
-          state.isFlipped = false;
-          setMode('flip');
+          openBoardRecall([card.id], 'card');
         });
         container.appendChild(item);
         const cv = item.querySelector('canvas');
@@ -9045,78 +9154,117 @@ function renderFineline(ctx, stroke, w, h) {
     }
 
 
-    let isBoardShuffling = false;
-    function shuffleBoardCards() {
-      if (document.getElementById('boardDrawStage')) {
-        window.inkcardBoardDrawShuffle?.();
+    let boardRecallSession = null;
+    function shuffleRecallItems(items, random = Math.random) {
+      const result=items.slice();
+      for (let i=result.length-1;i>0;i--) {
+        const j=Math.floor(random()*(i+1)); [result[i],result[j]]=[result[j],result[i]];
+      }
+      return result;
+    }
+    function makeBoardRecallSession(ids, origin='board') {
+      const unique=Array.from(new Set(ids));
+      return {ids:unique,total:unique.length,completed:0,misses:0,revealed:false,origin,dirty:false};
+    }
+    function advanceBoardRecall(session, grade) {
+      if (!session || !session.revealed || !session.ids.length) return null;
+      const id=session.ids.shift();
+      if (grade==='again') session.misses++;
+      if (grade==='again' && session.origin==='board') session.ids.splice(Math.min(2,session.ids.length),0,id);
+      else session.completed++;
+      session.revealed=false; session.dirty=true;
+      return id;
+    }
+    function renderBoardRecall() {
+      const session=boardRecallSession, dialog=document.getElementById('boardRecallDialog');
+      if (!session || !dialog.open) return;
+      const card=state.cards.find(item=>item.id===session.ids[0]), finished=!card;
+      document.getElementById('boardRecallStudy').hidden=finished;
+      document.getElementById('boardRecallFinish').hidden=!finished;
+      document.getElementById('boardRecallEdit').hidden=finished;
+      document.getElementById('boardRecallProgress').textContent=session.completed+' / '+session.total+'장 완료';
+      const percent=session.total?Math.round(session.completed/session.total*100):0;
+      document.getElementById('boardRecallFill').style.width=percent+'%';
+      dialog.querySelector('.br-track').setAttribute('aria-valuenow',String(percent));
+      if (finished) {
+        document.getElementById('boardRecallSummary').textContent=session.misses
+          ? '복습을 마쳤어요. 다시 떠올린 횟수 '+session.misses+'회'
+          : '카드 '+session.completed+'장을 확인했어요.';
+        document.getElementById('boardRecallDone').textContent=session.origin==='draw'?'다른 카드 뽑기':'보드로 돌아가기';
         return;
       }
-      if (state.cards.length < 2) { showToast('카드를 두 장 이상 만들면 섞을 수 있어요'); return; }
-      if (isBoardShuffling) return;
-      isBoardShuffling = true;
-
-      const container = document.getElementById('gridContainer');
-      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      const box = container.getBoundingClientRect();
-      const cx = box.left + box.width / 2;
-      const cy = box.top + Math.min(box.height * 0.45, 240);
-      const cardsDom = [...container.querySelectorAll('.bd-card')];
-
-      const commitRiffle = () => {
-        const activeId = activeCard()?.id;
-        const cut = Math.max(1, Math.min(state.cards.length - 1, Math.round(state.cards.length * (.38 + Math.random() * .24))));
-        const left = state.cards.slice(0, cut), right = state.cards.slice(cut), mixed = [];
-        let l = 0, r = 0, lane = Math.random() < .5 ? 0 : 1;
-        while (l < left.length || r < right.length) {
-          for (const side of lane === 0 ? [0, 1] : [1, 0]) {
-            const source = side === 0 ? left : right, at = side === 0 ? l : r, remaining = source.length - at;
-            if (remaining <= 0) continue;
-            const count = Math.min(remaining, 1 + (Math.random() * 2 | 0));
-            for (let k = 0; k < count; k++) { if (side === 0) mixed.push(left[l++]); else mixed.push(right[r++]); }
-          }
-          lane = 1 - lane;
-        }
-        state.cards = mixed;
-        state.activeIndex = Math.max(0, state.cards.findIndex(card => card.id === activeId));
-        saveState();
-        renderGrid();
-        requestAnimationFrame(() => {
-          const newCards = [...container.querySelectorAll('.bd-card')];
-          if (reduce) { isBoardShuffling = false; return; }
-          newCards.forEach((card, index) => {
-            const now = card.getBoundingClientRect();
-            const packetX = (index % 2 ? 42 : -42);
-            const dx = (cx + packetX) - (now.left + now.width / 2);
-            const dy = cy - (now.top + now.height / 2);
-            const anim = card.animate([
-              { transform: `translate(${dx}px,${dy}px) rotate(${(index % 2 ? 1 : -1) * 7}deg) scale(.84)`, boxShadow: '0 24px 40px -16px rgba(96,42,74,.38)' },
-              { transform: `translate(${dx * .16}px,${dy * .16}px) rotate(${(index % 2 ? -1 : 1) * 1.6}deg) scale(1.02)`, offset: .72 },
-              { transform: 'translate(0,0) rotate(0deg) scale(1)', boxShadow: '' }
-            ], { duration: 480 + (index % 5) * 28, delay: (index % 6) * 20, easing: 'cubic-bezier(.2,.82,.25,1)', fill: 'both' });
-            anim.onfinish = () => anim.cancel();
-          });
-          setTimeout(() => { isBoardShuffling = false; }, 680);
-        });
-        showToast('카드를 두 묶음으로 나눠 교차 섞기 했어요');
-      };
-
-      if (reduce || !cardsDom.length) {
-        commitRiffle();
-        return;
-      }
-
-      // Phase 1: Gather cards into two center packets before riffle-dealing
-      cardsDom.forEach((card, idx) => {
-        const r = card.getBoundingClientRect();
-        const packetX = (idx % 2 ? 46 : -46);
-        const dx = (cx + packetX) - (r.left + r.width / 2);
-        const dy = cy - (r.top + r.height / 2);
-        card.animate([
-          { transform: 'translate(0,0) rotate(0deg) scale(1)' },
-          { transform: `translate(${dx}px,${dy}px) rotate(${(idx % 2 ? 1 : -1) * 6.5}deg) scale(.84)` }
-        ], { duration: 240, delay: Math.min(idx * 10, 90), easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+      document.getElementById('boardRecallSide').textContent=session.revealed?'정답 · 기억을 확인해요':'질문 · 먼저 떠올려요';
+      document.getElementById('boardRecallReveal').hidden=session.revealed;
+      document.getElementById('boardRecallAgain').hidden=!session.revealed;
+      document.getElementById('boardRecallKnown').hidden=!session.revealed;
+      const side=session.revealed?'back':'front';
+      requestAnimationFrame(()=>{
+        if (boardRecallSession===session && dialog.open && session.ids[0]===card.id)
+          renderCardScaled(document.getElementById('boardRecallCanvas'),card,side,{highRes:true});
       });
-      setTimeout(commitRiffle, 260);
+    }
+    function openBoardRecall(ids, origin='card') {
+      const dialog=document.getElementById('boardRecallDialog');
+      if (!dialog || dialog.open) return;
+      const valid=new Set(state.cards.map(card=>card.id));
+      const selected=ids.filter(id=>valid.has(id));
+      if (!selected.length) { showToast('복습할 카드가 없어요'); return; }
+      boardRecallSession=makeBoardRecallSession(selected,origin);
+      dialog.showModal(); renderBoardRecall(); dialog.focus({preventScroll:true});
+    }
+    function revealBoardRecall() {
+      if (!boardRecallSession || !boardRecallSession.ids.length || boardRecallSession.revealed) return;
+      boardRecallSession.revealed=true; renderBoardRecall();
+      document.getElementById('boardRecallDialog').focus({preventScroll:true});
+    }
+    function gradeBoardRecall(grade) {
+      if (!['again','known'].includes(grade)) return;
+      const id=advanceBoardRecall(boardRecallSession,grade);
+      if (!id) return;
+      const card=state.cards.find(item=>item.id===id);
+      if (card) {card.status=grade;saveState();}
+      renderBoardRecall(); document.getElementById('boardRecallDialog').focus({preventScroll:true});
+    }
+    function shuffleBoardCards() {
+      const filtered=getFilteredBoardCards().map(item=>item.card);
+      const pending=filtered.filter(card=>card.status!=='known');
+      const pool=state.gridFilter==='all' && pending.length?pending:filtered;
+      const again=shuffleRecallItems(pool.filter(card=>card.status==='again'));
+      const rest=shuffleRecallItems(pool.filter(card=>card.status!=='again'));
+      openBoardRecall(again.concat(rest).map(card=>card.id),'board');
+    }
+    function setupBoardRecall() {
+      const dialog=document.getElementById('boardRecallDialog');
+      document.getElementById('boardRecallReveal').addEventListener('click',revealBoardRecall);
+      document.getElementById('boardRecallAgain').addEventListener('click',()=>gradeBoardRecall('again'));
+      document.getElementById('boardRecallKnown').addEventListener('click',()=>gradeBoardRecall('known'));
+      const close=()=>dialog.close();
+      document.getElementById('boardRecallClose').addEventListener('click',close);
+      document.getElementById('boardRecallDone').addEventListener('click',close);
+      dialog.addEventListener('click',event=>{
+        if (event.target!==dialog) return;
+        const r=dialog.getBoundingClientRect();
+        if (event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom) close();
+      });
+      dialog.addEventListener('keydown',event=>{
+        if (event.target.closest('button')) return;
+        if (event.key===' ' || event.key==='Enter') {
+          if (boardRecallSession && !boardRecallSession.revealed) {event.preventDefault();revealBoardRecall();}
+        } else if (boardRecallSession?.revealed && ['ArrowLeft','ArrowRight'].includes(event.key)) {
+          event.preventDefault();gradeBoardRecall(event.key==='ArrowLeft'?'again':'known');
+        }
+      });
+      document.getElementById('boardRecallEdit').addEventListener('click',()=>{
+        const index=state.cards.findIndex(card=>card.id===boardRecallSession?.ids[0]);
+        close();
+        if (index<0) return;
+        state.activeIndex=index; state.isFlipped=false; saveState(); setMode('flip');
+      });
+      dialog.addEventListener('close',()=>{
+        const dirty=boardRecallSession?.dirty;
+        boardRecallSession=null;
+        if (dirty && state.mode==='grid') renderGrid();
+      });
     }
     window.inkcardShuffleCards = shuffleBoardCards;
 
@@ -9251,8 +9399,8 @@ function renderFineline(ctx, stroke, w, h) {
         reviewPaintFrame=0;
         if (state.mode!=='review' || state.reviewStyle==='spread' || !reviewPaintCard) return;
         const current=reviewPaintCard;
-        renderCardToCanvas(document.getElementById('reviewFrontCanvas'),current,'front');
-        renderCardToCanvas(document.getElementById('reviewBackCanvas'),current,'back');
+        renderCardScaled(document.getElementById('reviewFrontCanvas'),current,'front',{highRes:true});
+        renderCardScaled(document.getElementById('reviewBackCanvas'),current,'back',{highRes:true});
         renderReviewMasks(current);
       });
     }
@@ -9471,8 +9619,11 @@ function renderFineline(ctx, stroke, w, h) {
           element.className = 'mask-tape' + (mask.revealed ? ' is-revealed' : '');
           element.style.left = `${mask.x * 100}%`; element.style.top = `${mask.y * 100}%`;
           element.style.width = `${mask.w * 100}%`; element.style.height = `${mask.h * 100}%`;
-          const copy = document.createElement('span');
-          copy.textContent = mask.revealed ? '✧ 확인됨' : (mask.label || '탭하여 확인');
+          element.tabIndex=0; element.setAttribute('role','button');
+          element.setAttribute('aria-label',mask.revealed?'가림막 닫기':'가림막 열기');
+          element.addEventListener('keydown',event=>{
+            if (event.target===element && (event.key==='Enter'||event.key===' ')) {event.preventDefault();element.click();}
+          });
           const remove = document.createElement('button');
           remove.type = 'button'; remove.className = 'mask-del-btn absolute -top-2 -right-2 w-5 h-5 rounded-full bg-neutral-900 text-white text-[10px] font-bold flex items-center justify-center shadow';
           remove.textContent = '×'; remove.title = '삭제';
@@ -9480,7 +9631,7 @@ function renderFineline(ctx, stroke, w, h) {
             event.stopPropagation();
             masks.splice(index, 1); saveState(); renderReviewMasks(card);
           });
-          element.append(copy, remove);
+          element.append(remove);
           let move = null;
           element.addEventListener('pointerdown', event => {
             if (event.target.closest('.mask-del-btn')) return;
@@ -10279,6 +10430,9 @@ function renderFineline(ctx, stroke, w, h) {
       requestAnimationFrame(syncFlipView);
     });
     document.getElementById('cardTitleInput').addEventListener('change', () => renderDeck());
+    document.getElementById('flipOptions').addEventListener('click', event => {
+        if (event.target.closest('button')) document.getElementById('flipOptions').open=false;
+    });
     window.addEventListener('resize', () => { if (state.mode === 'flip') syncFlipView(); });
 
     function syncFlipView() {
@@ -10292,6 +10446,9 @@ function renderFineline(ctx, stroke, w, h) {
         ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#22be96]/90 text-white shrink-0'
         : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#ff684e]/90 text-white shrink-0';
       document.getElementById('flipInner').classList.toggle('is-flipped', state.isFlipped);
+      document.getElementById('flipBtnLabel').textContent=state.isFlipped?'질문 보기':'정답 보기';
+      document.getElementById('flipGrades').hidden=!state.isFlipped;
+      document.getElementById('toggleLinesBtn').setAttribute('aria-pressed',String(state.showLines));
 
       document.getElementById('frontCanvasWrap').classList.toggle('paper-lines', state.showLines);
       document.getElementById('backCanvasWrap').classList.toggle('paper-lines', state.showLines);
@@ -10323,7 +10480,7 @@ function renderFineline(ctx, stroke, w, h) {
       viewGrid.appendChild(stage);
       const field = stage.querySelector('.bd-draw-field');
 
-      const ordered = [...source].sort(() => Math.random() - .5);
+      const ordered = shuffleRecallItems(source);
       let topZ = ordered.length + 2;
       const deck = ordered.map(({ card, index }, i) => {
         const el = document.createElement('div');
@@ -10371,61 +10528,7 @@ function renderFineline(ctx, stroke, w, h) {
         });
       };
 
-      const showReveal = (item) => {
-        stage.querySelector('.bd-reveal-backdrop')?.remove();
-        let side = 'front';
-        const backdrop = document.createElement('div');
-        backdrop.className = 'bd-reveal-backdrop';
-        const box = document.createElement('div');
-        box.className = 'bd-reveal-card';
-        box.style.setProperty('--h', item.accent);
-        box.innerHTML = '<div class="bd-reveal-head"><div class="bd-reveal-title"></div><span class="bd-reveal-side">앞면 (질문)</span></div><canvas class="bd-reveal-canvas"></canvas><div class="bd-reveal-actions"><button type="button" data-r="flip">↻ 앞/뒷면 뒤집기</button><button type="button" data-r="again">다시 보기</button><button type="button" data-r="known">외웠어요</button><button type="button" class="accent" data-r="open">이 카드 펼쳐 쓰기</button><button type="button" data-r="back">다른 카드 뽑기</button></div>';
-        box.querySelector('.bd-reveal-title').textContent = item.card.title?.trim() || '제목 없는 카드';
-        const cv = box.querySelector('.bd-reveal-canvas');
-        const sideTag = box.querySelector('.bd-reveal-side');
-        const btnAgain = box.querySelector('[data-r="again"]');
-        const btnKnown = box.querySelector('[data-r="known"]');
-        const syncStatus = () => {
-          btnAgain.classList.toggle('is-on-again', item.card.status === 'again');
-          btnKnown.classList.toggle('is-on-known', item.card.status === 'known');
-        };
-        syncStatus();
-        backdrop.appendChild(box);
-        stage.appendChild(backdrop);
-        const drawReveal = () => renderCardScaled(cv, item.card, side, { highRes: true, minDpr: 2 });
-        requestAnimationFrame(drawReveal);
-        box.addEventListener('animationend', (e) => { if (e.target === box) drawReveal(); }, { once: true });
-
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) backdrop.remove();
-        });
-        box.querySelector('.bd-reveal-actions').addEventListener('click', (e) => {
-          const act = e.target.closest('button')?.dataset.r;
-          if (!act) return;
-          if (act === 'flip') {
-            side = side === 'front' ? 'back' : 'front';
-            sideTag.textContent = side === 'front' ? '앞면 (질문)' : '뒷면 (정답)';
-            renderCardScaled(cv, item.card, side, { highRes: true, minDpr: 2 });
-          } else if (act === 'again' || act === 'known') {
-            item.card.status = item.card.status === act ? 'learning' : act;
-            saveState();
-            syncStatus();
-            renderGrid();
-            showToast(`'${BOARD_STATUS_LABEL[item.card.status]}' 상태로 저장했어요`);
-          } else if (act === 'open') {
-            const idx = state.cards.indexOf(item.card);
-            close();
-            if (idx >= 0) {
-              state.activeIndex = idx;
-              state.isFlipped = side === 'back';
-              saveState();
-              setMode('flip');
-            }
-          } else if (act === 'back') {
-            backdrop.remove();
-          }
-        });
-      };
+      const showReveal = item => openBoardRecall([item.card.id],'draw');
 
       // 60fps physics loop for lag-free stirring & smooth spring settlement
       let rafId = 0;
@@ -10511,6 +10614,7 @@ function renderFineline(ctx, stroke, w, h) {
       field.addEventListener('pointercancel', endPointer);
 
       const onKey = (e) => {
+        if (document.getElementById('boardRecallDialog')?.open) return;
         if (e.key === 'Escape') {
           const rev = stage.querySelector('.bd-reveal-backdrop');
           if (rev) rev.remove();
@@ -11287,11 +11391,16 @@ function renderFineline(ctx, stroke, w, h) {
     function setMode(mode) {
       if (mode !== 'flip') { document.body.classList.remove('focus-write'); const f = document.getElementById('focusWriteBtn'); f.textContent = '크게 쓰기'; f.setAttribute('aria-pressed', false); }
       if (mode !== 'tree') { state.treeDrawMode = false; state.treeLinkMode = false; treeLinkSource = null; }
-      if (mode !== 'grid' && closeBoardDrawFn) closeBoardDrawFn();
+      if (mode !== 'grid') {
+        const dialog=document.getElementById('boardRecallDialog');
+        if (dialog?.open) dialog.close();
+        if (closeBoardDrawFn) closeBoardDrawFn();
+      }
       const flipCanvas = document.querySelector('#viewFlip canvas');
-      const fr = flipCanvas?.getBoundingClientRect();
+      const fr = flipCanvas && {width:flipCanvas.clientWidth,height:flipCanvas.clientHeight};
       if (fr && fr.width > 200 && fr.height > 150) {
         surface = { w: fr.width, h: fr.height };
+        document.documentElement.style.setProperty('--surface-ratio', String(fr.width/fr.height));
         document.documentElement.style.setProperty('--surface', `${fr.width}/${fr.height}`);
       }
       document.getElementById('viewMap').classList.toggle('hidden', mode !== 'map');
@@ -11418,22 +11527,17 @@ function renderFineline(ctx, stroke, w, h) {
       document.getElementById('flipBtn').addEventListener('click', doFlip);
       document.getElementById('prevCardBtn').addEventListener('click', goPrev);
       document.getElementById('nextCardBtn').addEventListener('click', goNext);
-      document.getElementById('prevCardBtnMobile').addEventListener('click', goPrev);
-      document.getElementById('nextCardBtnMobile').addEventListener('click', goNext);
 
       // Grading
-      document.getElementById('markAgainBtn').addEventListener('click', () => {
-        activeCard().status = 'again';
-        saveState();
-        showToast('다시 볼 카드로 표시했습니다');
-        syncFlipView();
-      });
-      document.getElementById('markKnownBtn').addEventListener('click', () => {
-        activeCard().status = 'known';
-        saveState();
-        showToast('암기 완료로 표시했습니다! 🎉');
-        syncFlipView();
-      });
+      const gradeFlipCard=status=>{
+        const card=activeCard(); if (!card || !state.isFlipped) return;
+        card.status=status;
+        state.activeIndex=(state.activeIndex+1)%state.cards.length;
+        state.isFlipped=false; saveState(); syncFlipView();
+        showToast(status==='known'?'기억했어요':'다시 볼 카드로 표시했어요');
+      };
+      document.getElementById('markAgainBtn').addEventListener('click',()=>gradeFlipCard('again'));
+      document.getElementById('markKnownBtn').addEventListener('click',()=>gradeFlipCard('known'));
 
       // Brush dock controls
       const brushDock = document.getElementById('brushDock');
@@ -11795,6 +11899,7 @@ function renderFineline(ctx, stroke, w, h) {
         gridRenderLimit = GRID_BATCH_SIZE;
         renderGrid();
       });
+      setupBoardRecall();
       document.getElementById('gridShuffleBtn').addEventListener('click', shuffleBoardCards);
 
       document.querySelectorAll('.review-style-btn').forEach(button => {
