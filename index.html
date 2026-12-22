@@ -1993,6 +1993,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'moonsilk',  name: 'MoonSilk',  shelf: 'light', label: '달빛 실크' },
       { id: 'champagne', name: 'Champagne', shelf: 'shine', label: '샴페인 글라스' },
       { id: 'sakura',    name: 'Sakura',    shelf: 'sweet', label: '벚꽃 밀크' },
+      { id: 'mala', name: 'Mala', shelf: 'sweet', label: '마라탕' },
       // Game
       { id: 'aura',   name: 'Aura',   shelf: 'game', label: '오라' },
       { id: 'slash',  name: 'Slash',  shelf: 'game', label: '슬래시' },
@@ -2752,7 +2753,11 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
     champagne: { label: "Champagne", kind: "champagne", life: 2400, taper: [0.44, 0.56], speedW: 0.08, layers: [
       { R: 10, stops: [[0, 0.12], [0.6, 0.05], [1, 0]], stride: 3, white: 0.4 } ] },
     sakura: { label: "Sakura", kind: "sakura", life: 2400, taper: [0.48, 0.52], speedW: 0.05, layers: [
-      { R: 9, stops: [[0, 0.2], [0.65, 0.1], [1, 0]], stride: 2, white: 0.7 } ] }
+      { R: 9, stops: [[0, 0.2], [0.65, 0.1], [1, 0]], stride: 2, white: 0.7 } ] },
+    lipoil: { label: "LipOil", kind: "lipoil", life: 2400, taper: [0.46, 0.54], speedW: 0.06, layers: [
+      { R: 10, stops: [[0, 0.14], [0.6, 0.06], [1, 0]], stride: 3, white: 0.5 } ] },
+    mala: { label: "Mala", kind: "mala", life: 2400, taper: [0.46, 0.54], speedW: 0.05, layers: [
+      { R: 10, stops: [[0, 0.14], [0.6, 0.06], [1, 0]], stride: 3, white: 0.3 } ] }
 };
 Object.entries(REVIEW_BRUSHES).forEach(([id, brush]) => brush.layers.forEach((layer, index) => { layer.id = `${id}${index}`; }));
 const REVIEW_ORIGINAL_BRUSHES = {
@@ -7398,7 +7403,7 @@ function nbTwinkle(S, shape, every, size, own) {
     S.now, S.vx, S.vy, S.vt, S.vl, S.n, S.sz);
 }
 function paintMoonSilk(S) {
-  const { c, n, va, vc, vi, now } = S, k = S.sizeMul * S.penK, base = rvMix(vc[n - 1] || S.pal.base, [156, 170, 255], .72);
+  const { c, n, va, vc, vi, now } = S, k = S.sizeMul * S.penK, base = nbTint(vc[n - 1] || S.pal.base, [156, 170, 255], .72);
   nbLine(S, 9 * k, nbRgb(base), .24, null, 14 * k);
   for (let f = 0; f < 3; f++) {   // 세 가닥이 서로 꼬이는 비단실
     const off = i => Math.sin(va[i] / (17 * k) + f * 2.09) * 4.6 * k;
@@ -7416,7 +7421,7 @@ function paintMoonSilk(S) {
 }
 function paintChampagne(S) {
   const { c, n, vx, vy, vnx, vny, vi, vc } = S, k = S.sizeMul * S.penK;
-  const gold = rvMix(vc[n - 1] || S.pal.base, [250, 212, 132], .86);
+  const gold = nbTint(vc[n - 1] || S.pal.base, [250, 212, 132], .86);
   const side = d => () => d * k;
   nbLine(S, 15 * k, nbRgb(gold, .15, [172, 122, 50]), .42, null, 6 * k);   // 유리 테두리
   nbLine(S, 12.4 * k, nbRgb(gold, .42), .96);
@@ -7436,7 +7441,7 @@ function paintChampagne(S) {
 }
 function paintSakura(S) {
   const { c, n, vx, vy, vnx, vny, vi, vc } = S, k = S.sizeMul * S.penK;
-  const pink = rvMix(vc[n - 1] || S.pal.base, [255, 166, 196], .93);
+  const pink = nbTint(vc[n - 1] || S.pal.base, [255, 166, 196], .93);
   nbLine(S, 13 * k, nbRgb(pink, .1, [214, 112, 150]), .34, null, 5 * k);
   nbLine(S, 11 * k, nbRgb(pink, .45), 1);
   nbLine(S, 6 * k, nbRgb(pink, .8), .9, () => -1.2 * k);
@@ -7465,6 +7470,136 @@ function paintSakura(S) {
   });
   nbTwinkle(S, 'dot', 62, [2.5, 5], [[255, 255, 255], [255, 196, 216]]);
 }
+const SWEET_TAPER = Object.fromEntries('syrup sprinkle sorbet macaron honeycomb marble boba tiramisu brulee candy waffle tanghulu cotton lace creamsoda montblanc millefeuille nougat shortcake churro pudding glazeddonut berrytart mala lipoil'.split(' ').map(k => [k, 1]));
+const SWEET_FX = { syrup: ['c', '255,205,120'], honeycomb: ['c', '255,214,110'], boba: ['c', '70,44,34'], tiramisu: ['f', '84,54,40'], brulee: ['f', '255,230,160'],
+  candy: ['c', '255,255,255'], waffle: ['f', '245,200,120'], cotton: ['c', '255,255,255'], lace: ['c', '255,255,255'], creamsoda: ['c', '200,255,235', 'bubble'],
+  millefeuille: ['f', '250,225,170'], nougat: ['f', '190,120,70'], shortcake: ['c', '235,60,90'], churro: ['f', '255,240,220'], pudding: ['c', '255,248,210'], berrytart: ['c', '200,40,90'] };
+let nbQ = [], nbRun = 0;
+function nbQueue(fn) {   // 보드 진입 시 카드를 프레임당 ~6ms만 그려 렉 방지
+  nbQ.push(fn);
+  if (nbRun) return; nbRun = 1;
+  const pump = () => { const t = performance.now(); while (nbQ.length && performance.now() - t < 6) { try { nbQ.shift()(); } catch (e) {} } if (nbQ.length) requestAnimationFrame(pump); else nbRun = 0; };
+  requestAnimationFrame(pump);
+}
+function nbTint(c, t, a) { return rvMix(c, t, Math.max(a, (c[0] + c[1] + c[2]) / 3 < 110 ? .96 : 0)); }
+function nbPt(S, i, h, sp) { const o = (rvHash(h) - .5) * sp; return [S.vx[i] + S.vnx[i] * o, S.vy[i] + S.vny[i] * o]; }
+function nbDot(c, x, y, r, f) { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
+function sweetExtra(S, id) {
+  const cfg = SWEET_FX[id], c = S.c, k = S.sizeMul * S.penK;
+  nbEvery(S, 24 * k, (i, h) => {
+    const [x, y] = nbPt(S, i, h, 12 * k), r = (.8 + rvHash(h + 3) * 1.5) * k, bob = S.settled ? 0 : Math.sin(S.now / 300 + h) * .9 * k;
+    c.save(); c.globalAlpha = Math.min(1, S.vi[i]) * .9; c.translate(x, y + bob);
+    if (cfg[0] === 'f') { c.rotate(rvHash(h + 5) * 3.14); c.fillStyle = `rgb(${cfg[1]})`; c.fillRect(-r * 1.4, -r * .5, r * 2.8, r); }
+    else { nbDot(c, 0, 0, r, `rgb(${cfg[1]})`); nbDot(c, -r * .3, -r * .3, r * .35, 'rgba(255,255,255,.8)'); }
+    c.restore();
+  });
+  nbTwinkle(S, cfg[2] || 'glint', 70, [3, 6], [[255, 255, 255]]);
+}
+function paintLipOil(S) {
+  const { c, n, vx, vy, va, vi, vc } = S, k = S.sizeMul * S.penK * 1.3, t = S.settled ? 0 : S.now / 400;
+  const B = nbTint(vc[n - 1] || S.pal.base, [255, 120, 150], .5);
+  nbLine(S, 17 * k, nbRgb(B, .1, [190, 70, 100]), .22, null, 8 * k);          // 번짐
+  nbLine(S, 13 * k, nbRgb(B, .05, [150, 40, 70]), .5);                          // 가장자리 깊이
+  nbLine(S, 11.4 * k, nbRgb(B, .3), .9);                                        // 투명 오일 막
+  nbLine(S, 7 * k, nbRgb(B, .6), .7, () => -1.2 * k);                           // 부푼 중심
+  nbLine(S, 2.6 * k, '#fff', .95, i => -3.5 * k + Math.sin(va[i] / 40 + t) * .6 * k);   // 긴 하이라이트
+  nbLine(S, 1.1 * k, '#fff', .75, () => 3.2 * k);                               // 아래 반사
+  nbEvery(S, 38 * k, (i, h) => { const [x, y] = nbPt(S, i, h, 7 * k); c.globalAlpha = vi[i]; nbDot(c, x - k, y - 1.5 * k, (1.2 + rvHash(h) * 1.6) * k, 'rgba(255,255,255,.9)'); });
+  const e = n - 1; c.globalAlpha = vi[e];                                       // 끝에 맺힌 물방울
+  nbDot(c, vx[e], vy[e], 6 * k, nbRgb(B, .3)); nbDot(c, vx[e] - 1.8 * k, vy[e] - 2 * k, 1.9 * k, '#fff'); c.globalAlpha = 1;
+  nbTwinkle(S, 'glint', 40, [3, 7], [[255, 255, 255], [255, 200, 215]]);
+}
+function paintMacaron2(S) {
+  const { c, n, vi, vc } = S, k = S.sizeMul * S.penK * 1.3, B = nbTint(vc[n - 1] || S.pal.base, [255, 190, 214], .86);
+  for (const d of [-1, 1]) {   // 위·아래 꼬끄
+    nbLine(S, 9.4 * k, nbRgb(B, 0, [150, 70, 100]), .85, () => d * 6.6 * k);
+    nbLine(S, 7.9 * k, nbRgb(B, .22), 1, () => d * 6.6 * k);
+    nbLine(S, 1.5 * k, '#fff', .8, () => d * 6.6 * k - 2 * k);
+  }
+  nbLine(S, 6 * k, '#fff4e8', 1, null);                                       // 크림 필링
+  nbLine(S, 1.2 * k, '#ffd9e6', .8, () => k);
+  nbEvery(S, 5 * k, (i, h) => { for (const d of [-1, 1]) { const [x, y] = nbPt(S, i, 0, 0); c.globalAlpha = vi[i] * .9; nbDot(c, x + S.vnx[i] * d * 10.6 * k, y + S.vny[i] * d * 10.6 * k, 1.5 * k, nbRgb(B, .35)); } });
+  c.globalAlpha = 1; nbTwinkle(S, 'dot', 60, [2.5, 5], [[255, 255, 255], [255, 200, 220]]);
+}
+function paintSorbet2(S) {
+  const { c, n, vi, vc } = S, k = S.sizeMul * S.penK * 1.3, B = nbTint(vc[n - 1] || S.pal.base, [190, 235, 255], .7);
+  nbLine(S, 15 * k, nbRgb(B, .3), .25, null, 10 * k);
+  nbLine(S, 12 * k, nbRgb(B, 0, [70, 120, 190]), .85);
+  nbLine(S, 8.4 * k, nbRgb(B, .55), .92, i => Math.sin(S.va[i] / (14 * k)) * 1.4 * k);
+  nbLine(S, 2.4 * k, '#fff', .85, () => -3 * k);
+  nbEvery(S, 10 * k, (i, h) => { const [x, y] = nbPt(S, i, h, 11 * k), r = (.7 + rvHash(h + 2) * 1.4) * k; c.globalAlpha = vi[i] * .9; nbDot(c, x, y, r, 'rgba(255,255,255,.92)'); });
+  nbEvery(S, 30 * k, (i, h) => { const [x, y] = nbPt(S, i, h, 12 * k); c.globalAlpha = vi[i]; c.save(); c.translate(x, y); c.rotate(rvHash(h) * 3); c.fillStyle = 'rgba(235,250,255,.95)'; const r = (2.2 + rvHash(h + 4) * 2) * k; c.beginPath(); c.moveTo(0, -r); c.lineTo(r * .5, 0); c.lineTo(0, r); c.lineTo(-r * .5, 0); c.fill(); c.restore(); });
+  c.globalAlpha = 1; nbTwinkle(S, 'crystal', 52, [3, 6.5], [[255, 255, 255], [200, 240, 255]]);
+}
+function paintMarble2(S) {
+  const { n, va, vc } = S, k = S.sizeMul * S.penK * 1.3, B = vc[n - 1] || S.pal.base, A = rvMix(B, [255, 255, 255], .78), D = rvMix(B, [120, 60, 90], .25), t = S.settled ? 0 : S.now / 900;
+  nbLine(S, 13 * k, nbRgb(D, 0, [90, 40, 70]), .4);
+  nbLine(S, 11.4 * k, nbRgb(A, .2), 1);
+  for (let f = 0; f < 3; f++) { const off = i => Math.sin(va[i] / (22 * k) + f * 2.1 + t) * 3.6 * k; nbLine(S, (2.4 - f * .4) * k, f === 1 ? nbRgb(D, .35) : nbRgb(B, .1), .75, off); }
+  nbLine(S, 2.2 * k, '#fff', .9, () => -3.8 * k);
+  nbTwinkle(S, 'glint', 56, [3, 6], [[255, 255, 255]]);
+}
+function paintTanghulu2(S) {
+  const { c, n, vi, vc } = S, k = S.sizeMul * S.penK * 1.3, P = [[226, 40, 64], [255, 140, 40], [124, 60, 160], [250, 210, 60]], t = S.settled ? 0 : S.now / 260;
+  nbLine(S, 11 * k, 'rgb(255,214,150)', .55, null, 6 * k); nbLine(S, 8 * k, 'rgb(255,236,196)', .6); nbLine(S, 1.8 * k, '#fff', .8, () => -2.6 * k);                      // 설탕 시럽 줄
+  let m = 0;
+  nbEvery(S, 15 * k, (i, h) => {
+    const x = S.vx[i], y = S.vy[i], r = 7.2 * k, col = P[m++ % P.length], a = Math.min(1, vi[i]);
+    c.globalAlpha = a * .45; nbDot(c, x, y, r * 1.22, 'rgba(255,255,255,.7)');   // 설탕 코팅
+    c.globalAlpha = a; nbDot(c, x, y, r, `rgb(${col})`);
+    const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(.5, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(60,0,20,.28)');
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill();
+    c.globalAlpha = a * .9; nbDot(c, x - r * .38, y - r * .42, r * .22, '#fff');
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = .9 * k; c.beginPath(); c.arc(x, y, r * 1.16, -.4 + Math.sin(t + h), 1.1 + Math.sin(t + h)); c.stroke();
+  });
+  c.globalAlpha = 1; nbTwinkle(S, 'glint', 38, [3, 7], [[255, 255, 255]]);
+}
+function paintMontBlanc2(S) {
+  const { c, n, va, vi, vc } = S, k = S.sizeMul * S.penK * 1.3, B = nbTint(vc[n - 1] || S.pal.base, [150, 96, 52], .78), cols = [[96, 56, 28], [150, 96, 52], [196, 140, 80], [120, 72, 36]];
+  nbLine(S, 12 * k, nbRgb(cols[0]), .45, null, 5 * k);
+  for (let f = 0; f < 6; f++) { const ph = f * 1.1, fr = 15 + f * 3.1; nbLine(S, 1.7 * k, nbRgb(cols[f % 4]), .95, i => Math.sin(va[i] / (fr * k) + ph) * 5 * k); }
+  nbLine(S, .8 * k, nbRgb(cols[2], .4), .8, i => Math.sin(va[i] / (11 * k)) * 3 * k);
+  nbEvery(S, 7 * k, (i, h) => { const [x, y] = nbPt(S, i, h, 14 * k); c.globalAlpha = vi[i] * .85; nbDot(c, x, y - 3 * k, (.6 + rvHash(h + 1)) * k, '#fffaf0'); });   // 슈가파우더
+  c.globalAlpha = 1; nbTwinkle(S, 'dot', 64, [2, 4], [[255, 250, 240]]);
+}
+function paintGlazedDonut2(S) {
+  const { c, n, va, vi, vc } = S, k = S.sizeMul * S.penK * 1.3, B = nbTint(vc[n - 1] || S.pal.base, [214, 130, 40], .8), t = S.settled ? 0 : S.now / 500;
+  nbLine(S, 14 * k, nbRgb(B, 0, [100, 50, 12]), .5, null, 5 * k);
+  nbLine(S, 12 * k, nbRgb(B, .2), 1);
+  nbLine(S, 8 * k, nbRgb(B, .5, [255, 200, 100]), .75);
+  nbLine(S, 5 * k, 'rgb(255,128,176)', .88, i => Math.sin(va[i] / (26 * k) - t) * 2.6 * k);   // 안쪽을 흐르는 핑크
+  nbLine(S, 2 * k, 'rgb(255,196,222)', .9, i => Math.sin(va[i] / (26 * k) - t) * 2.6 * k - .6 * k);
+  nbLine(S, 2.6 * k, '#fff', .9, () => -4.4 * k);
+  nbLine(S, 1 * k, '#fff', .6, () => 4.6 * k);
+  nbEvery(S, 30 * k, (i, h) => { const [x, y] = nbPt(S, i, h, 9 * k); c.globalAlpha = vi[i]; nbDot(c, x, y, 1.2 * k, ['#fff', '#ffd6e8', '#fff2a8'][h % 3 | 0]); });
+  c.globalAlpha = 1; nbTwinkle(S, 'glint', 46, [3, 7], [[255, 255, 255], [255, 210, 230]]);
+}
+function paintMala(S) {
+  const { c, n, va, vi, vc } = S, k = S.sizeMul * S.penK * 1.3, t = S.settled ? 0 : S.now / 360;
+  nbLine(S, 17 * k, 'rgb(120,16,8)', .4, null, 7 * k);                           // 홍탕
+  nbLine(S, 15 * k, 'rgb(176,28,12)', .98);
+  nbLine(S, 11 * k, 'rgb(214,58,18)', .75, i => Math.sin(va[i] / (30 * k) + t) * 1.2 * k);
+  nbLine(S, 2.6 * k, 'rgba(255,200,120,1)', .65, () => -4.4 * k);                // 기름막 반사
+  const mix = h => Math.floor(rvHash(h) * 8);
+  nbEvery(S, 21 * k, (i, h) => {
+    const [x, y] = nbPt(S, i, h + 9, 6 * k), r = (4.6 + rvHash(h + 2) * 2) * k, bob = S.settled ? 0 : Math.sin(S.now / 520 + h) * 1.1 * k;
+    c.save(); c.globalAlpha = Math.min(1, vi[i]); c.translate(x, y + bob); c.rotate(rvHash(h + 6) * 6.28); c.shadowColor = 'rgba(60,0,0,.5)'; c.shadowBlur = 3 * k;
+    switch (mix(h)) {
+      case 0: nbDot(c, 0, 0, 0, 0); c.fillStyle = '#f4efd8'; c.fillRect(-r * .3, -r * .1, r * .6, r * .9); c.fillStyle = '#3f9a3a'; c.beginPath(); c.ellipse(0, -r * .5, r * .95, r * .7, 0, 0, 6.28); c.fill(); c.fillStyle = '#7bd05c'; c.beginPath(); c.ellipse(-r * .2, -r * .6, r * .4, r * .3, 0, 0, 6.28); c.fill(); break;   // 청경채
+      case 1: c.fillStyle = '#f2dca6'; c.beginPath(); c.roundRect(-r * .8, -r * .8, r * 1.6, r * 1.6, r * .25); c.fill(); c.fillStyle = 'rgba(190,60,20,.35)'; c.fillRect(-r * .8, r * .2, r * 1.6, r * .6); c.fillStyle = 'rgba(255,255,255,.5)'; c.fillRect(-r * .6, -r * .65, r * .8, r * .25); break;   // 두부
+      case 2: c.strokeStyle = '#f09a4a'; c.lineWidth = r * .8; c.lineCap = 'round'; c.beginPath(); c.arc(0, 0, r * .8, .5, 4.6); c.stroke(); c.strokeStyle = '#fff1d8'; c.lineWidth = r * .16; for (let a = 1; a < 5; a++) { c.beginPath(); c.arc(0, 0, r * .8, a, a + .01); c.stroke(); } break;   // 새우
+      case 3: c.fillStyle = '#2c1d1a'; c.beginPath(); for (let a = 0; a < 7; a++) { const rr = r * (.75 + .3 * rvHash(h + a)); c.lineTo(Math.cos(a * .9) * rr, Math.sin(a * .9) * rr); } c.fill(); c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(-r * .3, -r * .4, r * .5, r * .15); break;   // 목이버섯
+      case 4: c.strokeStyle = '#e8261c'; c.lineWidth = r * .55; c.beginPath(); c.arc(0, 0, r * .8, 0, 6.28); c.stroke(); for (let a = 0; a < 4; a++) nbDot(c, Math.cos(a * 1.6) * r * .45, Math.sin(a * 1.6) * r * .45, r * .12, '#ffe7a8'); break;   // 고추
+      case 5: c.strokeStyle = '#f6efd8'; c.lineWidth = r * .22; c.lineCap = 'round'; for (let a = -2; a <= 2; a++) { c.beginPath(); c.moveTo(a * r * .3, r * .9); c.lineTo(a * r * .36, -r * .6); c.stroke(); nbDot(c, a * r * .36, -r * .7, r * .2, '#fff6dc'); } break;   // 팽이버섯
+      case 6: c.strokeStyle = '#5fc23c'; c.lineWidth = r * .4; c.beginPath(); c.arc(0, 0, r * .55, 0, 6.28); c.stroke(); break;   // 쪽파
+      default: nbDot(c, 0, 0, r * .45, '#3a1410'); nbDot(c, -r * .12, -r * .14, r * .14, 'rgba(255,255,255,.45)');   // 산초
+    }
+    c.restore();
+  });
+  nbEvery(S, 9 * k, (i, h) => { const [x, y] = nbPt(S, i, h, 11 * k); c.globalAlpha = vi[i]; nbDot(c, x, y, (.7 + rvHash(h + 1) * .8) * k, h % 2 ? '#ffe9b0' : '#ff9a3c'); });   // 깨·고춧가루
+  c.globalAlpha = 1; nbTwinkle(S, 'bubble', 50, [4, 9], [[255, 235, 220]]);
+}
+const NB2 = { lipoil: paintLipOil, macaron: paintMacaron2, sorbet: paintSorbet2, marble: paintMarble2, tanghulu: paintTanghulu2, montblanc: paintMontBlanc2, glazeddonut: paintGlazedDonut2, mala: paintMala };
 function penSettleDuration(brush) {
   return brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
 }
@@ -7521,6 +7656,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       }
       vw.push(Math.max(.35, width));
     }
+    if (SWEET_TAPER[brushId] && n > 1) {
+      const tot = review.va[n - 1] || 0, L = Math.min(18, tot * .45);
+      for (let i = 0; i < n; i++) { const q = L > 0 ? Math.min(1, Math.min(review.va[i], tot - review.va[i]) / L) : 1; vw[i] *= .3 + .7 * q * q * (3 - 2 * q); }
+    }
     const gain = Math.max(.55, Math.min(1.65, Number(stroke.widthGain) || 1));
     const sizeMul = (REVIEW_MATERIAL_SIZES[stroke.size] || 1) * gain;
     const style = reviewFxFor(stroke, color), line = style?.line || {};
@@ -7543,9 +7682,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
         paintReviewAccent(S, style);
         return;
       }
-      if (REVIEW_ORIGINAL_BRUSHES[brushId] || RV_NEW_BRUSHES[brushId] ||
+      if (NB2[S.kind]) NB2[S.kind](S);
+      else if (REVIEW_ORIGINAL_BRUSHES[brushId] || RV_NEW_BRUSHES[brushId] ||
           (!sweetPro(S) && !shinePro(S) && !sweetPaint(S))) {
-        switch (S.kind) {
+        if (NB2[S.kind]) NB2[S.kind](S); else switch (S.kind) {
           case 'glitter': paintGlitter(S); break;
           case 'gems': paintGems(S); break;
           case 'gloss': paintGloss(S); break;
@@ -7595,12 +7735,14 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
           case 'montblanc': paintMontBlanc(S); break;
           case 'millefeuille': paintMilleFeuille(S); break;
           case 'nougat': paintNougat(S); break;
+          case 'sweetfx': break;
           case 'moonsilk': paintMoonSilk(S); break;
           case 'champagne': paintChampagne(S); break;
           case 'sakura': paintSakura(S); break;
           default: stampLayers(S);
         }
       }
+      if (SWEET_FX[brushId] && !NB2[S.kind]) sweetExtra(S, brushId);
       if ((settled || stroke.brush === 'rosegold') && brush.flash) paintSettledGlints(S, brush.flare);
       if (settled && brush.dust) paintSettledGlints(S, brush.dust);
       paintReviewAccent(S, style);
@@ -8011,7 +8153,7 @@ function renderFineline(ctx, stroke, w, h) {
         renderStudyLaser(ctx, stroke, w, h);
         return;
       }
-      const materialBrushId = ({ dazzling: 'dazzle', lipoil: 'gloss', cookie: 'crumb', mallow: 'puff', rosegold: 'sparkle', diamond: 'dazzle' })[stroke.brush] || stroke.brush || 'laser';
+      const materialBrushId = ({ dazzling: 'dazzle', cookie: 'crumb', mallow: 'puff', rosegold: 'sparkle', diamond: 'dazzle' })[stroke.brush] || stroke.brush || 'laser';
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
           renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
@@ -8522,6 +8664,7 @@ function renderFineline(ctx, stroke, w, h) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
           ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+      flushPenSettle(side); wetStrokes[side] = wetStrokes[side].filter(it => it.settling);
       if (settling) pendingPenStrokes.add(stroke);
       wetStrokes[side].push({ stroke, card, settling, start: performance.now() });
       if (!settling) {
@@ -9243,8 +9386,7 @@ function renderFineline(ctx, stroke, w, h) {
         });
         container.appendChild(item);
         const cv = item.querySelector('canvas');
-        const back = document.createElement('canvas'); back.className = 'bd-back'; cv.after(back);
-        requestAnimationFrame(() => { renderCardScaled(cv, card, 'front'); renderCardScaled(back, card, 'back'); });
+        observeLazyCanvas(cv, () => nbQueue(() => renderCardScaled(cv, card, 'front')), container, 'grid');
       });
 
       if (visibleItems.length < filtered.length) {
@@ -12264,20 +12406,12 @@ function renderFineline(ctx, stroke, w, h) {
 #viewReview>div:first-child,#viewReview .review-style-btn{display:none!important}
 #viewReview div:has(>.review-style-btn){display:none}
 #viewReview{gap:6px!important}
-#viewReview .rv-fit{container-type:size;flex:1;min-height:0;width:100%;display:grid;place-items:center}
-#viewReview #reviewFlipInner{width:min(100cqw,calc(100cqh * var(--rv-r,1.6)))!important;height:auto!important;aspect-ratio:var(--rv-r,1.6)}
+#reviewFocusPanel>.review-focus-perspective{height:min(56vh,620px)!important;width:auto!important;aspect-ratio:var(--surface,16/10);max-width:100%;margin:0 auto}
+#reviewFlipInner{width:100%!important;height:100%!important}
 #gridContainer .bd-card canvas.bd-back{border-top:1px dashed #d9c9d6;background-color:#fbf6fa}
 #treeRoots .tree-node{width:196px!important;min-height:104px!important;padding:9px!important}
 #treeOverview{z-index:60;pointer-events:auto;cursor:pointer}
 </style>
-<script>
-addEventListener('load',()=>{
-  const inner=document.getElementById('reviewFlipInner'); if(!inner) return;
-  inner.parentElement.classList.add('rv-fit');
-  const [w,h]=(getComputedStyle(inner).getPropertyValue('--surface')||'16/10').split('/').map(Number);
-  inner.style.setProperty('--rv-r',w/(h||1)||1.6);
-  document.querySelector('[data-review-style="focus"]')?.click();
-});
-</script>
+<script>addEventListener('load',()=>document.querySelector('[data-review-style="focus"]')?.click());</script>
 </body>
 </html>
