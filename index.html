@@ -8850,6 +8850,20 @@ function renderFineline(ctx, stroke, w, h) {
         return false;
       });
     }
+
+    // Finalize older temporary brush effects before a newer stroke begins.
+    // Otherwise the FX overlay can visually sit above the newer live stroke.
+    function flushWetStrokes(side) {
+      flushPenSettle(side);
+      wetStrokes[side].length = 0;
+      wetCanvases[side + 'Drawn'] = false;
+      const surface = side === 'tree' ? wetCanvases.tree : document.getElementById(side + 'FxCanvas');
+      if (surface) {
+        const ctx = surface.getContext('2d');
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, surface.width, surface.height);
+      }
+    }
     function queueWetStroke(side, stroke, card, settling = false) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
           ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
@@ -9139,7 +9153,7 @@ function renderFineline(ctx, stroke, w, h) {
         if (source === 'pointer') {
           try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* Older embedded browsers may omit pointer capture. */ }
         }
-        if (state.tool === 'eraser') flushPenSettle(side);
+        flushWetStrokes(side);
         drawing = true;
         inputSource = source;
         activeTouchId = touchId;
