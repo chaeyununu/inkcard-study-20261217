@@ -4480,10 +4480,10 @@ moonstone(){
   line(-2.2,6.4,rgb(blueGlow,.48),[],3.2,.042,seed);line(2.8,5.8,rgb(lilacGlow,.44),[],3.6,.038,seed+2.1);line(.4,4.2,rgb(peachGlow,.42),[],2.8,.052,seed+4.3);
   litCurve(-4.6,3.2,rgb(blueGlow,.52),sw);
   const flakes=[blueGlow,lilacGlow,peachGlow,[164,255,232],[255,255,255]];
-  each(8.1,(k,h)=>{if(h(5)>.68)return;const x=(h(1)-.5)*4.8,y=(h(2)-.5)*13.0,rx=.72+h(3)*1.12,ry=.34+h(4)*.62;c.save();c.translate(x,y);c.rotate(h(6)*T);const fc=flakes[(h(7)*flakes.length)|0];poly([[-rx,0],[0,-ry],[rx,0],[0,ry]],rgb(fc,.34+h(8)*.22));c.restore();});
+  each(6.2,(k,h)=>{if(h(5)>.74)return;const x=(h(1)-.5)*5.0,y=(h(2)-.5)*13.6,rx=1.2+h(3)*2.0,ry=.65+h(4)*1.15;c.save();c.translate(x,y);c.rotate(h(6)*T);const fc=flakes[(h(7)*flakes.length)|0];poly([[-rx,0],[0,-ry],[rx,0],[0,ry]],rgb(fc,.62+h(8)*.32));c.restore();});
  },sw);
  litCurve(4.2,3.4,'rgba(255,255,255,.36)',sw);litCurve(4.6,1.85,'rgba(255,255,255,.97)',sw,[38,9,5,15]);litCurve(-5.2,1.15,rgb(blueGlow,.82),sw,[22,14]);
- each(48,(k,h)=>{if(h(4)>.58)return;const y=(h(1)-.5)*12,r=1.25+h(2)*1.65;dot(0,y,r*.72,rgb(blueGlow,.16));star(0,y,r,'#ffffff',4,.16,h(3)*.6);},false);
+ each(34,(k,h)=>{if(h(4)>.62)return;const y=(h(1)-.5)*12,r=2.6+h(2)*3.2;dot(0,y,r*.85,rgb(blueGlow,.26));star(0,y,r,'#ffffff',4,.20,h(3)*.6);},false);
 },
 rhinestone(){
  const metalHi='#ffffff',metalMid='#e2e6f0',metalDk='#7a8298';
@@ -4510,15 +4510,15 @@ hologram(){
  c.save();c.shadowColor='rgba(142,188,255,.42)';c.shadowBlur=14*u;c.shadowOffsetY=4.2*u;fill(9.6,'rgba(218,232,255,.46)',sw,1.0);c.restore();
  shadow(10.0,'rgba(44,50,86,.30)',sw,8*u,3.4*u);fill(10.0,'#8d98b8',sw);fill(9.2,lt(base,.62,.96),sw,-.25);
  clip(9.4,()=>{
-  each(8.6,(k,h,idx)=>{
-   const p=(va[idx]/u)/58+seed*.13,c1=rvGrad(spec,p),c2=rvGrad(spec,p+.22),c3=rvGrad(spec,p+.44),g=c.createLinearGradient(-3.5,-8,3.5,8);
-   g.addColorStop(0,rgb(mix(c1,vc[idx],.18),.76));g.addColorStop(.5,rgb(mix(c2,[255,255,255],.28),.82));g.addColorStop(1,rgb(mix(c3,vc[idx],.18),.76));
-   poly([[-3.2,-8],[1.1,-8],[3.4,8],[-1.0,8]],g);c.strokeStyle='rgba(255,255,255,.30)';c.lineWidth=.45;c.beginPath();c.moveTo(-1.6,-7.7);c.lineTo(1.8,7.7);c.stroke();
+  each(6.2,(k,h,idx)=>{
+   const p=(va[idx]/u)/54+seed*.13,c1=rvGrad(spec,p),c2=rvGrad(spec,p+.22),c3=rvGrad(spec,p+.44),g=c.createLinearGradient(-5,-10,5,10);
+   g.addColorStop(0,rgb(mix(c1,vc[idx],.18),.92));g.addColorStop(.5,rgb(mix(c2,[255,255,255],.28),.95));g.addColorStop(1,rgb(mix(c3,vc[idx],.18),.92));
+   poly([[-4.6,-11],[1.6,-11],[4.8,11],[-1.4,11]],g);c.strokeStyle='rgba(255,255,255,.46)';c.lineWidth=.58;c.beginPath();c.moveTo(-2.2,-10.5);c.lineTo(2.4,10.5);c.stroke();
   });
   line(-3.4,2.6,'rgba(255,255,255,.44)',[],2.6,.065,seed);line(3.2,2.2,'rgba(42,54,104,.20)',[],2.8,.065,seed+1.6);
  },sw);
  litCurve(5.2,3.2,'rgba(255,255,255,.42)',sw);litCurve(5.6,1.85,'rgba(255,255,255,.98)',sw,[42,8,6,14]);litCurve(-6.0,1.0,'rgba(218,248,255,.88)',sw,[26,12]);
- each(46,(k,h,idx)=>{if(h(4)>.60)return;const y=(h(1)-.5)*14,r=1.25+h(2)*1.45,sc=rvGrad(spec,(va[idx]/u)/46+h(5));dot(0,y,r*.65,rgb(sc,.17));star(0,y,r,'#ffffff',4,.13,h(3)*.5);star(0,y,r*.52,rgb(sc,.58),4,.16,h(3)*.5+Math.PI/4);},false);
+ each(26,(k,h,idx)=>{if(h(4)>.66)return;const y=(h(1)-.5)*14,r=3.0+h(2)*3.8,sc=rvGrad(spec,(va[idx]/u)/40+h(5));dot(0,y,r*.7,rgb(sc,.30));star(0,y,r,'#ffffff',4,.16,h(3)*.5);star(0,y,r*.55,rgb(sc,.82),4,.20,h(3)*.5+Math.PI/4);},false);
 }
 };
 if(!Q[k0])return false;c.save();c.globalAlpha=1;Q[k0]();c.restore();return true;
@@ -7059,93 +7059,140 @@ function paintGlaze(S) {
 // ---- 카라멜: 펜 자체가 점성 있는 시럽. 몸통과 '같은 재질'(어두운 가장자리 → 호박색 → 황금빛 속살)이 중력으로 아래로 늘어져 내려오고,
 //      흘러내릴 자리는 몸통이 먼저 묵직하게 처지며(부풀며), 매끈한 깔때기(메니스커스) → 가는 목 → 볼록한 끝방울로 이어진다. 시간이 지나며 천천히 길어진다.
 function paintCaramel(S) {
-  const { c, now, n, va, vt, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
-  const k = sizeMul * penK, R = 9 * k, layers = S.brush.layers;
-  const drips = [];
-  rvWalk(S, 36 * sizeMul, (j, q) => {                      // 흘러내릴 자리(가로에 가까운 구간의 아래쪽)
-    const I = vi[j];
-    if (I < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
-    const age = S.settled || reducedMotionQuery.matches ? S.motionLife : Math.max(0, now - vt[j]);
-    drips.push({ j, q, age });
-  });
-  const wid = [];
-  for (let i = 0; i < n; i++) wid.push(0.94 + 0.16 * rvNoise(va[i] / 30, seed + 1.7));
-  let lo = -1;                                             // 가장 낮은 곳에는 시럽이 고임
-  for (let i = 0; i < n; i++) {
-    let isLow = true;
-    for (let q = Math.max(0, i - 22); q <= Math.min(n - 1, i + 22); q++) if (vy[q] > vy[i]) { isLow = false; break; }
-    if (isLow && i - lo > 18 && i > 6 && i < n - 6) { lo = i; for (let q = Math.max(0, i - 20); q <= Math.min(n - 1, i + 20); q++) wid[q] *= 1 + 0.3 * Math.exp(-Math.pow((q - i) / 11, 2)); }
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  const k = sizeMul * penK, R = 9 * k;
+
+  // Drips are calculated from stable anchors on the actual path, but are NOT
+  // painted into the permanent stroke until their animation has completed.
+  const drawDrips = (final = false) => {
+    const drips = [];
+    rvWalk(S, 36 * sizeMul, (j, q) => {
+      if (vi[j] < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
+      drips.push({ j, q, order: drips.length });
+    });
+    if (!drips.length) return;
+
+    const rgba = (col, a) => `rgba(${Math.round(col[0])},${Math.round(col[1])},${Math.round(col[2])},${a})`;
+    const soft = reviewSprite(RV_SOFT, [150, 72, 19]);
+    const duration = Math.max(900, Math.min(1700, S.motionLife * 0.64));
+    for (const d of drips) {
+      const j = d.j, intensity = vi[j], base = vc[j];
+      if (!base) continue;
+      // Stagger individual drops. The first frame contains no future drip shape.
+      const delay = final ? 0 : rvHash(d.q * 7.13 + seed * 0.17) * 330 + (d.order % 3) * 42;
+      const age = final ? duration : Math.max(0, (Number(S.caramelMotionAge) || 0) - delay);
+      const t = final ? 1 : Math.max(0, Math.min(1, age / duration));
+      const grow = t * t * (3 - 2 * t);
+      if (grow < 0.012) continue;
+
+      const maxLen = (25 + 43 * rvHash(d.q * 3.9 + 2)) * k;
+      const L = maxLen * grow;
+      const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 2.0 * k;
+      const y0 = vy[j] + R * 0.30 * vw[j];
+      const neck = (1.9 + 0.65 * rvHash(d.q * 1.3)) * k * (0.9 + 0.1 * (1 - grow));
+      const bulb = neck * (1.55 + 0.58 * grow);
+      const sway = Math.sin((age * 0.0024) + d.q * 1.7) * 0.75 * k * grow;
+      const tipX = x0 + sway;
+      const tipY = y0 + L;
+      const alpha = Math.pow(intensity, 0.82);
+
+      // Soft amber bloom under the falling syrup. No white streaks or white core line.
+      const glowR = bulb * 2.0;
+      c.globalAlpha = 0.22 * alpha * grow;
+      c.drawImage(soft, tipX - glowR, tipY - glowR * 0.72, glowR * 2, glowR * 1.55);
+
+      const edge = rvMix(base, [76, 28, 8], 0.58);
+      const mid = rvMix(base, [190, 91, 24], 0.36);
+      const core = rvMix(base, [255, 197, 91], 0.66);
+      const g = c.createLinearGradient(x0 - bulb, y0, x0 + bulb, tipY + bulb);
+      g.addColorStop(0, rgba(edge, 0.94 * alpha));
+      g.addColorStop(0.28, rgba(mid, 0.98 * alpha));
+      g.addColorStop(0.56, rgba(core, 0.96 * alpha));
+      g.addColorStop(0.82, rgba(mid, 0.98 * alpha));
+      g.addColorStop(1, rgba(edge, 0.90 * alpha));
+
+      c.save();
+      c.globalAlpha = 1;
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(x0 - neck * 0.58, y0);
+      c.bezierCurveTo(
+        x0 - neck * 0.70, y0 + L * 0.34,
+        tipX - bulb * 0.92, tipY - bulb * 0.36,
+        tipX, tipY + bulb * 0.92
+      );
+      c.bezierCurveTo(
+        tipX + bulb * 0.95, tipY - bulb * 0.36,
+        x0 + neck * 0.70, y0 + L * 0.34,
+        x0 + neck * 0.58, y0
+      );
+      c.closePath();
+      c.fill();
+
+      // A tiny warm-gold reflection follows the falling liquid, never a bright white line.
+      if (L > 8 * k) {
+        c.beginPath();
+        c.moveTo(x0 - neck * 0.08, y0 + L * 0.18);
+        c.quadraticCurveTo(x0 - neck * 0.10, y0 + L * 0.58, tipX - bulb * 0.28, tipY - bulb * 0.22);
+        c.strokeStyle = rgba([255, 216, 137], 0.24 * alpha * grow);
+        c.lineWidth = Math.max(0.45, neck * 0.22);
+        c.lineCap = 'round';
+        c.stroke();
+      }
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  };
+
+  // The animation surface requests only the drops, so it never repaints the whole brush.
+  if (S.caramelDripsOnly) {
+    drawDrips(!!S.caramelFinal);
+    return;
   }
-  for (const d of drips) {                                 // 흘러내릴 자리는 무게로 묵직하게 처짐: 서서히 부풀어 오름
-    const sag = 0.1 + 0.2 * penSettleProgress(d.age, S.motionLife);
-    for (let q = Math.max(0, d.j - 16); q <= Math.min(n - 1, d.j + 16); q++) wid[q] *= 1 + sag * Math.exp(-Math.pow((q - d.j) / 8, 2));
+
+  // A saved stroke starts as the caramel body alone. Final drops are drawn only after
+  // the live animation completes and the stroke is marked caramelDripsCommitted.
+  const wid = new Array(n);
+  for (let i = 0; i < n; i++) wid[i] = 0.94 + 0.16 * rvNoise(va[i] / 30, seed + 1.7);
+  let lastLow = -1;
+  for (let i = 8; i < n - 8; i += 3) {
+    let low = true;
+    for (let q = Math.max(0, i - 16); q <= Math.min(n - 1, i + 16); q += 2) {
+      if (vy[q] > vy[i]) { low = false; break; }
+    }
+    if (low && i - lastLow > 18) {
+      lastLow = i;
+      for (let q = Math.max(0, i - 14); q <= Math.min(n - 1, i + 14); q++) {
+        wid[q] *= 1 + 0.22 * Math.exp(-Math.pow((q - i) / 9, 2));
+      }
+    }
   }
   S.wid = wid;
+
   const warm = reviewSprite(RV_SOFT, [96, 46, 12]);
-  for (let i = 0; i < n; i += 2) {
+  for (let i = 0; i < n; i += 3) {
     const I = vi[i];
     if (I < 0.03) continue;
     const r = 10.4 * sizeMul * penK * (0.5 + 0.5 * Math.pow(I, 0.6)) * vw[i] * wid[i];
-    c.globalAlpha = 0.26 * Math.pow(I, 0.8);
-    c.drawImage(warm, vx[i] + 1.3 * sizeMul - r, vy[i] + 3.8 * sizeMul - r * 0.85, r * 2, r * 1.7);
+    c.globalAlpha = 0.22 * Math.pow(I, 0.8);
+    c.drawImage(warm, vx[i] + 1.3 * sizeMul - r, vy[i] + 3.2 * sizeMul - r * 0.85, r * 2, r * 1.7);
   }
   c.globalAlpha = 1;
   stampLayers(S);
-  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const hl = [];
-  for (const d of drips) {                                 // 방울: 몸통과 같은 겹(가장자리/몸/속살)을 아래로 이어 쌓는다
-    const j = d.j, I = vi[j], al = Math.pow(I, 0.8), col = vc[j];
-    if (!col) continue;
-    const g = penSettleProgress(d.age, S.motionLife), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
-    const rt = R * 0.85 * vw[j] * wid[j], wn = (2.1 + 0.9 * rvHash(d.q * 1.3)) * k * (0.78 + 0.22 * (1 - g)), rb = wn * (1.45 + 0.75 * g);
-    const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 3 * k, y0 = vy[j] + R * 0.4 * vw[j] * wid[j];
-    if (L < 2.5) continue;
-    const rAt = (t) => {
-      if (t <= L) return wn + (rt - wn) * Math.exp(-t / (6.5 * k)) + (rb - wn) * Math.exp(-Math.pow((t - (L - rb * 0.2)) / (rb * 1.25), 2));
-      const dd = t - L; return dd >= rb ? 0 : Math.sqrt(rb * rb - dd * dd);
-    };
-    for (let li = 0; li < layers.length; li++) {
-      const Ly = layers[li], ratio = Ly.R / 9, sp = reviewSprite(Ly, col, S.gain[li]);
-      for (let t = 0; t <= L + rb; t += 0.9) {
-        const r = rAt(t) * ratio;
-        if (r < 0.4) continue;
-        const x = x0 + Math.sin(t / 9 + d.q) * 0.5 * k * (t / Math.max(L, 1)), y = y0 + t;
-        c.globalAlpha = al * (li === 0 ? sm(0, 8 * k, t) : 1);   // 가장자리 선은 목 아래부터 서서히 생겨 몸통과 매끈하게 이어짐
-        c.drawImage(sp, x - r, y - r, r * 2, r * 2);
-      }
-    }
-    hl.push({ x0, y0, L, rb, wn, rt, al, col, q: d.q });
-    rvAdd(x0, y0 + L + rb, rb * 3 + 10 * k);
-  }
-  for (let i = 0; i < n; i += 2) {                         // 빛이 시럽을 통과해 아래쪽 가장자리에 모이는 주황빛
+
+  // Restrained amber transmission highlights replace the old bright, uneven white streaks.
+  for (let i = 0; i < n; i += 5) {
     const I = vi[i];
-    if (I < 0.05) continue;
-    const dot = vnx[i] * -0.62 + vny[i] * -0.78, off = -dot * R * 0.5 * vw[i] * wid[i], r = R * 0.55 * vw[i] * wid[i];
-    c.globalAlpha = 0.46 * Math.abs(dot) * Math.pow(I, 0.8);
-    c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 160, 50], 0.55)), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
-  }
-  paintHighlights(S, { bodyR: 9, specR: 1.5, specA: 0.9, softK: 3.4, softA: 0.14, backA: 0.12 });
-  rvWalk(S, 31 * sizeMul, (j, q) => {                      // 창문 모양 반사
-    const I = vi[j];
-    if (I < 0.08) return;
-    const dot = vnx[j] * -0.62 + vny[j] * -0.78, off = dot * R * 0.46 * vw[j] * wid[j], tx = vny[j], ty = -vnx[j];
-    const half = (5 + 4 * rvHash(q * 1.3)) * sizeMul * vw[j], cx = vx[j] + vnx[j] * off, cy = vy[j] + vny[j] * off;
-    c.lineCap = "round";
-    c.globalAlpha = 0.9 * Math.pow(I, 0.8) * (0.5 + 0.5 * Math.abs(dot)); c.strokeStyle = "#fff"; c.lineWidth = 2.2 * sizeMul;
-    c.beginPath(); c.moveTo(cx - tx * half, cy - ty * half); c.lineTo(cx + tx * half, cy + ty * half); c.stroke();
-    c.globalAlpha *= 0.7; c.lineWidth = 0.9 * sizeMul;
-    c.beginPath(); c.moveTo(cx + tx * (half + 3.4 * sizeMul), cy + ty * (half + 3.4 * sizeMul)); c.lineTo(cx + tx * (half + 5 * sizeMul), cy + ty * (half + 5 * sizeMul)); c.stroke();
-  });
-  for (const h of hl) {                                    // 방울 하이라이트: 목을 따라 흐르는 가는 반사 + 끝방울의 둥근 반사 + 아래로 비치는 황금빛
-    const gold = rvMix(h.col, [255, 224, 130], 0.55), yb = h.y0 + h.L;
-    c.lineCap = "round"; c.strokeStyle = "#fff";
-    c.globalAlpha = 0.6 * h.al; c.lineWidth = Math.max(0.7, h.wn * 0.42);
-    c.beginPath(); c.moveTo(h.x0 - h.wn * 0.45, h.y0 + h.rt * 0.9); c.quadraticCurveTo(h.x0 - h.wn * 0.5, h.y0 + h.L * 0.55, h.x0 - h.rb * 0.55, yb - h.rb * 0.4); c.stroke();
-    c.globalAlpha = 0.95 * h.al; c.fillStyle = "#fff";
-    c.beginPath(); c.ellipse(h.x0 - h.rb * 0.34, yb - h.rb * 0.15, h.rb * 0.25, h.rb * 0.4, 0.15, 0, 6.283); c.fill();
-    const rg = h.rb * 1.1; c.globalAlpha = 0.5 * h.al; c.drawImage(reviewSprite(RV_SOFT, gold), h.x0 + h.rb * 0.15 - rg, yb + h.rb * 0.45 - rg * 0.7, rg * 2, rg * 1.4);
+    if (I < 0.06) continue;
+    const face = Math.abs(vnx[i] * -0.62 + vny[i] * -0.78);
+    const r = Math.max(0.65, 1.05 * sizeMul * vw[i] * wid[i]);
+    c.globalAlpha = 0.18 * Math.pow(I, 0.8) * face;
+    c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 183, 83], 0.58)),
+      vx[i] - r, vy[i] - r * 0.7, r * 2, r * 1.4);
   }
   c.globalAlpha = 1;
+
+  if (S.stroke?.caramelDripsCommitted) drawDrips(true);
 }
 
 // ---- 마카롱: 획 자체가 길게 늘어난 마카롱 단면. 파스텔 껍데기 / 주름(피에) / 하얀 크림 / 주름 / 파스텔 껍데기가 획을 따라 흐르고, 껍데기 맛(색)이 흐르듯 바뀐다.
@@ -7526,8 +7573,8 @@ function paintSakura(S) {
   nbTwinkle(S, 'dot', 62, [2.5, 5], [[255, 255, 255], [255, 196, 216]]);
 }
 
-const NB_SMOOTH=new Set('rhinestone syrup sprinkle sorbet macaron honeycomb marble montblanc glazeddonut glaze gloss sakura rosedust tanghulu2 boba2 macaron2 tanghulu boba'.split(' '));
-const NB_SHINE=new Set(['glitter','sparkle','rhinestone','pearl','glossy','lipoil']);
+const NB_SMOOTH=new Set('moonstone hologram rhinestone syrup sprinkle sorbet macaron honeycomb marble montblanc glazeddonut glaze malatang gloss sakura rosedust tanghulu2 boba2 macaron2 tanghulu boba'.split(' '));
+const NB_SHINE=new Set(['glitter','sparkle','moonstone','hologram','rhinestone','pearl','glossy','lipoil']);
 function nbSmooth(P){
   const o=[P[0]];
   for(let i=1;i<P.length;i++){const a=o[o.length-1],b=P[i];if(Math.hypot(b.x-a.x,b.y-a.y)>=2.5||i===P.length-1)o.push({...b});}
@@ -7591,10 +7638,22 @@ function nbMala(S){
   nbSteam(S);
 }
 function nbSteam(S){
-  const{c,vx,vy}=S,k=S.sizeMul*S.penK,t=S.settled?0:S.now/1100;
-  nbEvery(S,58*k,(i,h)=>{const u=(t+rvHash(h))%1,x=vx[i],y=vy[i]-(12+u*20)*k;
-    c.save();c.globalAlpha=S.settled?.3:.6*(1-u);c.strokeStyle='#d9b9ac';c.lineWidth=2.2*k;c.lineCap='round';c.beginPath();c.moveTo(x,y+7*k);c.bezierCurveTo(x-6*k,y+2*k,x+6*k,y-3*k,x,y-9*k);c.stroke();
-    if(!S.settled){c.globalAlpha=1-u;nbDot(c,x+(rvHash(h+5)-.5)*26*k,vy[i]-u*15*k,(1+u*2)*k,'#ffb13b');}c.restore();});
+  const{c,vx,vy}=S,k=nbK(S),t=S.settled?0:S.now/1000;
+  nbEvery(S,58*k,(i,h)=>{
+    const phase=S.settled?0:(t/2.2+rvHash(h))%1;
+    const x=vx[i]+Math.sin(phase*4.8+h)*1.5*k;
+    const y=vy[i]-(10+phase*19)*k;
+    const fade=S.settled?.16:.32*Math.sin(Math.PI*phase);
+    c.save(); c.globalAlpha=Math.max(.04,fade);
+    c.lineCap='round'; c.lineJoin='round';
+    c.strokeStyle='rgba(245,226,210,.72)'; c.lineWidth=1.15*k;
+    c.beginPath(); c.moveTo(x,y+6*k);
+    c.bezierCurveTo(x-4.2*k,y+1*k,x+4.4*k,y-2.7*k,x+.4*k,y-8*k);
+    c.bezierCurveTo(x-2.3*k,y-11*k,x+2.3*k,y-13*k,x+1.2*k,y-17*k); c.stroke();
+    c.globalAlpha=Math.max(.025,fade*.62); c.strokeStyle='rgba(255,248,239,.66)'; c.lineWidth=.68*k;
+    c.beginPath(); c.moveTo(x+3*k,y+4*k); c.bezierCurveTo(x+6*k,y,x-1*k,y-4*k,x+2*k,y-10*k); c.stroke();
+    c.restore();
+  });
 }
 
 function nbBody(S,r,fill,dy=0){
@@ -7603,7 +7662,7 @@ function nbBody(S,r,fill,dy=0){
     if(i){const q=vx[i-1],w=vy[i-1]+dy,Q=r*vw[i-1],l=Math.hypot(x-q,y-w);if(l){const a=-(y-w)/l,b=(x-q)/l;p.moveTo(q-a*Q,w-b*Q);p.lineTo(x-a*R,y-b*R);p.lineTo(x+a*R,y+b*R);p.lineTo(q+a*Q,w+b*Q);p.closePath();}}}
   c.fillStyle=fill;c.fill(p);
 }
-const nbK=S=>S.sizeMul*S.penK, nbT=S=>{const e=S.vt[S.n-1],D=Math.max(600,Number(S.motionLife)||3800),a=S.settled?D:Math.min(D,Math.max(0,S.now-e));return e+D/3*(1-Math.pow(1-a/D,3));};
+const nbK=S=>S.sizeMul*S.penK, nbT=S=>{const e=S.vt[S.n-1],D=4200,a=S.settled?D:Math.min(D,Math.max(0,S.now-e));return e+D/3*(1-Math.pow(1-a/D,3));};
 function nbGrad(S,cols,period){const a=Math.min(...S.vx),b=Math.max(...S.vx)+1,g=S.c.createLinearGradient(a,0,b,0),m=Math.max(cols.length,Math.min(60,Math.ceil((b-a)/period)*cols.length));for(let i=0;i<=m;i++)g.addColorStop(i/m,cols[i%cols.length]);return g;}
 function nbStar(c,x,y,r,f){c.fillStyle=f;c.beginPath();c.moveTo(x,y-r);c.quadraticCurveTo(x,y,x+r,y);c.quadraticCurveTo(x,y,x,y+r);c.quadraticCurveTo(x,y,x-r,y);c.quadraticCurveTo(x,y,x,y-r);c.fill();}
 function nbTwink(S,gap,size,spread,f){const k=nbK(S);nbEvery(S,gap*k,(i,h)=>{const tw=Math.abs(Math.sin(nbT(S)/260+h));nbStar(S.c,S.vx[i]+(rvHash(h)-.5)*spread*k,S.vy[i]+(rvHash(h+1)-.5)*spread*k,size*k*(.5+rvHash(h+2))*tw,f);});}
@@ -7805,14 +7864,23 @@ const NB_FOOD=[
 ];
 function nbMala2(S){
   const{c,vx,vy,vnx,vny,vw}=S,k=nbK(S),t=nbT(S);
-  nbBody(S,15*k,'rgba(120,25,0,.18)',3*k);nbBody(S,13.6*k,'#7e1006');nbBody(S,12*k,nbGrad(S,['#d62a10','#ee4f14','#c61d0c'],60),-.5*k);nbBody(S,6*k,'rgba(255,138,30,.6)',-2*k);
-  nbPath(S,nbWave(S,6,11,t/500),1.6*k,'rgba(255,205,90,.75)');
-  nbEvery(S,7*k,(i,h)=>{const o=(rvHash(h)-.5)*21*k*vw[i],x=vx[i]+vnx[i]*o,y=vy[i]+vny[i]*o,r=(.6+rvHash(h+1)*1.8)*k;
-    nbDot(c,x,y,r,'rgba(255,176,46,.8)');nbDot(c,x-r*.3,y-r*.3,r*.35,'#fff6cf');nbDot(c,x+4*k,y-o*.3,1.2*k,['#fff0c2','#69b83e','#4a1a0c'][(rvHash(h+2)*3)|0],.7*k,h);});
-  nbEvery(S,19*k,(i,h)=>{const q=Math.floor(S.va[i]/(19*k)),f=(q*7+(S.seed|0))%NB_FOOD.length,o=(q%2?3.4:-3.4)*k*vw[i];
-    nbPut(c,'f'+f,NB_FOOD[f],vx[i]+vnx[i]*o,vy[i]+vny[i]*o+Math.sin(t/380+h)*k,.72*k*(.6+.4*vw[i]),(rvHash(h)-.5)*.9+Math.sin(t/600+h)*.12);});
-  nbPath(S,()=>-10*k,1.6*k,'rgba(255,255,255,.6)');
-  nbEvery(S,64*k,(i,h)=>{const u=(t/1600+rvHash(h))%1,x=vx[i],y=vy[i]-(14+u*18)*k;c.save();c.globalAlpha=.55*Math.sin(u*3.14);c.strokeStyle='#dcbcae';c.lineWidth=2.4*k;c.lineCap='round';c.beginPath();c.moveTo(x,y+8*k);c.bezierCurveTo(x-7*k,y+2*k,x+7*k,y-3*k,x,y-10*k);c.stroke();c.restore();});
+  nbBody(S,15.2*k,'rgba(102,24,12,.20)',3.2*k);
+  nbBody(S,13.8*k,'#6f160f');
+  nbBody(S,12.1*k,nbGrad(S,['#a91d13','#d63818','#ee5a22','#bd2414'],68),-.45*k);
+  nbBody(S,7.1*k,'rgba(246,126,42,.22)',-1.4*k);
+  nbPath(S,nbWave(S,4.1,18,t/720),1.25*k,'rgba(255,211,128,.54)');
+  nbPath(S,nbWave(S,2.1,31,2.2+t/1100),.8*k,'rgba(255,235,193,.38)');
+  nbEvery(S,14*k,(i,h)=>{
+    const o=(rvHash(h)-.5)*17*k*vw[i],x=vx[i]+vnx[i]*o,y=vy[i]+vny[i]*o,r=(.35+rvHash(h+1)*.95)*k;
+    nbDot(c,x,y,r,'rgba(255,183,86,.68)');
+    if(rvHash(h+2)>.65) nbDot(c,x-r*.28,y-r*.32,Math.max(.24*k,r*.28),'rgba(255,249,225,.86)');
+  });
+  nbEvery(S,26*k,(i,h)=>{
+    const q=Math.floor(S.va[i]/(26*k)),f=(q*7+(S.seed|0))%NB_FOOD.length,o=(q%2?3.1:-3.1)*k*vw[i];
+    nbPut(c,'mala-refined-'+f,NB_FOOD[f],vx[i]+vnx[i]*o,vy[i]+vny[i]*o+Math.sin(t/520+h)*.55*k,.68*k*(.68+.32*vw[i]),(rvHash(h)-.5)*.62+Math.sin(t/850+h)*.06);
+  });
+  nbPath(S,()=>-9.3*k,1.35*k,'rgba(255,245,224,.62)');
+  nbSteam(S);
 }
 function nbDonut3(S){
   const{c,vx,vy,vw,vt}=S,k=nbK(S),t=nbT(S);
@@ -8078,77 +8146,52 @@ function nbMacPremium(S){
   nbPath(S,()=>-13.2*k,.8*k,'rgba(255,255,255,.42)');
 }
 function nbPistachioChoux(S){
-  if (S.n < 2) return;
-  // Continuous choux extrusion: a ridged golden shell with one piped pistachio-cream ribbon.
-  // No repeated pastry stamps; only a few tiny nut crumbs are laid into the surface.
-  const { c, va, vx, vy, vi } = S;
-  const k = nbK(S);
-  const motion = nbT(S);
-  const phase = motion / 760;
-  const wave = (amp, freq, offset = 0, speed = 1) => i =>
-    (Math.sin(S.va[i] / (freq * k) + offset + phase * .16 * speed) * amp) * k;
-
-  // Baked outer shell, built as one continuous ribbon with a soft underside.
-  nbLine(S, 25.5*k, 'rgba(82,45,19,.22)', 1, () => 3.1*k, 5.5*k);
-  nbLine(S, 23.2*k, '#86502a', 1, () => 1.2*k);
-  nbLine(S, 20.4*k, '#b97136', 1, () => .65*k);
-  nbLine(S, 16.8*k, '#dfa45d', 1, () => -.25*k);
-  nbLine(S, 12.4*k, '#efc982', .98, () => -1.2*k, 2.2*k);
-  nbLine(S, 5.4*k, 'rgba(255,231,183,.78)', .9, () => -2.2*k, 1.6*k);
-
-  // Fine parallel ridges from a star nozzle. Their phase gently settles after pen-up.
-  for (let j = -3; j <= 3; j++) {
-    const off = i => (j * 2.42 + Math.sin(va[i] / (8.5*k) + j*1.35 + phase*.12) * .38) * k;
-    nbLine(S, 1.35*k, 'rgba(105,59,27,.42)', .88, off);
-    nbLine(S, .62*k, 'rgba(255,224,169,.66)', .86, i => off(i) - .42*k);
-  }
-
-  // Pistachio filling is piped as a continuous, slightly wavy cream core.
-  const creamWave = wave(1.0, 9.2, .6);
-  const creamOff = i => -5.35*k + creamWave(i);
-  nbLine(S, 12.0*k, 'rgba(57,71,36,.56)', .98, i => creamOff(i) + .72*k, 2.2*k);
-  nbLine(S, 10.0*k, '#718b43', 1, creamOff);
-  nbLine(S, 8.1*k, '#9fb966', 1, i => creamOff(i) - .22*k);
-  nbLine(S, 5.9*k, '#c8d99a', .98, i => creamOff(i) - .76*k);
-  nbLine(S, 2.2*k, 'rgba(242,248,215,.94)', .92, i => creamOff(i) - 1.7*k, .9*k);
-  nbLine(S, .72*k, 'rgba(255,255,239,.9)', .9, i => creamOff(i) - 2.2*k);
-
-  // A restrained baked edge and a few pistachio crumbs, not decorative food icons.
-  nbPath(S, () => 9.1*k, .82*k, 'rgba(255,239,204,.58)');
-  nbEvery(S, 38*k, (i, h) => {
-    if (rvHash(h + 5) > .64 || vi[i] < .18) return;
-    const x = vx[i] + (rvHash(h + 1) - .5) * 5.5*k;
-    const y = vy[i] + (rvHash(h + 2) - .5) * 7.5*k;
-    nbDot(c, x, y, (.28 + rvHash(h + 3) * .34)*k,
-      rvHash(h + 4) > .5 ? 'rgba(104,126,55,.72)' : 'rgba(233,218,164,.86)');
+  const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
+  nbBody(S,9.6*k,'rgba(99,62,30,.14)',3*k);
+  nbEvery(S,46*k,(i,h)=>{
+    const q=Math.min(S.n-1,i+4),angle=Math.atan2(S.vy[q]-S.vy[i],S.vx[q]-S.vx[i]);
+    nbPut(c,'pistachio-choux-patisserie',g=>{
+      // Golden craquelin choux shell, with a baked, cracked surface.
+      nbDot(g,0,8.2,13.4,'rgba(76,47,25,.22)',4.4);
+      const shell=g.createRadialGradient(-4,-8,1,0,0,16);
+      shell.addColorStop(0,'#fff0c9');shell.addColorStop(.38,'#e9b96e');shell.addColorStop(.76,'#bd7938');shell.addColorStop(1,'#82502a');
+      g.fillStyle=shell;g.beginPath();g.moveTo(-12,3);
+      g.bezierCurveTo(-14,-2,-10,-11,-3,-12.2);
+      g.bezierCurveTo(3,-15,11,-9,12,-2);
+      g.bezierCurveTo(13,5,7,10,0,10.2);
+      g.bezierCurveTo(-7,10,-12,8,-12,3);g.closePath();g.fill();
+      g.strokeStyle='rgba(112,67,28,.28)';g.lineWidth=.55;
+      for(let j=0;j<6;j++){const x=-8+j*3.1,y=-4+Math.sin(j*1.7)*2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+1.1,y+1.2,x+.6,y+3.2);g.stroke();}
+      for(let j=0;j<12;j++){const x=(rvHash(j+4)-.5)*18,y=-3+rvHash(j+32)*10;nbDot(g,x,y,.28+rvHash(j+8)*.18,'rgba(255,241,203,.72)',.35);}
+      // A visible pistachio-cream rosette piped on top, not a generic round garnish.
+      const cream=g.createRadialGradient(-2,-9,1,0,-2,10);
+      cream.addColorStop(0,'#f2f7d1');cream.addColorStop(.4,'#b6c978');cream.addColorStop(.8,'#7d9847');cream.addColorStop(1,'#556c32');
+      g.fillStyle=cream;g.beginPath();g.moveTo(-8,-4);
+      g.bezierCurveTo(-10,-10,-4,-13,0,-10);
+      g.bezierCurveTo(6,-14,11,-7,7,-3);
+      g.bezierCurveTo(10,2,3,5,0,1);
+      g.bezierCurveTo(-4,6,-10,1,-7,-3);g.closePath();g.fill();
+      g.strokeStyle='rgba(238,247,207,.8)';g.lineWidth=1.15;g.lineCap='round';
+      g.beginPath();g.moveTo(-5,-6);g.bezierCurveTo(-4,-11,4,-11,5,-6);
+      g.bezierCurveTo(7,-1,1,2,-2,-1);g.bezierCurveTo(-5,-4,-1,-7,1,-5);g.stroke();
+      g.strokeStyle='rgba(74,91,42,.32)';g.lineWidth=.45;g.beginPath();g.moveTo(-8,-2);g.quadraticCurveTo(0,4,8,-2);g.stroke();
+      // One tiny raspberry accent and a restrained sugar glint.
+      nbDot(g,7,-9,2.1,'#a83f51',1.8);nbDot(g,6.4,-9.7,.65,'#f6c5c7',.5);
+      nbDot(g,-6.5,-10,1.1,'rgba(255,255,255,.65)',.68,-.6);
+    },vx[i],vy[i]-3*k+Math.sin(t/1100+h)*.18*k,1.08*k*(.82+.18*(vw[i]||1)),angle);
   });
+  nbPath(S,()=>-9.6*k,1.0*k,'rgba(255,244,218,.58)');
 }
 Object.assign(NB_MY, {
   macaron: nbMacPremium, macaron2: nbMacPremium, pearl: nbPearlSatin,
   montblanc: nbPistachioChoux,
   rosedust: nbRoseMetal,
   moonstone: nbMoon, hologram: nbHolo,
+  malatang: nbMala2
 });
-// Restore the Malatang topping and steam painter from the first uploaded index (16).
-NB_MY.malatang = nbMala2;
-// Use the original high-detail Shine shelf painters for these two materials.
-// Their NB_MY replacements were the coarse, oversized generic variants.
-delete NB_MY.moonstone;
-delete NB_MY.hologram;
-
-const SWEET_SETTLE_BRUSHES = new Set([
-  'cream','cookie','jelly','mallow','ganache','matcha','syrup','sprinkle','sorbet',
-  'honeycomb','marble','boba','tiramisu','brulee','candy','waffle','tanghulu','cotton',
-  'lace','creamsoda','montblanc','millefeuille','nougat','shortcake','churro','pudding',
-  'berrytart','caramel','glaze','tanghulu2','boba2','macaron','macaron2',
-  'peppermint','ginger','sakura','kohakuto'
-]);
 
 function penSettleDuration(brush) {
-  if (brush === 'caramel') return 2350;
-  if (brush === 'rosegold') return 1750;
-  if (SWEET_SETTLE_BRUSHES.has(brush) && !NB_MY[brush]) return 2200;
-  return (NB_MY[brush === 'lipoil' ? 'gloss' : brush] || ['champagne', 'moonsilk', 'neonpulse'].includes(brush)) ? 3800 : 560;
+  return (NB_MY[brush === 'lipoil' ? 'gloss' : brush] || ['champagne', 'moonsilk', 'neonpulse'].includes(brush)) ? 4200 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
 }
 function penSettleProgress(age, duration) {
   const t = Math.max(0, Math.min(1, age / duration));
@@ -8170,10 +8213,7 @@ function getReviewStrokeGeometry(stroke, w, h, brushId, livePreview) {
 
   const firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
   const seed = Number(stroke.seed) || 1, offset = seed % 4000;
-  // Caramel's drip positions and Malatang's uploaded-source path both depend on every original point.
-  // Keep these two on the legacy full-resolution geometry; other brushes retain preview decimation.
-  const preserveLegacyPath = brushId === 'caramel' || brushId === 'malatang';
-  const maxPoints = preserveLegacyPath ? source.length : livePreview ? 360 : 2400;
+  const maxPoints = livePreview ? 360 : 2400;
   const count = Math.min(source.length, maxPoints);
   const pts = [];
   let priorTime = -Infinity;
@@ -8186,7 +8226,7 @@ function getReviewStrokeGeometry(stroke, w, h, brushId, livePreview) {
     pts.push({ x: p.x * w, y: p.y * h, t, l: 3200,
       pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 });
   }
-  if (!preserveLegacyPath && NB_SMOOTH.has(brushId) && pts.length > 2) nbSmooth(pts);
+  if (NB_SMOOTH.has(brushId) && pts.length > 2) nbSmooth(pts);
   const total = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
 
   // buildPath writes into the shared review arrays, so use fresh arrays only on cache misses.
@@ -8194,8 +8234,7 @@ function getReviewStrokeGeometry(stroke, w, h, brushId, livePreview) {
   review.vs = []; review.va = []; review.vnx = []; review.vny = [];
   review.vp = []; review.vq = [];
   if (pts.length > 1) {
-    const spacing = preserveLegacyPath ? Math.max(1.4, total / 1800)
-      : livePreview ? Math.max(2.4, total / 960) : Math.max(1.4, total / 1800);
+    const spacing = livePreview ? Math.max(2.4, total / 960) : Math.max(1.4, total / 1800);
     buildPath(pts, 0, pts.length, spacing, 0);
   } else if (pts.length === 1) {
     const p = pts[0];
@@ -8251,7 +8290,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45,
       pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
-      seed, settled, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null };
+      seed, settled, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null,
+      stroke, caramelDripsOnly: !!options.caramelDripsOnly,
+      caramelMotionAge: Number.isFinite(options.motionAge) ? options.motionAge : 0,
+      caramelFinal: Number(options.caramelProgress) >= 1 || (settled && !!stroke.caramelDripsCommitted) };
     if (NB_MY[brushId]) {
       S.sizeMul *= .76;
       const end = review.va[n - 1];
@@ -8264,6 +8306,12 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     try {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+      // Caramel's transient layer contains only falling syrup drops. Do not redraw
+      // the stroke rim/accent here; the permanent body is already on the ink canvas.
+      if (options.caramelDripsOnly && brushId === 'caramel') {
+        paintCaramel(S);
+        return;
+      }
       paintReviewLine(S, style);
       if (options.glowOnly) {
         paintWetSheen(S, color, brushId);
@@ -8747,7 +8795,8 @@ function renderFineline(ctx, stroke, w, h) {
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
           renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
-          settled: !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
+          settled: !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId],
+          caramelDripsOnly: !!options.caramelDripsOnly, motionAge: options.motionAge, caramelProgress: options.caramelProgress
         });
           return;
         } catch (error) {
@@ -9227,17 +9276,42 @@ function renderFineline(ctx, stroke, w, h) {
     const wetStrokes = { front: [], back: [], tree: [] };
     const wetCanvases = {};
     const wetNoShadowContexts = new WeakSet();
-    let wetFrame = 0, wetLast = 0;
+    let wetFrame = 0, wetLast = 0, wetSequence = 0;
     function needsPenSettle(stroke) {
-      return stroke?.tool === 'pen' && (['caramel', 'rosegold', 'champagne', 'moonsilk', 'neonpulse'].includes(stroke.brush)
-        || SWEET_SETTLE_BRUSHES.has(stroke.brush)
-        || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
+      return stroke?.tool === 'pen' && (['caramel', 'rosegold', 'champagne', 'moonsilk', 'neonpulse'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
         && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     }
     function finishPenSettle(side, item) {
-      // endDraw() already commits the complete stroke to the permanent ink canvas.
-      // The animated overlay is transient only; ending it must never trigger a full-card redraw.
-      return;
+      if (!item || item.finished) return;
+      item.finished = true;
+      const stroke = item.stroke;
+      if (stroke?.brush !== 'caramel' || stroke.caramelDripsCommitted) return;
+      if (side === 'tree') {
+        stroke.caramelDripsCommitted = true;
+        renderTreeInkCanvas();
+        saveState();
+        return;
+      }
+      // The permanent card canvas already contains the caramel body. Add only the
+      // fully grown drops once, after the independent animation has finished.
+      if (item.card && item.card !== activeCard()) {
+        stroke.caramelDripsCommitted = true;
+        saveState();
+        return;
+      }
+      const canvas = document.getElementById(side === 'front' ? 'frontCanvas' : 'backCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(1, canvas.clientWidth || Math.round(rect.width));
+      const height = Math.max(1, canvas.clientHeight || Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ctx = canvas.getContext('2d');
+      stroke.caramelDripsCommitted = true;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderStroke(ctx, stroke, width, height, { caramelDripsOnly: true, caramelProgress: 1 });
+      ctx.restore();
+      saveState();
     }
     function flushPenSettle(side) {
       wetStrokes[side] = wetStrokes[side].filter(item => {
@@ -9267,7 +9341,8 @@ function renderFineline(ctx, stroke, w, h) {
       // Thin pens need no shimmer of their own, but a brief overlay copy preserves
       // chronological layering when an older material animation is still running.
       if (thinPen && !hasOlderVisibleFx) return;
-      wetStrokes[side].push({ stroke, card, settling, maskOlder: hasOlderVisibleFx, start: performance.now() });
+      wetStrokes[side].push({ stroke, card, settling, order: ++wetSequence, maskOlder: hasOlderVisibleFx, start: performance.now() });
+      wetStrokes[side].sort((a, b) => a.order - b.order);
       // One shared RAF drives all active strokes. A new stroke joins the queue without
       // resetting the previous strokes' independent start times or fade progress.
       if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
@@ -9287,7 +9362,7 @@ function renderFineline(ctx, stroke, w, h) {
     function getWetStrokeOrderMask(item, width, height, scale) {
       const pts = item.stroke?.pts || [];
       const last = pts[pts.length - 1] || {};
-      const signature = [width, height, scale, pts.length, last.x, last.y, last.time].join('|');
+      const signature = [width, height, scale, pts.length, last.x, last.y, last.time, item.stroke?.brush, item.stroke?.size, item.stroke?.seed].join('|');
       if (item.orderMask?.signature === signature) return item.orderMask.canvas;
       const mask = document.createElement('canvas');
       mask.width = Math.max(1, Math.round(width * scale));
@@ -9295,7 +9370,6 @@ function renderFineline(ctx, stroke, w, h) {
       const mc = mask.getContext('2d');
       mc.setTransform(scale, 0, 0, scale, 0, 0);
       try { Object.defineProperty(mc, 'shadowBlur', { configurable: true, get: () => 0, set() {} }); } catch (_) {}
-      // A one-time opaque-ish copy of the newer stroke clears older FX only under its path.
       renderStroke(mc, item.stroke, width, height);
       item.orderMask = { signature, canvas: mask };
       return mask;
@@ -9308,6 +9382,7 @@ function renderFineline(ctx, stroke, w, h) {
       let active = false;
       for (const side of ['front', 'back', 'tree']) {
         const list = wetStrokes[side];
+        list.sort((a, b) => a.order - b.order);
         const sparks = fxParticles[side];
         if (!list.length && !(sparks && sparks.length) && !wetCanvases[side + 'Drawn']) continue;
         const canvas = wetSurface(side);
@@ -9317,7 +9392,8 @@ function renderFineline(ctx, stroke, w, h) {
           continue;
         }
         const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // FX is a secondary surface; cap it at 1.5x while permanent ink keeps full DPR.
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
         if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
         const ctx = canvas.getContext('2d');
@@ -9346,45 +9422,30 @@ function renderFineline(ctx, stroke, w, h) {
             ctx.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
             ctx.scale(state.treeZoom || .82, state.treeZoom || .82);
           }
-          // Static Sweet brushes need only a single live-preview render; fade the cached pixels.
-          // Time-based NB_MY effects and Caramel's gravity-driven drips keep repainting each frame.
-          const lw = side === 'tree' ? TREE_WORLD_W : w, lh = side === 'tree' ? TREE_WORLD_H : h;
-          const scale = side === 'tree' ? .82 : Math.min(dpr, 1.5);
-          const staticSweetSettle = item.settling && SWEET_SETTLE_BRUSHES.has(item.stroke.brush)
-            && !NB_MY[item.stroke.brush] && item.stroke.brush !== 'caramel';
-          let layer;
-          if (staticSweetSettle) {
-            const cacheKey = [lw, lh, scale, item.stroke.pts?.length || 0].join('|');
-            if (!item.settleLayer || item.settleLayerKey !== cacheKey) {
-              item.settleLayer = document.createElement('canvas');
-              item.settleLayer.width = Math.max(1, Math.round(lw * scale));
-              item.settleLayer.height = Math.max(1, Math.round(lh * scale));
-              const sc = item.settleLayer.getContext('2d');
-              try { Object.defineProperty(sc, 'shadowBlur', { configurable: true, get: () => 0, set() {} }); } catch (_) {}
-              sc.setTransform(scale, 0, 0, scale, 0, 0);
-              renderStroke(sc, item.stroke, lw, lh, { live: true });
-              item.settleLayerKey = cacheKey;
-            }
-            layer = item.settleLayer;
-          } else {
-            layer = wetCanvases[side + 'Layer'] || (wetCanvases[side + 'Layer'] = document.createElement('canvas'));
-            if (layer.width !== Math.round(lw * scale) || layer.height !== Math.round(lh * scale)) {
-              layer.width = Math.round(lw * scale); layer.height = Math.round(lh * scale);
-            }
-            const lc = layer.getContext('2d');
-            if (!wetNoShadowContexts.has(lc)) {
-              try { Object.defineProperty(lc, 'shadowBlur', { configurable: true, get: () => 0, set() {} }); wetNoShadowContexts.add(lc); } catch (_) {}
-            }
-            lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
-            renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: !item.settling });
-          }
-          // A later ordinary stroke cuts through older overlays, exposing its newer ink below.
+          // Newer strokes erase older temporary FX only under their own path. The mask
+          // is cached per stroke, so this adds no repeated path-rendering cost per frame.
           if (item.maskOlder) {
             const mask = getWetStrokeOrderMask(item, lw, lh, scale);
-            ctx.save(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'destination-out';
-            ctx.drawImage(mask, 0, 0, lw, lh); ctx.restore();
+            ctx.save();
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.drawImage(mask, 0, 0, lw, lh);
+            ctx.restore();
           }
-          ctx.globalCompositeOperation = 'source-over';
+          // Composite a separate surface so material painters may use their own alpha.
+          const layer = wetCanvases[side + 'Layer'] || (wetCanvases[side + 'Layer'] = document.createElement('canvas'));
+          const lw = side === 'tree' ? TREE_WORLD_W : w, lh = side === 'tree' ? TREE_WORLD_H : h;
+          const scale = side === 'tree' ? .82 : Math.min(dpr, 1.5);
+          if (layer.width !== Math.round(lw * scale) || layer.height !== Math.round(lh * scale)) {
+            layer.width = Math.round(lw * scale); layer.height = Math.round(lh * scale);
+          }
+          const lc = layer.getContext('2d');
+          if (!wetNoShadowContexts.has(lc)) {
+            try { Object.defineProperty(lc, 'shadowBlur', { configurable: true, get: () => 0, set() {} }); wetNoShadowContexts.add(lc); } catch (_) {}
+          }
+          lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
+          renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: !item.settling,
+            caramelDripsOnly: item.stroke.brush === 'caramel', motionAge: age });
           ctx.globalAlpha = item.settling ? settleFade : .48 * glow;
           ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
           active = true; wetCanvases[side + 'Drawn'] = true;
