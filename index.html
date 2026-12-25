@@ -1494,6 +1494,15 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
 }
 @media(prefers-reduced-motion:reduce){#boardRecallDialog .br-track i{transition:none}}
 </style>
+
+<style id="brush-performance-polish">
+/* Compact minimap; tree world coordinates and the user's camera state stay untouched. */
+#treeOverview{width:54px!important;padding:2px 3px 3px!important;right:8px!important;bottom:8px!important;border-radius:8px!important;opacity:.66;box-shadow:0 1px 5px rgba(72,56,82,.08)!important}
+#treeOverview span{font-size:6.5px!important;padding:0 1px 1px!important;letter-spacing:0}
+#treeOverview canvas{width:100%!important;max-height:25px!important}
+@media(max-width:700px){#treeOverview{width:48px!important;right:5px!important;bottom:5px!important}}
+</style>
+
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -1732,7 +1741,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
             <canvas id="treeLiveCanvas" class="tree-live-canvas"></canvas>
           </div>
         </div>
-        <button id="treeOverview" type="button" title="개요를 눌러 해당 위치로 이동" aria-label="개념 트리 전체 위치 보기와 이동"><span>개요 · 눌러 이동</span><canvas width="144" height="84" aria-hidden="true"></canvas></button>
+        <button id="treeOverview" type="button" title="개요를 눌러 해당 위치로 이동" aria-label="개념 트리 전체 위치 보기와 이동"><span>개요</span><canvas width="88" height="52" aria-hidden="true"></canvas></button>
         <div id="treeEmptyState" class="tree-empty" hidden>
           <div class="text-[26px] text-[#df8d73]">⌘</div>
           <h3 class="mt-2 text-[15px] font-extrabold text-neutral-800">아직 개념이 없어요</h3>
@@ -1977,7 +1986,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'cotton',   name: 'Cotton',    shelf: 'sweet', label: '솜사탕' },
       { id: 'lace',     name: 'IcingLace', shelf: 'sweet', label: '아이싱 레이스' },
       { id: 'creamsoda',name: 'CreamSoda', shelf: 'sweet', label: '크림 소다' },
-      { id: 'montblanc',   name: 'MontBlanc',    shelf: 'sweet', label: '몽블랑' },
+      { id: 'montblanc',   name: 'Pistachio Choux', shelf: 'sweet', label: '피스타치오 슈' },
       { id: 'millefeuille',name: 'MilleFeuille', shelf: 'sweet', label: '밀푀유' },
       { id: 'nougat',      name: 'FruitNougat',  shelf: 'sweet', label: '과일 누가' },
       { id: 'shortcake',   name: 'Shortcake',   shelf: 'sweet', label: '딸기 생크림' },
@@ -2715,7 +2724,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { R: 9.8, stops: [[0, 0], [0.64, 0], [0.82, 0.72], [0.95, 0.86], [1, 0]], stride: 1, white: 0.84 },
       { R: 8.2, stops: [[0, 0.56], [0.76, 0.48], [0.94, 0.24], [1, 0]],        stride: 1, white: 0.24 }
     ] },
-    montblanc: { label: "MontBlanc", kind: "montblanc", life: 2400, taper: [0.42, 0.54], speedW: 0.10, layers: [
+    montblanc: { label: "Pistachio Choux", kind: "montblanc", life: 2400, taper: [0.42, 0.54], speedW: 0.10, layers: [
       { R: 8.4, stops: [[0, 0.28], [0.72, 0.22], [1, 0]], stride: 2, white: 0, mix: [[72, 44, 24], 0.42] }
     ] },
     millefeuille: { label: "MilleFeuille", kind: "millefeuille", life: 2400, taper: [0.45, 0.55], speedW: 0.09, layers: [
@@ -2886,6 +2895,7 @@ Object.entries(REVIEW_BRUSHES).forEach(([id, brush]) => {
 
 const REVIEW_MATERIAL_SIZES = { s: 0.74, m: 1, l: 1.45 };
 const review = { dpr: 1, settled: true, now: 0, pal: null, vp: [], vq: [], sprites: new Map(), tiles: new Map(), gems: new Map(), dollops: new Map(), vx: [], vy: [], vt: [], vl: [], vs: [], va: [], vnx: [], vny: [], vi: [], vc: [], vw: [] };
+const reviewStrokeGeometryCache = new WeakMap();
 const RV_SOFT = { id: 'soft', R: 10, stops: [[0, 0.85], [0.5, 0.5], [1, 0]], white: 0 };
 const RV_SPEC = { id: 'spec', R: 3, stops: [[0, 0.95], [0.45, 0.6], [1, 0]], white: 1 };
 const RV_DARK = { id: 'dark', R: 10, stops: [[0, 0.5], [0.55, 0.25], [1, 0]], white: 0, mix: [[40, 20, 30], 0.9] };
@@ -4713,8 +4723,21 @@ function paintNeonPulse(S) {
   const { c, n, vx, vy, vi, vc, va, sizeMul, penK, seed } = S;
   if (!n) return;
   stampLayers(S);
-  if (n < 2) return;
   c.save();
+  if (!S.settled) {
+    const head = n - 1, pulse = .62 + .25 * Math.sin(S.now * .012);
+    const radius = Math.max(2.2, 5.2 * sizeMul * penK);
+    const halo = c.createRadialGradient(vx[head], vy[head], .2, vx[head], vy[head], radius * 2.8);
+    halo.addColorStop(0, rvRgba(rvMix(vc[head] || [255,255,255], [255,255,255], .68), .9));
+    halo.addColorStop(.34, rvRgba(vc[head] || [255,255,255], .36));
+    halo.addColorStop(1, rvRgba(vc[head] || [255,255,255], 0));
+    c.globalAlpha = pulse; c.fillStyle = halo;
+    c.beginPath(); c.arc(vx[head], vy[head], radius * 2.8, 0, Math.PI * 2); c.fill();
+    c.globalAlpha = .94; c.fillStyle = '#fff';
+    c.beginPath(); c.arc(vx[head], vy[head], Math.max(.8, radius * .22), 0, Math.PI * 2); c.fill();
+  }
+  if (n < 2) { c.restore(); return; }
+
   c.lineCap = c.lineJoin = 'round';
   for (let i = 1; i < n; i++) {
     const intensity = Math.max(.08, Math.min(1, (vi[i] + vi[i - 1]) * .5));
@@ -6472,7 +6495,30 @@ const RV_FX = {
     rest: { count: 4, shape: "honey", size: [3, 4.6], speed: [8, 26], grav: 160, life: [760, 1100] },
     line: { halo: 0.7, core: 1 }
   }
-};
+ };
+Object.assign(RV_FX, {
+  "rose-metal": {
+    own: [[193, 132, 120], [218, 164, 148], [239, 205, 186], [167, 108, 99]],
+    shimmer: { shape: "glint", every: 82, prob: 0.38, size: [1.15, 2.0], life: 920, spread: 2 },
+    shed: { gap: 48, shape: "speck", size: [0.65, 1.15], speed: [3, 9], dir: "normal", life: [680, 980], alpha: 0.56 },
+    rest: { count: 2, shape: "glint", size: [1.0, 1.65], speed: [4, 10], life: [620, 900], alpha: 0.58 },
+    line: { halo: 0.58, core: 0.98 }
+  },
+  "pearl-micro": {
+    own: [[244, 236, 231], [218, 229, 235], [235, 221, 229], [246, 230, 211]],
+    shimmer: { shape: "pearl2", every: 88, prob: 0.32, size: [1.35, 2.05], life: 1250, spread: 2 },
+    shed: { gap: 56, shape: "speck", size: [0.6, 1.05], speed: [2, 7], dir: "normal", life: [760, 1120], alpha: 0.46 },
+    rest: { count: 2, shape: "pearl2", size: [1.0, 1.6], speed: [4, 9], life: [760, 1120], alpha: 0.5 },
+    line: { halo: 0.52, core: 0.92 }
+  },
+  "foil-micro": {
+    own: [[190, 181, 177], [222, 208, 198], [236, 223, 216], [180, 188, 196], [214, 199, 210]],
+    shimmer: { shape: "glint", every: 96, prob: 0.30, size: [1.0, 1.75], life: 920, spread: 2 },
+    shed: { gap: 72, shape: "flake", size: [0.65, 1.15], speed: [3, 8], dir: "normal", life: [680, 1020], alpha: 0.48 },
+    rest: { count: 2, shape: "flake", size: [0.95, 1.45], speed: [4, 10], life: [650, 980], alpha: 0.5 },
+    line: { halo: 0.48, core: 0.94 }
+  }
+});
 const RV_ENV = { a: 0, s: 1 };
 function rvEnvelope(u) {                           // pop in, hold, ease out
   RV_ENV.a = u < 0.1 ? u / 0.1 : Math.pow(Math.max(0, 1 - (u - 0.1) / 0.9), 1.25);
@@ -7013,93 +7059,140 @@ function paintGlaze(S) {
 // ---- 카라멜: 펜 자체가 점성 있는 시럽. 몸통과 '같은 재질'(어두운 가장자리 → 호박색 → 황금빛 속살)이 중력으로 아래로 늘어져 내려오고,
 //      흘러내릴 자리는 몸통이 먼저 묵직하게 처지며(부풀며), 매끈한 깔때기(메니스커스) → 가는 목 → 볼록한 끝방울로 이어진다. 시간이 지나며 천천히 길어진다.
 function paintCaramel(S) {
-  const { c, now, n, va, vt, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
-  const k = sizeMul * penK, R = 9 * k, layers = S.brush.layers;
-  const drips = [];
-  rvWalk(S, 36 * sizeMul, (j, q) => {                      // 흘러내릴 자리(가로에 가까운 구간의 아래쪽)
-    const I = vi[j];
-    if (I < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
-    const age = S.settled || reducedMotionQuery.matches ? S.motionLife : Math.max(0, now - vt[j]);
-    drips.push({ j, q, age });
-  });
-  const wid = [];
-  for (let i = 0; i < n; i++) wid.push(0.94 + 0.16 * rvNoise(va[i] / 30, seed + 1.7));
-  let lo = -1;                                             // 가장 낮은 곳에는 시럽이 고임
-  for (let i = 0; i < n; i++) {
-    let isLow = true;
-    for (let q = Math.max(0, i - 22); q <= Math.min(n - 1, i + 22); q++) if (vy[q] > vy[i]) { isLow = false; break; }
-    if (isLow && i - lo > 18 && i > 6 && i < n - 6) { lo = i; for (let q = Math.max(0, i - 20); q <= Math.min(n - 1, i + 20); q++) wid[q] *= 1 + 0.3 * Math.exp(-Math.pow((q - i) / 11, 2)); }
+  const { c, n, va, vx, vy, vnx, vny, vi, vc, vw, sizeMul, penK, seed } = S;
+  const k = sizeMul * penK, R = 9 * k;
+
+  // Drips are calculated from stable anchors on the actual path, but are NOT
+  // painted into the permanent stroke until their animation has completed.
+  const drawDrips = (final = false) => {
+    const drips = [];
+    rvWalk(S, 36 * sizeMul, (j, q) => {
+      if (vi[j] < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
+      drips.push({ j, q, order: drips.length });
+    });
+    if (!drips.length) return;
+
+    const rgba = (col, a) => `rgba(${Math.round(col[0])},${Math.round(col[1])},${Math.round(col[2])},${a})`;
+    const soft = reviewSprite(RV_SOFT, [150, 72, 19]);
+    const duration = Math.max(900, Math.min(1700, S.motionLife * 0.64));
+    for (const d of drips) {
+      const j = d.j, intensity = vi[j], base = vc[j];
+      if (!base) continue;
+      // Stagger individual drops. The first frame contains no future drip shape.
+      const delay = final ? 0 : rvHash(d.q * 7.13 + seed * 0.17) * 330 + (d.order % 3) * 42;
+      const age = final ? duration : Math.max(0, (Number(S.caramelMotionAge) || 0) - delay);
+      const t = final ? 1 : Math.max(0, Math.min(1, age / duration));
+      const grow = t * t * (3 - 2 * t);
+      if (grow < 0.012) continue;
+
+      const maxLen = (25 + 43 * rvHash(d.q * 3.9 + 2)) * k;
+      const L = maxLen * grow;
+      const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 2.0 * k;
+      const y0 = vy[j] + R * 0.30 * vw[j];
+      const neck = (1.9 + 0.65 * rvHash(d.q * 1.3)) * k * (0.9 + 0.1 * (1 - grow));
+      const bulb = neck * (1.55 + 0.58 * grow);
+      const sway = Math.sin((age * 0.0024) + d.q * 1.7) * 0.75 * k * grow;
+      const tipX = x0 + sway;
+      const tipY = y0 + L;
+      const alpha = Math.pow(intensity, 0.82);
+
+      // Soft amber bloom under the falling syrup. No white streaks or white core line.
+      const glowR = bulb * 2.0;
+      c.globalAlpha = 0.22 * alpha * grow;
+      c.drawImage(soft, tipX - glowR, tipY - glowR * 0.72, glowR * 2, glowR * 1.55);
+
+      const edge = rvMix(base, [76, 28, 8], 0.58);
+      const mid = rvMix(base, [190, 91, 24], 0.36);
+      const core = rvMix(base, [255, 197, 91], 0.66);
+      const g = c.createLinearGradient(x0 - bulb, y0, x0 + bulb, tipY + bulb);
+      g.addColorStop(0, rgba(edge, 0.94 * alpha));
+      g.addColorStop(0.28, rgba(mid, 0.98 * alpha));
+      g.addColorStop(0.56, rgba(core, 0.96 * alpha));
+      g.addColorStop(0.82, rgba(mid, 0.98 * alpha));
+      g.addColorStop(1, rgba(edge, 0.90 * alpha));
+
+      c.save();
+      c.globalAlpha = 1;
+      c.fillStyle = g;
+      c.beginPath();
+      c.moveTo(x0 - neck * 0.58, y0);
+      c.bezierCurveTo(
+        x0 - neck * 0.70, y0 + L * 0.34,
+        tipX - bulb * 0.92, tipY - bulb * 0.36,
+        tipX, tipY + bulb * 0.92
+      );
+      c.bezierCurveTo(
+        tipX + bulb * 0.95, tipY - bulb * 0.36,
+        x0 + neck * 0.70, y0 + L * 0.34,
+        x0 + neck * 0.58, y0
+      );
+      c.closePath();
+      c.fill();
+
+      // A tiny warm-gold reflection follows the falling liquid, never a bright white line.
+      if (L > 8 * k) {
+        c.beginPath();
+        c.moveTo(x0 - neck * 0.08, y0 + L * 0.18);
+        c.quadraticCurveTo(x0 - neck * 0.10, y0 + L * 0.58, tipX - bulb * 0.28, tipY - bulb * 0.22);
+        c.strokeStyle = rgba([255, 216, 137], 0.24 * alpha * grow);
+        c.lineWidth = Math.max(0.45, neck * 0.22);
+        c.lineCap = 'round';
+        c.stroke();
+      }
+      c.restore();
+    }
+    c.globalAlpha = 1;
+  };
+
+  // The animation surface requests only the drops, so it never repaints the whole brush.
+  if (S.caramelDripsOnly) {
+    drawDrips(!!S.caramelFinal);
+    return;
   }
-  for (const d of drips) {                                 // 흘러내릴 자리는 무게로 묵직하게 처짐: 서서히 부풀어 오름
-    const sag = 0.1 + 0.2 * penSettleProgress(d.age, S.motionLife);
-    for (let q = Math.max(0, d.j - 16); q <= Math.min(n - 1, d.j + 16); q++) wid[q] *= 1 + sag * Math.exp(-Math.pow((q - d.j) / 8, 2));
+
+  // A saved stroke starts as the caramel body alone. Final drops are drawn only after
+  // the live animation completes and the stroke is marked caramelDripsCommitted.
+  const wid = new Array(n);
+  for (let i = 0; i < n; i++) wid[i] = 0.94 + 0.16 * rvNoise(va[i] / 30, seed + 1.7);
+  let lastLow = -1;
+  for (let i = 8; i < n - 8; i += 3) {
+    let low = true;
+    for (let q = Math.max(0, i - 16); q <= Math.min(n - 1, i + 16); q += 2) {
+      if (vy[q] > vy[i]) { low = false; break; }
+    }
+    if (low && i - lastLow > 18) {
+      lastLow = i;
+      for (let q = Math.max(0, i - 14); q <= Math.min(n - 1, i + 14); q++) {
+        wid[q] *= 1 + 0.22 * Math.exp(-Math.pow((q - i) / 9, 2));
+      }
+    }
   }
   S.wid = wid;
+
   const warm = reviewSprite(RV_SOFT, [96, 46, 12]);
-  for (let i = 0; i < n; i += 2) {
+  for (let i = 0; i < n; i += 3) {
     const I = vi[i];
     if (I < 0.03) continue;
     const r = 10.4 * sizeMul * penK * (0.5 + 0.5 * Math.pow(I, 0.6)) * vw[i] * wid[i];
-    c.globalAlpha = 0.26 * Math.pow(I, 0.8);
-    c.drawImage(warm, vx[i] + 1.3 * sizeMul - r, vy[i] + 3.8 * sizeMul - r * 0.85, r * 2, r * 1.7);
+    c.globalAlpha = 0.22 * Math.pow(I, 0.8);
+    c.drawImage(warm, vx[i] + 1.3 * sizeMul - r, vy[i] + 3.2 * sizeMul - r * 0.85, r * 2, r * 1.7);
   }
   c.globalAlpha = 1;
   stampLayers(S);
-  const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const hl = [];
-  for (const d of drips) {                                 // 방울: 몸통과 같은 겹(가장자리/몸/속살)을 아래로 이어 쌓는다
-    const j = d.j, I = vi[j], al = Math.pow(I, 0.8), col = vc[j];
-    if (!col) continue;
-    const g = penSettleProgress(d.age, S.motionLife), maxLen = (24 + 48 * rvHash(d.q * 3.9 + 2)) * k, L = maxLen * g;
-    const rt = R * 0.85 * vw[j] * wid[j], wn = (2.1 + 0.9 * rvHash(d.q * 1.3)) * k * (0.78 + 0.22 * (1 - g)), rb = wn * (1.45 + 0.75 * g);
-    const x0 = vx[j] + (rvHash(d.q * 5.1) - 0.5) * 3 * k, y0 = vy[j] + R * 0.4 * vw[j] * wid[j];
-    if (L < 2.5) continue;
-    const rAt = (t) => {
-      if (t <= L) return wn + (rt - wn) * Math.exp(-t / (6.5 * k)) + (rb - wn) * Math.exp(-Math.pow((t - (L - rb * 0.2)) / (rb * 1.25), 2));
-      const dd = t - L; return dd >= rb ? 0 : Math.sqrt(rb * rb - dd * dd);
-    };
-    for (let li = 0; li < layers.length; li++) {
-      const Ly = layers[li], ratio = Ly.R / 9, sp = reviewSprite(Ly, col, S.gain[li]);
-      for (let t = 0; t <= L + rb; t += 0.9) {
-        const r = rAt(t) * ratio;
-        if (r < 0.4) continue;
-        const x = x0 + Math.sin(t / 9 + d.q) * 0.5 * k * (t / Math.max(L, 1)), y = y0 + t;
-        c.globalAlpha = al * (li === 0 ? sm(0, 8 * k, t) : 1);   // 가장자리 선은 목 아래부터 서서히 생겨 몸통과 매끈하게 이어짐
-        c.drawImage(sp, x - r, y - r, r * 2, r * 2);
-      }
-    }
-    hl.push({ x0, y0, L, rb, wn, rt, al, col, q: d.q });
-    rvAdd(x0, y0 + L + rb, rb * 3 + 10 * k);
-  }
-  for (let i = 0; i < n; i += 2) {                         // 빛이 시럽을 통과해 아래쪽 가장자리에 모이는 주황빛
+
+  // Restrained amber transmission highlights replace the old bright, uneven white streaks.
+  for (let i = 0; i < n; i += 5) {
     const I = vi[i];
-    if (I < 0.05) continue;
-    const dot = vnx[i] * -0.62 + vny[i] * -0.78, off = -dot * R * 0.5 * vw[i] * wid[i], r = R * 0.55 * vw[i] * wid[i];
-    c.globalAlpha = 0.46 * Math.abs(dot) * Math.pow(I, 0.8);
-    c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 160, 50], 0.55)), vx[i] + vnx[i] * off - r, vy[i] + vny[i] * off - r, r * 2, r * 2);
-  }
-  paintHighlights(S, { bodyR: 9, specR: 1.5, specA: 0.9, softK: 3.4, softA: 0.14, backA: 0.12 });
-  rvWalk(S, 31 * sizeMul, (j, q) => {                      // 창문 모양 반사
-    const I = vi[j];
-    if (I < 0.08) return;
-    const dot = vnx[j] * -0.62 + vny[j] * -0.78, off = dot * R * 0.46 * vw[j] * wid[j], tx = vny[j], ty = -vnx[j];
-    const half = (5 + 4 * rvHash(q * 1.3)) * sizeMul * vw[j], cx = vx[j] + vnx[j] * off, cy = vy[j] + vny[j] * off;
-    c.lineCap = "round";
-    c.globalAlpha = 0.9 * Math.pow(I, 0.8) * (0.5 + 0.5 * Math.abs(dot)); c.strokeStyle = "#fff"; c.lineWidth = 2.2 * sizeMul;
-    c.beginPath(); c.moveTo(cx - tx * half, cy - ty * half); c.lineTo(cx + tx * half, cy + ty * half); c.stroke();
-    c.globalAlpha *= 0.7; c.lineWidth = 0.9 * sizeMul;
-    c.beginPath(); c.moveTo(cx + tx * (half + 3.4 * sizeMul), cy + ty * (half + 3.4 * sizeMul)); c.lineTo(cx + tx * (half + 5 * sizeMul), cy + ty * (half + 5 * sizeMul)); c.stroke();
-  });
-  for (const h of hl) {                                    // 방울 하이라이트: 목을 따라 흐르는 가는 반사 + 끝방울의 둥근 반사 + 아래로 비치는 황금빛
-    const gold = rvMix(h.col, [255, 224, 130], 0.55), yb = h.y0 + h.L;
-    c.lineCap = "round"; c.strokeStyle = "#fff";
-    c.globalAlpha = 0.6 * h.al; c.lineWidth = Math.max(0.7, h.wn * 0.42);
-    c.beginPath(); c.moveTo(h.x0 - h.wn * 0.45, h.y0 + h.rt * 0.9); c.quadraticCurveTo(h.x0 - h.wn * 0.5, h.y0 + h.L * 0.55, h.x0 - h.rb * 0.55, yb - h.rb * 0.4); c.stroke();
-    c.globalAlpha = 0.95 * h.al; c.fillStyle = "#fff";
-    c.beginPath(); c.ellipse(h.x0 - h.rb * 0.34, yb - h.rb * 0.15, h.rb * 0.25, h.rb * 0.4, 0.15, 0, 6.283); c.fill();
-    const rg = h.rb * 1.1; c.globalAlpha = 0.5 * h.al; c.drawImage(reviewSprite(RV_SOFT, gold), h.x0 + h.rb * 0.15 - rg, yb + h.rb * 0.45 - rg * 0.7, rg * 2, rg * 1.4);
+    if (I < 0.06) continue;
+    const face = Math.abs(vnx[i] * -0.62 + vny[i] * -0.78);
+    const r = Math.max(0.65, 1.05 * sizeMul * vw[i] * wid[i]);
+    c.globalAlpha = 0.18 * Math.pow(I, 0.8) * face;
+    c.drawImage(reviewSprite(RV_SOFT, rvMix(vc[i], [255, 183, 83], 0.58)),
+      vx[i] - r, vy[i] - r * 0.7, r * 2, r * 1.4);
   }
   c.globalAlpha = 1;
+
+  if (S.stroke?.caramelDripsCommitted) drawDrips(true);
 }
 
 // ---- 마카롱: 획 자체가 길게 늘어난 마카롱 단면. 파스텔 껍데기 / 주름(피에) / 하얀 크림 / 주름 / 파스텔 껍데기가 획을 따라 흐르고, 껍데기 맛(색)이 흐르듯 바뀐다.
@@ -7130,8 +7223,8 @@ function rvPearlBall(rgb, hue) {
 }
 function paintPearl(S) {
   const { c, vx, vy, vi, vc, vw, sizeMul, penK } = S;
-  const k = sizeMul * penK, d = 15.5 * k, beads = [];
-  rvWalk(S, d * 0.93, (j, q) => { if (vi[j] >= 0.03 && vc[j]) beads.push([j, q]); });
+  const k = sizeMul * penK, d = 13.2 * k, beads = [];
+  rvWalk(S, d * 1.10, (j, q) => { if (vi[j] >= 0.03 && vc[j]) beads.push([j, q]); });
   const dark = reviewSprite(RV_SOFT, [70, 50, 80]);
   for (const [j, q] of beads) {                                  // 접촉 그림자
     const I = vi[j], sc = (0.55 + 0.45 * Math.pow(I, 0.5)) * vw[j] * (0.96 + 0.08 * rvHash(q * 2.7)), dd = d * sc, al = Math.min(1, Math.pow(I, 0.7));
@@ -7268,11 +7361,11 @@ function reviewInkPalette(color) {
   return { base: grad ? grad[1] : toRgb(color.hex), grad, period: color.id === 'macaron' ? 1500 : 5200, scatter: false };
 }
 const REVIEW_DEFAULT_FX = {
-  rosedust: 'star-dust',
-  glitter: 'star-dust', sparkle: 'star-dust', lipoil: 'soft-spark', glossy: 'soft-spark', pearl: 'moon-pearl',
-  moonstone: 'moon-pearl', rhinestone: 'crystal-glass', hologram: 'crystal-glass', champagne: 'star-dust',
-  laser: 'star-dust', comet: 'star-dust', rosegold: 'star-dust', diamond: 'star-dust',
-  dazzling: 'crystal-glass', cream: 'sw-berry', cookie: 'sw-crumbs',
+  rosedust: 'rose-metal',
+  glitter: 'star-dust', sparkle: 'star-dust', lipoil: 'rose-metal', glossy: 'rose-metal', pearl: 'pearl-micro',
+  moonstone: 'pearl-micro', rhinestone: 'pearl-micro', hologram: 'foil-micro', champagne: 'rose-metal',
+  laser: 'star-dust', comet: 'star-dust', rosegold: 'rose-metal', diamond: 'pearl-micro',
+  dazzling: 'pearl-micro', cream: 'sw-berry', cookie: 'sw-crumbs',
   aura: 'firefly-glow', magma: 'ember-glow'
 };
 function reviewFxFor(stroke, color) {
@@ -7426,7 +7519,7 @@ function paintMoonSilk(S) {
     c.drawImage(reviewSprite(RV_SOFT, [255, 255, 255]), S.vx[i] - 7 * k, S.vy[i] - 7 * k, 14 * k, 14 * k);
   }
   c.globalAlpha = 1;
-  nbTwinkle(S, 'star4', 58, [3.5, 6.5], [[255, 255, 255], [214, 226, 255]]);
+  nbTwinkle(S, 'glint', 92, [1.25, 2.15], [[255, 255, 255], [218, 224, 238]]);
 }
 function paintChampagne(S) {
   const { c, n, vx, vy, vnx, vny, vi, vc } = S, k = S.sizeMul * S.penK;
@@ -7437,16 +7530,16 @@ function paintChampagne(S) {
   nbLine(S, 6.5 * k, nbRgb(gold), .5, side(2));
   nbLine(S, 2.1 * k, '#fff', .9, side(-3.6));
   nbLine(S, .9 * k, '#fff', .65, side(4.2));
-  nbEvery(S, 9 * k, (i, h) => {   // 올라오는 기포
-    const o = (rvHash(h) - .5) * 8 * k, r = (.7 + rvHash(h + 7) * 1.7) * k;
+  nbEvery(S, 15 * k, (i, h) => {   // 작고 섬세하게 올라오는 기포
+    const o = (rvHash(h) - .5) * 7 * k, r = (.45 + rvHash(h + 7) * .9) * k;
     const x = vx[i] + vnx[i] * o, y = vy[i] + vny[i] * o - (S.settled ? 0 : Math.sin(S.now / 260 + h) * 1.4 * k);
     c.globalAlpha = vi[i]; c.lineWidth = .7 * k; c.strokeStyle = 'rgba(255,255,255,.95)';
     c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.stroke();
     c.fillStyle = '#fff'; c.beginPath(); c.arc(x - r * .3, y - r * .3, r * .3, 0, Math.PI * 2); c.fill();
   });
-  nbEvery(S, 62 * k, (i, h) => { c.globalAlpha = vi[i]; drawStar(c, vx[i] + vnx[i] * (rvHash(h) - .5) * 13 * k, vy[i] - 3 * k, (3 + rvHash(h + 2) * 3) * k, '#fffaf0'); });
+  nbEvery(S, 112 * k, (i, h) => { c.globalAlpha = .62 * vi[i]; drawStar(c, vx[i] + vnx[i] * (rvHash(h) - .5) * 9 * k, vy[i] - 2.4 * k, (1.1 + rvHash(h + 2) * 1.3) * k, '#fffaf0'); });
   c.globalAlpha = 1;
-  nbTwinkle(S, 'glint', 44, [3, 7], [[255, 255, 255], [255, 226, 160]]);
+  nbTwinkle(S, 'glint', 90, [1.2, 2.0], [[255, 255, 255], [240, 210, 166]]);
 }
 function paintSakura(S) {
   const { c, n, vx, vy, vnx, vny, vi, vc } = S, k = S.sizeMul * S.penK;
@@ -7545,10 +7638,22 @@ function nbMala(S){
   nbSteam(S);
 }
 function nbSteam(S){
-  const{c,vx,vy}=S,k=S.sizeMul*S.penK,t=S.settled?0:S.now/1100;
-  nbEvery(S,58*k,(i,h)=>{const u=(t+rvHash(h))%1,x=vx[i],y=vy[i]-(12+u*20)*k;
-    c.save();c.globalAlpha=S.settled?.3:.6*(1-u);c.strokeStyle='#d9b9ac';c.lineWidth=2.2*k;c.lineCap='round';c.beginPath();c.moveTo(x,y+7*k);c.bezierCurveTo(x-6*k,y+2*k,x+6*k,y-3*k,x,y-9*k);c.stroke();
-    if(!S.settled){c.globalAlpha=1-u;nbDot(c,x+(rvHash(h+5)-.5)*26*k,vy[i]-u*15*k,(1+u*2)*k,'#ffb13b');}c.restore();});
+  const{c,vx,vy}=S,k=nbK(S),t=S.settled?0:S.now/1000;
+  nbEvery(S,58*k,(i,h)=>{
+    const phase=S.settled?0:(t/2.2+rvHash(h))%1;
+    const x=vx[i]+Math.sin(phase*4.8+h)*1.5*k;
+    const y=vy[i]-(10+phase*19)*k;
+    const fade=S.settled?.16:.32*Math.sin(Math.PI*phase);
+    c.save(); c.globalAlpha=Math.max(.04,fade);
+    c.lineCap='round'; c.lineJoin='round';
+    c.strokeStyle='rgba(245,226,210,.72)'; c.lineWidth=1.15*k;
+    c.beginPath(); c.moveTo(x,y+6*k);
+    c.bezierCurveTo(x-4.2*k,y+1*k,x+4.4*k,y-2.7*k,x+.4*k,y-8*k);
+    c.bezierCurveTo(x-2.3*k,y-11*k,x+2.3*k,y-13*k,x+1.2*k,y-17*k); c.stroke();
+    c.globalAlpha=Math.max(.025,fade*.62); c.strokeStyle='rgba(255,248,239,.66)'; c.lineWidth=.68*k;
+    c.beginPath(); c.moveTo(x+3*k,y+4*k); c.bezierCurveTo(x+6*k,y,x-1*k,y-4*k,x+2*k,y-10*k); c.stroke();
+    c.restore();
+  });
 }
 
 function nbBody(S,r,fill,dy=0){
@@ -7572,23 +7677,38 @@ function nbLip(S){
   const k=nbK(S),b=S.vc[S.n>>1],C=(t,to,a)=>rvRgba(rvMix(b,to||[255,255,255],t).map(Math.round),a);
   nbBody(S,10*k,'rgba(130,45,60,.12)',3*k);nbBody(S,9.4*k,C(.25,[120,20,45],.62));nbBody(S,7.8*k,C(.12,null,.55),-.4*k);nbBody(S,4.6*k,C(.52,null,.55),2*k);
   nbPath(S,()=>-4.3*k,2.6*k,'rgba(255,255,255,.88)');nbPath(S,()=>-1.6*k,1*k,'rgba(255,255,255,.4)');nbPath(S,()=>5.6*k,1.4*k,'rgba(255,240,244,.6)');
-  nbTwink(S,30,2.6,11,'rgba(255,255,255,.95)');
+  nbTwink(S,76,1.35,7,'rgba(255,255,255,.88)');
 }
+const vxAt=(S,i)=>S.vx[i], vyAt=(S,i)=>S.vy[i];
 function nbMoon(S){
-  const k=nbK(S),t=nbT(S)/700;
-  nbBody(S,12*k,'rgba(130,160,255,.22)');nbBody(S,10*k,'#b9c4ee');
-  nbBody(S,9*k,nbGrad(S,['#f4f1ff','#cfe6ff','#e6d6ff','#fff0f4','#d6f3ff'],38),-.3*k);
-  [['rgba(92,176,255,.55)',5,0],['rgba(186,140,255,.45)',4,2],['rgba(255,196,216,.6)',2.6,4]].forEach(([col,w,p])=>nbPath(S,nbWave(S,3.6,19,p+t),w*k,col));
-  nbPath(S,()=>-4.6*k,2.4*k,'rgba(255,255,255,.92)');
-  nbEvery(S,8*k,(i,h)=>nbDot(S.c,S.vx[i]+(rvHash(h)-.5)*13*k,S.vy[i]+(rvHash(h+1)-.5)*13*k,(.4+rvHash(h+2))*k,rvHash(h+3)>.5?'#fff':'#8fd0ff'));
-  nbTwink(S,36,6.5,10,'#fff');
+  const k=nbK(S),t=nbT(S)/900,c=S.c;
+  nbBody(S,11.2*k,'rgba(155,167,186,.13)',1.2*k);
+  nbBody(S,9.7*k,nbGrad(S,['#eee9e7','#cbdde2','#e5d9e9','#f0ded9','#d8e5e3','#ece5de'],58),-.25*k);
+  nbPath(S,nbWave(S,2.0,27,t),1.7*k,'rgba(177,194,211,.42)');
+  nbPath(S,nbWave(S,1.4,39,2.1-t*.4),1.0*k,'rgba(218,194,213,.52)');
+  nbPath(S,()=>-4.2*k,1.5*k,'rgba(255,255,255,.78)');
+  nbEvery(S,42*k,(i,h)=>{
+    const x=vxAt(S,i)+(rvHash(h)-.5)*7*k, y=vyAt(S,i)+(rvHash(h+1)-.5)*7*k;
+    c.save(); c.globalAlpha=.24+.12*Math.sin(t*2+h); nbDot(c,x,y,(.42+rvHash(h+2)*.35)*k,rvHash(h+3)>.5?'#fffaf5':'#c8d9e4'); c.restore();
+  });
+  nbTwink(S,104,1.15,6,'rgba(248,242,238,.82)');
 }
 function nbHolo(S){
-  const k=nbK(S),t=nbT(S)/600,cols=['#8ff3ff','#b7a2ff','#ff9fe0','#ffe69a','#9fffd2'];
-  nbBody(S,12*k,'rgba(170,130,255,.22)');nbBody(S,10*k,'#7d84b8');
-  nbBody(S,9*k,nbGrad(S,cols,26),-.3*k);
-  ['rgba(255,80,200,.5)','rgba(40,220,255,.55)','rgba(255,232,90,.55)','rgba(120,90,255,.45)'].forEach((col,j)=>nbPath(S,nbWave(S,4.6,11+j*3,j*1.7+t),(3.4-j*.4)*k,col));
-  nbPath(S,()=>-4.5*k,2.4*k,'rgba(255,255,255,.95)');nbPath(S,()=>5.6*k,1.1*k,'rgba(235,255,255,.8)');nbTwink(S,30,6,13,'#fff');
+  const k=nbK(S),t=nbT(S)/1100,c=S.c;
+  const muted=['#b9b6b5','#d6c5bb','#eee0d6','#c4cbd0','#d7c8d0','#ded7cc'];
+  nbBody(S,11*k,'rgba(140,127,124,.12)',1.3*k);
+  nbBody(S,9.5*k,nbGrad(S,muted,62),-.2*k);
+  nbPath(S,nbWave(S,1.7,30,t),1.3*k,'rgba(246,225,214,.62)');
+  nbPath(S,nbWave(S,1.2,46,2.2-t*.3),.9*k,'rgba(217,220,222,.58)');
+  nbPath(S,()=>-4.2*k,1.35*k,'rgba(255,255,255,.82)');
+  nbEvery(S,54*k,(i,h)=>{
+    const x=vxAt(S,i)+(rvHash(h)-.5)*8*k, y=vyAt(S,i)+(rvHash(h+1)-.5)*7*k;
+    const r=(.55+rvHash(h+2)*.55)*k, ang=(rvHash(h+3)-.5)*.9;
+    c.save(); c.translate(x,y); c.rotate(ang); c.globalAlpha=.42;
+    c.fillStyle=muted[(h|0)%muted.length]; c.fillRect(-r*1.4,-r*.42,r*2.8,r*.84);
+    c.restore();
+  });
+  nbTwink(S,112,1.1,6,'rgba(248,238,229,.76)');
 }
 function nbRose(S){
   const k=nbK(S),c=S.c;
@@ -7628,14 +7748,88 @@ function nbBoba(S){
   nbPath(S,()=>-10*k,1.2*k,'rgba(255,255,255,.9)');
 }
 function nbMac(S){
-  const k=nbK(S),c=S.c,P=[['#ffb3c8','#e8799c'],['#c9e8b0','#8fbf74'],['#ffe3a1','#e0ae4e'],['#d4c2f5','#a386d6'],['#b5e3f2','#73b4cf']];
-  nbPath(S,()=>0,5*k,'#fff2df');
-  nbEvery(S,28*k,(i,h)=>{const[a,d]=P[(h|0)%5],q=Math.min(S.n-1,i+6);c.save();c.translate(S.vx[i],S.vy[i]);c.rotate(Math.atan2(S.vy[q]-S.vy[i],S.vx[q]-S.vx[i])+(rvHash(h)-.5)*.25);c.scale(k,k);
-    nbDot(c,1,13,13,'rgba(110,60,60,.2)',4);
-    for(const u of[1,-1]){const g=c.createLinearGradient(0,u*-13,0,u*13);g.addColorStop(u>0?0:1,'#fff');g.addColorStop(.5,a);g.addColorStop(u>0?1:0,d);c.fillStyle=g;c.beginPath();c.moveTo(-13,u*-3.5);c.bezierCurveTo(-13,u*-15,13,u*-15,13,u*-3.5);c.closePath();c.fill();for(let x=-11.5;x<=12;x+=2.9)nbDot(c,x,u*-3.6,1.9,d);}
-    nbDot(c,0,0,11.5,'#fffaf0',3.3);nbDot(c,0,.6,9,(h|0)%2?'#f27b9b':'#ffd9a0',1);
-    nbDot(c,-5,-9,4.5,'rgba(255,255,255,.75)',2,-.35);for(let j=0;j<6;j++)nbDot(c,(rvHash(h+j)-.5)*18,-7-rvHash(h+j+9)*5,.55,'#fff');
-    if((h|0)%3===0){c.fillStyle='#f4cd5c';c.beginPath();c.moveTo(1,-12);c.lineTo(7,-14);c.lineTo(5,-9);c.fill();}c.restore();});
+  const { c, vx, vy, vw } = S, k = nbK(S), t = nbT(S);
+  const palettes = [
+    { top:'#fff1f5', mid:'#f3b0c5', low:'#d97899', edge:'#a94f70', cream:'#fff3e7', pore:'#b85e7e' },
+    { top:'#f6f1ff', mid:'#c9b5ed', low:'#9278c2', edge:'#66508d', cream:'#fff6ef', pore:'#8069a8' },
+    { top:'#f2ffea', mid:'#b7d998', low:'#7fa95c', edge:'#587b3e', cream:'#fff8e9', pore:'#6b8c50' },
+    { top:'#fff8df', mid:'#f4d27e', low:'#d7a64a', edge:'#a4772e', cream:'#fff7e9', pore:'#bd9141' },
+    { top:'#edfaff', mid:'#a9d8e8', low:'#6eaec4', edge:'#4e8096', cream:'#fff5e9', pore:'#6296aa' }
+  ];
+
+  // The fine powder line and soft shadow make the separate macarons read as a connected brush.
+  nbPath(S, () => 2.15 * k, 2.1 * k, 'rgba(112,73,69,.12)');
+  nbPath(S, () => 1.45 * k, .82 * k, 'rgba(255,247,238,.9)');
+
+  nbEvery(S, 29.5 * k, (i, h) => {
+    const q = Math.min(S.n - 1, i + 4);
+    const angle = Math.atan2(S.vy[q] - S.vy[i], S.vx[q] - S.vx[i]);
+    const idx = (Math.floor(h) % palettes.length + palettes.length) % palettes.length;
+    const p = palettes[idx];
+    const bob = Math.sin(t / 640 + h * .2) * .22 * k;
+    nbPut(c, 'macaron-premium-' + idx, g => {
+      // Cast shadow and the lower shell, with a slightly flatter, baked edge.
+      nbDot(g, .5, 3.2, 12.4, 'rgba(83,48,55,.2)', 7.5);
+      const lower = g.createLinearGradient(0, 0, 0, 11);
+      lower.addColorStop(0, p.mid); lower.addColorStop(.58, p.low); lower.addColorStop(1, p.edge);
+      g.fillStyle = lower; g.beginPath();
+      g.moveTo(-11.7, .15);
+      g.bezierCurveTo(-13.1, 3.8, -10.1, 9.6, -4.2, 10.1);
+      g.quadraticCurveTo(0, 10.8, 4.2, 10.1);
+      g.bezierCurveTo(10.1, 9.6, 13.1, 3.8, 11.7, .15);
+      g.quadraticCurveTo(0, 2.1, -11.7, .15); g.closePath(); g.fill();
+
+      // Buttercream filling: warm ivory, softly piped, with a fine centre seam.
+      const cream = g.createLinearGradient(0, -1.7, 0, 2.1);
+      cream.addColorStop(0, '#fffdf5'); cream.addColorStop(.48, p.cream); cream.addColorStop(1, '#e6d5c5');
+      g.fillStyle = cream; g.beginPath(); g.roundRect(-11.1, -1.55, 22.2, 3.65, 1.55); g.fill();
+      g.strokeStyle = 'rgba(132,93,83,.2)'; g.lineWidth = .38;
+      g.beginPath(); g.moveTo(-10.2, .1); g.quadraticCurveTo(0, .55, 10.2, .1); g.stroke();
+      // The classic ruffled pied around the filling, kept fine rather than spiky.
+      for (let x = -9.7; x <= 9.8; x += 2.05) {
+        const wave = Math.sin(x * 1.12) * .28;
+        nbDot(g, x, -1.25 + wave, .88, p.low, .64);
+        nbDot(g, x + .18, 1.48 + wave, .82, p.mid, .6);
+      }
+
+      // Upper shell dome with satin-matte shading and a clean rounded crown.
+      const upper = g.createLinearGradient(0, -11, 0, 0);
+      upper.addColorStop(0, p.top); upper.addColorStop(.48, p.mid); upper.addColorStop(1, p.low);
+      g.fillStyle = upper; g.beginPath();
+      g.moveTo(-11.7, -.25);
+      g.bezierCurveTo(-13.1, -4.9, -9.4, -10.2, -3.9, -10.5);
+      g.quadraticCurveTo(0, -11.2, 3.9, -10.5);
+      g.bezierCurveTo(9.4, -10.2, 13.1, -4.9, 11.7, -.25);
+      g.quadraticCurveTo(0, -1.8, -11.7, -.25); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(112,67,76,.18)'; g.lineWidth = .48; g.stroke();
+
+      // Fine powder pores and broad, soft reflected light, not stamped white dots.
+      nbLn(g, 'M-7.1 -6.5Q-4.2 -9.1 .2 -8.1', 'rgba(255,255,255,.76)', 1.15);
+      nbLn(g, 'M-5.8 -5.2Q-3.1 -7.1 -.4 -6.8', 'rgba(255,255,255,.38)', .58);
+      nbDot(g, -7.3, -5.5, 1.2, 'rgba(255,255,255,.62)', .67, -.6);
+      for (let j = 0; j < 7; j++) {
+        const x = (rvHash(j + idx * 19 + 3) - .5) * 15;
+        const y = -2.2 - rvHash(j + idx * 23 + 9) * 5.7;
+        nbDot(g, x, y, .2 + rvHash(j + 41) * .23, p.pore, .18);
+      }
+      // A restrained crisp edge gives the shell its baked, delicate outline.
+      g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = .42;
+      g.beginPath(); g.moveTo(-9.6, 7.1); g.quadraticCurveTo(0, 10.1, 9.6, 7.1); g.stroke();
+    }, vx[i], vy[i] + bob, 1.02 * k * (.9 + .1 * (vw[i] || 1)), angle);
+  });
+
+  // A gentle moving satin glint keeps the macaron surface alive while its colour settles.
+  if (!S.settled) {
+    nbEvery(S, 29.5 * k, (i, h) => {
+      const phase = (t / 980 + h * .23) % 1;
+      const x = vx[i] + (phase - .5) * 8.5 * k;
+      const y = vy[i] - 6.4 * k + Math.sin(t / 760 + h) * .3 * k;
+      c.save(); c.globalAlpha = .08 + .24 * Math.sin(phase * Math.PI);
+      nbDot(c, x, y, 2.1 * k, 'rgba(255,255,255,.95)', .82 * k, -.4);
+      c.restore();
+    });
+    nbTwink(S, 84, 1.8, 6, 'rgba(255,255,255,.7)');
+  }
 }
 const NB_MY={montblanc:nbMont,glazeddonut:nbDonut2,glaze:nbDonut2,malatang:nbMala,gloss:nbLip,moonstone:nbMoon,hologram:nbHolo,rosedust:nbRose,sakura:nbSakura,tanghulu2:nbTang,boba2:nbBoba,macaron2:nbMac};
 const nbC={};
@@ -7670,14 +7864,23 @@ const NB_FOOD=[
 ];
 function nbMala2(S){
   const{c,vx,vy,vnx,vny,vw}=S,k=nbK(S),t=nbT(S);
-  nbBody(S,15*k,'rgba(120,25,0,.18)',3*k);nbBody(S,13.6*k,'#7e1006');nbBody(S,12*k,nbGrad(S,['#d62a10','#ee4f14','#c61d0c'],60),-.5*k);nbBody(S,6*k,'rgba(255,138,30,.6)',-2*k);
-  nbPath(S,nbWave(S,6,11,t/500),1.6*k,'rgba(255,205,90,.75)');
-  nbEvery(S,7*k,(i,h)=>{const o=(rvHash(h)-.5)*21*k*vw[i],x=vx[i]+vnx[i]*o,y=vy[i]+vny[i]*o,r=(.6+rvHash(h+1)*1.8)*k;
-    nbDot(c,x,y,r,'rgba(255,176,46,.8)');nbDot(c,x-r*.3,y-r*.3,r*.35,'#fff6cf');nbDot(c,x+4*k,y-o*.3,1.2*k,['#fff0c2','#69b83e','#4a1a0c'][(rvHash(h+2)*3)|0],.7*k,h);});
-  nbEvery(S,19*k,(i,h)=>{const q=Math.floor(S.va[i]/(19*k)),f=(q*7+(S.seed|0))%NB_FOOD.length,o=(q%2?3.4:-3.4)*k*vw[i];
-    nbPut(c,'f'+f,NB_FOOD[f],vx[i]+vnx[i]*o,vy[i]+vny[i]*o+Math.sin(t/380+h)*k,.72*k*(.6+.4*vw[i]),(rvHash(h)-.5)*.9+Math.sin(t/600+h)*.12);});
-  nbPath(S,()=>-10*k,1.6*k,'rgba(255,255,255,.6)');
-  nbEvery(S,64*k,(i,h)=>{const u=(t/1600+rvHash(h))%1,x=vx[i],y=vy[i]-(14+u*18)*k;c.save();c.globalAlpha=.55*Math.sin(u*3.14);c.strokeStyle='#dcbcae';c.lineWidth=2.4*k;c.lineCap='round';c.beginPath();c.moveTo(x,y+8*k);c.bezierCurveTo(x-7*k,y+2*k,x+7*k,y-3*k,x,y-10*k);c.stroke();c.restore();});
+  nbBody(S,15.2*k,'rgba(102,24,12,.20)',3.2*k);
+  nbBody(S,13.8*k,'#6f160f');
+  nbBody(S,12.1*k,nbGrad(S,['#a91d13','#d63818','#ee5a22','#bd2414'],68),-.45*k);
+  nbBody(S,7.1*k,'rgba(246,126,42,.22)',-1.4*k);
+  nbPath(S,nbWave(S,4.1,18,t/720),1.25*k,'rgba(255,211,128,.54)');
+  nbPath(S,nbWave(S,2.1,31,2.2+t/1100),.8*k,'rgba(255,235,193,.38)');
+  nbEvery(S,14*k,(i,h)=>{
+    const o=(rvHash(h)-.5)*17*k*vw[i],x=vx[i]+vnx[i]*o,y=vy[i]+vny[i]*o,r=(.35+rvHash(h+1)*.95)*k;
+    nbDot(c,x,y,r,'rgba(255,183,86,.68)');
+    if(rvHash(h+2)>.65) nbDot(c,x-r*.28,y-r*.32,Math.max(.24*k,r*.28),'rgba(255,249,225,.86)');
+  });
+  nbEvery(S,26*k,(i,h)=>{
+    const q=Math.floor(S.va[i]/(26*k)),f=(q*7+(S.seed|0))%NB_FOOD.length,o=(q%2?3.1:-3.1)*k*vw[i];
+    nbPut(c,'mala-refined-'+f,NB_FOOD[f],vx[i]+vnx[i]*o,vy[i]+vny[i]*o+Math.sin(t/520+h)*.55*k,.68*k*(.68+.32*vw[i]),(rvHash(h)-.5)*.62+Math.sin(t/850+h)*.06);
+  });
+  nbPath(S,()=>-9.3*k,1.35*k,'rgba(255,245,224,.62)');
+  nbSteam(S);
 }
 function nbDonut3(S){
   const{c,vx,vy,vw,vt}=S,k=nbK(S),t=nbT(S);
@@ -7701,12 +7904,68 @@ function nbRose2(S){
   nbTwink(S,21,8,17,'#fff');nbTwink(S,33,4,32,'#e9a391');
 }
 function nbDango(S){
-  const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
-  nbPath(S,()=>0,3.6*k,'#d8ab6c');nbPath(S,()=>-.6*k,1*k,'#f7ddb0');
-  nbEvery(S,19*k,(i,h)=>{const m=(h|0)%4,col=[['#ffe3ec','#ffa9c4','#e06c92'],['#fff','#fff6e8','#d9c3a4'],['#e6f7c4','#a9d474','#6c9a3e'],['#ffe0a6','#e9a448','#a8641a']][m];
-    nbPut(c,'dg'+m,g=>{nbDot(g,1,4,11,'rgba(100,60,30,.2)',9);nbSh(g,0,0,11.5,...col,10.6);if(m===3){nbFl(g,'M-11-2C-9-13 9-13 11-2Q8 3 5-1T0 2T-5-1T-11-2Z','rgba(160,82,12,.85)');}if(m===1){nbDot(g,-4,1,1.2,'#4a2c20');nbDot(g,4,1,1.2,'#4a2c20');nbLn(g,'M-2 4Q0 6 2 4','#4a2c20',.9);nbDot(g,-7,4,2,'rgba(255,140,160,.55)',1.2);nbDot(g,7,4,2,'rgba(255,140,160,.55)',1.2);}gl(g,-5,-6);},
-      vx[i],vy[i]+Math.sin(t/360+h)*.8*k,.86*k*(.65+.35*vw[i]),Math.sin(t/700+h)*.08);});
-  nbTwink(S,43,4,24,'#fff');
+  const { c, vx, vy } = S, k = nbK(S), t = nbT(S);
+  // A warm bamboo skewer remains continuous beneath every dango cluster.
+  nbPath(S, () => 1.35 * k, 3.2 * k, 'rgba(104,66,35,.22)');
+  nbPath(S, () => .45 * k, 1.8 * k, '#a97843');
+  nbPath(S, () => -.05 * k, .62 * k, 'rgba(255,235,190,.92)');
+
+  nbEvery(S, 34 * k, (i, h) => {
+    const q = Math.min(S.n - 1, i + 4);
+    const angle = Math.atan2(S.vy[q] - S.vy[i], S.vx[q] - S.vx[i]);
+    const bob = Math.sin(t / 540 + h * .17) * .28 * k;
+    nbPut(c, 'dango-trio-premium', g => {
+      // The short visible skewer between the three pieces.
+      const stick = g.createLinearGradient(-15, 0, 15, 0);
+      stick.addColorStop(0, '#9a6939');
+      stick.addColorStop(.48, '#e5bd82');
+      stick.addColorStop(1, '#916036');
+      g.strokeStyle = 'rgba(75,48,27,.22)'; g.lineWidth = 2.2;
+      g.beginPath(); g.moveTo(-14, 1.7); g.lineTo(14, 1.7); g.stroke();
+      g.strokeStyle = stick; g.lineWidth = 1.55; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-14, .6); g.lineTo(14, .6); g.stroke();
+      g.strokeStyle = 'rgba(255,244,218,.7)'; g.lineWidth = .42;
+      g.beginPath(); g.moveTo(-12, .15); g.lineTo(12, .15); g.stroke();
+
+      const balls = [
+        { x: -6.25, y: -.05, hi: '#fff0f3', mid: '#f6a8bd', low: '#d96f8e', edge: '#a84e6d' },
+        { x: 0, y: -.35, hi: '#fffefa', mid: '#f2e8d8', low: '#cdbba2', edge: '#9d8770' },
+        { x: 6.25, y: -.05, hi: '#f3ffdf', mid: '#b5d889', low: '#719d4f', edge: '#4e7139' }
+      ];
+      for (const b of balls) {
+        // Soft contact shadow, slightly flattened mochi silhouette and shaded skin.
+        nbDot(g, b.x + .35, b.y + 2.05, 5.75, 'rgba(72,48,42,.22)', 4.7);
+        const grad = g.createRadialGradient(b.x - 2.1, b.y - 2.6, .7, b.x + .2, b.y + .4, 7.3);
+        grad.addColorStop(0, b.hi);
+        grad.addColorStop(.38, b.mid);
+        grad.addColorStop(.82, b.low);
+        grad.addColorStop(1, b.edge);
+        nbDot(g, b.x, b.y, 5.55, grad, 5.15);
+        g.strokeStyle = 'rgba(91,57,52,.19)'; g.lineWidth = .42;
+        g.beginPath(); g.ellipse(b.x, b.y, 5.25, 4.9, 0, 0, 6.283); g.stroke();
+        // A soft top sheen and tiny rice-flour pores keep the surface tactile.
+        nbDot(g, b.x - 1.65, b.y - 2.1, 2.15, 'rgba(255,255,255,.42)', 1.15, -.55);
+        nbDot(g, b.x - 2.7, b.y - 1.05, .72, 'rgba(255,255,255,.62)', .48);
+        nbDot(g, b.x + 2.15, b.y + 1.65, .48, 'rgba(92,63,49,.18)', .36);
+      }
+      // A few fine highlights on the bamboo, never cartoon faces or hard glitter.
+      g.strokeStyle = 'rgba(255,250,231,.78)'; g.lineWidth = .42;
+      g.beginPath(); g.moveTo(-12.5, -.08); g.lineTo(-8.5, -.08); g.stroke();
+    }, vx[i], vy[i] + bob, 1.03 * k * (.88 + .12 * (S.vw[i] || 1)), angle);
+  });
+
+  // A small moving sheen travels along the rice-cake surface while the stroke settles.
+  if (!S.settled) {
+    nbEvery(S, 34 * k, (i, h) => {
+      const phase = (t / 720 + h * .31) % 1;
+      const x = vx[i] + (phase - .5) * 8.5 * k;
+      const y = vy[i] - 3.7 * k + Math.sin(t / 620 + h) * .35 * k;
+      c.save(); c.globalAlpha = .12 + .34 * Math.sin(phase * Math.PI);
+      nbDot(c, x, y, 1.5 * k, '#fffdf5', .62 * k, -.5);
+      c.restore();
+    });
+    nbTwink(S, 104, 1.2, 5, 'rgba(255,255,255,.72)');
+  }
 }
 function nbBerry(S){
   const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
@@ -7785,13 +8044,210 @@ function nbDonut4(S){
 
 
 
+function nbPearlSatin(S){
+  const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
+  // A fine silk filament anchors small, softly luminous pearls.
+  nbPath(S,()=>.55*k,.72*k,'rgba(176,150,145,.24)');
+  nbEvery(S,23*k,(i,h)=>{
+    const q=Math.min(S.n-1,i+4),angle=Math.atan2(S.vy[q]-S.vy[i],S.vx[q]-S.vx[i]);
+    nbPut(c,'satin-pearl-cabochon',g=>{
+      nbDot(g,0,7.5,12.6,'rgba(75,57,59,.18)',4.3);
+      const edge=g.createRadialGradient(-3.4,-8,1,0,0,14);
+      edge.addColorStop(0,'#fffefc');edge.addColorStop(.3,'#f7eee8');edge.addColorStop(.67,'#d9dfe4');edge.addColorStop(.88,'#e3c9d0');edge.addColorStop(1,'#9f9aa7');
+      nbDot(g,0,0,11.2,edge,10.4);
+      const sheen=g.createRadialGradient(-3.4,-4.5,.2,-1,-1,10);
+      sheen.addColorStop(0,'rgba(255,255,255,.92)');sheen.addColorStop(.34,'rgba(255,249,246,.52)');sheen.addColorStop(1,'rgba(255,255,255,0)');
+      nbDot(g,-.7,-.6,8.8,sheen,8.1);
+      g.strokeStyle='rgba(255,255,255,.62)';g.lineWidth=.72;
+      g.beginPath();g.ellipse(-1.4,-1.9,6.8,5.4,-.5,3.45,5.35);g.stroke();
+      nbDot(g,-4.6,-6.2,1.45,'rgba(255,255,255,.95)',.8,-.55);
+      nbDot(g,4.5,4.4,1.0,'rgba(187,137,151,.16)',.7);
+    },vx[i],vy[i]+Math.sin(t/1050+h)*.14*k,.76*k*(.88+.12*(vw[i]||1)),angle);
+  });
+  if(!S.settled){
+    nbEvery(S,112*k,(i,h)=>{
+      const phase=(t/950+h*.23)%1;
+      c.save();c.globalAlpha=.18+.2*Math.sin(phase*Math.PI);
+      nbDot(c,vx[i]+(phase-.5)*4*k,vy[i]-3*k,.72*k,'#fffdf8',.48*k,-.4);
+      c.restore();
+    });
+  }
+}
+
+function nbRoseMetal(S){
+  const{c,vx,vy,vnx,vny,vw}=S,k=nbK(S),t=nbT(S);
+  nbBody(S,10.8*k,'rgba(111,64,62,.12)',1.8*k);
+  nbBody(S,9.2*k,nbGrad(S,['#9f625e','#c58c80','#e6b7a5','#f1d8c9','#c88e82','#a86b66'],52),-.25*k);
+  nbPath(S,nbWave(S,1.6,26,t/1500),1.35*k,'rgba(255,232,219,.58)');
+  nbPath(S,()=>-4.1*k,1.1*k,'rgba(255,248,240,.82)');
+  nbEvery(S,37*k,(i,h)=>{
+    const x=vx[i]+vnx[i]*(rvHash(h)-.5)*9*k, y=vy[i]+vny[i]*(rvHash(h+1)-.5)*8*k;
+    const r=(.48+rvHash(h+2)*.58)*k;
+    c.save(); c.translate(x,y); c.rotate((rvHash(h+3)-.5)*.9); c.globalAlpha=.28+.18*Math.sin(t/540+h);
+    c.fillStyle=['#f4d8ca','#dba99a','#b98076','#f5e8dd'][(h|0)%4];
+    c.beginPath(); c.moveTo(-r*1.3,0); c.lineTo(0,-r*.6); c.lineTo(r*1.2,0); c.lineTo(0,r*.55); c.closePath(); c.fill(); c.restore();
+  });
+  nbTwink(S,104,1.15,6,'rgba(255,239,230,.78)');
+}
+function nbMacPremium(S){
+  const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
+  const palettes=[
+    {top:'#fff0f2',mid:'#efb0bd',low:'#c97083',edge:'#945064',cream:'#fff8ee'},
+    {top:'#f2f8e8',mid:'#c4d8a7',low:'#819b62',edge:'#536d43',cream:'#fff9e8'},
+    {top:'#f5efff',mid:'#c7b5e7',low:'#8d78b2',edge:'#65517e',cream:'#fff7f0'},
+    {top:'#fff8e6',mid:'#edcf92',low:'#bf9652',edge:'#89672f',cream:'#fff8ed'},
+    {top:'#f4e7e2',mid:'#bd8c7b',low:'#83594f',edge:'#593b37',cream:'#f8e9dc'}
+  ];
+  nbPath(S,()=>2.4*k,2*k,'rgba(103,67,61,.10)');
+  nbEvery(S,34*k,(i,h)=>{
+    const q=Math.min(S.n-1,i+4),angle=Math.atan2(S.vy[q]-S.vy[i],S.vx[q]-S.vx[i]);
+    const p=palettes[(Math.floor(h)%palettes.length+palettes.length)%palettes.length];
+    nbPut(c,'macaron-shell-cream-'+(Math.floor(h)%palettes.length),g=>{
+      // A soft contact shadow anchors the two distinct baked shells.
+      nbDot(g,0,8.5,14,'rgba(74,47,46,.20)',5.2);
+      // Lower shell: flatter underside with a delicate frilled foot.
+      const lower=g.createLinearGradient(0,1,0,11);
+      lower.addColorStop(0,p.mid);lower.addColorStop(.55,p.low);lower.addColorStop(1,p.edge);
+      g.fillStyle=lower;g.beginPath();g.moveTo(-13,0);
+      g.bezierCurveTo(-13.8,4.2,-9.8,10.6,-4.1,11.1);
+      g.quadraticCurveTo(0,11.8,4.1,11.1);
+      g.bezierCurveTo(9.8,10.6,13.8,4.2,13,0);
+      g.quadraticCurveTo(0,2.5,-13,0);g.closePath();g.fill();
+      // Tiny baked ruffles along the lower shell edge.
+      for(let x=-11.5;x<=11.5;x+=2.15){
+        const y=7.7+Math.cos(x*.72)*.25;
+        nbDot(g,x,y,.95,p.low,1.1);nbDot(g,x-.24,y-.34,.52,p.mid,.62);
+      }
+      // Clearly visible piped cream: softly ridged, not a flat separator stripe.
+      const cream=g.createLinearGradient(0,-1,0,3.3);
+      cream.addColorStop(0,'#fffdf7');cream.addColorStop(.43,p.cream);cream.addColorStop(1,'#dfcdbb');
+      g.fillStyle=cream;g.beginPath();g.moveTo(-11.7,-1.5);
+      for(let x=-11.7;x<11.8;x+=2.6){g.quadraticCurveTo(x+1.3,-3.25,x+2.6,-1.35);}
+      g.lineTo(11.5,1.15);for(let x=11.5;x>-11.8;x-=2.6){g.quadraticCurveTo(x-1.3,3.0,x-2.6,1.05);}
+      g.closePath();g.fill();
+      // Fine parallel ridges catch light like cream passed through a piping tip.
+      g.strokeStyle='rgba(255,255,255,.66)';g.lineWidth=.48;
+      for(let x=-9.4;x<=9.4;x+=3.15){g.beginPath();g.moveTo(x,-1.35);g.quadraticCurveTo(x+.7,.0,x,1.2);g.stroke();}
+      g.strokeStyle='rgba(151,113,93,.18)';g.lineWidth=.38;g.beginPath();g.moveTo(-10.8,2.15);g.quadraticCurveTo(0,3.45,10.8,2.15);g.stroke();
+      // Upper shell: domed and gently baked, with a shaded edge and subtle pores.
+      const upper=g.createRadialGradient(-3.8,-9,1,0,-3,15);
+      upper.addColorStop(0,p.top);upper.addColorStop(.48,p.mid);upper.addColorStop(.86,p.low);upper.addColorStop(1,p.edge);
+      g.fillStyle=upper;g.beginPath();g.moveTo(-13,-1.6);
+      g.bezierCurveTo(-14.3,-8.1,-9.2,-14.2,0,-14.1);
+      g.bezierCurveTo(9.2,-14.2,14.3,-8.1,13,-1.6);
+      g.quadraticCurveTo(0,-.1,-13,-1.6);g.closePath();g.fill();
+      g.strokeStyle='rgba(116,76,75,.17)';g.lineWidth=.48;g.beginPath();g.moveTo(-12.1,-1.4);g.quadraticCurveTo(0,.2,12.1,-1.4);g.stroke();
+      for(let j=0;j<7;j++){const x=-8+j*2.55,y=-7.8+Math.sin(j*1.8)*2.1;nbDot(g,x,y,.34,p.edge,.28);}
+      // Soft shell sheen and one restrained flour highlight.
+      g.strokeStyle='rgba(255,255,255,.72)';g.lineWidth=.85;g.beginPath();g.quadraticCurveTo(-7,-13,-1,-12.4);g.stroke();
+      nbDot(g,-6.2,-9.5,1.25,'rgba(255,255,255,.38)',.7,-.5);
+    },vx[i],vy[i]+Math.sin(t/900+h)*.16*k,1.03*k*(.85+.15*(vw[i]||1)),angle);
+  });
+  nbPath(S,()=>-13.2*k,.8*k,'rgba(255,255,255,.42)');
+}
+function nbPistachioChoux(S){
+  const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
+  nbBody(S,9.6*k,'rgba(99,62,30,.14)',3*k);
+  nbEvery(S,46*k,(i,h)=>{
+    const q=Math.min(S.n-1,i+4),angle=Math.atan2(S.vy[q]-S.vy[i],S.vx[q]-S.vx[i]);
+    nbPut(c,'pistachio-choux-patisserie',g=>{
+      // Golden craquelin choux shell, with a baked, cracked surface.
+      nbDot(g,0,8.2,13.4,'rgba(76,47,25,.22)',4.4);
+      const shell=g.createRadialGradient(-4,-8,1,0,0,16);
+      shell.addColorStop(0,'#fff0c9');shell.addColorStop(.38,'#e9b96e');shell.addColorStop(.76,'#bd7938');shell.addColorStop(1,'#82502a');
+      g.fillStyle=shell;g.beginPath();g.moveTo(-12,3);
+      g.bezierCurveTo(-14,-2,-10,-11,-3,-12.2);
+      g.bezierCurveTo(3,-15,11,-9,12,-2);
+      g.bezierCurveTo(13,5,7,10,0,10.2);
+      g.bezierCurveTo(-7,10,-12,8,-12,3);g.closePath();g.fill();
+      g.strokeStyle='rgba(112,67,28,.28)';g.lineWidth=.55;
+      for(let j=0;j<6;j++){const x=-8+j*3.1,y=-4+Math.sin(j*1.7)*2;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+1.1,y+1.2,x+.6,y+3.2);g.stroke();}
+      for(let j=0;j<12;j++){const x=(rvHash(j+4)-.5)*18,y=-3+rvHash(j+32)*10;nbDot(g,x,y,.28+rvHash(j+8)*.18,'rgba(255,241,203,.72)',.35);}
+      // A visible pistachio-cream rosette piped on top, not a generic round garnish.
+      const cream=g.createRadialGradient(-2,-9,1,0,-2,10);
+      cream.addColorStop(0,'#f2f7d1');cream.addColorStop(.4,'#b6c978');cream.addColorStop(.8,'#7d9847');cream.addColorStop(1,'#556c32');
+      g.fillStyle=cream;g.beginPath();g.moveTo(-8,-4);
+      g.bezierCurveTo(-10,-10,-4,-13,0,-10);
+      g.bezierCurveTo(6,-14,11,-7,7,-3);
+      g.bezierCurveTo(10,2,3,5,0,1);
+      g.bezierCurveTo(-4,6,-10,1,-7,-3);g.closePath();g.fill();
+      g.strokeStyle='rgba(238,247,207,.8)';g.lineWidth=1.15;g.lineCap='round';
+      g.beginPath();g.moveTo(-5,-6);g.bezierCurveTo(-4,-11,4,-11,5,-6);
+      g.bezierCurveTo(7,-1,1,2,-2,-1);g.bezierCurveTo(-5,-4,-1,-7,1,-5);g.stroke();
+      g.strokeStyle='rgba(74,91,42,.32)';g.lineWidth=.45;g.beginPath();g.moveTo(-8,-2);g.quadraticCurveTo(0,4,8,-2);g.stroke();
+      // One tiny raspberry accent and a restrained sugar glint.
+      nbDot(g,7,-9,2.1,'#a83f51',1.8);nbDot(g,6.4,-9.7,.65,'#f6c5c7',.5);
+      nbDot(g,-6.5,-10,1.1,'rgba(255,255,255,.65)',.68,-.6);
+    },vx[i],vy[i]-3*k+Math.sin(t/1100+h)*.18*k,1.08*k*(.82+.18*(vw[i]||1)),angle);
+  });
+  nbPath(S,()=>-9.6*k,1.0*k,'rgba(255,244,218,.58)');
+}
+Object.assign(NB_MY, {
+  macaron: nbMacPremium, macaron2: nbMacPremium, pearl: nbPearlSatin,
+  montblanc: nbPistachioChoux,
+  rosedust: nbRoseMetal,
+  moonstone: nbMoon, hologram: nbHolo,
+  malatang: nbMala2
+});
+
 function penSettleDuration(brush) {
-  return NB_MY[brush === 'lipoil' ? 'gloss' : brush] ? 4200 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
+  return (NB_MY[brush === 'lipoil' ? 'gloss' : brush] || ['champagne', 'moonsilk', 'neonpulse'].includes(brush)) ? 4200 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
 }
 function penSettleProgress(age, duration) {
   const t = Math.max(0, Math.min(1, age / duration));
   return t * t * (3 - 2 * t);
 }
+function getReviewStrokeGeometry(stroke, w, h, brushId, livePreview) {
+  const source = stroke.pts;
+  const last = source[source.length - 1] || {};
+  const quality = livePreview ? 'preview' : 'full';
+  const signature = [w, h, brushId, quality, source.length, last.x, last.y, last.time, last.pressure, last.tilt].join('|');
+  const cached = reviewStrokeGeometryCache.get(stroke);
+  if (cached && cached.signature === signature) {
+    const g = cached.geometry;
+    review.vx = g.vx; review.vy = g.vy; review.vt = g.vt; review.vl = g.vl;
+    review.vs = g.vs; review.va = g.va; review.vnx = g.vnx; review.vny = g.vny;
+    review.vp = g.vp; review.vq = g.vq;
+    return g;
+  }
+
+  const firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
+  const seed = Number(stroke.seed) || 1, offset = seed % 4000;
+  const maxPoints = livePreview ? 360 : 2400;
+  const count = Math.min(source.length, maxPoints);
+  const pts = [];
+  let priorTime = -Infinity;
+  for (let n = 0; n < count; n++) {
+    const i = count === source.length ? n : Math.round(n * (source.length - 1) / Math.max(1, count - 1));
+    const p = source[i];
+    let t = offset + (Number.isFinite(p.time) ? p.time - firstTime : i * 16);
+    if (t <= priorTime) t = priorTime + .5;
+    priorTime = t;
+    pts.push({ x: p.x * w, y: p.y * h, t, l: 3200,
+      pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 });
+  }
+  if (NB_SMOOTH.has(brushId) && pts.length > 2) nbSmooth(pts);
+  const total = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
+
+  // buildPath writes into the shared review arrays, so use fresh arrays only on cache misses.
+  review.vx = []; review.vy = []; review.vt = []; review.vl = [];
+  review.vs = []; review.va = []; review.vnx = []; review.vny = [];
+  review.vp = []; review.vq = [];
+  if (pts.length > 1) {
+    const spacing = livePreview ? Math.max(2.4, total / 960) : Math.max(1.4, total / 1800);
+    buildPath(pts, 0, pts.length, spacing, 0);
+  } else if (pts.length === 1) {
+    const p = pts[0];
+    review.vx.push(p.x); review.vy.push(p.y); review.vt.push(p.t);
+    review.vl.push(p.l); review.vs.push(0); review.va.push(0);
+    review.vnx.push(0); review.vny.push(1); review.vp.push(p.pr); review.vq.push(p.tl);
+  }
+  const geometry = { pts, total, vx: review.vx, vy: review.vy, vt: review.vt, vl: review.vl,
+    vs: review.vs, va: review.va, vnx: review.vnx, vny: review.vny, vp: review.vp, vq: review.vq };
+  reviewStrokeGeometryCache.set(stroke, { signature, geometry });
+  return geometry;
+}
+
 function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
   const brush = REVIEW_BRUSHES[brushId];
   if (!brush || !w || !h || !stroke.pts?.length) return;
@@ -7802,30 +8258,13 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
   try {
     const source = stroke.pts, firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
     const seed = Number(stroke.seed) || 1, offset = seed % 4000;
-    let priorTime = -Infinity;
-    const pts = source.map((p, i) => {
-      let t = offset + (Number.isFinite(p.time) ? p.time - firstTime : i * 16);
-      if (t <= priorTime) t = priorTime + .5;
-      priorTime = t;
-      return { x: p.x * w, y: p.y * h, t, l: 3200,
-        pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 };
-    });
-    if (NB_SMOOTH.has(brushId) && pts.length > 2) nbSmooth(pts);
+    const geometry = getReviewStrokeGeometry(stroke, w, h, brushId, !settled);
+    const { pts, total } = geometry;
     const now = settled ? pts[pts.length - 1].t + 5000
       : Math.max(pts[pts.length - 1].t, offset + (performance.now() - firstTime));
     review.now = now;
     const color = getColorObj(stroke.colorId), pal = reviewInkPalette(color);
     review.pal = pal;
-    const total = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p.x - pts[i].x, p.y - pts[i].y), 0);
-    if (pts.length > 1) buildPath(pts, 0, pts.length, Math.max(1.4, total / 1800), 0);
-    else {
-      review.vx.length = review.vy.length = review.vt.length = review.vl.length = 0;
-      review.vs.length = review.va.length = review.vnx.length = review.vny.length = 0;
-      review.vp.length = review.vq.length = 0;
-      review.vx.push(pts[0].x); review.vy.push(pts[0].y); review.vt.push(pts[0].t);
-      review.vl.push(pts[0].l); review.vs.push(0); review.va.push(0);
-      review.vnx.push(0); review.vny.push(1); review.vp.push(pts[0].pr); review.vq.push(pts[0].tl);
-    }
     const n = review.vx.length, vi = review.vi, vc = review.vc, vw = review.vw;
     vi.length = vc.length = vw.length = 0;
     const penCfg = RV_PEN[brushId], cov = [];
@@ -7851,7 +8290,10 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45,
       pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
-      seed, settled, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null };
+      seed, settled, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null,
+      stroke, caramelDripsOnly: !!options.caramelDripsOnly,
+      caramelMotionAge: Number.isFinite(options.motionAge) ? options.motionAge : 0,
+      caramelFinal: Number(options.caramelProgress) >= 1 || (settled && !!stroke.caramelDripsCommitted) };
     if (NB_MY[brushId]) {
       S.sizeMul *= .76;
       const end = review.va[n - 1];
@@ -7864,6 +8306,12 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     try {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
+      // Caramel's transient layer contains only falling syrup drops. Do not redraw
+      // the stroke rim/accent here; the permanent body is already on the ink canvas.
+      if (options.caramelDripsOnly && brushId === 'caramel') {
+        paintCaramel(S);
+        return;
+      }
       paintReviewLine(S, style);
       if (options.glowOnly) {
         paintWetSheen(S, color, brushId);
@@ -8347,7 +8795,8 @@ function renderFineline(ctx, stroke, w, h) {
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
           renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
-          settled: !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
+          settled: !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId],
+          caramelDripsOnly: !!options.caramelDripsOnly, motionAge: options.motionAge, caramelProgress: options.caramelProgress
         });
           return;
         } catch (error) {
@@ -8781,7 +9230,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.clearRect(0, 0, w, h);
       drawCardStructure(ctx, w, h, side);
       const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
-      for (const stroke of strokes) if (!pendingPenStrokes.has(stroke)) renderStroke(ctx, stroke, w, h);
+      for (const stroke of strokes) renderStroke(ctx, stroke, w, h);
       ctx.restore();
       cardCanvasRenderCache.set(canvas, key);
     }
@@ -8826,22 +9275,43 @@ function renderFineline(ctx, stroke, w, h) {
 
     const wetStrokes = { front: [], back: [], tree: [] };
     const wetCanvases = {};
-    let wetFrame = 0, wetLast = 0;
-    const pendingPenStrokes = new WeakSet();
+    const wetNoShadowContexts = new WeakSet();
+    let wetFrame = 0, wetLast = 0, wetSequence = 0;
     function needsPenSettle(stroke) {
-      return stroke?.tool === 'pen' && (['caramel', 'rosegold'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
+      return stroke?.tool === 'pen' && (['caramel', 'rosegold', 'champagne', 'moonsilk', 'neonpulse'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
         && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     }
     function finishPenSettle(side, item) {
-      pendingPenStrokes.delete(item.stroke);
+      if (!item || item.finished) return;
+      item.finished = true;
+      const stroke = item.stroke;
+      if (stroke?.brush !== 'caramel' || stroke.caramelDripsCommitted) return;
       if (side === 'tree') {
-        if (state.mode === 'tree') renderTreeInkCanvas();
-      } else {
-        const canvas = document.getElementById(side + 'Canvas');
-        if (!canvas) return;
-        cardCanvasRenderCache.delete(canvas);
-        if (state.mode === 'flip' && item.card === activeCard()) renderCardToCanvas(canvas, item.card, side);
+        stroke.caramelDripsCommitted = true;
+        renderTreeInkCanvas();
+        saveState();
+        return;
       }
+      // The permanent card canvas already contains the caramel body. Add only the
+      // fully grown drops once, after the independent animation has finished.
+      if (item.card && item.card !== activeCard()) {
+        stroke.caramelDripsCommitted = true;
+        saveState();
+        return;
+      }
+      const canvas = document.getElementById(side === 'front' ? 'frontCanvas' : 'backCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(1, canvas.clientWidth || Math.round(rect.width));
+      const height = Math.max(1, canvas.clientHeight || Math.round(rect.height));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const ctx = canvas.getContext('2d');
+      stroke.caramelDripsCommitted = true;
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderStroke(ctx, stroke, width, height, { caramelDripsOnly: true, caramelProgress: 1 });
+      ctx.restore();
+      saveState();
     }
     function flushPenSettle(side) {
       wetStrokes[side] = wetStrokes[side].filter(item => {
@@ -8851,8 +9321,7 @@ function renderFineline(ctx, stroke, w, h) {
       });
     }
 
-    // Finalize older temporary brush effects before a newer stroke begins.
-    // Otherwise the FX overlay can visually sit above the newer live stroke.
+    // Explicit cleanup for a side being discarded or fully reset. Drawing a new stroke does not call this.
     function flushWetStrokes(side) {
       flushPenSettle(side);
       wetStrokes[side].length = 0;
@@ -8866,20 +9335,17 @@ function renderFineline(ctx, stroke, w, h) {
     }
     function queueWetStroke(side, stroke, card, settling = false) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
-          ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      if (settling) pendingPenStrokes.add(stroke);
-      wetStrokes[side].push({ stroke, card, settling, start: performance.now() });
-      if (!settling) {
-        const ordinary = wetStrokes[side].filter(item => !item.settling);
-        if (ordinary.length > 1) wetStrokes[side].splice(wetStrokes[side].indexOf(ordinary[0]), 1);
-      }
-      if (settling) {
-        // Paint the first settling frame before the live canvas is cleared.
-        if (wetFrame) cancelAnimationFrame(wetFrame);
-        wetLast = -Infinity;
-        animateWetInk(performance.now());
-      } else if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
+      const thinPen = ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush);
+      const hasOlderVisibleFx = wetStrokes[side].some(item => side === 'tree' || item.card === card);
+      // Thin pens need no shimmer of their own, but a brief overlay copy preserves
+      // chronological layering when an older material animation is still running.
+      if (thinPen && !hasOlderVisibleFx) return;
+      wetStrokes[side].push({ stroke, card, settling, order: ++wetSequence, maskOlder: hasOlderVisibleFx, start: performance.now() });
+      wetStrokes[side].sort((a, b) => a.order - b.order);
+      // One shared RAF drives all active strokes. A new stroke joins the queue without
+      // resetting the previous strokes' independent start times or fade progress.
+      if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
     }
     function wetSurface(side) {
       if (side !== 'tree') return document.getElementById(side + 'FxCanvas');
@@ -8893,6 +9359,22 @@ function renderFineline(ctx, stroke, w, h) {
       }
       return wetCanvases.tree;
     }
+    function getWetStrokeOrderMask(item, width, height, scale) {
+      const pts = item.stroke?.pts || [];
+      const last = pts[pts.length - 1] || {};
+      const signature = [width, height, scale, pts.length, last.x, last.y, last.time, item.stroke?.brush, item.stroke?.size, item.stroke?.seed].join('|');
+      if (item.orderMask?.signature === signature) return item.orderMask.canvas;
+      const mask = document.createElement('canvas');
+      mask.width = Math.max(1, Math.round(width * scale));
+      mask.height = Math.max(1, Math.round(height * scale));
+      const mc = mask.getContext('2d');
+      mc.setTransform(scale, 0, 0, scale, 0, 0);
+      try { Object.defineProperty(mc, 'shadowBlur', { configurable: true, get: () => 0, set() {} }); } catch (_) {}
+      renderStroke(mc, item.stroke, width, height);
+      item.orderMask = { signature, canvas: mask };
+      return mask;
+    }
+
     function animateWetInk(now) {
       wetFrame = 0;
       if (now - wetLast < 32) { wetFrame = requestAnimationFrame(animateWetInk); return; }
@@ -8900,7 +9382,9 @@ function renderFineline(ctx, stroke, w, h) {
       let active = false;
       for (const side of ['front', 'back', 'tree']) {
         const list = wetStrokes[side];
-        if (!list.length && !wetCanvases[side + 'Drawn']) continue;
+        list.sort((a, b) => a.order - b.order);
+        const sparks = fxParticles[side];
+        if (!list.length && !(sparks && sparks.length) && !wetCanvases[side + 'Drawn']) continue;
         const canvas = wetSurface(side);
         if (!canvas) {
           for (const item of list) if (item.settling) finishPenSettle(side, item);
@@ -8908,7 +9392,8 @@ function renderFineline(ctx, stroke, w, h) {
           continue;
         }
         const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // FX is a secondary surface; cap it at 1.5x while permanent ink keeps full DPR.
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
         const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
         if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
         const ctx = canvas.getContext('2d');
@@ -8926,33 +9411,65 @@ function renderFineline(ctx, stroke, w, h) {
           } else if (age >= 1800 || !visible) return false;
           const u = Math.max(0, age / 1800);
           const glow = Math.pow(1 - u, 2);
+          const settleDuration = item.settling ? penSettleDuration(item.stroke.brush) : 0;
+          const settleFadeStart = settleDuration * .68;
+          const settleFadeT = item.settling
+            ? Math.max(0, Math.min(1, (age - settleFadeStart) / Math.max(1, settleDuration - settleFadeStart)))
+            : 0;
+          const settleFade = 1 - settleFadeT * settleFadeT * (3 - 2 * settleFadeT);
           ctx.save();
           if (side === 'tree') {
             ctx.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
             ctx.scale(state.treeZoom || .82, state.treeZoom || .82);
           }
+          // Newer strokes erase older temporary FX only under their own path. The mask
+          // is cached per stroke, so this adds no repeated path-rendering cost per frame.
+          if (item.maskOlder) {
+            const mask = getWetStrokeOrderMask(item, lw, lh, scale);
+            ctx.save();
+            ctx.globalAlpha = 1;
+            ctx.globalCompositeOperation = 'destination-out';
+            ctx.drawImage(mask, 0, 0, lw, lh);
+            ctx.restore();
+          }
           // Composite a separate surface so material painters may use their own alpha.
           const layer = wetCanvases[side + 'Layer'] || (wetCanvases[side + 'Layer'] = document.createElement('canvas'));
           const lw = side === 'tree' ? TREE_WORLD_W : w, lh = side === 'tree' ? TREE_WORLD_H : h;
-          const scale = side === 'tree' ? 1 : dpr;
+          const scale = side === 'tree' ? .82 : Math.min(dpr, 1.5);
           if (layer.width !== Math.round(lw * scale) || layer.height !== Math.round(lh * scale)) {
             layer.width = Math.round(lw * scale); layer.height = Math.round(lh * scale);
           }
           const lc = layer.getContext('2d');
-          Object.defineProperty(lc, 'shadowBlur', { configurable: true, get: () => 0, set() {} });
+          if (!wetNoShadowContexts.has(lc)) {
+            try { Object.defineProperty(lc, 'shadowBlur', { configurable: true, get: () => 0, set() {} }); wetNoShadowContexts.add(lc); } catch (_) {}
+          }
           lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
-          renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: !item.settling });
-          ctx.globalAlpha = item.settling ? 1 : .48 * glow;
+          renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: !item.settling,
+            caramelDripsOnly: item.stroke.brush === 'caramel', motionAge: age });
+          ctx.globalAlpha = item.settling ? settleFade : .48 * glow;
           ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
           active = true; wetCanvases[side + 'Drawn'] = true;
           return true;
         });
+
+        // Spark particles share this canvas and frame loop instead of clearing it in a second RAF.
+        if (sparks && sparks.length) {
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const p = sparks[i];
+            p.x += p.vx; p.y += p.vy; p.life -= 0.06;
+            if (p.life <= 0) { sparks.splice(i, 1); continue; }
+            ctx.globalAlpha = p.life; ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2); ctx.fill();
+            active = true; wetCanvases[side + 'Drawn'] = true;
+          }
+          ctx.globalAlpha = 1;
+        }
+        if (wetStrokes[side].length) active = true;
       }
-      if (active || Object.keys(wetCanvases).some(k => k.endsWith('Drawn') && wetCanvases[k])) wetFrame = requestAnimationFrame(animateWetInk);
+      if (active) wetFrame = requestAnimationFrame(animateWetInk);
     }
 
     const fxParticles = { front: [], back: [] };
-    let fxRaf = null;
 
     function spawnSpark(side, x, y) {
       const colorObj = getColorObj(state.colorId);
@@ -8960,52 +9477,12 @@ function renderFineline(ctx, stroke, w, h) {
       const arr = fxParticles[side];
       if (!arr) return;
       for (let i = 0; i < 2; i++) {
-        arr.push({
-          x, y,
-          vx: (Math.random() - 0.5) * 1.4,
-          vy: (Math.random() - 0.5) * 1.4,
-          r: Math.random() * 2.4 + 1.2,
-          life: 1,
-          color: Math.random() > 0.4 ? '#ffffff' : hex
-        });
+        arr.push({ x, y,
+          vx: (Math.random() - 0.5) * 1.4, vy: (Math.random() - 0.5) * 1.4,
+          r: Math.random() * 2.4 + 1.2, life: 1,
+          color: Math.random() > 0.4 ? '#ffffff' : hex });
       }
-      if (!fxRaf) fxLoop();
-    }
-
-    function fxLoop() {
-      let alive = false;
-      ['front', 'back'].forEach(side => {
-        const c = document.getElementById(side + 'FxCanvas');
-        if (!c) return;
-        const rect = c.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        if (c.width !== Math.round(rect.width * dpr) || c.height !== Math.round(rect.height * dpr)) {
-          c.width = Math.round(rect.width * dpr);
-          c.height = Math.round(rect.height * dpr);
-        }
-        const ctx = c.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, rect.width, rect.height);
-        const arr = fxParticles[side];
-        for (let i = arr.length - 1; i >= 0; i--) {
-          const p = arr[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.life -= 0.06;
-          if (p.life <= 0) {
-            arr.splice(i, 1);
-            continue;
-          }
-          alive = true;
-          ctx.globalAlpha = p.life;
-          ctx.fillStyle = p.color;
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-      });
-      fxRaf = alive ? requestAnimationFrame(fxLoop) : null;
+      if (!wetFrame) wetFrame = requestAnimationFrame(animateWetInk);
     }
 
     /* =====================================================================
@@ -9023,7 +9500,9 @@ function renderFineline(ctx, stroke, w, h) {
       }
       const ctx = canvas.getContext('2d');
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      Object.defineProperty(ctx, 'shadowBlur', { configurable: true, get: () => 0, set() {} });
+      if (!stroke || stroke.brush !== 'neonpulse') {
+        try { Object.defineProperty(ctx, 'shadowBlur', { configurable: true, get: () => 0, set() {} }); } catch (_) {}
+      }
       ctx.clearRect(0, 0, w, h);
       if (stroke) renderStroke(ctx, stroke, w, h, { live: true });
     }
@@ -9094,8 +9573,7 @@ function renderFineline(ctx, stroke, w, h) {
           } catch (error) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
-          if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
-              && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) scheduleDrawingRender();
+
         });
       };
 
@@ -9137,7 +9615,9 @@ function renderFineline(ctx, stroke, w, h) {
 
       const startDrawing = (e, source, touchId = null) => {
         if (side === 'tree' && !state.treeDrawMode) return;
-        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button !== 0)) return;
+        // Apple Pencil button metadata can be inconsistent on the first contact after idle.
+        // Keep the left-button restriction for mice, but accept physical pen contact.
+        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || (e.pointerType === 'mouse' && e.button !== 0))) return;
         if (drawing) {
           // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
           if (source === 'touch' && inputSource === 'pointer') {
@@ -9153,7 +9633,9 @@ function renderFineline(ctx, stroke, w, h) {
         if (source === 'pointer') {
           try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* Older embedded browsers may omit pointer capture. */ }
         }
-        flushWetStrokes(side);
+        if (state.tool === 'eraser') flushPenSettle(side);
+        // Keep previous material animations running; the live stroke temporarily sits above them.
+        if (side !== 'tree' && liveCanvas) liveCanvas.style.zIndex = '4';
         drawing = true;
         inputSource = source;
         activeTouchId = touchId;
@@ -9248,7 +9730,14 @@ function renderFineline(ctx, stroke, w, h) {
       };
 
       canvas.addEventListener('pointermove', event => {
-        if (['pen', 'mouse'].includes(event.pointerType)) moveDrawing(event, 'pointer');
+        if (!['pen', 'mouse'].includes(event.pointerType)) return;
+        // Recover the opening contact if Safari/iPadOS drops the first pen pointerdown.
+        // Hover stays ignored because it has no active buttons and zero pressure.
+        if (!drawing && event.pointerType === 'pen' && (event.buttons > 0 || Number(event.pressure) > 0)) {
+          startDrawing(event, 'pointer');
+          return;
+        }
+        moveDrawing(event, 'pointer');
       });
 
       const endDraw = (e, source) => {
@@ -9277,12 +9766,12 @@ function renderFineline(ctx, stroke, w, h) {
         if (settling) queueWetStroke(side, completedStroke, completedCard, true);
         try {
           if (side === 'tree') renderTreeInkCanvas();
-          else if (completedCard && completedStroke?.pts?.length && !settling) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
+          else if (completedCard && completedStroke?.pts?.length) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
         } catch (error) {
           reportRendererError(`Final stroke render failed: ${side}`, error);
         } finally {
           if (side === 'tree') renderTreeLiveCanvas(null);
-          else renderLiveStroke(liveCanvas, null, 2);
+          else { renderLiveStroke(liveCanvas, null, 2); if (liveCanvas) liveCanvas.style.zIndex = '4'; }
         }
         if (completedStroke?.pts?.length && !settling) queueWetStroke(side, completedStroke, completedCard);
         saveState();
@@ -10377,7 +10866,6 @@ function renderFineline(ctx, stroke, w, h) {
       const maxX=(width-panX+padX)/zoom, maxY=(height-panY+padY)/zoom;
       const pad=100/zoom;
       for (const stroke of (state.treeStrokes||[])) {
-        if (pendingPenStrokes.has(stroke)) continue;
         const bb=getTreeStrokeBounds(stroke);
         if (bb && (bb.maxX<minX-pad || bb.minX>maxX+pad || bb.maxY<minY-pad || bb.minY>maxY+pad)) continue;
         renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H);
