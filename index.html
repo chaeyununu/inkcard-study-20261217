@@ -9269,7 +9269,9 @@ function renderFineline(ctx, stroke, w, h) {
 
       const startDrawing = (e, source, touchId = null) => {
         if (side === 'tree' && !state.treeDrawMode) return;
-        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button !== 0)) return;
+        // Apple Pencil button metadata can be inconsistent on the first contact after idle.
+        // Keep the left-button restriction for mice, but accept physical pen contact.
+        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || (e.pointerType === 'mouse' && e.button !== 0))) return;
         if (drawing) {
           // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
           if (source === 'touch' && inputSource === 'pointer') {
@@ -9382,7 +9384,14 @@ function renderFineline(ctx, stroke, w, h) {
       };
 
       canvas.addEventListener('pointermove', event => {
-        if (['pen', 'mouse'].includes(event.pointerType)) moveDrawing(event, 'pointer');
+        if (!['pen', 'mouse'].includes(event.pointerType)) return;
+        // Recover the opening contact if Safari/iPadOS drops the first pen pointerdown.
+        // Hover stays ignored because it has no active buttons and zero pressure.
+        if (!drawing && event.pointerType === 'pen' && (event.buttons > 0 || Number(event.pressure) > 0)) {
+          startDrawing(event, 'pointer');
+          return;
+        }
+        moveDrawing(event, 'pointer');
       });
 
       const endDraw = (e, source) => {
