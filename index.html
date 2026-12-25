@@ -7628,88 +7628,14 @@ function nbBoba(S){
   nbPath(S,()=>-10*k,1.2*k,'rgba(255,255,255,.9)');
 }
 function nbMac(S){
-  const { c, vx, vy, vw } = S, k = nbK(S), t = nbT(S);
-  const palettes = [
-    { top:'#fff1f5', mid:'#f3b0c5', low:'#d97899', edge:'#a94f70', cream:'#fff3e7', pore:'#b85e7e' },
-    { top:'#f6f1ff', mid:'#c9b5ed', low:'#9278c2', edge:'#66508d', cream:'#fff6ef', pore:'#8069a8' },
-    { top:'#f2ffea', mid:'#b7d998', low:'#7fa95c', edge:'#587b3e', cream:'#fff8e9', pore:'#6b8c50' },
-    { top:'#fff8df', mid:'#f4d27e', low:'#d7a64a', edge:'#a4772e', cream:'#fff7e9', pore:'#bd9141' },
-    { top:'#edfaff', mid:'#a9d8e8', low:'#6eaec4', edge:'#4e8096', cream:'#fff5e9', pore:'#6296aa' }
-  ];
-
-  // The fine powder line and soft shadow make the separate macarons read as a connected brush.
-  nbPath(S, () => 2.15 * k, 2.1 * k, 'rgba(112,73,69,.12)');
-  nbPath(S, () => 1.45 * k, .82 * k, 'rgba(255,247,238,.9)');
-
-  nbEvery(S, 29.5 * k, (i, h) => {
-    const q = Math.min(S.n - 1, i + 4);
-    const angle = Math.atan2(S.vy[q] - S.vy[i], S.vx[q] - S.vx[i]);
-    const idx = (Math.floor(h) % palettes.length + palettes.length) % palettes.length;
-    const p = palettes[idx];
-    const bob = Math.sin(t / 640 + h * .2) * .22 * k;
-    nbPut(c, 'macaron-premium-' + idx, g => {
-      // Cast shadow and the lower shell, with a slightly flatter, baked edge.
-      nbDot(g, .5, 3.2, 12.4, 'rgba(83,48,55,.2)', 7.5);
-      const lower = g.createLinearGradient(0, 0, 0, 11);
-      lower.addColorStop(0, p.mid); lower.addColorStop(.58, p.low); lower.addColorStop(1, p.edge);
-      g.fillStyle = lower; g.beginPath();
-      g.moveTo(-11.7, .15);
-      g.bezierCurveTo(-13.1, 3.8, -10.1, 9.6, -4.2, 10.1);
-      g.quadraticCurveTo(0, 10.8, 4.2, 10.1);
-      g.bezierCurveTo(10.1, 9.6, 13.1, 3.8, 11.7, .15);
-      g.quadraticCurveTo(0, 2.1, -11.7, .15); g.closePath(); g.fill();
-
-      // Buttercream filling: warm ivory, softly piped, with a fine centre seam.
-      const cream = g.createLinearGradient(0, -1.7, 0, 2.1);
-      cream.addColorStop(0, '#fffdf5'); cream.addColorStop(.48, p.cream); cream.addColorStop(1, '#e6d5c5');
-      g.fillStyle = cream; g.beginPath(); g.roundRect(-11.1, -1.55, 22.2, 3.65, 1.55); g.fill();
-      g.strokeStyle = 'rgba(132,93,83,.2)'; g.lineWidth = .38;
-      g.beginPath(); g.moveTo(-10.2, .1); g.quadraticCurveTo(0, .55, 10.2, .1); g.stroke();
-      // The classic ruffled pied around the filling, kept fine rather than spiky.
-      for (let x = -9.7; x <= 9.8; x += 2.05) {
-        const wave = Math.sin(x * 1.12) * .28;
-        nbDot(g, x, -1.25 + wave, .88, p.low, .64);
-        nbDot(g, x + .18, 1.48 + wave, .82, p.mid, .6);
-      }
-
-      // Upper shell dome with satin-matte shading and a clean rounded crown.
-      const upper = g.createLinearGradient(0, -11, 0, 0);
-      upper.addColorStop(0, p.top); upper.addColorStop(.48, p.mid); upper.addColorStop(1, p.low);
-      g.fillStyle = upper; g.beginPath();
-      g.moveTo(-11.7, -.25);
-      g.bezierCurveTo(-13.1, -4.9, -9.4, -10.2, -3.9, -10.5);
-      g.quadraticCurveTo(0, -11.2, 3.9, -10.5);
-      g.bezierCurveTo(9.4, -10.2, 13.1, -4.9, 11.7, -.25);
-      g.quadraticCurveTo(0, -1.8, -11.7, -.25); g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(112,67,76,.18)'; g.lineWidth = .48; g.stroke();
-
-      // Fine powder pores and broad, soft reflected light, not stamped white dots.
-      nbLn(g, 'M-7.1 -6.5Q-4.2 -9.1 .2 -8.1', 'rgba(255,255,255,.76)', 1.15);
-      nbLn(g, 'M-5.8 -5.2Q-3.1 -7.1 -.4 -6.8', 'rgba(255,255,255,.38)', .58);
-      nbDot(g, -7.3, -5.5, 1.2, 'rgba(255,255,255,.62)', .67, -.6);
-      for (let j = 0; j < 7; j++) {
-        const x = (rvHash(j + idx * 19 + 3) - .5) * 15;
-        const y = -2.2 - rvHash(j + idx * 23 + 9) * 5.7;
-        nbDot(g, x, y, .2 + rvHash(j + 41) * .23, p.pore, .18);
-      }
-      // A restrained crisp edge gives the shell its baked, delicate outline.
-      g.strokeStyle = 'rgba(255,255,255,.38)'; g.lineWidth = .42;
-      g.beginPath(); g.moveTo(-9.6, 7.1); g.quadraticCurveTo(0, 10.1, 9.6, 7.1); g.stroke();
-    }, vx[i], vy[i] + bob, 1.02 * k * (.9 + .1 * (vw[i] || 1)), angle);
-  });
-
-  // A gentle moving satin glint keeps the macaron surface alive while its colour settles.
-  if (!S.settled) {
-    nbEvery(S, 29.5 * k, (i, h) => {
-      const phase = (t / 980 + h * .23) % 1;
-      const x = vx[i] + (phase - .5) * 8.5 * k;
-      const y = vy[i] - 6.4 * k + Math.sin(t / 760 + h) * .3 * k;
-      c.save(); c.globalAlpha = .08 + .24 * Math.sin(phase * Math.PI);
-      nbDot(c, x, y, 2.1 * k, 'rgba(255,255,255,.95)', .82 * k, -.4);
-      c.restore();
-    });
-    nbTwink(S, 84, 1.8, 6, 'rgba(255,255,255,.7)');
-  }
+  const k=nbK(S),c=S.c,P=[['#ffb3c8','#e8799c'],['#c9e8b0','#8fbf74'],['#ffe3a1','#e0ae4e'],['#d4c2f5','#a386d6'],['#b5e3f2','#73b4cf']];
+  nbPath(S,()=>0,5*k,'#fff2df');
+  nbEvery(S,28*k,(i,h)=>{const[a,d]=P[(h|0)%5],q=Math.min(S.n-1,i+6);c.save();c.translate(S.vx[i],S.vy[i]);c.rotate(Math.atan2(S.vy[q]-S.vy[i],S.vx[q]-S.vx[i])+(rvHash(h)-.5)*.25);c.scale(k,k);
+    nbDot(c,1,13,13,'rgba(110,60,60,.2)',4);
+    for(const u of[1,-1]){const g=c.createLinearGradient(0,u*-13,0,u*13);g.addColorStop(u>0?0:1,'#fff');g.addColorStop(.5,a);g.addColorStop(u>0?1:0,d);c.fillStyle=g;c.beginPath();c.moveTo(-13,u*-3.5);c.bezierCurveTo(-13,u*-15,13,u*-15,13,u*-3.5);c.closePath();c.fill();for(let x=-11.5;x<=12;x+=2.9)nbDot(c,x,u*-3.6,1.9,d);}
+    nbDot(c,0,0,11.5,'#fffaf0',3.3);nbDot(c,0,.6,9,(h|0)%2?'#f27b9b':'#ffd9a0',1);
+    nbDot(c,-5,-9,4.5,'rgba(255,255,255,.75)',2,-.35);for(let j=0;j<6;j++)nbDot(c,(rvHash(h+j)-.5)*18,-7-rvHash(h+j+9)*5,.55,'#fff');
+    if((h|0)%3===0){c.fillStyle='#f4cd5c';c.beginPath();c.moveTo(1,-12);c.lineTo(7,-14);c.lineTo(5,-9);c.fill();}c.restore();});
 }
 const NB_MY={montblanc:nbMont,glazeddonut:nbDonut2,glaze:nbDonut2,malatang:nbMala,gloss:nbLip,moonstone:nbMoon,hologram:nbHolo,rosedust:nbRose,sakura:nbSakura,tanghulu2:nbTang,boba2:nbBoba,macaron2:nbMac};
 const nbC={};
@@ -7775,68 +7701,12 @@ function nbRose2(S){
   nbTwink(S,21,8,17,'#fff');nbTwink(S,33,4,32,'#e9a391');
 }
 function nbDango(S){
-  const { c, vx, vy } = S, k = nbK(S), t = nbT(S);
-  // A warm bamboo skewer remains continuous beneath every dango cluster.
-  nbPath(S, () => 1.35 * k, 3.2 * k, 'rgba(104,66,35,.22)');
-  nbPath(S, () => .45 * k, 1.8 * k, '#a97843');
-  nbPath(S, () => -.05 * k, .62 * k, 'rgba(255,235,190,.92)');
-
-  nbEvery(S, 34 * k, (i, h) => {
-    const q = Math.min(S.n - 1, i + 4);
-    const angle = Math.atan2(S.vy[q] - S.vy[i], S.vx[q] - S.vx[i]);
-    const bob = Math.sin(t / 540 + h * .17) * .28 * k;
-    nbPut(c, 'dango-trio-premium', g => {
-      // The short visible skewer between the three pieces.
-      const stick = g.createLinearGradient(-15, 0, 15, 0);
-      stick.addColorStop(0, '#9a6939');
-      stick.addColorStop(.48, '#e5bd82');
-      stick.addColorStop(1, '#916036');
-      g.strokeStyle = 'rgba(75,48,27,.22)'; g.lineWidth = 2.2;
-      g.beginPath(); g.moveTo(-14, 1.7); g.lineTo(14, 1.7); g.stroke();
-      g.strokeStyle = stick; g.lineWidth = 1.55; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(-14, .6); g.lineTo(14, .6); g.stroke();
-      g.strokeStyle = 'rgba(255,244,218,.7)'; g.lineWidth = .42;
-      g.beginPath(); g.moveTo(-12, .15); g.lineTo(12, .15); g.stroke();
-
-      const balls = [
-        { x: -6.25, y: -.05, hi: '#fff0f3', mid: '#f6a8bd', low: '#d96f8e', edge: '#a84e6d' },
-        { x: 0, y: -.35, hi: '#fffefa', mid: '#f2e8d8', low: '#cdbba2', edge: '#9d8770' },
-        { x: 6.25, y: -.05, hi: '#f3ffdf', mid: '#b5d889', low: '#719d4f', edge: '#4e7139' }
-      ];
-      for (const b of balls) {
-        // Soft contact shadow, slightly flattened mochi silhouette and shaded skin.
-        nbDot(g, b.x + .35, b.y + 2.05, 5.75, 'rgba(72,48,42,.22)', 4.7);
-        const grad = g.createRadialGradient(b.x - 2.1, b.y - 2.6, .7, b.x + .2, b.y + .4, 7.3);
-        grad.addColorStop(0, b.hi);
-        grad.addColorStop(.38, b.mid);
-        grad.addColorStop(.82, b.low);
-        grad.addColorStop(1, b.edge);
-        nbDot(g, b.x, b.y, 5.55, grad, 5.15);
-        g.strokeStyle = 'rgba(91,57,52,.19)'; g.lineWidth = .42;
-        g.beginPath(); g.ellipse(b.x, b.y, 5.25, 4.9, 0, 0, 6.283); g.stroke();
-        // A soft top sheen and tiny rice-flour pores keep the surface tactile.
-        nbDot(g, b.x - 1.65, b.y - 2.1, 2.15, 'rgba(255,255,255,.42)', 1.15, -.55);
-        nbDot(g, b.x - 2.7, b.y - 1.05, .72, 'rgba(255,255,255,.62)', .48);
-        nbDot(g, b.x + 2.15, b.y + 1.65, .48, 'rgba(92,63,49,.18)', .36);
-      }
-      // A few fine highlights on the bamboo, never cartoon faces or hard glitter.
-      g.strokeStyle = 'rgba(255,250,231,.78)'; g.lineWidth = .42;
-      g.beginPath(); g.moveTo(-12.5, -.08); g.lineTo(-8.5, -.08); g.stroke();
-    }, vx[i], vy[i] + bob, .96 * k * (.88 + .12 * (S.vw[i] || 1)), angle);
-  });
-
-  // A small moving sheen travels along the rice-cake surface while the stroke settles.
-  if (!S.settled) {
-    nbEvery(S, 34 * k, (i, h) => {
-      const phase = (t / 720 + h * .31) % 1;
-      const x = vx[i] + (phase - .5) * 8.5 * k;
-      const y = vy[i] - 3.7 * k + Math.sin(t / 620 + h) * .35 * k;
-      c.save(); c.globalAlpha = .12 + .34 * Math.sin(phase * Math.PI);
-      nbDot(c, x, y, 1.5 * k, '#fffdf5', .62 * k, -.5);
-      c.restore();
-    });
-    nbTwink(S, 76, 2.1, 7, 'rgba(255,255,255,.78)');
-  }
+  const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
+  nbPath(S,()=>0,3.6*k,'#d8ab6c');nbPath(S,()=>-.6*k,1*k,'#f7ddb0');
+  nbEvery(S,19*k,(i,h)=>{const m=(h|0)%4,col=[['#ffe3ec','#ffa9c4','#e06c92'],['#fff','#fff6e8','#d9c3a4'],['#e6f7c4','#a9d474','#6c9a3e'],['#ffe0a6','#e9a448','#a8641a']][m];
+    nbPut(c,'dg'+m,g=>{nbDot(g,1,4,11,'rgba(100,60,30,.2)',9);nbSh(g,0,0,11.5,...col,10.6);if(m===3){nbFl(g,'M-11-2C-9-13 9-13 11-2Q8 3 5-1T0 2T-5-1T-11-2Z','rgba(160,82,12,.85)');}if(m===1){nbDot(g,-4,1,1.2,'#4a2c20');nbDot(g,4,1,1.2,'#4a2c20');nbLn(g,'M-2 4Q0 6 2 4','#4a2c20',.9);nbDot(g,-7,4,2,'rgba(255,140,160,.55)',1.2);nbDot(g,7,4,2,'rgba(255,140,160,.55)',1.2);}gl(g,-5,-6);},
+      vx[i],vy[i]+Math.sin(t/360+h)*.8*k,.86*k*(.65+.35*vw[i]),Math.sin(t/700+h)*.08);});
+  nbTwink(S,43,4,24,'#fff');
 }
 function nbBerry(S){
   const{c,vx,vy,vw}=S,k=nbK(S),t=nbT(S);
@@ -8911,7 +8781,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.clearRect(0, 0, w, h);
       drawCardStructure(ctx, w, h, side);
       const strokes = side === 'front' ? (card.frontStrokes || []) : (card.backStrokes || []);
-      for (const stroke of strokes) renderStroke(ctx, stroke, w, h);
+      for (const stroke of strokes) if (!pendingPenStrokes.has(stroke)) renderStroke(ctx, stroke, w, h);
       ctx.restore();
       cardCanvasRenderCache.set(canvas, key);
     }
@@ -8957,11 +8827,13 @@ function renderFineline(ctx, stroke, w, h) {
     const wetStrokes = { front: [], back: [], tree: [] };
     const wetCanvases = {};
     let wetFrame = 0, wetLast = 0;
+    const pendingPenStrokes = new WeakSet();
     function needsPenSettle(stroke) {
       return stroke?.tool === 'pen' && (['caramel', 'rosegold'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
         && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     }
     function finishPenSettle(side, item) {
+      pendingPenStrokes.delete(item.stroke);
       if (side === 'tree') {
         if (state.mode === 'tree') renderTreeInkCanvas();
       } else {
@@ -8979,7 +8851,8 @@ function renderFineline(ctx, stroke, w, h) {
       });
     }
 
-    // Explicit cleanup for a side being discarded or fully reset. Drawing a new stroke does not call this.
+    // Finalize older temporary brush effects before a newer stroke begins.
+    // Otherwise the FX overlay can visually sit above the newer live stroke.
     function flushWetStrokes(side) {
       flushPenSettle(side);
       wetStrokes[side].length = 0;
@@ -8993,13 +8866,14 @@ function renderFineline(ctx, stroke, w, h) {
     }
     function queueWetStroke(side, stroke, card, settling = false) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
+          ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-      const thinPen = ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush);
-      const hasOlderVisibleFx = wetStrokes[side].some(item => side === 'tree' || item.card === card);
-      // Thin pens need no shimmer of their own, but a brief overlay copy preserves
-      // chronological layering when an older material animation is still running.
-      if (thinPen && !hasOlderVisibleFx) return;
+      if (settling) pendingPenStrokes.add(stroke);
       wetStrokes[side].push({ stroke, card, settling, start: performance.now() });
+      if (!settling) {
+        const ordinary = wetStrokes[side].filter(item => !item.settling);
+        if (ordinary.length > 1) wetStrokes[side].splice(wetStrokes[side].indexOf(ordinary[0]), 1);
+      }
       if (settling) {
         // Paint the first settling frame before the live canvas is cleared.
         if (wetFrame) cancelAnimationFrame(wetFrame);
@@ -9052,12 +8926,6 @@ function renderFineline(ctx, stroke, w, h) {
           } else if (age >= 1800 || !visible) return false;
           const u = Math.max(0, age / 1800);
           const glow = Math.pow(1 - u, 2);
-          const settleDuration = item.settling ? penSettleDuration(item.stroke.brush) : 0;
-          const settleFadeStart = settleDuration * .68;
-          const settleFadeT = item.settling
-            ? Math.max(0, Math.min(1, (age - settleFadeStart) / Math.max(1, settleDuration - settleFadeStart)))
-            : 0;
-          const settleFade = 1 - settleFadeT * settleFadeT * (3 - 2 * settleFadeT);
           ctx.save();
           if (side === 'tree') {
             ctx.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
@@ -9074,7 +8942,7 @@ function renderFineline(ctx, stroke, w, h) {
           Object.defineProperty(lc, 'shadowBlur', { configurable: true, get: () => 0, set() {} });
           lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
           renderStroke(lc, item.stroke, lw, lh, { live: true, glowOnly: !item.settling });
-          ctx.globalAlpha = item.settling ? settleFade : .48 * glow;
+          ctx.globalAlpha = item.settling ? 1 : .48 * glow;
           ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
           active = true; wetCanvases[side + 'Drawn'] = true;
           return true;
@@ -9269,9 +9137,7 @@ function renderFineline(ctx, stroke, w, h) {
 
       const startDrawing = (e, source, touchId = null) => {
         if (side === 'tree' && !state.treeDrawMode) return;
-        // Apple Pencil button metadata can be inconsistent on the first contact after idle.
-        // Keep the left-button restriction for mice, but accept physical pen contact.
-        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || (e.pointerType === 'mouse' && e.button !== 0))) return;
+        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button !== 0)) return;
         if (drawing) {
           // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
           if (source === 'touch' && inputSource === 'pointer') {
@@ -9287,9 +9153,7 @@ function renderFineline(ctx, stroke, w, h) {
         if (source === 'pointer') {
           try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* Older embedded browsers may omit pointer capture. */ }
         }
-        if (state.tool === 'eraser') flushPenSettle(side);
-        // Keep previous material animations running; the live stroke temporarily sits above them.
-        if (side !== 'tree' && liveCanvas) liveCanvas.style.zIndex = '4';
+        flushWetStrokes(side);
         drawing = true;
         inputSource = source;
         activeTouchId = touchId;
@@ -9384,14 +9248,7 @@ function renderFineline(ctx, stroke, w, h) {
       };
 
       canvas.addEventListener('pointermove', event => {
-        if (!['pen', 'mouse'].includes(event.pointerType)) return;
-        // Recover the opening contact if Safari/iPadOS drops the first pen pointerdown.
-        // Hover stays ignored because it has no active buttons and zero pressure.
-        if (!drawing && event.pointerType === 'pen' && (event.buttons > 0 || Number(event.pressure) > 0)) {
-          startDrawing(event, 'pointer');
-          return;
-        }
-        moveDrawing(event, 'pointer');
+        if (['pen', 'mouse'].includes(event.pointerType)) moveDrawing(event, 'pointer');
       });
 
       const endDraw = (e, source) => {
@@ -9420,12 +9277,12 @@ function renderFineline(ctx, stroke, w, h) {
         if (settling) queueWetStroke(side, completedStroke, completedCard, true);
         try {
           if (side === 'tree') renderTreeInkCanvas();
-          else if (completedCard && completedStroke?.pts?.length) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
+          else if (completedCard && completedStroke?.pts?.length && !settling) appendCardStrokeToCanvas(canvas, completedCard, side, completedStroke);
         } catch (error) {
           reportRendererError(`Final stroke render failed: ${side}`, error);
         } finally {
           if (side === 'tree') renderTreeLiveCanvas(null);
-          else { renderLiveStroke(liveCanvas, null, 2); if (liveCanvas) liveCanvas.style.zIndex = '2'; }
+          else renderLiveStroke(liveCanvas, null, 2);
         }
         if (completedStroke?.pts?.length && !settling) queueWetStroke(side, completedStroke, completedCard);
         saveState();
@@ -10520,6 +10377,7 @@ function renderFineline(ctx, stroke, w, h) {
       const maxX=(width-panX+padX)/zoom, maxY=(height-panY+padY)/zoom;
       const pad=100/zoom;
       for (const stroke of (state.treeStrokes||[])) {
+        if (pendingPenStrokes.has(stroke)) continue;
         const bb=getTreeStrokeBounds(stroke);
         if (bb && (bb.maxX<minX-pad || bb.minX>maxX+pad || bb.maxY<minY-pad || bb.minY>maxY+pad)) continue;
         renderStroke(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H);
