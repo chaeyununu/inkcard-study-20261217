@@ -7764,7 +7764,7 @@ function v2Prism(S){const{c}=S,k=nbK(S),t=nbT(S)/900;
   nbPath(S,()=>0,3.3*k,'rgba(255,255,255,.95)');c.restore();nbPath(S,()=>-.3*k,1.1*k,'#fff');
   if(!S.settled){const i=(S.n*((t*.9)%1))|0;nbStar(c,S.vx[i],S.vy[i],9*k,'rgba(255,255,255,.95)');}
   fine(S,31,22,['#fff','#9fdcff','#d4b0ff','#f0b9a8']);}
-Object.assign(NB_MY,{gloss:v2Lip,moonstone:v2Moon,hologram:v2Holo,rosedust:v2Rose,boba:v2Boba,montblanc:v2Mousse,prismbeam:v2Prism});
+Object.assign(NB_MY,{gloss:v2Lip,moonstone:v2Moon,hologram:v2Holo,rosedust:v2Rose,montblanc:v2Mousse,prismbeam:v2Prism});
 const nbLG=(g,y0,y1,...c)=>{const q=g.createLinearGradient(0,y0,0,y1);c.forEach((v,i)=>q.addColorStop(i/(c.length-1),v));return q;};
 const nbSpark=(g,x,y,r)=>nbStar(g,x,y,r,'#fff');
 const NB_FRUIT=[
@@ -8018,7 +8018,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
         vw[i] = Math.min(1.15, Math.max(.9, (.45 + .95 * review.vp[i]) * (1.14 - .36 * Math.min(1, review.vs[i] / 1.6))));
       }
     }
-    const TH = {crumb:1.10,jelly:0.92,puff:0.88,ganache:1.10,syrup:1.10,sprinkle:0.85,sorbet:0.85,honeycomb:0.88,marble:0.73,boba:1.38,tiramisu:0.92,candy:1.10,waffle:0.85,tanghulu:1.55,cotton:0.88,lace:0.65,creamsoda:0.92,montblanc:1.38,millefeuille:0.92,nougat:0.69,shortcake:0.67,churro:0.85,pudding:0.81,berrytart:0.69,caramel:0.65,glaze:1.22,malatang:1.20,boba2:1.10,macaron2:1.15,sakura:1.22}[brushId];   // sweet 획 두께 통일
+    const TH = {crumb:1.10,jelly:0.92,puff:0.88,ganache:1.10,syrup:1.10,sprinkle:0.85,sorbet:0.85,honeycomb:0.88,marble:0.73,tiramisu:0.92,candy:1.10,waffle:0.85,tanghulu:1.55,cotton:0.88,lace:0.65,creamsoda:0.92,montblanc:1.38,millefeuille:0.92,nougat:0.69,shortcake:0.67,churro:0.85,pudding:0.81,berrytart:0.69,caramel:0.65,glaze:1.22,malatang:1.20,boba2:1.10,macaron2:1.15,sakura:1.22}[brushId];   // sweet 획 두께 통일
     if (TH) { S.sizeMul *= TH; S.sz = Math.pow(S.sizeMul, .6) * 1.45; }
     ctx.save();
     try {
