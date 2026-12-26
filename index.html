@@ -7943,6 +7943,38 @@ function v4Lip(S){const{c,vx,vy,vw}=S,k=nbK(S),b=S.vc[S.n>>1],C=(t,to,a)=>rvRgba
   fine(S,52,12,['#fff','#ffe3da']);}
 Object.assign(NB_MY,{montblanc:v4Mousse,glaze:v4Donut,malatang:v4Mala,tanghulu:v4Dango,gloss:v4Lip});
 
+/* ── v5 딸기 보바 ── */
+const realPearl=q=>g=>{const N=160,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),d=im.data;
+  for(let py=0;py<N;py++)for(let px=0;px<N;px++){const u=(px/5-16)/11.5,v=(py/5-16)/11.5,r=Math.hypot(u,v*1.03),cov=Math.min(1,Math.max(0,(1-r)*55)),sa=.42*Math.max(0,1-Math.hypot((u-.1)/1.2,(v-.75)/.55));
+    let col=[0,0,0];
+    if(cov){const nz=Math.sqrt(Math.max(0,1-r*r)),lam=Math.max(0,-.45*u-.6*v+.66*nz),H=Math.max(0,-.25*u-.33*v+.91*nz),
+      thru=Math.max(0,.35*u+.75*v)**2*(1-nz*.5),rim=(1-nz)**3*Math.max(0,.5*u+.5*v)*.7,n=(vnz(u*3+q*9+20,v*3+20)-.5)*16,sp=H**90*1.1+H**12*.16;   // thru: 아래로 비치는 호박빛
+      col=[44,15,10].map((m,i)=>m*(.55+.9*lam)+[175,70,20][i]*thru+[255,190,170][i]*rim+n+255*sp);}
+    const al=cov+sa*(1-cov),p=(py*N+px)*4;for(let i=0;i<3;i++)d[p+i]=al?(col[i]*cov+[95,28,35][i]*sa*(1-cov))/al:0;d[p+3]=al*255;}
+  x.putImageData(im,0,0);g.drawImage(cv,-16,-16,32,32);
+  nbDot(g,-3.8,-4.8,2.7,'rgba(255,255,255,.9)',1.5,-.6);nbDot(g,-6.6,-.8,.85,'#fff');nbLn(g,'M-4 8.2Q1 10.2 6 7','rgba(255,185,140,.65)',1);};
+const strawSlice=g=>{const p=new Path2D('M0 12C-5 10-12 3-11.5-3C-11-9-4-10 0-7C4-10 11-9 11.5-3C12 3 5 10 0 12Z'),q=g.createRadialGradient(0,0,0,0,0,12.5);
+  [[0,'#fff7f3'],[.3,'#ffd6d4'],[.55,'#ff8d98'],[.8,'#ee3650'],[1,'#b50d2c']].forEach(([o,c])=>q.addColorStop(o,c));
+  g.save();g.shadowColor='rgba(120,10,30,.35)';g.shadowBlur=8;g.shadowOffsetY=4;g.fillStyle=q;g.fill(p);g.restore();
+  for(let i=0;i<24;i++){const a=i*.262+rvHash(i)*.2,r=5+rvHash(i+5)*3.8;nbLn(g,`M${Math.cos(a)*2} ${Math.sin(a)*3}L${Math.cos(a)*r} ${Math.sin(a)*r}`,'rgba(255,242,238,.65)',.45);}
+  nbDot(g,0,0,2,'rgba(255,251,247,.95)',4.4);nbLn(g,'M0-3L0 3','rgba(255,150,160,.8)',.6);
+  for(const[x,y]of[[-9.6,-3],[-8.4,2.6],[-5,7],[0,10.2],[5,7],[8.4,2.6],[9.6,-3],[6,-6.8],[-6,-6.8]]){nbDot(g,x,y,.75,'#7c0a1e',1);nbDot(g,x-.2,y-.3,.4,'#ffd978');}
+  nbLn(g,'M-9.6-4.6Q-7-8.6-3-8','rgba(255,255,255,.88)',1.3);nbDot(g,-8.2-.2,-1.4,.75,'#fff');
+  nbFl(g,'M0-7C-3-8-7-12-8-10C-5-10-5-8 0-7C-2-11-1-15 1-14C0-11 2-10 0-7C4-12 8-12 9-10C5-10 4-7 0-7Z','#4f9a3e');nbLn(g,'M0-7Q-.5-10 1-12','#a6d680',.7);};
+const iceCube=g=>{const q=g.createLinearGradient(-10,-10,10,10);q.addColorStop(0,'rgba(255,255,255,.8)');q.addColorStop(.5,'rgba(255,220,232,.2)');q.addColorStop(1,'rgba(255,255,255,.6)');
+  g.beginPath();g.roundRect(-10,-10,20,20,6);g.fillStyle=q;g.fill();g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=1.3;g.stroke();nbLn(g,'M-6-3Q-6-7-2-7','#fff',1.8);};
+function v5Boba(S){const{c,vx,vy,vw}=S,k=nbK(S),age=i=>Math.max(0,S.now-S.vt[i]);
+  nbBody(S,13.2*k,'rgba(170,60,90,.14)',2.6*k);nbBody(S,12.6*k,'#eb98ac');                         // 유리 테두리
+  nbBody(S,11.5*k,'#ffc4d0',-.3*k);nbBody(S,9.4*k,'#ffdee2',-1.6*k);nbBody(S,6.4*k,'#fff5ef',-4.2*k);   // 딸기우유 그러데이션
+  nbV(S,-2*k,2.8*k,'rgba(240,80,115,.42)',2.6*k,13*k);nbV(S,0,1.1*k,'rgba(255,250,246,.85)',3*k,10*k);  // 시럽 마블
+  nbEvery(S,47*k,(i,h)=>nbPut(c,'ice5',iceCube,vx[i],vy[i]-3*k,k*.44,Math.sin(h*2)*.6));
+  let j=0;nbEvery(S,6.6*k,(i,h)=>{const a=age(i),fall=a<1600?Math.exp(-a/220)*Math.cos(a/90):0,row=j++%2;   // 펄이 톡 떨어짐
+    nbPut(c,'pl'+(j%3),realPearl(j%3),vx[i]+(rvHash(h+2)-.5)*2*k,vy[i]+((row?7.4:3.6)+(rvHash(h+1)-.5)*1.6-fall*7)*k*vw[i],(.37+rvHash(h)*.07)*k*(.75+.25*vw[i]),0);});
+  nbV(S,-9.6*k,1.7*k,'rgba(255,255,255,.88)');nbV(S,10.8*k,.8*k,'rgba(255,255,255,.75)');
+  nbEvery(S,31*k,(i,h)=>{const a=age(i),w=a<2000?.14*Math.exp(-a/450)*Math.cos(a/85):0;c.save();c.translate(vx[i],vy[i]-4.2*k*vw[i]);c.scale(1+w,1-w);nbPut(c,'straw5',strawSlice,0,0,k*.6,Math.sin(h*1.9)*.45);c.restore();});
+  fine(S,44,28,['#fff','#f0b9a8','#e8c39a']);}
+Object.assign(NB_MY,{boba:v5Boba});
+
 function penSettleDuration(brush) {
   return NB_MY[brush === 'lipoil' ? 'gloss' : brush] ? 4200 : brush === 'moonsilk' ? 3000 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
 }
