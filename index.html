@@ -8215,14 +8215,15 @@ function v12Soda(S){const k=nbK(S),c=S.c,{vx,vy,vw}=S;
   nbEvery(S,54*k,(i,h)=>{const x=vx[i],y=vy[i]-9.5*k*vw[i];nbPut(c,'scp',m12Scoop,x,y,k*.74,Math.sin(h)*.2);nbPut(c,'chr',m12Cherry,x+1.4*k,y-7.6*k,k*.54,Math.sin(h*2)*.35);});
   trail(S,11,(x,y,s,h,a,k)=>bub(c,x,y-a*10*k,(.8+rvHash(h+4)*2.1)*k*s,k,'rgba(50,175,155,.9)'));}
 const m12Butter=g=>{nbDot(g,.5,7,14,'rgba(255,208,70,.7)',6);nbFl(g,'M-9-3L0-8L10-3L1 2Z','#fff4b2');nbFl(g,'M-9-3L1 2V10L-9 5Z','#f8d65a');nbFl(g,'M1 2L10-3V5L1 10Z','#e6b230');nbLn(g,'M-9-3L1 2L10-3M1 2V10','rgba(255,255,255,.8)',.9);nbDot(g,-2.4,-4,3,'rgba(255,255,255,.85)',1.2,-.25);};
-function v12Waffle(S){const k=nbK(S),c=S.c,{vx,vy}=S,G=6.6*k,R=11.6*k,
+function v12Waffle(S){const k=nbK(S),c=S.c,{vx,vy}=S,G=8*k,R=12.6*k,
     pk=(s,o)=>sm01(.38,.25,Math.max(Math.abs(((s/G)%1+1)%1-.5),Math.abs(((o/G+.5)%1+1)%1-.5)))*sm01(.8,.66,Math.abs(o)/R);
   gel(S,'waf',R,(nx,ny,nz,X,Y,t,s,o)=>{const p=pk(s,o),f=vnz(X/(1.8*k),Y/(1.8*k)),br=sm01(.45,.85,vnz(X/(9*k)+7,Y/(9*k)+7)),rim=sm01(.72,.98,t),
       lam=Math.max(0,-.45*nx-.6*ny+.66*nz),h=Math.max(0,-.27*nx-.36*ny+.89*nz)**20*.34,out=[0,0,0,1];
-    for(let i=0;i<3;i++){let q=[253,196,88][i];q+=([220,132,40][i]-q)*br*.6;q+=([186,98,26][i]-q)*p*.7;q+=([158,78,20][i]-q)*rim*.75;q=(q+(f-.5)*34)*(.56+.66*lam);out[i]=q+(255-q)*h;}return out;},
+    for(let i=0;i<3;i++){let q=[253,196,88][i];q+=([220,132,40][i]-q)*br*.6;q+=([186,98,26][i]-q)*p*.7;q+=([158,78,20][i]-q)*rim*.75;q=(q+(f-.5)*26)*(.7+.48*lam);out[i]=q+(255-q)*h;}return out;},
     'rgba(130,70,20,.38)',(h,s,o)=>h-pk(s,o)*3.2*k);
-  const w=nbWave(S,4.6,7.4,0);nbPath(S,w,3.7*k,'#b92855');nbPath(S,w,2.7*k,'#f0608c');nbPath(S,nbWave(S,4.6,7.4,-.13),.8*k,'rgba(255,255,255,.88)');   // 딸기 시럽
-  nbEvery(S,34*k,(i,h)=>nbPut(c,'btr',m12Butter,vx[i],vy[i]-1.5*k,k*.46,(rvHash(h)-.5)*.6));
+  const w=nbWave(S,4.6,7.4,0);nbPath(S,w,3.2*k,'#b92855');nbPath(S,w,2.7*k,'#f0608c');nbPath(S,nbWave(S,4.6,7.4,-.13),.8*k,'rgba(255,255,255,.88)');   // 딸기 시럽
+  let j=0;nbEvery(S,23*k,(i,h)=>{const f=j++%3,x=vx[i],y=vy[i]-3*k;if(f===1){nbPut(c,'btr',m12Butter,x,y+k,k*.56,(rvHash(h)-.5)*.6);return;}nbPut(c,'cr9',m9Cream,x,y-2*k,k*.6,h);
+    nbPut(c,f?'bl9':'st9',f?m9Blue:m9Straw,x+1.5*k,y-6.5*k,k*(f?.42:.56),Math.sin(h)*.35);});
   nbEvery(S,3.4*k,(i,h)=>nbDot(c,vx[i]+(rvHash(h)-.5)*5*k,vy[i]+(rvHash(h+1)-.5)*19*k,(.25+rvHash(h+2)*.45)*k,'rgba(255,255,255,.88)'));}
 function v12Rose(S){const k=nbK(S),c=S.c,{vx,vy}=S;
   gel(S,'rose',9.8*k,(nx,ny,nz,X,Y)=>{const w=vnz(X/(1.7*k),Y/(1.7*k))*1.3,f=rvHash(Math.floor(X/(1.02*k)+w)*57+Math.floor(Y/(1.02*k)+w)*131),
@@ -8267,11 +8268,57 @@ function v13Soda(S){const k=nbK(S),c=S.c,{vx,vy,vw,n}=S,{fade,time}=linger(S);
   nbEvery(S,4.4*k,(i,h)=>{const q=fade?(time/1500+rvHash(h+5))%1:rvHash(h+5);bub(c,vx[i]+(rvHash(h+1)-.5)*4*k,vy[i]+(7.5-13*q)*k*vw[i],(.4+rvHash(h+3)**3*2)*k,k);});   // 탄산이 올라오다 멈춤
   nbEvery(S,3.4*k,(i,h)=>{const x=vx[i],y=vy[i]-(8.4+rvHash(h)*2)*k*vw[i],r=(1.7+rvHash(h+1)*1.8)*k;nbDot(c,x,y+.9*k,r,'rgba(40,140,120,.22)');nbDot(c,x,y,r,(h|0)%3?'#fffaf0':'#fff1d6');nbDot(c,x-r*.3,y-r*.35,r*.35,'#fff');});   // 크림 거품
   nbEvery(S,56*k,(i,h)=>{const x=vx[i]+8*k,y=vy[i]-13*k*vw[i];nbPut(c,'scp',m12Scoop,x,y,k*.92,Math.sin(h)*.18);nbPut(c,'chr',m12Cherry,x+1.6*k,y-9.4*k,k*.62,Math.sin(h*2)*.35);});
-  const sx=vx[0]+4*k,sy=vy[0]-3*k;c.lineCap='round';                                    // 스트라이프 빨대
-  nbSeg(c,sx,sy,sx-16*k,sy-36*k,5*k,'#d9d2cc');nbSeg(c,sx,sy,sx-16*k,sy-36*k,3.8*k,'#fffdfb');
-  for(let q=.3;q<.98;q+=.17)nbSeg(c,sx-16*k*q-1.3*k,sy-36*k*q+.6*k,sx-16*k*q+1*k,sy-36*k*q-1.6*k,1.7*k,'#ee4661');
+  drips(S,'#fffaf0','rgba(40,140,120,.28)',27,-8.5,.7);nbEvery(S,47*k,(i,h)=>nbPut(c,'gm',gMoon,vx[i]+(rvHash(h)-.5)*12*k,vy[i]+2*k,k*.3,0));
   trail(S,12,(x,y,s,h,a,k)=>bub(c,x,y-a*10*k,(.8+rvHash(h+4)*2)*k*s,k,'rgba(40,168,146,.9)'));}
 Object.assign(NB_MY,{champagne:v13Champ,nougat:v13Nougat,creamsoda:v13Soda});NB_SMOOTH.add('nougat');
+
+/* ── v14 와플·마라탕·탕후루·밀크티 · 허니/시럽 특성 ── */
+function drips(S,col,edge,gap,oy,len){const{c,vx,vy,va,vt}=S,k=nbK(S);nbEvery(S,gap*k,(i,h)=>{if(va[i]<14*k)return;
+  const g=S.settled?1:Math.min(1,(S.now-vt[i])/1400),L=(4+rvHash(h)*9)*k*len*(.25+.75*g),x=vx[i],y=vy[i]+oy*k,r=(2+rvHash(h+1)*1.2)*k;
+  const p=`M${x-r*1.4} ${y}C${x-r*.3} ${y+r*.5} ${x-r*.4} ${y+L*.6} ${x-r} ${y+L}C${x-r*1.1} ${y+L+r*1.5} ${x+r*1.1} ${y+L+r*1.5} ${x+r} ${y+L}C${x+r*.4} ${y+L*.6} ${x+r*.3} ${y+r*.5} ${x+r*1.4} ${y}`;
+  nbFl(c,p+'Z',col);nbLn(c,p,edge,.6*k);nbDot(c,x-r*.38,y+L,r*.28,'rgba(255,255,255,.95)',r*.55);});}
+function hexes(S){const{c,vx,vy}=S,k=nbK(S),r=3.5*k;c.beginPath();nbEvery(S,r*1.75,i=>{for(const[dx,dy]of[[0,-r*.7],[r*.87,r*.8]])for(let a=0;a<7;a++){const t=a*1.0472+.5236,x=vx[i]+dx+r*Math.cos(t),y=vy[i]+dy+r*Math.sin(t);a?c.lineTo(x,y):c.moveTo(x,y);}});
+  c.strokeStyle='rgba(166,88,4,.34)';c.lineWidth=.75*k;c.stroke();}
+NB_MY.honeycomb_over=S=>{const k=nbK(S);hexes(S);drips(S,'rgba(240,160,20,.93)','rgba(160,85,5,.75)',46,7.6,1.25);
+  nbV(S,-5.4*k,1.3*k,'rgba(255,250,220,.85)');fine(S,42,13,['#fff6c2','#ffffff']);};
+NB_MY.syrup_over=S=>{const k=nbK(S),b=S.vc[S.n>>1];drips(S,rvRgba(b.map(Math.round),.94),rvRgba(rvMix(b,[90,0,30],.5).map(Math.round),.8),39,7,1.05);
+  nbV(S,5*k,1.4*k,'rgba(255,205,215,.6)');nbV(S,-5.2*k,1*k,'rgba(255,255,255,.8)');
+  nbEvery(S,9*k,(i,h)=>nbDot(S.c,S.vx[i]+(rvHash(h)-.5)*5*k,S.vy[i]+(rvHash(h+1)-.5)*9*k,.75*k,'rgba(255,214,130,.9)',.5*k,h));};   // 딸기 씨
+const shrimp=g=>{g.lineCap='round';const arc=(w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();g.arc(0,0,6.2,.5,5.1);g.stroke();};arc(7.8,'#c93c1c');arc(6.4,'#ff8a5c');arc(2.4,'#ffc6a8');
+  for(let a=1;a<4.9;a+=.72)nbLn(g,`M${Math.cos(a)*3.4} ${Math.sin(a)*3.4}L${Math.cos(a)*9} ${Math.sin(a)*9}`,'rgba(255,240,230,.85)',.8);nbFl(g,'M2.6-5.6L9.4-9L7.6-4.4L10.4-2Z','#e8552c');nbLn(g,'M-6.8-1.4Q-6.4-6-2-7.2','rgba(255,255,255,.9)',1);};
+const beef=g=>{nbSh(g,0,0,9.6,'#eebbaa','#a9574a','#642418',6.6);for(const p of['M-7 .6C-4-5 3-4 6 0','M-5 2.6C-2-1.6 2-.6 4 2.6','M-6-2.4C-2-6 4-5 7.6-1'])nbLn(g,p,'rgba(255,240,228,.82)',1.1);nbDot(g,-3,-3,1.8,'rgba(255,255,255,.75)',.9,-.5);};
+function v14Mala(S){const k=nbK(S),c=S.c,{vx,vy,vw}=S;
+  nbV(S,5*k,29*k,'rgba(120,50,20,.17)');nbV(S,1.2*k,28*k,'#d9cfc6');nbV(S,0,27*k,'#fffdf9');nbV(S,0,23.4*k,'#c4301c');nbV(S,0,22*k,'#f6e6da');   // 도자기 그릇
+  drink(S,'mala',10.4*k,[216,54,14],[126,12,2],[255,150,50],'rgba(90,10,0,.3)');
+  nbV(S,1.5*k,2.4*k,'rgba(255,230,190,.72)',4*k,9*k);
+  nbEvery(S,4.4*k,(i,h)=>{const x=vx[i],y=vy[i]+(rvHash(h)-.5)*15*k*vw[i],r=(.7+rvHash(h+1)*1.5)*k;nbDot(c,x,y,r,'rgba(255,162,30,.75)');nbDot(c,x-r*.3,y-r*.35,r*.3,'#fff3c8');if(rvHash(h+2)>.55)nbDot(c,x+3*k,y+2*k,.95*k,'#fff0c4',.55*k,h);});
+  let j=0;nbEvery(S,13.6*k,(i,h)=>{const f=j++%7;nbPut(c,'ml'+f,[shrimp,bok,beef,egg,lotus,enoki,fball][f],vx[i],vy[i]+(f%2?1.6:-3)*k,k*.84,Math.sin(h*3)*.45);});
+  nbEvery(S,17*k,(i,h)=>{c.strokeStyle=(h|0)%2?'#8fd24e':'#ff4a22';c.lineWidth=1.4*k;c.beginPath();c.ellipse(vx[i]+7*k,vy[i]+(rvHash(h)-.5)*13*k,2.5*k,1.9*k,h,0,6.29);c.stroke();});
+  nbEvery(S,44*k,(i,h)=>{const x=vx[i],y=vy[i]-16*k;nbLn(c,`M${x} ${y}c${-5*k} ${-5*k} ${5*k} ${-7*k} 0 ${-13*k}m${7*k} ${12*k}c${-3*k} ${-3*k} ${3*k} ${-5*k} 0 ${-8*k}`,'rgba(190,160,148,.45)',1.6*k);});}   // 김
+const sugar2=(fruit,shape)=>g=>{const p=new Path2D(shape);
+  g.fillStyle='rgba(236,168,62,.55)';g.fill(new Path2D('M-7 8C-6 12-3 11.6-2 14.4C-.6 16 1.6 15 1.6 13C3 11 6 12.4 7.6 8Z'));   // 설탕 날개
+  g.save();g.scale(.98,.98);fruit(g);g.restore();const q=g.createRadialGradient(-2,-3,4,0,0,13.4);q.addColorStop(0,'rgba(255,240,200,0)');q.addColorStop(.72,'rgba(255,205,120,.12)');q.addColorStop(1,'rgba(214,128,30,.55)');
+  g.fillStyle=q;g.fill(p);g.strokeStyle='rgba(255,236,196,.9)';g.lineWidth=.45;g.stroke(p);
+  nbLn(g,'M-9.4-1C-9-6.6-5.6-9.4-1.4-9.8','rgba(255,255,255,.97)',2.5);nbLn(g,'M-9.6 2.8L-8.8 5','rgba(255,255,255,.92)',1.6);nbLn(g,'M9.2 2.4C8.4 6.4 5.8 8.8 2.6 9.8','rgba(255,255,255,.8)',1.2);nbDot(g,4.4,-6,1.5,'#fff',.7,.7);nbDot(g,6.6,-3.4,.6,'#fff');};
+const SB='M0 12.8C-6 11-12.4 3-12-3.4C-11.4-10-4-11.2 0-10C4-11.2 11.4-10 12-3.4C12.4 3 6 11 0 12.8Z',RD='M0-11.2C6.4-11.6 11.4-6.6 11.2 0C11.4 6.4 6.4 11.4 0 11.2C-6.4 11.4-11.4 6.4-11.2 0C-11.4-6.6-6.4-11.6 0-11.2Z';
+const tg2=[sugar2(m9Body,SB),sugar2(m7Orbs([[0,0,10.6,0]],[166,208,80],[90,85,0],.6,true),RD),sugar2(m9Body,SB),sugar2(piece(10.8,10.4,2.3,(r,f)=>[255,142+(1-r)*60+f*24,18+(1-r)*40],.35,.9,50),RD),sugar2(m9Body,SB),sugar2(m7Orbs([[0,0,10.4,0]],[142,24,80],[90,10,30],.8),RD)];
+function v14Tang(S){const{c,n,vx,vy,vw}=S,k=nbK(S);
+  const stick=(i,j,len)=>{const dx=vx[i]-vx[j],dy=vy[i]-vy[j],l=Math.hypot(dx,dy)||1,x=vx[i]+dx/l*len,y=vy[i]+dy/l*len;nbSeg(c,vx[i],vy[i],x,y,3.8*k,'#8f6434');nbSeg(c,vx[i],vy[i],x,y,2.4*k,'#dfba80');};
+  if(n>3){const q=Math.min(n-1,8);stick(0,q,25*k);stick(n-1,n-1-q,16*k);}
+  nbPath(S,()=>0,3.4*k,'#c8975c');nbPath(S,()=>0,5.4*k,'rgba(232,160,55,.5)');
+  let j=0;nbEvery(S,20.4*k,(i,h)=>{const f=j++%6,a=Math.max(0,S.now-S.vt[i]),w=a<1400?.11*Math.exp(-a/350)*Math.cos(a/80):0;
+    c.save();c.translate(vx[i],vy[i]);c.scale(1+w,1-w);nbPut(c,'tk'+f,tg2[f],0,0,k*1.1,Math.sin(h*1.9)*.16);c.restore();
+    if(j%3===1)nbPut(c,'gg',gGold,vx[i]-5*k,vy[i]-7.5*k,k*.34,0);});}
+function v14Tea(S){const k=nbK(S),c=S.c,{vx,vy,vw}=S,age=i=>Math.max(0,S.now-S.vt[i]);
+  nbV(S,3*k,27*k,'rgba(110,60,25,.16)');nbV(S,0,26*k,'#bd8a5e');nbV(S,-.2*k,23.6*k,'#dfb487');nbV(S,-1.6*k,19*k,'#ebcda8');nbV(S,-4.4*k,11*k,'#f9ead4');   // 유리컵 속 밀크티
+  nbV(S,.4*k,2.6*k,'rgba(128,62,16,.55)',4.6*k,7*k);nbV(S,3*k,1.2*k,'rgba(92,40,8,.62)',5*k,11*k);nbV(S,-2*k,1*k,'rgba(150,80,26,.45)',3.4*k,9*k);   // 흑당 타이거 무늬
+  nbEvery(S,44*k,(i,h)=>nbPut(c,'ice5',iceCube,vx[i],vy[i]-2*k,k*.47,Math.sin(h*2)*.6));
+  let j=0;nbEvery(S,6.6*k,(i,h)=>{const a=age(i),fall=a<1600?Math.exp(-a/220)*Math.cos(a/90):0,row=j++%2;
+    nbPut(c,'pl'+(j%3),realPearl(j%3),vx[i]+(rvHash(h+2)-.5)*2*k,vy[i]+((row?7.8:3.8)+(rvHash(h+1)-.5)*1.6-fall*7)*k*vw[i],(.4+rvHash(h)*.07)*k,0);});
+  nbEvery(S,3.6*k,(i,h)=>{const x=vx[i],y=vy[i]-(9.6+rvHash(h)*2.4)*k*vw[i],r=(2+rvHash(h+1)*1.8)*k;nbDot(c,x,y+.9*k,r,'rgba(150,95,50,.28)');nbDot(c,x,y,r,(h|0)%3?'#fff8ec':'#f9ead2');nbDot(c,x-r*.3,y-r*.35,r*.34,'#fff');});   // 밀크폼
+  nbEvery(S,4.6*k,(i,h)=>nbDot(c,vx[i]+(rvHash(h+3)-.5)*4*k,vy[i]-(10+rvHash(h+4)*3)*k,(.35+rvHash(h+5)*.5)*k,(h|0)%2?'#a9601f':'#d89a48'));   // 흑당 가루
+  nbV(S,-6.4*k,1.1*k,'rgba(255,255,255,.75)');nbV(S,11*k,.9*k,'rgba(255,255,255,.7)');fine(S,52,20,['#fff','#ffe6b8']);}
+Object.assign(NB_MY,{malatang:v14Mala,tanghulu2:v14Tang,boba2:v14Tea});NB_SMOOTH.add('boba2').add('malatang');
 
 function penSettleDuration(brush) {
   if(['champagne','creamsoda','rosedust','moonstone','hologram'].includes(brush))return 4600;
@@ -8349,14 +8396,14 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
         vw[i] = Math.min(1.15, Math.max(.9, (.45 + .95 * review.vp[i]) * (1.14 - .36 * Math.min(1, review.vs[i] / 1.6))));
       }
     }
-    const TH = {crumb:1.10,jelly:0.92,puff:0.88,ganache:1.10,syrup:1.10,sprinkle:0.85,sorbet:0.85,honeycomb:0.88,marble:0.73,tiramisu:0.92,candy:1.10,waffle:1.00,tanghulu:1.55,cotton:0.88,lace:0.65,creamsoda:1.00,montblanc:1.08,millefeuille:0.92,nougat:0.96,shortcake:0.90,churro:1.10,pudding:0.81,berrytart:0.95,caramel:0.65,glaze:1.22,malatang:1.20,boba2:1.10,macaron2:1.00,sakura:1.22}[brushId];   // sweet 획 두께 통일
+    const TH = {crumb:1.10,jelly:0.92,puff:0.88,ganache:1.10,syrup:1.10,sprinkle:0.85,sorbet:0.85,honeycomb:0.88,marble:0.73,tiramisu:0.92,candy:1.10,waffle:1.00,tanghulu:1.55,cotton:0.88,lace:0.65,creamsoda:1.00,montblanc:1.08,millefeuille:0.92,nougat:0.96,shortcake:0.90,churro:1.10,pudding:0.81,berrytart:0.95,caramel:0.65,glaze:1.22,malatang:0.95,boba2:1.00,macaron2:1.00,sakura:1.22}[brushId];   // sweet 획 두께 통일
     if (TH) { S.sizeMul *= TH; S.sz = Math.pow(S.sizeMul, .6) * 1.45; }
     ctx.save();
     try {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       // 새로 디자인한 브러쉬는 예전 덧효과(큰 결정·비눗방울 등) 없이 전용 효과만 그림
-      if (['moonstone', 'hologram', 'macaron2', 'tanghulu2', 'berrytart', 'creamsoda', 'waffle', 'rosedust', 'champagne', 'nougat'].includes(brushId)) { if (!options.glowOnly) NB_MY[brushId](S); return; }
+      if (['moonstone', 'hologram', 'macaron2', 'tanghulu2', 'berrytart', 'creamsoda', 'waffle', 'rosedust', 'champagne', 'nougat', 'malatang', 'boba2'].includes(brushId)) { if (!options.glowOnly) NB_MY[brushId](S); return; }
       paintReviewLine(S, style);
       if (options.glowOnly) {
         paintWetSheen(S, color, brushId);
@@ -8428,6 +8475,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       if ((settled || stroke.brush === 'rosegold') && brush.flash) paintSettledGlints(S, brush.flare);
       if (settled && brush.dust) paintSettledGlints(S, brush.dust);
       paintReviewAccent(S, style);
+      if (!options.glowOnly) NB_MY[brushId + '_over']?.(S);
       if (settled && NB_SHINE.has(stroke.brush) && !NB_MY[brushId]) paintSettledGlints(S, { every: 18, prob: .7 });
       if (color.glitter && !['sparkle', 'rosegold', 'glitter'].includes(stroke.brush)) paintColorGlitterOverlay(S);
     } finally { ctx.restore(); }
@@ -9346,7 +9394,7 @@ function renderFineline(ctx, stroke, w, h) {
     const pendingPenStrokes = new WeakSet();
     const strokeMasks = new WeakMap();
     function needsPenSettle(stroke) {
-      return stroke?.tool === 'pen' && !['gloss', 'lipoil', 'montblanc', 'churro', 'shortcake', 'berrytart', 'macaron2', 'waffle', 'nougat'].includes(stroke.brush) && (['caramel', 'rosegold', 'moonsilk'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
+      return stroke?.tool === 'pen' && !['gloss', 'lipoil', 'montblanc', 'churro', 'shortcake', 'berrytart', 'macaron2', 'waffle', 'nougat', 'malatang'].includes(stroke.brush) && (['caramel', 'rosegold', 'moonsilk'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
         && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     }
     function finishPenSettle(side, item) {
