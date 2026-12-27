@@ -7486,8 +7486,9 @@ const NB_SMOOTH=new Set('moonstone hologram rhinestone syrup sprinkle sorbet mac
 const NB_SHINE=new Set(['glitter','sparkle','moonstone','hologram','rhinestone','pearl','glossy','lipoil']);
 function nbSmooth(P){
   const o=[P[0]];
-  for(let i=1;i<P.length;i++){const a=o[o.length-1],b=P[i];if(Math.hypot(b.x-a.x,b.y-a.y)>=2.5||i===P.length-1)o.push({...b});}
-  for(let p=0;p<3;p++){let a=o[0];for(let i=1;i<o.length-1;i++){const b={...o[i]};for(const k of['x','y','pr'])o[i][k]=(a[k]+2*b[k]+o[i+1][k])/4;a=b;}}
+  for(let i=1;i<P.length;i++){const a=o[o.length-1],b=P[i];if(Math.hypot(b.x-a.x,b.y-a.y)>=1.2||i===P.length-1)o.push({...b});}
+  let a=o[0];for(let i=1;i<o.length-1;i++){const p=o[i],q=o[i+1],ux=p.x-a.x,uy=p.y-a.y,wx=q.x-p.x,wy=q.y-p.y,b={...p};
+    if((ux*wx+uy*wy)/(Math.hypot(ux,uy)*Math.hypot(wx,wy)||1)>.75)for(const k of['x','y','pr'])p[k]=(a[k]+2*b[k]+q[k])/4;a=b;}
   P.length=0;o.forEach(q=>P.push(q));
 }
 const nbDot=(c,x,y,r,f,ry,rot)=>{c.fillStyle=f;c.beginPath();c.ellipse(x,y,r,ry||r,rot||0,0,6.29);c.fill();};
@@ -7984,7 +7985,7 @@ function v6Lip(S){const{c,n,vx,vy,vw,va}=S,k=nbK(S),R=11.3*k,b=S.vc[n>>1],m=c.ge
     const L=(5+rvHash(G*7+(S.seed|0))*8)*k*Math.min(1,.2+Math.max(0,S.now-S.vt[i])/1800),y=vy[i]+R*.62+L;
     drips.push([vx[i],vy[i]+R*.4,vx[i],y,R*.3,R*.19],[vx[i],y,vx[i],y+.1,R*.4,R*.4]);}}
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[ax,ay,bx,by,ra,rb]of[...seg,...drips]){const r=Math.max(ra,rb)+3;x0=Math.min(x0,ax-r,bx-r);y0=Math.min(y0,ay-r,by-r);x1=Math.max(x1,ax+r,bx+r);y1=Math.max(y1,ay+r,by+r);}
-  const area=(x1-x0)*(y1-y0),res=Math.min(S.settled?2.5:1.3,Z,Math.sqrt((S.settled?6e5:2.2e5)/area)),W=Math.ceil((x1-x0)*res),H=Math.ceil((y1-y0)*res);
+  const area=(x1-x0)*(y1-y0),res=Math.min(S.settled?2:1,Z,Math.sqrt((S.settled?4e5:1.5e5)/area)),W=Math.ceil((x1-x0)*res),H=Math.ceil((y1-y0)*res);
   const field=list=>{const f=new Float32Array(W*H).fill(99);for(const[ax,ay,bx,by,ra,rb]of list){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,r=Math.max(ra,rb)+3,
       px0=Math.max(0,(Math.min(ax,bx)-r-x0)*res|0),px1=Math.min(W-1,(Math.max(ax,bx)+r-x0)*res|0),py1=Math.min(H-1,(Math.max(ay,by)+r-y0)*res|0);
     for(let py=Math.max(0,(Math.min(ay,by)-r-y0)*res|0);py<=py1;py++){const Y=y0+py/res;for(let px=px0;px<=px1;px++){const X=x0+px/res;let t=((X-ax)*dx+(Y-ay)*dy)/l2;t=t<0?0:t>1?1:t;
@@ -8036,7 +8037,7 @@ function v7Mousse(S){const{c,n,vx,vy,vw,va}=S,k=nbK(S),R=10.6*k*vw[n>>1],m=c.get
   const seg=[];let p=0;for(let i=1;i<n;i++)if(i===n-1||va[i]-va[p]>=3){seg.push([vx[p],vy[p]-k,vx[i],vy[i]-k,R]);p=i;}
   if(!seg.length)seg.push([vx[0],vy[0],vx[0]+.1,vy[0],R]);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[ax,ay,bx,by,r]of seg){x0=Math.min(x0,ax-r-3,bx-r-3);y0=Math.min(y0,ay-r-3,by-r-3);x1=Math.max(x1,ax+r+3,bx+r+3);y1=Math.max(y1,ay+r+3,by+r+3);}
-  const res=Math.min(S.settled?2.5:1.3,Z,Math.sqrt((S.settled?6e5:2.2e5)/((x1-x0)*(y1-y0)))),W=Math.ceil((x1-x0)*res),H=Math.ceil((y1-y0)*res),A=new Float32Array(W*H).fill(99),ht=new Float32Array(W*H);
+  const res=Math.min(S.settled?2:1,Z,Math.sqrt((S.settled?4e5:1.5e5)/((x1-x0)*(y1-y0)))),W=Math.ceil((x1-x0)*res),H=Math.ceil((y1-y0)*res),A=new Float32Array(W*H).fill(99),ht=new Float32Array(W*H);
   for(const[ax,ay,bx,by,r]of seg){const dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,px1=Math.min(W-1,(Math.max(ax,bx)+r+3-x0)*res|0),py1=Math.min(H-1,(Math.max(ay,by)+r+3-y0)*res|0);
     for(let py=Math.max(0,(Math.min(ay,by)-r-3-y0)*res|0);py<=py1;py++)for(let px=Math.max(0,(Math.min(ax,bx)-r-3-x0)*res|0);px<=px1;px++){const X=x0+px/res,Y=y0+py/res;let t=((X-ax)*dx+(Y-ay)*dy)/l2;t=t<0?0:t>1?1:t;
       const d=Math.sqrt((X-ax-dx*t)**2+(Y-ay-dy*t)**2)-r,j=py*W+px;if(d<A[j])A[j]=d;}}
@@ -8059,8 +8060,61 @@ function v7Mousse(S){const{c,n,vx,vy,vw,va}=S,k=nbK(S),R=10.6*k*vw[n>>1],m=c.get
     nbPut(c,f?'ly7':'ras7',f?m7Lychee:m7Rasp,x+4*k,y+k,k*.55,Math.sin(h)*.3);nbPut(c,'gold7',m7Gold,x-7*k,y+4*k,k*.36,h);});}
 Object.assign(NB_MY,{montblanc:v7Mousse});
 
+let sugarPat;
+function sugarFill(c){if(!sugarPat){const v=sugarPat=document.createElement('canvas');v.width=v.height=64;const g=v.getContext('2d');
+  for(let i=0;i<520;i++)nbDot(g,rvHash(i*3+4)*64,rvHash(i*7+5)*64,.35+rvHash(i*11+6)*.65,i%5<2?'rgba(255,255,255,.95)':i%5<4?'rgba(255,226,170,.8)':'rgba(120,58,14,.65)');}
+  return c.createPattern(sugarPat,'repeat');}
+function v8Churro(S){const{c,n,vx,vy,va}=S,k=nbK(S);
+  nbV(S,3.6*k,21*k,'rgba(110,55,12,.17)');nbPath(S,()=>0,21.6*k,'#98501a');nbPath(S,()=>0,19.6*k,'#cd7e2b');
+  for(const o of[-7,-3.5,0,3.5,7]){nbPath(S,()=>(o+1.4)*k,1.7*k,'rgba(126,55,8,.72)');nbPath(S,()=>o*k,1.9*k,'#eba644');nbPath(S,()=>(o-.5)*k,.7*k,'#ffd68c');}
+  nbPath(S,()=>0,19.8*k,sugarFill(c));nbV(S,-6*k,1.6*k,'rgba(255,250,232,.55)');
+  const L=Math.min(32*k,va[n-1]*.28),dip=(dy,w,col)=>{c.beginPath();c.moveTo(vx[0],vy[0]+dy);for(let i=0;i<n&&va[i]<=L;i++)c.lineTo(vx[i],vy[i]+dy);c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke();};
+  nbPath(S,nbWave(S,6.4,4.6,0),1.9*k,'#55260f');nbPath(S,nbWave(S,6.4,4.6,-.16),.6*k,'rgba(255,218,186,.65)');   // 초코 드리즐
+  dip(0,21.8*k,'#34170b');dip(-.7*k,19.4*k,'#542812');dip(-2.6*k,11*k,'#74391c');dip(-5.6*k,2.2*k,'rgba(255,224,194,.62)');               // 초코 딥
+  nbEvery(S,6*k,(i,h)=>{if(va[i]<=L)nbDot(c,vx[i],vy[i]+(rvHash(h)-.4)*13*k,(.8+rvHash(h+1)*.7)*k,(h|0)%3?'#fff6ea':'#ffb3c4');});
+  fine(S,60,22,['#fff','#ffe6a8']);}
+Object.assign(NB_MY,{churro:v8Churro});NB_SMOOTH.add('churro');
+
+/* ── v9 딸기 생크림 · 베리 타르트 (과일·크림은 한 번만 계산해 재사용) ── */
+const litSprite=(fn,amb,dif,spec,pw)=>g=>{const N=160,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),d=im.data;
+  for(let py=0;py<N;py++)for(let px=0;px<N;px++){const u=px/5-16,v=py/5-16,o=fn(u,v),cov=o?o[0]:0,sa=.3*Math.max(0,1-Math.hypot((u-1)/13,(v-6)/10)),al=cov+sa*(1-cov),p=(py*N+px)*4;
+    if(!al)continue;let lam=0,sp=0;
+    if(o){const[,nx,ny,nz]=o;lam=Math.max(0,-.45*nx-.6*ny+.66*nz);sp=255*Math.max(0,-.25*nx-.33*ny+.91*nz)**pw*spec;}
+    for(let i=0;i<3;i++)d[p+i]=((o?(o[4+i]*(amb+dif*lam)+sp)*cov:0)+[120,60,40][i]*sa*(1-cov))/al;d[p+3]=al*255;}
+  x.putImageData(im,0,0);g.drawImage(cv,-16,-16,32,32);};
+const creamH=(u,v)=>{const r=Math.hypot(u,v*1.06),t=Math.min(1,r/12.4);return Math.sqrt(1-t*t)*6+Math.cos(7*Math.atan2(v,u)+r*.62)*1.8*Math.min(1,r/4)*(1-t**4)+4.5*Math.exp(-r*r/10);};
+const m9Cream=litSprite((u,v)=>{const a=Math.atan2(v,u),r=Math.hypot(u,v*1.06),w=Math.cos(7*a+r*.62),cov=Math.min(1,(12+.8*w-r)*4);if(cov<=0)return;
+  let nx=(creamH(u-.3,v)-creamH(u+.3,v))/.6,ny=(creamH(u,v-.3)-creamH(u,v+.3))/.6;const l=Math.hypot(nx,ny,1.15),q=Math.max(0,-w)*Math.min(1,r/4);
+  return[cov,nx/l,ny/l,1.15/l,255-8*q,248-28*q,236-38*q];},.84,.25,.18,30);
+const m9Body=litSprite((u,v)=>{const up=v<-2.5,q=(v+2.5)/(up?7.5:14.5);if(q*q>=1)return;const w=11*(1-q*q)**(up?.5:.75),cov=Math.min(1,(w-Math.abs(u))*4);if(cov<=0)return;
+  const X=Math.max(-.98,Math.min(.98,u/w)),su=Math.asin(X)*7.2,row=Math.round(v/3.4),off=(row&1)*1.9,dx=su-Math.round((su-off)/3.8)*3.8-off,dy=v-row*3.4,dd=Math.hypot(dx,dy*1.15);
+  let nx=X*.9,ny=q*(up?.5:.6),col=[214+v,26+Math.max(0,-v)*4,44];
+  if(dd<1.25){nx-=dx*.38;ny-=dy*.38;col=dd<.62?[244,200,98]:[156,8,30];}
+  const l=Math.max(1,Math.hypot(nx,ny)/.98);nx/=l;ny/=l;return[cov,nx,ny,Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),...col];},.52,.62,.9,38);
+const m9Straw=g=>{m9Body(g);nbFl(g,'M0-8.6C-3-9-7-11.5-9-9C-5.5-9-4-7.5-6-4.5C-3-6-1.5-6 0-5C1-7.5 3.5-5 6-4.5C4.5-7.5 6-9 9-9C7-11.5 3-9 1-10L2-13.5L.2-13Z','#3f8a33');nbLn(g,'M0-8.4Q-3-9.6-7-9.4M0-8.4Q3-9.6 7-9.4M0-8.4L.8-12.6','#94cc6a',.6);};
+const m9B0=m7Orbs([[0,0,10,0]],[68,84,146],[22,20,70],.22,true);
+const m9Blue=g=>{m9B0(g);nbLn(g,'M-4.6-4.4L-2.6-3.6L-1.8-6L-.8-3.6L1.8-4.2L.4-2.4L2.2-.8L-.4-1.2L-1.4.8L-2.2-1.4L-4.4-1.2L-3-2.6Z','rgba(24,26,56,.9)',.9);};
+const m9Black=m7Orbs([[0,0,3.6,4.5],...[...Array(7)].map((_,i)=>[Math.cos(i*.9)*4.6,Math.sin(i*.9)*4.4,3.3,3]),...[...Array(11)].map((_,i)=>[Math.cos(i*.571)*8,Math.sin(i*.571)*7.8,3.1,0])],[66,22,70],[50,10,60],.9);
+const m9Leaf=g=>{nbFl(g,'M-11 4C-7-7 4-9 12-4C7 5-3 8-11 4Z','#3f9440');nbFl(g,'M-11 4C-5-2 3-5 12-4C5-7-5-5-11 4Z','#7cc45c');nbLn(g,'M-10 3.6Q0-1 9-3.4M-4 1L-3-3M2-1L4-4M-2 0L2 3','#c4e8a0',.55);};
+function v9Short(S){const{c,vx,vy,vw}=S,k=nbK(S),G=grainFill(c);
+  nbV(S,6*k,22*k,'rgba(120,70,40,.15)');nbV(S,4.4*k,14*k,'#d38f46');nbV(S,3.8*k,12.4*k,'#ffdc93');nbV(S,3.8*k,12.4*k,G);   // 시트
+  nbV(S,0,7*k,'#fff6ec');nbEvery(S,14*k,(i,h)=>nbPut(c,'straw5',strawSlice,vx[i],vy[i]+.4*k,k*.3,1.57+(rvHash(h)-.5)*.5));   // 크림층 속 딸기
+  nbV(S,-4.6*k,4.6*k,'#ffdc93');nbV(S,-4.6*k,4.6*k,G);nbV(S,-7.4*k,4.8*k,'#e9cdb6');nbV(S,-7.6*k,3.6*k,'#fffaf4');nbV(S,-6.2*k,1.8*k,'#fffaf4',1.2*k,4.5*k);
+  let j=0;nbEvery(S,15*k,(i,h)=>{const x=vx[i],y=vy[i]-10.5*k*vw[i];nbPut(c,'cr9',m9Cream,x,y,k*.68,Math.sin(h)*.5);
+    if(j++%2)nbPut(c,'st9',m9Straw,x,y-4.6*k,k*.61,Math.sin(h*2.3)*.3);});
+  fine(S,40,30,['#fff']);}
+function v9Tart(S){const{c,vx,vy,vw}=S,k=nbK(S);
+  nbV(S,4*k,23*k,'rgba(120,60,20,.17)');nbV(S,1*k,22*k,'#96551a');nbV(S,.4*k,20*k,'#d39039');nbV(S,.4*k,20*k,grainFill(c));
+  nbEvery(S,4.6*k,(i,h)=>{const x=vx[i],y=vy[i]+7*k*vw[i];nbDot(c,x,y,2.1*k,'#b06e27',3.8*k);nbDot(c,x-.5*k,y-.3*k,1.4*k,'#eeb45f',3.1*k);});   // 주름 타르트지
+  nbV(S,-2.6*k,12*k,'#e9b144');nbV(S,-3.2*k,10*k,'#ffdf8e');nbV(S,.6*k,1.1*k,'rgba(255,255,255,.75)');   // 커스터드
+  let j=0;nbEvery(S,9.4*k,(i,h)=>{const f=[0,1,2,1,3,1][j++%6],x=vx[i],y=vy[i]+(-6.5+(j%2)*2.6)*k*vw[i];
+    nbPut(c,['ras7','bl9','st9','bk9'][f],[m7Rasp,m9Blue,m9Straw,m9Black][f],x,y,k*[.55,.45,.58,.52][f],Math.sin(h*2.7)*.5);
+    if(j%5===0)nbPut(c,'lf9',m9Leaf,x+4*k,y-5*k,k*.42,Math.sin(h)-.4);});
+  nbEvery(S,3.2*k,(i,h)=>nbDot(c,vx[i]+(rvHash(h)-.5)*5*k,vy[i]+(-11+rvHash(h+1)*10)*k,(.3+rvHash(h+2)*.4)*k,'rgba(255,255,255,.9)'));}   // 슈가파우더
+Object.assign(NB_MY,{shortcake:v9Short,berrytart:v9Tart});NB_SMOOTH.add('shortcake').add('berrytart');
+
 function penSettleDuration(brush) {
-  return NB_MY[brush === 'lipoil' ? 'gloss' : brush] ? 4200 : brush === 'moonsilk' ? 3000 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
+  return NB_MY[brush === 'lipoil' ? 'gloss' : brush] ? 1500 : brush === 'moonsilk' ? 3000 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
 }
 function penSettleProgress(age, duration) {
   const t = Math.max(0, Math.min(1, age / duration));
@@ -8134,7 +8188,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
         vw[i] = Math.min(1.15, Math.max(.9, (.45 + .95 * review.vp[i]) * (1.14 - .36 * Math.min(1, review.vs[i] / 1.6))));
       }
     }
-    const TH = {crumb:1.10,jelly:0.92,puff:0.88,ganache:1.10,syrup:1.10,sprinkle:0.85,sorbet:0.85,honeycomb:0.88,marble:0.73,tiramisu:0.92,candy:1.10,waffle:0.85,tanghulu:1.55,cotton:0.88,lace:0.65,creamsoda:0.92,montblanc:1.08,millefeuille:0.92,nougat:0.69,shortcake:0.67,churro:0.85,pudding:0.81,berrytart:0.69,caramel:0.65,glaze:1.22,malatang:1.20,boba2:1.10,macaron2:1.15,sakura:1.22}[brushId];   // sweet 획 두께 통일
+    const TH = {crumb:1.10,jelly:0.92,puff:0.88,ganache:1.10,syrup:1.10,sprinkle:0.85,sorbet:0.85,honeycomb:0.88,marble:0.73,tiramisu:0.92,candy:1.10,waffle:0.85,tanghulu:1.55,cotton:0.88,lace:0.65,creamsoda:0.92,montblanc:1.08,millefeuille:0.92,nougat:0.69,shortcake:0.90,churro:1.10,pudding:0.81,berrytart:0.95,caramel:0.65,glaze:1.22,malatang:1.20,boba2:1.10,macaron2:1.15,sakura:1.22}[brushId];   // sweet 획 두께 통일
     if (TH) { S.sizeMul *= TH; S.sz = Math.pow(S.sizeMul, .6) * 1.45; }
     ctx.save();
     try {
@@ -8612,7 +8666,27 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
+    const strokeCache = new Map(); let strokeCachePx = 0;
     function renderStroke(ctx, stroke, w, h, options = {}) {
+      if (Object.keys(options).length || stroke?.tool !== 'pen' || !stroke.pts?.length) return renderStrokeRaw(ctx, stroke, w, h, options);
+      const m = ctx.getTransform(), q = Math.min(3, Math.ceil(Math.hypot(m.a, m.b) * 4) / 4) || 1, f = stroke.pts[0];
+      const key = [w, h, q, stroke.pts.length, stroke.brush, stroke.colorId, stroke.size, f.x, f.y].join();
+      let e = strokeCache.get(stroke);
+      if (!e || e.key !== key) {
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const p of stroke.pts) { x0 = Math.min(x0, p.x * w); y0 = Math.min(y0, p.y * h); x1 = Math.max(x1, p.x * w); y1 = Math.max(y1, p.y * h); }
+        x0 = Math.floor(x0 - 70); y0 = Math.floor(y0 - 70);
+        const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 + 70 - x0) * q); cv.height = Math.ceil((y1 + 70 - y0) * q);
+        if (cv.width * cv.height > 4e6) return renderStrokeRaw(ctx, stroke, w, h, options);
+        const g = cv.getContext('2d'); g.setTransform(q, 0, 0, q, -x0 * q, -y0 * q); renderStrokeRaw(g, stroke, w, h, options);
+        if (e) strokeCachePx -= e.px;
+        e = { key, cv, x0, y0, bw: cv.width / q, bh: cv.height / q, px: cv.width * cv.height }; strokeCachePx += e.px;
+      }
+      strokeCache.delete(stroke); strokeCache.set(stroke, e);
+      ctx.drawImage(e.cv, e.x0, e.y0, e.bw, e.bh);
+      for (const [old, v] of strokeCache) { if (strokeCachePx <= 2.4e7 || old === stroke) break; strokeCache.delete(old); strokeCachePx -= v.px; v.cv.width = v.cv.height = 0; }
+    }
+    function renderStrokeRaw(ctx, stroke, w, h, options = {}) {
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'ink') {
@@ -9036,11 +9110,14 @@ function renderFineline(ctx, stroke, w, h) {
         && a.w === b.w && a.h === b.h && a.dpr === b.dpr);
     }
 
+    const lazyCards = new WeakMap();
+    const lazyObserver = new IntersectionObserver(list => { for (const en of list) if (en.isIntersecting) { lazyObserver.unobserve(en.target); const a = lazyCards.get(en.target); if (a) renderCardToCanvas(en.target, ...a); } }, { rootMargin: '300px' });
     function renderCardToCanvas(canvas, card, side, options = {}) {
       if (!canvas || !card) return;
       const rect = canvas.getBoundingClientRect();
       const w = Math.max(1, canvas.clientWidth || Math.round(rect.width));
       const h = Math.max(1, canvas.clientHeight || Math.round(rect.height));
+      if (!options.highRes && canvas?.isConnected && (rect.top > innerHeight + 300 || rect.bottom < -300)) { lazyCards.set(canvas, [card, side, options]); lazyObserver.observe(canvas); return; }
       const maxDpr = options.highRes ? 3 : 2;
       const dpr = Math.min(Math.max(window.devicePixelRatio || 1, options.minDpr || 1), maxDpr);
       const pxW = Math.round(w * dpr), pxH = Math.round(h * dpr);
@@ -9106,7 +9183,7 @@ function renderFineline(ctx, stroke, w, h) {
     const pendingPenStrokes = new WeakSet();
     const strokeMasks = new WeakMap();
     function needsPenSettle(stroke) {
-      return stroke?.tool === 'pen' && (['caramel', 'rosegold', 'moonsilk'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
+      return stroke?.tool === 'pen' && !['gloss', 'lipoil', 'montblanc', 'churro', 'shortcake', 'berrytart'].includes(stroke.brush) && (['caramel', 'rosegold', 'moonsilk'].includes(stroke.brush) || NB_MY[stroke.brush === 'lipoil' ? 'gloss' : stroke.brush])
         && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     }
     function finishPenSettle(side, item) {
@@ -9488,7 +9565,7 @@ function renderFineline(ctx, stroke, w, h) {
           const dy = (pos.y - filterState.rawY) * scaleH;
           const speed = Math.hypot(dx, dy) / dt;
           // Keep only a small amount of smoothing so the line feels calm without trailing the Pencil.
-          const tau = 5 + 18 * Math.exp(-speed * 1.1);
+          const tau = 1 + 5 * Math.exp(-speed * 1.4);
           const blend = includeTiny && sample === event ? 1 : 1 - Math.exp(-dt / tau);
           const sx = (includeTiny && sample === event) ? pos.x : filterState.x + (pos.x - filterState.x) * blend;
           const sy = (includeTiny && sample === event) ? pos.y : filterState.y + (pos.y - filterState.y) * blend;
