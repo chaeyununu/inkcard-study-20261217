@@ -1,9 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-
-  <link rel="apple-touch-icon" href="./icon.png">
-<link rel="icon" type="image/png" href="./icon.png"> 
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>InkCard Studio — 레이저 필기 플래시카드 스튜디오</title>
@@ -8089,11 +8086,11 @@ function v8Churro(S){const{c,n,vx,vy,va}=S,k=nbK(S);
 Object.assign(NB_MY,{churro:v8Churro});NB_SMOOTH.add('churro');
 
 /* ── v9 딸기 생크림 · 베리 타르트 (과일·크림은 한 번만 계산해 재사용) ── */
-const litSprite=(fn,amb,dif,spec,pw)=>g=>{const N=160,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),d=im.data;
-  for(let py=0;py<N;py++)for(let px=0;px<N;px++){const u=px/5-16,v=py/5-16,o=fn(u,v),cov=o?o[0]:0,sa=.3*Math.max(0,1-Math.hypot((u-1)/13,(v-6)/10)),al=cov+sa*(1-cov),p=(py*N+px)*4;
+const litSprite=(fn,amb,dif,spec,pw,sh=[120,60,40],sa0=.3)=>g=>{const N=160,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),d=im.data;
+  for(let py=0;py<N;py++)for(let px=0;px<N;px++){const u=px/5-16,v=py/5-16,o=fn(u,v),cov=o?o[0]:0,sa=sa0*Math.max(0,1-Math.hypot((u-1)/13,(v-6)/10)),al=cov+sa*(1-cov),p=(py*N+px)*4;
     if(!al)continue;let lam=0,sp=0;
     if(o){const[,nx,ny,nz]=o;lam=Math.max(0,-.45*nx-.6*ny+.66*nz);sp=255*Math.max(0,-.25*nx-.33*ny+.91*nz)**pw*spec;}
-    for(let i=0;i<3;i++)d[p+i]=((o?(o[4+i]*(amb+dif*lam)+sp)*cov:0)+[120,60,40][i]*sa*(1-cov))/al;d[p+3]=al*255;}
+    for(let i=0;i<3;i++)d[p+i]=((o?(o[4+i]*(amb+dif*lam)+sp)*cov:0)+sh[i]*sa*(1-cov))/al;d[p+3]=al*255;}
   x.putImageData(im,0,0);g.drawImage(cv,-16,-16,32,32);};
 const creamH=(u,v)=>{const r=Math.hypot(u,v*1.06),t=Math.min(1,r/12.4);return Math.sqrt(1-t*t)*6+Math.cos(7*Math.atan2(v,u)+r*.62)*1.8*Math.min(1,r/4)*(1-t**4)+4.5*Math.exp(-r*r/10);};
 const m9Cream=litSprite((u,v)=>{const a=Math.atan2(v,u),r=Math.hypot(u,v*1.06),w=Math.cos(7*a+r*.62),cov=Math.min(1,(12+.8*w-r)*4);if(cov<=0)return;
@@ -8395,7 +8392,7 @@ NB_MY.fx=(S,id)=>{const t=NB_MY.fxMap[id];if(!t||S.settled)return;trail(S,11,(x,
   else{c.rotate(a*5+h);c.scale(Math.cos(a*8+h)*.6+.4,1);nbFl(c,'M-2.6 0L-.4-2.4L2.8-.6L.4 2.2Z','#dfa630');nbFl(c,'M-1 0L-.2-1.3L1.3-.3Z','#fff3b8');}
   c.restore();});};
 // 움직임이 없는 몸통은 손을 떼면 한 번만 그려 두고, 반짝임만 서서히 사라짐 (렉 방지)
-const bodyCache=new Map(),STILL=['montblanc','churro','shortcake','berrytart','macaron2','waffle','nougat','malatang','glaze','pudding','millefeuille','brulee'];
+const bodyCache=new Map(),STILL=['montblanc','churro','shortcake','berrytart','macaron2','waffle','nougat','sorbet','glaze','pudding','millefeuille','brulee'];
 NB_MY.draw=(S,id)=>{const fn=NB_MY[id],{c,n,vx,vy,vt}=S;if(!STILL.includes(id)||S.settled||S.now-vt[n-1]<140)return fn(S);
   const m=c.getTransform(),Z=Math.hypot(m.a,m.b)||1,key=[id,n,vx[0],vy[0],vx[n-1],vy[n-1],Z].join();let e=bodyCache.get(key);
   if(!e){const M=60*nbK(S),X=vx.slice(0,n),Y=vy.slice(0,n),x0=Math.min(...X)-M,y0=Math.min(...Y)-M,cv=document.createElement('canvas');
@@ -8434,6 +8431,50 @@ function v17Brulee(S){const k=nbK(S),c=S.c,{vx,vy}=S;
     nbPut(c,'ras7',m7Rasp,x,y-k,k*.6,h);if(j++%2)nbPut(c,'st9',m9Straw,x+8*k,y,k*.52,.5);else nbPut(c,'bl9',m9Blue,x+7*k,y+k,k*.46,h);});
   nbEvery(S,5*k,(i,h)=>nbDot(c,vx[i]+(rvHash(h)-.5)*6*k,vy[i]+(-9+rvHash(h+1)*9)*k,(.25+rvHash(h+2)*.4)*k,'rgba(255,255,255,.9)'));}
 NB_MY.millefeuille=v17Mille;NB_MY.brulee=v17Brulee;NB_SMOOTH.add('millefeuille').add('brulee').add('pudding');
+
+/* ── v18 소르베 · 탕후루 · 마라탕 ── */
+const snowClump=(P,q)=>litSprite((u,v)=>{const R=10.6+(vnz(u*.42+q*7,v*.42)-.5)*6+(vnz(u*1.5,v*1.5+q*9)-.5)*2.8,cov=Math.min(1,(R-Math.hypot(u,v))*1.2);if(cov<=0)return;
+  let nx=u/R*.7+(vnz(u*1.05+q*3,v*1.05)-.5)*1.05,ny=v/R*.7+(vnz(u*1.05,v*1.05+q*5)-.5)*1.05;const l=Math.max(1,Math.hypot(nx,ny)/.96);nx/=l;ny/=l;
+  const m=vnz(u*.3+q,v*.3+11)*.8,col=vnz(u*2.4+5,v*2.4+q)>.82?[255,255,255]:[0,1,2].map(i=>P[i]+(255-P[i])*m);
+  return[cov,nx,ny,Math.sqrt(Math.max(0,1-nx*nx-ny*ny)),...col];},.82,.3,.5,8,[132,122,196],.22);
+function v18Sorbet(S){const k=nbK(S),c=S.c,{vx,vy,vw}=S,P=rvMix(S.vc[S.n>>1],[255,255,255],.4).map(Math.round),key='sn'+P,fns=[0,1,2].map(q=>snowClump(P,q));
+  let j=0;nbEvery(S,5.2*k,(i,h)=>{const q=j++%3;nbPut(c,key+q,fns[q],vx[i]+(rvHash(h)-.5)*3*k,vy[i]+(rvHash(h+1)-.5)*7*k*vw[i],k*(.7+rvHash(h+2)*.3),(rvHash(h+3)-.5)*.6);});   // 포슬한 눈 덩어리
+  nbEvery(S,2.6*k,(i,h)=>{const x=vx[i]+(rvHash(h+4)-.5)*7*k,y=vy[i]+(rvHash(h+5)-.5)*25*k,r=(.4+rvHash(h+6)**3*1.6)*k;nbDot(c,x,y+.5*k,r,rvRgba(P,.75));nbDot(c,x,y,r*.8,'#fff');});   // 흩날린 눈가루
+  nbEvery(S,110*k,(i,h)=>nbPut(c,'lf9',m9Leaf,vx[i]+6*k,vy[i]-9*k,k*.5,-.5));
+  nbEvery(S,25*k,(i,h)=>nbPut(c,'gw',gSnow,vx[i]+(rvHash(h)-.5)*14*k,vy[i]+(rvHash(h+7)-.6)*15*k,k*(.22+rvHash(h+2)*.3),0));}
+const glassCoat=(fruit,rx,ry,cy,tip,q)=>g=>{g.save();g.scale(.93,.93);fruit(g);g.restore();
+  const N=160,cv=document.createElement('canvas');cv.width=cv.height=N;const x=cv.getContext('2d'),im=x.createImageData(N,N),d=im.data;   // 픽셀 단위 설탕 유리막
+  for(let py=0;py<N;py++)for(let px=0;px<N;px++){const u=px/5-16,v=py/5-16-cy,a=u/(rx*(1-tip*Math.max(0,v/ry)**2)),b=v/ry,r=Math.hypot(a,b)+(vnz(u*.5+q*5,v*.5)-.5)*.05,cov=Math.min(1,(1-r)*40);if(cov<=0)continue;
+    const nx=a+(vnz(u*.3+q,v*.3)-.5)*.15,ny=b+(vnz(u*.3,v*.3+q)-.5)*.15,nz=Math.sqrt(Math.max(.02,1-nx*nx-ny*ny)),X=2*nz*nx,Y=2*nz*ny,
+      win=sm01(-.92,-.74,Y)*(1-sm01(-.5,-.32,Y))*sm01(-.94,-.7,X)*(1-sm01(.05,.32,X)),win2=sm01(.5,.68,X)*(1-sm01(.86,.97,X))*sm01(-.12,.1,Y)*(1-sm01(.5,.72,Y)),
+      sp=Math.min(1,win+win2*.75+Math.max(0,-.3*nx-.42*ny+.86*nz)**110+(r>.9&&r<.965?.6*Math.max(0,.35*a+.9*b):0)),am=Math.min(1,(1-Math.sqrt(Math.max(0,1-r*r)))**2.2)*.74,al=Math.min(1,am+sp),p=(py*N+px)*4;
+    if(al){d[p]=(255*sp+242*am*(1-sp))/al;d[p+1]=(255*sp+160*am*(1-sp))/al;d[p+2]=(255*sp+52*am*(1-sp))/al;d[p+3]=Math.min(1,al)*cov*255;}}
+  x.putImageData(im,0,0);g.drawImage(cv,-16,-16,32,32);
+  for(const[bx,by,br]of[[5,6,.7],[6.8,3.6,.4],[-6.4,5.4,.45]]){g.strokeStyle='rgba(255,246,220,.95)';g.lineWidth=.3;g.beginPath();g.arc(bx,by,br,0,6.29);g.stroke();}};
+const gFruit=[glassCoat(m9Body,12.4,12.8,.6,.3,1),glassCoat(m7Orbs([[0,0,10.6,0]],[166,208,80],[90,85,0],.6,true),11.6,11.6,0,0,2),glassCoat(m9Body,12.4,12.8,.6,.3,3),
+  glassCoat(piece(10.8,10.4,2.3,(r,f)=>[255,138+(1-r)*62+f*24,16+(1-r)*40],.35,.9,50),11.8,11.4,0,0,4),glassCoat(m9Body,12.4,12.8,.6,.3,5),glassCoat(m7Orbs([[0,0,10.4,0]],[138,20,76],[90,10,30],.8),11.4,11.4,0,0,6)];
+function v18Tang(S){const{c,n,vx,vy,vw}=S,k=nbK(S);
+  const stick=(i,j,len)=>{const dx=vx[i]-vx[j],dy=vy[i]-vy[j],l=Math.hypot(dx,dy)||1,x=vx[i]+dx/l*len,y=vy[i]+dy/l*len;nbSeg(c,vx[i],vy[i],x,y,4*k,'#8a5f30');nbSeg(c,vx[i],vy[i],x,y,2.6*k,'#e2bd83');nbSeg(c,vx[i],vy[i],x,y,.7*k,'#f8e2b8');};
+  if(n>3){const q=Math.min(n-1,8);stick(0,q,26*k);stick(n-1,n-1-q,16*k);}
+  nbPath(S,()=>0,3.4*k,'#c8975c');nbPath(S,()=>0,6.4*k,'rgba(232,152,46,.55)');nbPath(S,()=>-1.4*k,.8*k,'rgba(255,246,218,.95)');   // 굳은 설탕 실
+  let j=0;nbEvery(S,21*k,(i,h)=>{const f=j++%6,a=Math.max(0,S.now-S.vt[i]),w=a<1400?.11*Math.exp(-a/350)*Math.cos(a/80):0;
+    c.save();c.translate(vx[i],vy[i]);c.scale(1+w,1-w);nbPut(c,'gc'+f,gFruit[f],0,0,k*1.14,Math.sin(h*1.9)*.14);c.restore();
+    if(j%3===1)nbPut(c,'gg',gGold,vx[i]-6*k,vy[i]-8*k,k*.36,0);});}
+const steam=g=>{for(let i=0;i<22;i++){const t=i/21,x=Math.sin(t*7.4)*4.4*(.35+t),y=12-t*25,r=1.6+t*3.4,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,`rgba(160,142,142,${.19*Math.sin(Math.PI*(t*.92+.04))})`);q.addColorStop(1,'rgba(160,142,142,0)');nbDot(g,x,y,r,q);}};
+const mlF=[shrimp,piece(8.4,8.2,2,(r,f)=>[255-f*12,238-f*28,204-f*44],.32,.9,40),bok,beef,piece(9,8,3.4,(r,f)=>f>.6?[212,124,34]:[252,190,80],1.8,.4,14),lotus,
+  piece(9.4,7,2,r=>r>.72?[116,68,40]:[180,124,80],.5,.45,18),egg,piece(10,7.4,2.2,(r,f)=>[50+f*44,28+f*20,24+f*16],2.1,.95,30),enoki];
+function v18Mala(S){const k=nbK(S),c=S.c,{vx,vy,vw}=S,{fade,time}=linger(S);
+  nbV(S,5.4*k,31*k,'rgba(120,50,20,.18)');nbV(S,1.4*k,30*k,'#d6cbc0');nbV(S,0,29*k,'#fffdf9');nbV(S,0,25.4*k,'#b8281a');nbV(S,0,24*k,'#fbeee2');
+  drink(S,'mala',11.4*k,[196,40,8],[96,6,0],[246,124,30],'rgba(80,8,0,.34)');
+  nbV(S,2*k,3*k,'rgba(255,228,186,.66)',4.4*k,9*k);nbV(S,-1.5*k,2.2*k,'rgba(255,238,208,.5)',4*k,7*k);   // 넓적 당면
+  nbEvery(S,3.6*k,(i,h)=>{const x=vx[i]+(rvHash(h+9)-.5)*4*k,y=vy[i]+(rvHash(h)-.5)*18*k*vw[i],r=(.5+rvHash(h+1)**2*2)*k;nbDot(c,x,y,r,'rgba(255,128,10,.72)');nbDot(c,x-r*.3,y-r*.35,r*.28,'#ffe9b0');});   // 고추기름
+  let j=0;nbEvery(S,12.4*k,(i,h)=>{const f=j++%10,x=vx[i],y=vy[i]+((j%2?2:-3.4)+(rvHash(h)-.5)*2)*k;nbPut(c,'mm'+f,mlF[f],x,y,k*.86,Math.sin(h*3)*.5);
+    nbDot(c,x,y+5*k,6.6*k,'rgba(166,26,4,.46)',2.8*k);c.strokeStyle='rgba(255,168,80,.8)';c.lineWidth=.7*k;c.beginPath();c.ellipse(x,y+3.8*k,6.4*k,2*k,0,.25,2.9);c.stroke();});   // 국물에 잠김
+  nbEvery(S,6.4*k,(i,h)=>{const x=vx[i]+(rvHash(h+3)-.5)*6*k,y=vy[i]+(rvHash(h+4)-.5)*17*k;if((h|0)%3)nbDot(c,x,y,1*k,'#fff1c6',.55*k,h);else{nbDot(c,x,y,1.2*k,'#4a1208');nbDot(c,x-.3*k,y-.3*k,.35*k,'#c98a70');}});   // 깨·마라 후추
+  nbEvery(S,38*k,(i,h)=>nbPut(c,'lf9',m9Leaf,vx[i]+7*k,vy[i]-4*k,k*.26,h));
+  nbEvery(S,40*k,(i,h)=>{const w=Math.sin(time/480+h)*fade;c.globalAlpha=.95-.25*Math.abs(w);nbPut(c,'stm',steam,vx[i]+w*3*k,vy[i]-(27+w*5)*k,k*(1+rvHash(h)*.35),(rvHash(h+1)-.5)*.3);c.globalAlpha=1;});}
+delete NB_MY.fxMap.malatang;
+Object.assign(NB_MY,{sorbet:v18Sorbet,tanghulu2:v18Tang,malatang:v18Mala});
 
 function penSettleDuration(brush) {
   return 4600;
@@ -9536,6 +9577,7 @@ function renderFineline(ctx, stroke, w, h) {
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       if (settling) pendingPenStrokes.add(stroke);
       wetStrokes[side].push({ stroke, card, settling, start: performance.now() });
+      for (const item of wetStrokes[side]) item.snap = null;
       const busy = wetStrokes[side].filter(item => item.settling);   // 동시에 움직이는 획은 5개까지 (렉 방지)
       if (busy.length > 5) { wetStrokes[side].splice(wetStrokes[side].indexOf(busy[0]), 1); finishPenSettle(side, busy[0]); }
       if (!settling) {
@@ -9561,6 +9603,9 @@ function renderFineline(ctx, stroke, w, h) {
       }
       return wetCanvases.tree;
     }
+    let penDown = false;
+    document.addEventListener('pointerdown', () => { penDown = true; }, true);
+    for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { penDown = false; }, true);
     function animateWetInk(now) {
       wetFrame = 0;
       if (now - wetLast < 32) { wetFrame = requestAnimationFrame(animateWetInk); return; }
@@ -9582,6 +9627,8 @@ function renderFineline(ctx, stroke, w, h) {
         const ctx = canvas.getContext('2d');
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
         wetCanvases[side + 'Drawn'] = false;
+        const due = new Set(); let budget = penDown ? 4 : 14;
+        for (const i of [...list].sort((a, b) => (a.snapAt || 0) - (b.snapAt || 0))) if (!i.snap || (budget > 0 && (!penDown || now - i.snapAt > 90))) { due.add(i); budget -= i.cost || 4; }
         wetStrokes[side] = list.filter(item => {
           const age = now - item.start;
           const visible = side === 'tree' ? state.mode === 'tree' : state.mode === 'flip' && item.card === activeCard();
@@ -9599,6 +9646,11 @@ function renderFineline(ctx, stroke, w, h) {
             ctx.translate(finiteNum(state.treePanX, 0), finiteNum(state.treePanY, 0));
             ctx.scale(state.treeZoom || .82, state.treeZoom || .82);
           }
+          if (!due.has(item) && item.snap && item.snapW === canvas.width) {
+            ctx.globalAlpha = item.settling ? 1 : .48 * glow; ctx.drawImage(item.snap, 0, 0, side === 'tree' ? TREE_WORLD_W : w, side === 'tree' ? TREE_WORLD_H : h); ctx.restore();
+            active = true; wetCanvases[side + 'Drawn'] = true; return true;
+          }
+          const t0 = performance.now();
           // Composite a separate surface so material painters may use their own alpha.
           const layer = wetCanvases[side + 'Layer'] || (wetCanvases[side + 'Layer'] = document.createElement('canvas'));
           const lw = side === 'tree' ? TREE_WORLD_W : w, lh = side === 'tree' ? TREE_WORLD_H : h;
@@ -9622,17 +9674,14 @@ function renderFineline(ctx, stroke, w, h) {
           const at = order ? order.indexOf(item.stroke) : -1;
           if (at >= 0) for (const later of order.slice(at + 1)) {
             if (pendingPenStrokes.has(later) || later.tool === 'eraser') continue;
-            let mask = strokeMasks.get(later);
-            if (!mask || mask.width !== layer.width || mask.height !== layer.height) {
-              mask = document.createElement('canvas'); mask.width = layer.width; mask.height = layer.height;
-              const mc = mask.getContext('2d'); mc.setTransform(scale, 0, 0, scale, 0, 0);
-              renderStroke(mc, later, lw, lh); strokeMasks.set(later, mask);
-            }
-            lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalAlpha = 1;
-            lc.globalCompositeOperation = 'destination-out'; lc.drawImage(mask, 0, 0); lc.restore();
+            lc.save(); lc.globalAlpha = 1; lc.globalCompositeOperation = 'destination-out'; renderStroke(lc, later, lw, lh); lc.restore();
           }
           ctx.globalAlpha = item.settling ? 1 : .48 * glow;
           ctx.drawImage(layer, 0, 0, lw, lh); ctx.restore();
+          const snap = item.snap || (item.snap = document.createElement('canvas'));
+          if (snap.width !== layer.width || snap.height !== layer.height) { snap.width = layer.width; snap.height = layer.height; }
+          const sx = snap.getContext('2d'); sx.clearRect(0, 0, snap.width, snap.height); sx.drawImage(layer, 0, 0);
+          item.snapW = canvas.width; item.snapAt = now; item.cost = performance.now() - t0;
           active = true; wetCanvases[side + 'Drawn'] = true;
           return true;
         });
