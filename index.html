@@ -9720,6 +9720,20 @@ function renderFineline(ctx, stroke, w, h) {
       return wetCanvases.tree;
     }
     let penDown = false;
+    const beatDot = document.createElement('i');
+    beatDot.id = 'penBeat';
+    beatDot.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;background:#fff;opacity:.01;pointer-events:none;z-index:99998;will-change:transform';
+    let beatFrame = 0, beatSide = 0, lastTouchAt = performance.now();
+    const beat = () => {
+      // 10분 넘게 손대지 않으면 배터리를 위해 멈춤 (다시 닿으면 재개)
+      if (!document.hidden && (state.mode === 'flip' || state.mode === 'tree') && performance.now() - lastTouchAt < 600000) { if (!beatDot.isConnected) document.body.append(beatDot); beatDot.style.transform = `translateZ(0) translateX(${beatSide ^= 1}px)`; }
+      beatFrame = requestAnimationFrame(beat);
+    };
+    const restartBeat = () => { cancelAnimationFrame(beatFrame); beatFrame = requestAnimationFrame(beat); };
+    const wake = () => { if (document.hidden) return; lastTouchAt = performance.now(); penDown = false; restartBeat(); if (state.mode === 'flip') requestAnimationFrame(() => syncFlipView()); };
+    for (const type of ['visibilitychange', 'pageshow', 'focus']) (type === 'visibilitychange' ? document : window).addEventListener(type, wake);
+    for (const type of ['pointerdown', 'pointermove', 'touchstart']) document.addEventListener(type, () => { lastTouchAt = performance.now(); }, { capture: true, passive: true });
+    setTimeout(restartBeat, 0);
     const stylusIn = e => Array.from(e.changedTouches || []).some(t => t.touchType === 'stylus');
     const penMark = () => { window.__penAt = performance.now(); window.__cancelFlip?.(); };
     document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penMark(); }, true);
@@ -9735,6 +9749,7 @@ function renderFineline(ctx, stroke, w, h) {
       const box = document.createElement('pre'), lines = [];
       box.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;max-width:70vw;font:10px/1.35 monospace;background:rgba(0,0,0,.78);color:#fff;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';
       (document.body || document.documentElement).append(box);
+      window.__penlog = m => { lines.push(`${(performance.now() / 1000).toFixed(2)} ${m}`); box.textContent = lines.slice(-16).join('\n'); };
       const log = e => { const who = e.changedTouches ? Array.from(e.changedTouches).map(t => (t.touchType || '?') + ':' + Math.round(t.radiusX || 0)).join(',') : e.pointerType;
         lines.push(`${(performance.now() / 1000).toFixed(2)} ${e.type} ${who} ${e.target.id || String(e.target.className).slice(0, 20) || e.target.tagName}`); box.textContent = lines.slice(-16).join('\n'); };
       for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel']) document.addEventListener(type, log, { capture: true, passive: true });
@@ -9968,7 +9983,8 @@ function renderFineline(ctx, stroke, w, h) {
 
       const scheduleDrawingRender = () => {
         if (drawingRenderFrame || !currentStroke) return;
-        drawingRenderFrame = requestAnimationFrame(() => {
+        const run = () => {
+          if (!drawingRenderFrame) return; cancelAnimationFrame(drawingRenderFrame); clearTimeout(guard);
           drawingRenderFrame = 0;
           const t0 = performance.now();
           try {
@@ -9979,7 +9995,9 @@ function renderFineline(ctx, stroke, w, h) {
           }
           if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
               && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { const cost = performance.now() - t0; if (cost < 12) scheduleDrawingRender(); else setTimeout(scheduleDrawingRender, cost * 3); }
-        });
+        };
+        drawingRenderFrame = requestAnimationFrame(run);
+        const guard = setTimeout(run, 70);
       };
 
       const getPressure = (e) => {
@@ -9989,7 +10007,8 @@ function renderFineline(ctx, stroke, w, h) {
         if (!Number.isFinite(raw) || raw <= 0) return fallback;
         return Math.max(0.04, Math.min(1, raw));
       };
-      const eventTime = (e) => Number.isFinite(e.timeStamp) ? e.timeStamp : performance.now();
+      let clockSkew = 0;
+      const eventTime = (e) => { const now = performance.now(), t = e.timeStamp; if (!Number.isFinite(t)) return now; if (Math.abs(t + clockSkew - now) > 250) clockSkew = now - t; return t + clockSkew; };
       const getTilt = (e) => {
         const tilt = Math.hypot(Number(e.tiltX) || 0, Number(e.tiltY) || 0) / 75;
         return Math.max(0, Math.min(1, tilt || (Number.isFinite(e.altitudeAngle) ? 1 - e.altitudeAngle / (Math.PI / 2) : 0)));
@@ -10058,6 +10077,8 @@ function renderFineline(ctx, stroke, w, h) {
         };
         filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time, tilt: getTilt(e) };
         paintChangedStroke(0);
+        try { side === 'tree' ? renderTreeLiveCanvas(currentStroke) : renderLiveStroke(liveCanvas, currentStroke, 1.5); } catch (_) {}
+        window.__penlog?.('획 시작 ' + source);
         state.dockOpen = false;
         document.getElementById('toggleDockBtn')?.setAttribute('aria-pressed', 'false');
         hideBrushDock(true);
@@ -10140,7 +10161,7 @@ function renderFineline(ctx, stroke, w, h) {
       const endDraw = (e, source) => {
         if (!drawing || source !== inputSource) return;
         if (e) collectPointerSamples(e, true);
-        const completedStroke = currentStroke;
+        const completedStroke = currentStroke; window.__penlog?.('획 끝, 점 ' + (currentStroke?.pts.length || 0));
         const first = completedStroke?.pts?.[0];
         if (first) {
           const sw = side === 'tree' ? TREE_WORLD_W * (state.treeZoom || 1) : canvas.clientWidth || 1, sh = side === 'tree' ? TREE_WORLD_H * (state.treeZoom || 1) : canvas.clientHeight || 1;
