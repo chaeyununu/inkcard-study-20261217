@@ -1497,6 +1497,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
 }
 @media(prefers-reduced-motion:reduce){#boardRecallDialog .br-track i{transition:none}}
 </style>
+<style>canvas,.flip-perspective,.review-focus-perspective,#treeWorkspace{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}</style>
 </head>
 <body class="flex flex-col h-screen w-screen overflow-hidden select-none">
 
@@ -8562,6 +8563,34 @@ Object.assign(NB_MY,{gloss:v20Lip,brulee:v20Brulee,rhinestone:v20Tennis,glasslin
 Object.assign(NB_MY.fxMap,{gloss:'rose',rhinestone:'ice',glassline:'ice',trace:'pink',starlight:'gold'});
 for(const id of ['gloss','glassline','trace','starlight','rhinestone'])NB_SMOOTH.add(id);
 
+/* ── v21 탕후루: 설탕 유리 코팅 리본 + 가끔 꼬치 한 주기 ── */
+function tangRibbon(S,i0,i1,k){const D=Object.create(S),R=10.8*k;D.n=i1-i0;for(const key of['vx','vy','va','vt','vw','vnx','vny','vc'])D[key]=S[key].slice(i0,i1);
+  gel(D,'tgr',R,(nx,ny,nz,X,Y,t,s,o)=>{const u=X/k,v=Y/k,rim=1-nz,lam=Math.max(0,-.45*nx-.6*ny+.66*nz),h=Math.max(0,-.27*nx-.36*ny+.89*nz),
+      sp=Math.min(1,winR(nx,ny,nz)*.96+h**85*1.3+Math.max(0,.38*nx+.52*ny+.76*nz)**55*.6),
+      crack=(1-sm01(0,.02,Math.abs(vnz(u/5+21,v/5+21)-.5)))*sm01(.5,.8,t),out=[0,0,0,1];
+    let q,a=1;
+    if(t>.74){q=[255,188,104];q=q.map((m,i)=>m+([214,116,24][i]-m)*sm01(.82,1,t));a=.58+.3*sm01(.85,1,t);}   // 겉의 투명한 설탕막
+    else{const f=vnz(u/6+3,v/6+3),pale=sm01(.55,.85,vnz(u/11+9,v/4+9))*(1-sm01(.1,.5,t));q=[196+f*52,10+f*36,34+f*20];q=q.map((m,i)=>m+([255,150,132][i]-m)*pale*.7);
+      const row=Math.floor(o/(5.2*k)+10),dx=(((s/(7*k)+(row&1)*.5)%1)-.5)*7*k,dy=((o/(5.2*k)+10)%1-.5)*5.2*k,d=Math.hypot(dx,dy*1.25)/k;   // 딸기 씨
+      if(Math.abs(o)<R*.6){if(d<.9)q=[250,204,98];else if(d<1.65)q=[132,0,22];}
+      if(t>.69)q=[255,214,182];}
+    for(let i=0;i<3;i++){let m=q[i]*(.66+.48*lam);m+=(255-m)*crack*.55;out[i]=m+(255-m)*sp;}out[3]=Math.min(1,a+sp+crack*.3);return out;},
+    'rgba(150,24,30,.34)',(h,s,o)=>h+(vnz(s/(10*k)+40,o/(10*k)+40)-.5)*2.6*k);}
+function v21Tang(S){const{c,n,vx,vy,va,vw,vnx,vny}=S,k=nbK(S);if(!n)return;
+  const G=21*k,W=6*G+12*k,P=900*k,off=((S.seed|0)%7===0?36:420)*k,win=a=>a>=off&&(a-off)%P<W;
+  let i0=0;for(let i=1;i<=n;i++)if(i===n||win(va[i])!==win(va[i0])){
+    if(!win(va[i0])){if(i-i0>1||n===1)tangRibbon(S,i0,i,k);}
+    else if(i-i0>1){const line=(w,col)=>{c.beginPath();const dx=vx[i0+1]-vx[i0],dy=vy[i0+1]-vy[i0],l=Math.hypot(dx,dy)||1;c.moveTo(vx[i0]-dx/l*5*k,vy[i0]-dy/l*5*k);for(let q=i0;q<i;q++)c.lineTo(vx[q],vy[q]);c.strokeStyle=col;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.stroke();};
+      line(4*k,'#8a5f30');line(2.6*k,'#e2bd83');line(.7*k,'#f8e2b8');   // 꼬치
+      const start=va[i0];let q=i0;for(let j=0;j<6;j++){const at=start+6*k+G*(j+.5);while(q<i&&va[q]<at)q++;if(q>=i)break;
+        const age=Math.max(0,S.now-S.vt[q]),w=age<1400?.11*Math.exp(-age/350)*Math.cos(age/80):0;
+        c.save();c.translate(vx[q],vy[q]);c.scale(1+w,1-w);nbPut(c,'gc'+j,gFruit[j],0,0,k*1.12,Math.sin(j*2.3)*.14);c.restore();}}
+    i0=i;}
+  nbEvery(S,37*k,(i,h)=>{if(win(va[i]))return;const d=(h|0)%2?1:-1,x=vx[i]+vnx[i]*d*9.6*k,y=vy[i]+vny[i]*d*9.6*k;nbDot(c,x,y,(3+rvHash(h)*2.6)*k,'rgba(236,160,56,.42)',1.8*k,Math.atan2(vnx[i],-vny[i]));});   // 굳은 설탕 날개
+  nbEvery(S,19*k,(i,h)=>{if(win(va[i]))return;const x=vx[i]+(rvHash(h+1)-.5)*5*k,y=vy[i]+(rvHash(h+2)-.5)*11*k,r=(.45+rvHash(h+3)*.8)*k;c.strokeStyle='rgba(255,240,220,.9)';c.lineWidth=.35*k;c.beginPath();c.arc(x,y,r,0,6.29);c.stroke();});   // 설탕 속 기포
+  nbEvery(S,54*k,(i,h)=>{if(!win(va[i]))nbPut(c,'gg',gGold,vx[i]+(rvHash(h)-.5)*6*k,vy[i]-6*k,k*(.24+rvHash(h+4)*.2),0);});}
+NB_MY.tanghulu2=v21Tang;
+
 function penSettleDuration(brush) {
   return 4600;
   return NB_MY[brush === 'lipoil' ? 'gloss' : brush] ? 1500 : brush === 'moonsilk' ? 3000 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
@@ -9721,7 +9750,7 @@ function renderFineline(ctx, stroke, w, h) {
           const visible = side === 'tree' ? state.mode === 'tree' : state.mode === 'flip' && item.card === activeCard();
           if (item.settling) {
             const strokes = side === 'tree' ? state.treeStrokes : side === 'front' ? item.card?.frontStrokes : item.card?.backStrokes;
-            if (!visible || !strokes?.includes(item.stroke) || age >= penSettleDuration(item.stroke.brush)) {
+            if (!visible || !strokes?.includes(item.stroke) || age >= penSettleDuration(item.stroke.brush) && !penDown) {
               finishPenSettle(side, item);
               return false;
             }
@@ -9908,11 +9937,19 @@ function renderFineline(ctx, stroke, w, h) {
       let currentStroke = null;
       let filterState = null;
       let drawingRenderFrame = 0;
+      let activePointerId = null;
+      let saveTimer = 0;
+      // 저장은 손이 쉬는 순간으로 미뤄, 다음 획의 첫 신호가 밀리지 않게 함
+      const saveNow = () => { if (!saveTimer) return; clearTimeout(saveTimer); saveTimer = 0; saveState(); };
+      const saveSoon = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => { if (drawing) return saveSoon(); saveTimer = 0; saveState(); }, 700); };
+      window.addEventListener('pagehide', saveNow);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
 
       const scheduleDrawingRender = () => {
         if (drawingRenderFrame || !currentStroke) return;
         drawingRenderFrame = requestAnimationFrame(() => {
           drawingRenderFrame = 0;
+          const t0 = performance.now();
           try {
             if (side === 'tree') renderTreeLiveCanvas(currentStroke);
             else renderLiveStroke(liveCanvas, currentStroke, 1.5);
@@ -9920,7 +9957,7 @@ function renderFineline(ctx, stroke, w, h) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
           if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
-              && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) scheduleDrawingRender();
+              && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { const cost = performance.now() - t0; if (cost < 12) scheduleDrawingRender(); else setTimeout(scheduleDrawingRender, cost * 3); }
         });
       };
 
@@ -9962,7 +9999,7 @@ function renderFineline(ctx, stroke, w, h) {
 
       const startDrawing = (e, source, touchId = null) => {
         if (side === 'tree' && !state.treeDrawMode) return;
-        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button !== 0)) return;
+        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button > 0)) return;
         if (drawing && (source === 'pointer' ? inputSource === 'pointer' : inputSource === 'touch' && touchId !== activeTouchId)) endDraw(null, inputSource);
         if (drawing) {
           // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
@@ -9982,6 +10019,7 @@ function renderFineline(ctx, stroke, w, h) {
         if (state.tool === 'eraser') flushPenSettle(side);
         drawing = true;
         inputSource = source;
+        activePointerId = source === 'pointer' ? e.pointerId : null;
         activeTouchId = touchId;
         const pos = getPos(e);
         const pressure = getPressure(e);
@@ -10074,6 +10112,7 @@ function renderFineline(ctx, stroke, w, h) {
       };
 
       canvas.addEventListener('pointermove', event => {
+        if (event.pointerType === 'pen' && (event.buttons & 1 || event.pressure > 0) && (!drawing || (inputSource === 'pointer' && event.pointerId !== activePointerId))) startDrawing(event, 'pointer');
         if (['pen', 'mouse'].includes(event.pointerType)) moveDrawing(event, 'pointer');
       });
 
@@ -10081,6 +10120,11 @@ function renderFineline(ctx, stroke, w, h) {
         if (!drawing || source !== inputSource) return;
         if (e) collectPointerSamples(e, true);
         const completedStroke = currentStroke;
+        const first = completedStroke?.pts?.[0];
+        if (first) {
+          const sw = side === 'tree' ? TREE_WORLD_W * (state.treeZoom || 1) : canvas.clientWidth || 1, sh = side === 'tree' ? TREE_WORLD_H * (state.treeZoom || 1) : canvas.clientHeight || 1;
+          if (completedStroke.pts.every(p => Math.hypot((p.x - first.x) * sw, (p.y - first.y) * sh) < 2)) completedStroke.pts.push({ ...first, x: first.x + 2.4 / sw, time: first.time + 8 });
+        }
         drawing = false;
         inputSource = null;
         activeTouchId = null;
@@ -10111,11 +10155,11 @@ function renderFineline(ctx, stroke, w, h) {
           else renderLiveStroke(liveCanvas, null, 2);
         }
         if (completedStroke?.pts?.length && !settling) queueWetStroke(side, completedStroke, completedCard);
-        saveState();
+        saveSoon();
       };
-      canvas.addEventListener('pointerup', event => endDraw(event, 'pointer'));
-      canvas.addEventListener('pointercancel', event => endDraw(event, 'pointer'));
-      canvas.addEventListener('lostpointercapture', event => endDraw(event, 'pointer'));
+      canvas.addEventListener('pointerup', event => { if (event.pointerId === activePointerId) endDraw(event, 'pointer'); });
+      canvas.addEventListener('pointercancel', event => { if (event.pointerId === activePointerId) endDraw(event, 'pointer'); });
+      canvas.addEventListener('lostpointercapture', event => { if (event.pointerId === activePointerId) endDraw(event, 'pointer'); });
 
       const findTrackedTouch = (event) => {
         if (activeTouchId == null) return null;
@@ -10135,6 +10179,8 @@ function renderFineline(ctx, stroke, w, h) {
         startDrawing(touchSample(stylus, event.timeStamp), 'touch', stylus.identifier);
       }, { passive: false });
       canvas.addEventListener('touchmove', event => {
+        const pen = Array.from(event.changedTouches || []).find(touch => touch.touchType === 'stylus');
+        if (pen) { event.preventDefault(); if (!drawing || inputSource === 'pointer' || pen.identifier !== activeTouchId) startDrawing(touchSample(pen, event.timeStamp), 'touch', pen.identifier); }
         if (inputSource !== 'touch') return;
         const touch = findTrackedTouch(event);
         if (!touch) return;
@@ -10142,6 +10188,7 @@ function renderFineline(ctx, stroke, w, h) {
         moveDrawing(touchSample(touch, event.timeStamp), 'touch');
       }, { passive: false });
       canvas.addEventListener('touchend', event => {
+        if (Array.from(event.changedTouches || []).some(touch => touch.touchType === 'stylus')) event.preventDefault();
         if (inputSource !== 'touch') return;
         const touch = findTrackedTouch(event);
         if (touch) endDraw(touchSample(touch, event.timeStamp), 'touch');
