@@ -9720,6 +9720,25 @@ function renderFineline(ctx, stroke, w, h) {
       return wetCanvases.tree;
     }
     let penDown = false;
+    const stylusIn = e => Array.from(e.changedTouches || []).some(t => t.touchType === 'stylus');
+    const penMark = () => { window.__penAt = performance.now(); window.__cancelFlip?.(); };
+    document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penMark(); }, true);
+    document.addEventListener('pointermove', e => { if (e.pointerType === 'pen' && e.buttons) window.__penAt = performance.now(); }, true);
+    document.addEventListener('touchstart', e => { if (stylusIn(e)) penMark(); }, { capture: true, passive: true });
+    document.addEventListener('touchend', e => { if (stylusIn(e)) window.__penAt = performance.now(); }, { capture: true, passive: true });
+    // 펜을 쓰는 화면에서는 손바닥이 화면을 밀지 못하게 함 (탭은 그대로 동작)
+    document.addEventListener('touchmove', e => {
+      if (!window.__penAt || !(e.target instanceof Element)) return;
+      if (e.target.closest('#viewFlip') || (state.treeDrawMode && e.target.closest('#treeWorkspace'))) e.preventDefault();
+    }, { passive: false });
+    if (/pendebug/.test(location.href)) {
+      const box = document.createElement('pre'), lines = [];
+      box.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;max-width:70vw;font:10px/1.35 monospace;background:rgba(0,0,0,.78);color:#fff;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';
+      (document.body || document.documentElement).append(box);
+      const log = e => { const who = e.changedTouches ? Array.from(e.changedTouches).map(t => (t.touchType || '?') + ':' + Math.round(t.radiusX || 0)).join(',') : e.pointerType;
+        lines.push(`${(performance.now() / 1000).toFixed(2)} ${e.type} ${who} ${e.target.id || String(e.target.className).slice(0, 20) || e.target.tagName}`); box.textContent = lines.slice(-16).join('\n'); };
+      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel']) document.addEventListener(type, log, { capture: true, passive: true });
+    }
     document.addEventListener('pointerdown', () => { penDown = true; }, true);
     for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { penDown = false; }, true);
     function animateWetInk(now) {
@@ -9887,9 +9906,11 @@ function renderFineline(ctx, stroke, w, h) {
       const inner = document.getElementById('flipInner');
       if (!stage || !inner) return;
       let drag = null;
+      window.__cancelFlip = () => { if (!drag) return; drag = null; inner.style.transition = 'none'; inner.style.transform = ''; void inner.offsetWidth; requestAnimationFrame(() => { inner.style.transition = ''; }); };
 
       stage.addEventListener('pointerdown', (event) => {
         if (event.pointerType === 'pen' || event.button !== 0 || event.target.closest('canvas, button, input, textarea, select, a')) return;
+        if (event.pointerType === 'touch' && (event.width > 50 || performance.now() - (window.__penAt || -1e9) < 2000)) return;
         if (event.target.closest('button, input, textarea, select, a')) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false, base: state.isFlipped ? 180 : 0 };
       });
@@ -9898,7 +9919,7 @@ function renderFineline(ctx, stroke, w, h) {
         if (!drag || event.pointerId !== drag.id || event.pointerType === 'pen') return;
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
         if (!drag.active) {
-          if (Math.hypot(dx, dy) < 12) return;
+          if (Math.hypot(dx, dy) < (window.__penAt ? 80 : 12)) return;
           if (Math.abs(dy) > Math.abs(dx) * 1.12) { drag = null; return; }
           drag.active = true;
           inner.style.transition = 'none';
@@ -13070,6 +13091,7 @@ function renderFineline(ctx, stroke, w, h) {
           return;
         }
         if (fingers.length === 2) {
+          if (performance.now() - (window.__penAt || -1e9) < 1200 || fingers.some(t => t.radiusX > 30)) { cancelTwoFinger(true); return; }
           if (fingers.some(t => isIgnoredUndoTarget(t.target))) {
             cancelTwoFinger(true);
             return;
@@ -13094,7 +13116,7 @@ function renderFineline(ctx, stroke, w, h) {
 
           undoHoldTimer = setTimeout(() => {
             undoHoldTimer = null;
-            if (!twoFinger.armed) return;
+            if (!twoFinger.armed || performance.now() - (window.__penAt || -1e9) < 1200) return;
             twoFinger.held = true;
             if (performUndo({ deferSave: true })) {
               undoHoldDirty = true;
@@ -13133,10 +13155,9 @@ function renderFineline(ctx, stroke, w, h) {
           } else {
             if (undoHoldTimer) { clearTimeout(undoHoldTimer); undoHoldTimer = null; }
             if (e.type === 'touchend' && elapsed <= 380) {
-              if (performUndo({ deferSave: false })) {
-                showToast('실행 취소');
-              }
-            }
+            const tapAt = performance.now();
+            setTimeout(() => { if ((window.__penAt || -1e9) > tapAt - 1200) return; if (performUndo({ deferSave: false })) showToast('실행 취소'); }, 350);
+          }
           }
           twoFinger.armed = false;
           twoFinger.held = false;
