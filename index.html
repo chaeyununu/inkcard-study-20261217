@@ -2422,7 +2422,8 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
     function saveState() {
       if (!isHydrated) return;
       if (stateSaveTimer) clearTimeout(stateSaveTimer);
-      stateSaveTimer = setTimeout(() => {
+      stateSaveTimer = setTimeout(function attempt() {
+        if (!document.hidden && performance.now() - (window.__lastInputAt || -1e9) < 5000) { stateSaveTimer = setTimeout(attempt, 1500); return; }
         stateSaveTimer = 0;
         const run = () => { flushStateSave(); };
         if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 700 });
@@ -9148,25 +9149,26 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
-    const strokeCache = new Map(); let strokeCachePx = 0;
+    const strokeCache = new Map(), strokeIds = new WeakMap(); let strokeCachePx = 0, strokeSeq = 0;
     function renderStroke(ctx, stroke, w, h, options = {}) {
       if (Object.keys(options).length || stroke?.tool !== 'pen' || !stroke.pts?.length) return renderStrokeRaw(ctx, stroke, w, h, options);
-      const m = ctx.getTransform(), q = Math.min(3, Math.ceil(Math.hypot(m.a, m.b) * 4) / 4) || 1, f = stroke.pts[0];
-      const key = [w, h, q, stroke.pts.length, stroke.brush, stroke.colorId, stroke.size, f.x, f.y].join();
-      let e = strokeCache.get(stroke);
-      if (!e || e.key !== key) {
+      const m = ctx.getTransform(), q = Math.min(2, Math.ceil(Math.hypot(m.a, m.b) * 4) / 4) || 1, f = stroke.pts[0];
+      let sid = strokeIds.get(stroke); if (!sid) strokeIds.set(stroke, sid = ++strokeSeq);
+      const key = [sid, w, h, q, stroke.pts.length, stroke.brush, stroke.colorId, stroke.size, f.x, f.y].join();
+      let e = strokeCache.get(key); const now = performance.now();
+      if (e) { strokeCache.delete(key); strokeCache.set(key, e); }
+      else {
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         for (const p of stroke.pts) { x0 = Math.min(x0, p.x * w); y0 = Math.min(y0, p.y * h); x1 = Math.max(x1, p.x * w); y1 = Math.max(y1, p.y * h); }
-        x0 = Math.floor(x0 - 70); y0 = Math.floor(y0 - 70);
-        const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 + 70 - x0) * q); cv.height = Math.ceil((y1 + 70 - y0) * q);
+        x0 = Math.floor(x0 - 52); y0 = Math.floor(y0 - 52);
+        const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 + 52 - x0) * q); cv.height = Math.ceil((y1 + 52 - y0) * q);
         if (cv.width * cv.height > 4e6) return renderStrokeRaw(ctx, stroke, w, h, options);
         const g = cv.getContext('2d'); g.setTransform(q, 0, 0, q, -x0 * q, -y0 * q); renderStrokeRaw(g, stroke, w, h, options);
-        if (e) strokeCachePx -= e.px;
-        e = { key, cv, x0, y0, bw: cv.width / q, bh: cv.height / q, px: cv.width * cv.height }; strokeCachePx += e.px;
+        e = { cv, x0, y0, bw: cv.width / q, bh: cv.height / q, px: cv.width * cv.height };
+        for (const [old, v] of strokeCache) { if (strokeCachePx + e.px <= 3.6e7 || now - v.used < 5000) break; strokeCache.delete(old); strokeCachePx -= v.px; v.cv.width = v.cv.height = 0; }
+        if (strokeCachePx + e.px <= 3.6e7) { strokeCache.set(key, e); strokeCachePx += e.px; }   // 꽉 차면 기존 것을 지키고 새 것은 저장하지 않음
       }
-      strokeCache.delete(stroke); strokeCache.set(stroke, e);
-      ctx.drawImage(e.cv, e.x0, e.y0, e.bw, e.bh);
-      for (const [old, v] of strokeCache) { if (strokeCachePx <= 2.4e7 || old === stroke) break; strokeCache.delete(old); strokeCachePx -= v.px; v.cv.width = v.cv.height = 0; }
+      e.used = now; ctx.drawImage(e.cv, e.x0, e.y0, e.bw, e.bh);
     }
     function renderStrokeRaw(ctx, stroke, w, h, options = {}) {
       if (stroke.tool === 'pen' && stroke.brush === 'filament') { REVIEW_BRUSHES.filament ||= REVIEW_BRUSHES.laser; renderPersistentReviewBrush(ctx, stroke, w, h, 'filament', { settled: !options.live, glowOnly: !!options.glowOnly }); return; }
@@ -9724,27 +9726,28 @@ function renderFineline(ctx, stroke, w, h) {
     beatDot.id = 'penBeat';
     beatDot.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;background:#fff;opacity:.01;pointer-events:none;z-index:99998;will-change:transform';
     let beatFrame = 0, beatSide = 0, lastTouchAt = performance.now();
+    let beatAt = performance.now();
     const beat = () => {
+      const gap = performance.now() - beatAt; beatAt += gap; if (gap > 150 && !document.hidden) window.__penlog?.('화면 멈춤 ' + Math.round(gap) + 'ms');
       // 10분 넘게 손대지 않으면 배터리를 위해 멈춤 (다시 닿으면 재개)
       if (!document.hidden && (state.mode === 'flip' || state.mode === 'tree') && performance.now() - lastTouchAt < 600000) { if (!beatDot.isConnected) document.body.append(beatDot); beatDot.style.transform = `translateZ(0) translateX(${beatSide ^= 1}px)`; }
       beatFrame = requestAnimationFrame(beat);
     };
     const restartBeat = () => { cancelAnimationFrame(beatFrame); beatFrame = requestAnimationFrame(beat); };
     const wake = () => { if (document.hidden) return; lastTouchAt = performance.now(); penDown = false; restartBeat(); if (state.mode === 'flip') requestAnimationFrame(() => syncFlipView()); };
-    for (const type of ['visibilitychange', 'pageshow', 'focus']) (type === 'visibilitychange' ? document : window).addEventListener(type, wake);
-    for (const type of ['pointerdown', 'pointermove', 'touchstart']) document.addEventListener(type, () => { lastTouchAt = performance.now(); }, { capture: true, passive: true });
+    for (const type of ['visibilitychange', 'pageshow']) (type === 'visibilitychange' ? document : window).addEventListener(type, wake);
+    for (const type of ['pointerdown', 'pointermove', 'touchstart']) document.addEventListener(type, () => { window.__lastInputAt = lastTouchAt = performance.now(); }, { capture: true, passive: true });
     setTimeout(restartBeat, 0);
-    const stylusIn = e => Array.from(e.changedTouches || []).some(t => t.touchType === 'stylus');
-    const penMark = () => { window.__penAt = performance.now(); window.__cancelFlip?.(); };
-    document.addEventListener('pointerdown', e => { if (e.pointerType === 'pen') penMark(); }, true);
-    document.addEventListener('pointermove', e => { if (e.pointerType === 'pen' && e.buttons) window.__penAt = performance.now(); }, true);
-    document.addEventListener('touchstart', e => { if (stylusIn(e)) penMark(); }, { capture: true, passive: true });
-    document.addEventListener('touchend', e => { if (stylusIn(e)) window.__penAt = performance.now(); }, { capture: true, passive: true });
-    // 펜을 쓰는 화면에서는 손바닥이 화면을 밀지 못하게 함 (탭은 그대로 동작)
-    document.addEventListener('touchmove', e => {
-      if (!window.__penAt || !(e.target instanceof Element)) return;
-      if (e.target.closest('#viewFlip') || (state.treeDrawMode && e.target.closest('#treeWorkspace'))) e.preventDefault();
-    }, { passive: false });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) flushStateSave(); });
+    window.addEventListener('pagehide', () => flushStateSave());
+    const warmed = new Set();
+    const prewarm = () => {
+      const id = state.brush; if (!id || warmed.has(id) || penDown) return; warmed.add(id);
+      const o = document.createElement('canvas'); o.width = 240; o.height = 100;
+      try { renderStroke(o.getContext('2d'), { tool: 'pen', brush: id, colorId: state.colorId, size: state.size, seed: 1, pts: [0, 1, 2, 3, 4, 5].map(i => ({ x: .2 + i * .1, y: .5, time: i * 16, pressure: .5 })) }, 240, 100, { live: true }); } catch (_) {}
+    };
+    document.addEventListener('click', () => setTimeout(prewarm, 80), true);
+    setTimeout(prewarm, 1200);
     if (/pendebug/.test(location.href)) {
       const box = document.createElement('pre'), lines = [];
       box.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;max-width:70vw;font:10px/1.35 monospace;background:rgba(0,0,0,.78);color:#fff;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';
@@ -9921,11 +9924,9 @@ function renderFineline(ctx, stroke, w, h) {
       const inner = document.getElementById('flipInner');
       if (!stage || !inner) return;
       let drag = null;
-      window.__cancelFlip = () => { if (!drag) return; drag = null; inner.style.transition = 'none'; inner.style.transform = ''; void inner.offsetWidth; requestAnimationFrame(() => { inner.style.transition = ''; }); };
 
       stage.addEventListener('pointerdown', (event) => {
         if (event.pointerType === 'pen' || event.button !== 0 || event.target.closest('canvas, button, input, textarea, select, a')) return;
-        if (event.pointerType === 'touch' && (event.width > 50 || performance.now() - (window.__penAt || -1e9) < 2000)) return;
         if (event.target.closest('button, input, textarea, select, a')) return;
         drag = { id: event.pointerId, x: event.clientX, y: event.clientY, active: false, base: state.isFlipped ? 180 : 0 };
       });
@@ -9934,7 +9935,7 @@ function renderFineline(ctx, stroke, w, h) {
         if (!drag || event.pointerId !== drag.id || event.pointerType === 'pen') return;
         const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
         if (!drag.active) {
-          if (Math.hypot(dx, dy) < (window.__penAt ? 80 : 12)) return;
+          if (Math.hypot(dx, dy) < 12) return;
           if (Math.abs(dy) > Math.abs(dx) * 1.12) { drag = null; return; }
           drag.active = true;
           inner.style.transition = 'none';
@@ -13112,7 +13113,6 @@ function renderFineline(ctx, stroke, w, h) {
           return;
         }
         if (fingers.length === 2) {
-          if (performance.now() - (window.__penAt || -1e9) < 1200 || fingers.some(t => t.radiusX > 30)) { cancelTwoFinger(true); return; }
           if (fingers.some(t => isIgnoredUndoTarget(t.target))) {
             cancelTwoFinger(true);
             return;
@@ -13137,7 +13137,7 @@ function renderFineline(ctx, stroke, w, h) {
 
           undoHoldTimer = setTimeout(() => {
             undoHoldTimer = null;
-            if (!twoFinger.armed || performance.now() - (window.__penAt || -1e9) < 1200) return;
+            if (!twoFinger.armed) return;
             twoFinger.held = true;
             if (performUndo({ deferSave: true })) {
               undoHoldDirty = true;
@@ -13176,8 +13176,9 @@ function renderFineline(ctx, stroke, w, h) {
           } else {
             if (undoHoldTimer) { clearTimeout(undoHoldTimer); undoHoldTimer = null; }
             if (e.type === 'touchend' && elapsed <= 380) {
-            const tapAt = performance.now();
-            setTimeout(() => { if ((window.__penAt || -1e9) > tapAt - 1200) return; if (performUndo({ deferSave: false })) showToast('실행 취소'); }, 350);
+            if (performUndo({ deferSave: false })) {
+              showToast('실행 취소');
+            }
           }
           }
           twoFinger.armed = false;
