@@ -9809,19 +9809,18 @@ function renderFineline(ctx, stroke, w, h) {
     const beatDot = document.createElement('i');
     beatDot.id = 'penBeat';
     beatDot.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;background:#fff;opacity:.01;pointer-events:none;z-index:99998;will-change:transform';
-    let beatFrame = 0, beatSide = 0, lastTouchAt = performance.now();
-    let beatAt = performance.now();
+    // 필기 중에는 원본처럼 화면 갱신을 유지하고, 마지막 입력 2초 뒤에는 멈춤
+    let beatFrame = 0, beatSide = 0, beatUntil = 0;
     const beat = () => {
-      const gap = performance.now() - beatAt; beatAt += gap; if (gap > 150 && !document.hidden) window.__penlog?.('화면 멈춤 ' + Math.round(gap) + 'ms');
-      // 10분 넘게 손대지 않으면 배터리를 위해 멈춤 (다시 닿으면 재개)
-      if (!document.hidden && (state.mode === 'flip' || state.mode === 'tree') && performance.now() - lastTouchAt < 600000) { if (!beatDot.isConnected) document.body.append(beatDot); beatDot.style.transform = `translateZ(0) translateX(${beatSide ^= 1}px)`; }
+      beatFrame = 0;
+      if (document.hidden || performance.now() > beatUntil) return;
+      if (state.mode === 'flip' || state.mode === 'tree') { if (!beatDot.isConnected) document.body.append(beatDot); beatDot.style.transform = `translateZ(0) translateX(${beatSide ^= 1}px)`; }
       beatFrame = requestAnimationFrame(beat);
     };
-    const restartBeat = () => { cancelAnimationFrame(beatFrame); beatFrame = requestAnimationFrame(beat); };
-    const wake = () => { if (document.hidden) return; lastTouchAt = performance.now(); penDown = false; restartBeat(); if (state.mode === 'flip') requestAnimationFrame(() => syncFlipView()); };
+    const keepBeat = () => { beatUntil = performance.now() + 2000; if (!beatFrame) beatFrame = requestAnimationFrame(beat); };
+    const wake = () => { if (document.hidden) return; penDown = false; if (state.mode === 'flip') requestAnimationFrame(() => syncFlipView()); };
     for (const type of ['visibilitychange', 'pageshow']) (type === 'visibilitychange' ? document : window).addEventListener(type, wake);
-    for (const type of ['pointerdown', 'pointermove', 'touchstart']) document.addEventListener(type, () => { window.__lastInputAt = lastTouchAt = performance.now(); }, { capture: true, passive: true });
-    setTimeout(restartBeat, 0);
+    for (const type of ['pointerdown', 'pointermove', 'touchstart', 'touchmove']) document.addEventListener(type, () => { window.__lastInputAt = performance.now(); keepBeat(); }, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden) flushStateSave(); });
     window.addEventListener('pagehide', () => flushStateSave());
     const warmed = new Set();
@@ -9837,8 +9836,11 @@ function renderFineline(ctx, stroke, w, h) {
       box.style.cssText = 'position:fixed;left:4px;bottom:4px;z-index:99999;max-width:70vw;font:10px/1.35 monospace;background:rgba(0,0,0,.78);color:#fff;padding:6px;border-radius:6px;pointer-events:none;white-space:pre-wrap';
       (document.body || document.documentElement).append(box);
       window.__penlog = m => { lines.push(`${(performance.now() / 1000).toFixed(2)} ${m}`); box.textContent = lines.slice(-16).join('\n'); };
-      const log = e => { const who = e.changedTouches ? Array.from(e.changedTouches).map(t => (t.touchType || '?') + ':' + Math.round(t.radiusX || 0)).join(',') : e.pointerType;
-        lines.push(`${(performance.now() / 1000).toFixed(2)} ${e.type} ${who} ${e.target.id || String(e.target.className).slice(0, 20) || e.target.tagName}`); box.textContent = lines.slice(-16).join('\n'); };
+      let lastUp = 0;
+      const log = e => { const now = performance.now(); if (/up$|end$/.test(e.type)) lastUp = now;
+        const info = /down$|start$/.test(e.type) ? ` 지연${Math.round(now - e.timeStamp)}ms 공백${((now - lastUp) / 1000).toFixed(1)}s` : '';
+        const who = e.changedTouches ? Array.from(e.changedTouches).map(t => (t.touchType || '?') + ':' + Math.round(t.radiusX || 0)).join(',') : e.pointerType;
+        lines.push(`${(performance.now() / 1000).toFixed(2)} ${e.type} ${who} ${e.target.id || String(e.target.className).slice(0, 20) || e.target.tagName}${info}`); box.textContent = lines.slice(-16).join('\n'); };
       for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel']) document.addEventListener(type, log, { capture: true, passive: true });
     }
     document.addEventListener('pointerdown', () => { penDown = true; }, true);
