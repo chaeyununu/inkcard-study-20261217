@@ -2406,6 +2406,7 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       if (stateSaveInFlight) { stateSaveQueued = true; return; }
       stateSaveInFlight = true;
       stateSaveQueued = false;
+      window.__penlog?.('저장 실행');
       const payload = buildStatePayload();
       try {
         await idbSet(DB_STATE_KEY, payload);
@@ -9806,21 +9807,9 @@ function renderFineline(ctx, stroke, w, h) {
       return wetCanvases.tree;
     }
     let penDown = false;
-    const beatDot = document.createElement('i');
-    beatDot.id = 'penBeat';
-    beatDot.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;background:#fff;opacity:.01;pointer-events:none;z-index:99998;will-change:transform';
-    // 필기 중에는 원본처럼 화면 갱신을 유지하고, 마지막 입력 2초 뒤에는 멈춤
-    let beatFrame = 0, beatSide = 0, beatUntil = 0;
-    const beat = () => {
-      beatFrame = 0;
-      if (document.hidden || performance.now() > beatUntil) return;
-      if (state.mode === 'flip' || state.mode === 'tree') { if (!beatDot.isConnected) document.body.append(beatDot); beatDot.style.transform = `translateZ(0) translateX(${beatSide ^= 1}px)`; }
-      beatFrame = requestAnimationFrame(beat);
-    };
-    const keepBeat = () => { beatUntil = performance.now() + 2000; if (!beatFrame) beatFrame = requestAnimationFrame(beat); };
     const wake = () => { if (document.hidden) return; penDown = false; if (state.mode === 'flip') requestAnimationFrame(() => syncFlipView()); };
     for (const type of ['visibilitychange', 'pageshow']) (type === 'visibilitychange' ? document : window).addEventListener(type, wake);
-    for (const type of ['pointerdown', 'pointermove', 'touchstart', 'touchmove']) document.addEventListener(type, () => { window.__lastInputAt = performance.now(); keepBeat(); }, { capture: true, passive: true });
+    for (const type of ['pointerdown', 'pointermove', 'touchstart']) document.addEventListener(type, () => { window.__lastInputAt = performance.now(); }, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (document.hidden) flushStateSave(); });
     window.addEventListener('pagehide', () => flushStateSave());
     const warmed = new Set();
@@ -9841,7 +9830,7 @@ function renderFineline(ctx, stroke, w, h) {
         const info = /down$|start$/.test(e.type) ? ` 지연${Math.round(now - e.timeStamp)}ms 공백${((now - lastUp) / 1000).toFixed(1)}s` : '';
         const who = e.changedTouches ? Array.from(e.changedTouches).map(t => (t.touchType || '?') + ':' + Math.round(t.radiusX || 0)).join(',') : e.pointerType;
         lines.push(`${(performance.now() / 1000).toFixed(2)} ${e.type} ${who} ${e.target.id || String(e.target.className).slice(0, 20) || e.target.tagName}${info}`); box.textContent = lines.slice(-16).join('\n'); };
-      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel']) document.addEventListener(type, log, { capture: true, passive: true });
+      for (const type of ['pointerdown', 'pointerup', 'pointercancel', 'touchstart', 'touchend', 'touchcancel']) window.addEventListener(type, log, { capture: true, passive: true });
     }
     document.addEventListener('pointerdown', () => { penDown = true; }, true);
     for (const type of ['pointerup', 'pointercancel']) document.addEventListener(type, () => { penDown = false; }, true);
@@ -10061,6 +10050,7 @@ function renderFineline(ctx, stroke, w, h) {
       let filterState = null;
       let drawingRenderFrame = 0;
       let activePointerId = null;
+      let pointerEnded = false;
       let lastTouchSampleAt = 0;
       let saveTimer = 0;
       // 저장은 손이 쉬는 순간으로 미뤄, 다음 획의 첫 신호가 밀리지 않게 함
@@ -10126,8 +10116,12 @@ function renderFineline(ctx, stroke, w, h) {
       });
 
       const startDrawing = (e, source, touchId = null) => {
-        if (side === 'tree' && !state.treeDrawMode) return;
-        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button > 0)) return;
+        const reject = why => window.__penlog?.(`획 생성 안 함 ${side}/${source}: ${why}`);
+        if (side === 'tree' && !state.treeDrawMode) return reject('필기 모드 꺼짐');
+        if (source === 'pointer' && (!['pen', 'mouse'].includes(e.pointerType) || e.button > 0)) return reject(`${e.pointerType} button=${e.button}`);
+        // 새 접촉인데 이전 획이 touch 경로에 남아 있으면(touchend 유실) 닫고 바로 새 획 시작
+        if (drawing && source === 'pointer' && e.type === 'pointerdown' && inputSource === 'touch'
+            && (pointerEnded || (activePointerId !== null && e.pointerId !== activePointerId))) endDraw(null, 'touch');
         if (drawing && (source === 'pointer' ? inputSource === 'pointer' : inputSource === 'touch' && touchId !== activeTouchId)) endDraw(null, inputSource);
         if (drawing) {
           // Prefer iPad Safari's stylus TouchEvents when both event families arrive.
@@ -10146,6 +10140,7 @@ function renderFineline(ctx, stroke, w, h) {
         }
         if (state.tool === 'eraser') flushPenSettle(side);
         drawing = true;
+        pointerEnded = false;
         inputSource = source;
         activePointerId = source === 'pointer' ? e.pointerId : null;
         activeTouchId = touchId;
@@ -10166,7 +10161,7 @@ function renderFineline(ctx, stroke, w, h) {
         filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time, tilt: getTilt(e) };
         paintChangedStroke(0);
         try { side === 'tree' ? renderTreeLiveCanvas(currentStroke) : renderLiveStroke(liveCanvas, currentStroke, 1.5); } catch (_) {}
-        window.__penlog?.('획 시작 ' + source);
+        window.__penlog?.(`획 시작 ${source} ${side}${side !== 'tree' && !!canvas.closest('.is-flipped') !== (side === 'back') ? ' ⚠숨은 면' : ''}`);
         state.dockOpen = false;
         document.getElementById('toggleDockBtn')?.setAttribute('aria-pressed', 'false');
         hideBrushDock(true);
@@ -10289,8 +10284,8 @@ function renderFineline(ctx, stroke, w, h) {
         saveSoon();
       };
       canvas.addEventListener('pointerup', event => {
-        if (event.pointerId === activePointerId) endDraw(event, 'pointer');
-        else if (drawing && inputSource === 'touch' && event.pointerType === 'pen') { const open = currentStroke; setTimeout(() => { if (drawing && currentStroke === open) endDraw(null, 'touch'); }, 80); }
+        if (event.pointerId === activePointerId) { pointerEnded = true; endDraw(event, 'pointer'); }
+        if (drawing && inputSource === 'touch' && event.pointerType === 'pen') { const open = currentStroke; setTimeout(() => { if (drawing && currentStroke === open) endDraw(null, 'touch'); }, 80); }
       });
       // 유휴 뒤 펜 신호가 캔버스 대신 카드 껍데기에 도착해도 보이는 면에 바로 획을 시작
       document.addEventListener('pointerdown', event => {
@@ -10301,7 +10296,7 @@ function renderFineline(ctx, stroke, w, h) {
         const r = canvas.getBoundingClientRect();
         if (r.width && event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) startDrawing(event, 'pointer');
       }, true);
-      canvas.addEventListener('pointercancel', event => { if (event.pointerId === activePointerId) endDraw(event, 'pointer'); });
+      canvas.addEventListener('pointercancel', event => { if (event.pointerId === activePointerId) { pointerEnded = true; endDraw(event, 'pointer'); } });
       canvas.addEventListener('lostpointercapture', event => { if (event.pointerId === activePointerId) endDraw(event, 'pointer'); });
 
       const findTrackedTouch = (event) => {
