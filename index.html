@@ -8135,14 +8135,14 @@ const sm01=(a,z,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(z-a)));return t*t*(3-2
 const gelCache=new Map();   // 몸통은 한 번 계산해 애니메이션 동안 재사용
 const rvT=new Float32Array(6e5).fill(-1),rvm=n=>{const i=n+1e5;if(i>=0&&i<6e5&&(i|0)===i){let v=rvT[i];if(v<0)v=rvT[i]=rvHash(n);return v;}return rvHash(n);};
 let gT=[];
-function gel(S,id,R,shade,shadow,bump){const{c,n,vx,vy,va}=S,m=c.getTransform(),want=Math.min(2,Math.hypot(m.a,m.b)||1),k=nbK(S),seg=[];
+function gel(S,id,R,shade,shadow,bump){const{c,n,vx,vy,va}=S,m=c.getTransform(),want=Math.min(2,Math.hypot(m.a,m.b)||1),k=nbK(S),keepCache=S.retainGelCache===true,seg=[];
   let p=0;for(let i=1;i<n;i++)if(i===n-1||va[i]-va[p]>=3){seg.push([vx[p],vy[p],vx[i],vy[i],va[p]]);p=i;}
   if(!seg.length)seg.push([vx[0],vy[0],vx[0]+.1,vy[0],0]);
   let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const[ax,ay,bx,by]of seg){x0=Math.min(x0,ax,bx);y0=Math.min(y0,ay,by);x1=Math.max(x1,ax,bx);y1=Math.max(y1,ay,by);}
   x0-=R+3;y0-=R+3;x1+=R+3;y1+=R+3;
-  const key=[id,vx[0],vy[0],R,want].join(),sig=[n,vx[n-1],vy[n-1]].join();let e=gelCache.get(key);
+  const key=[id,S.seed||0,vx[0],vy[0],R,want].join(),sig=[n,vx[n-1],vy[n-1]].join();let e=gelCache.get(key);
   if(!e||e.sig!==sig){
-    if(!e||!e.D||x0<e.x0||y0<e.y0||x1>e.x1||y1>e.y1||e.done>seg.length){const g=S.settled?0:160,X0=x0-g,Y0=y0-g,w=x1-x0+2*g,h=y1-y0+2*g,res=Math.min(want,Math.sqrt(9e5/(w*h))),W=Math.ceil(w*res),H=Math.ceil(h*res),cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    if(!e||!e.D||x0<e.x0||y0<e.y0||x1>e.x1||y1>e.y1||e.done>seg.length){const g=keepCache?160:(S.settled?0:160),X0=x0-g,Y0=y0-g,w=x1-x0+2*g,h=y1-y0+2*g,res=Math.min(want,Math.sqrt(9e5/(w*h))),W=Math.ceil(w*res),H=Math.ceil(h*res),cv=document.createElement('canvas');cv.width=W;cv.height=H;
       e={cv,g:cv.getContext('2d'),x0:X0,y0:Y0,x1:X0+w,y1:Y0+h,res,W,H,done:0,tail:0,D:new Float32Array(W*H).fill(99),ht:new Float32Array(W*H),A:bump&&new Float32Array(W*H),B:bump&&new Float32Array(W*H)};e.img=e.g.createImageData(W,H);}
     const{res,W,H,ht,img}=e,o=img.data,stable=Math.max(e.done,seg.length-8);
     const add=(D,A,B,from,to)=>{for(let q=from;q<to;q++){const[ax,ay,bx,by,s0]=seg[q],dx=bx-ax,dy=by-ay,l2=dx*dx+dy*dy||1,l=Math.sqrt(l2),r=R+3,px1=Math.min(W-1,(Math.max(ax,bx)+r-e.x0)*res|0),py1=Math.min(H-1,(Math.max(ay,by)+r-e.y0)*res|0);
@@ -8158,7 +8158,7 @@ function gel(S,id,R,shade,shadow,bump){const{c,n,vx,vy,va}=S,m=c.getTransform(),
       const nx=(ht[j-1]-ht[j+1])*res/2,ny=(ht[j-W]-ht[j+W])*res/2,l=Math.sqrt(nx*nx+ny*ny+1),C=shade(nx/l,ny/l,1/l,e.x0+px/res,e.y0+py/res,1+T[j]/R,bump?TA[j]:0,bump?TB[j]:0);
       o[q]=C[0];o[q+1]=C[1];o[q+2]=C[2];o[q+3]=255*cov*C[3];}
     e.g.putImageData(img,0,0,qx,qy,qX-qx+1,qY-qy+1);e.tail=stable;e.sig=sig;
-    if(S.settled)e.D=e.ht=e.A=e.B=e.img=null;
+    if(S.settled&&!keepCache)e.D=e.ht=e.A=e.B=e.img=null;
     gelCache.delete(key);gelCache.set(key,e);let sum=0;for(const v of gelCache.values())sum+=v.W*v.H;for(const[old,v]of gelCache){if(sum<=5e6||v===e)break;gelCache.delete(old);sum-=v.W*v.H;}}
   c.save();c.globalAlpha=.3;nbV(S,3.6*k,2*R+3*k,shadow);c.globalAlpha=.55;nbV(S,2.6*k,2*R,shadow);c.restore();
   c.drawImage(e.cv,e.x0,e.y0,e.W/e.res,e.H/e.res);}
@@ -8645,7 +8645,6 @@ function v27Sakura(S){const k=nbK(S),c=S.c,{vx,vy,vnx,vny}=S;
 Object.assign(NB_MY,{glassline:v27Glass,trace:v27Trace,starlight:v27Star,neonpulse:v27Neon,sorbet:v27Sorbet,sakura:v27Sakura});
 
 function penSettleDuration(brush) {
-  return 4600;
   return NB_MY[brush === 'lipoil' ? 'gloss' : brush] ? 1500 : brush === 'moonsilk' ? 3000 : brush === 'caramel' ? 2600 : brush === 'rosegold' ? 1900 : 600;
 }
 function penSettleProgress(age, duration) {
@@ -8663,8 +8662,9 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     const source = stroke.pts, firstTime = Number.isFinite(source[0].time) ? source[0].time : 0;
     const seed = Number(stroke.seed) || 1, offset = seed % 4000;
     let priorTime = -Infinity;
+    const timeOffset = Number(stroke.vt0) || 0;
     const pts = source.map((p, i) => {
-      let t = offset + (Number.isFinite(p.time) ? p.time - firstTime : i * 16);
+      let t = offset + timeOffset + (Number.isFinite(p.time) ? p.time - firstTime : i * 16);
       if (t <= priorTime) t = priorTime + .5;
       priorTime = t;
       return { x: p.x * w, y: p.y * h, t, l: 3200,
@@ -8711,7 +8711,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45,
       pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
-      seed, settled, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null };
+      seed, settled, retainGelCache: options.drawing === true, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null };
     if (NB_MY[brushId]) {
       S.sizeMul *= .76;
       const end = review.va[n - 1];
@@ -8728,9 +8728,14 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
       // 새로 디자인한 브러쉬는 예전 덧효과(큰 결정·비눗방울 등) 없이 전용 효과만 그림
-      if (NB_MY[brushId] && (NB_MY.fxMap?.[brushId] || ['moonstone', 'hologram', 'macaron2', 'tanghulu2', 'berrytart', 'creamsoda', 'waffle', 'rosedust', 'champagne', 'nougat', 'malatang', 'boba2', 'neonpulse', 'prismbeam', 'filament', 'sorbet', 'candy', 'sakura'].includes(brushId))) { if (!options.glowOnly) { NB_MY.draw(S, brushId); NB_MY.fx(S, brushId); } return; }
+      if (NB_MY[brushId] && (NB_MY.fxMap?.[brushId] || ['moonstone', 'hologram', 'macaron2', 'tanghulu2', 'berrytart', 'creamsoda', 'waffle', 'rosedust', 'champagne', 'nougat', 'malatang', 'boba2', 'neonpulse', 'prismbeam', 'filament', 'sorbet', 'candy', 'sakura'].includes(brushId))) {
+        if (options.glowOnly) NB_MY.fx?.(S, brushId);
+        else { NB_MY.draw(S, brushId); NB_MY.fx(S, brushId); }
+        return;
+      }
       paintReviewLine(S, style);
       if (options.glowOnly) {
+        if (NB_MY[brushId]) NB_MY.fx?.(S, brushId);
         paintWetSheen(S, color, brushId);
         if (brush.flash) paintGlints(S, brush.flare);
         if (brush.dust) paintGlints(S, brush.dust);
@@ -9203,6 +9208,14 @@ function renderFineline(ctx, stroke, w, h) {
     }
 
     const strokeCache = new Map(), strokeIds = new WeakMap(); let strokeCachePx = 0, strokeSeq = 0;
+    function strokeVisualExtent(stroke) {
+      const shelf = BRUSHES.find(item => item.id === stroke?.brush)?.shelf;
+      const gain = Math.max(0.55, Math.min(1.65, Number(stroke?.widthGain) || 1));
+      const scale = Math.min(2.4, (REVIEW_MATERIAL_SIZES[stroke?.size] || 1) * gain);
+      if (shelf === 'sweet') return Math.ceil(84 * scale + 24);
+      if (shelf === 'shine') return Math.ceil(62 * scale + 18);
+      return Math.ceil(44 * scale + 12);
+    }
     function renderStroke(ctx, stroke, w, h, options = {}) {
       if (Object.keys(options).length || stroke?.tool !== 'pen' || !stroke.pts?.length) return renderStrokeRaw(ctx, stroke, w, h, options);
       const m = ctx.getTransform(), q = Math.min(2, Math.ceil(Math.hypot(m.a, m.b) * 4) / 4) || 1, f = stroke.pts[0];
@@ -9213,8 +9226,9 @@ function renderFineline(ctx, stroke, w, h) {
       else {
         let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
         for (const p of stroke.pts) { x0 = Math.min(x0, p.x * w); y0 = Math.min(y0, p.y * h); x1 = Math.max(x1, p.x * w); y1 = Math.max(y1, p.y * h); }
-        x0 = Math.floor(x0 - 52); y0 = Math.floor(y0 - 52);
-        const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 + 52 - x0) * q); cv.height = Math.ceil((y1 + 52 - y0) * q);
+        const pad = strokeVisualExtent(stroke);
+        x0 = Math.floor(x0 - pad); y0 = Math.floor(y0 - pad);
+        const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 + pad - x0) * q); cv.height = Math.ceil((y1 + pad - y0) * q);
         if (cv.width * cv.height > 4e6) return renderLong(ctx, stroke, w, h, options);
         const g = cv.getContext('2d'); g.setTransform(q, 0, 0, q, -x0 * q, -y0 * q); renderLong(g, stroke, w, h, options);
         e = { cv, x0, y0, bw: cv.width / q, bh: cv.height / q, px: cv.width * cv.height };
@@ -9228,12 +9242,25 @@ function renderFineline(ctx, stroke, w, h) {
       const P = stroke.pts;
       if (options.glowOnly || stroke.tool !== 'pen' || !P || P.length < 30 || stroke.va0 != null) return renderStrokeRaw(ctx, stroke, w, h, options);
       const L = new Float32Array(P.length); for (let i = 1; i < P.length; i++) L[i] = L[i - 1] + Math.hypot((P[i].x - P[i - 1].x) * w, (P[i].y - P[i - 1].y) * h);
-      const Q = 230, PAD = 46, R = THIN_PENS[stroke.brush] || stroke.brush === 'fineline' || stroke.brush === 'ink' ? Math.max(9, (+stroke.size || 4) * 1.4 + 4) : 48, total = L[P.length - 1];
+      const Q = 230;
+      const shelf = BRUSHES.find(item => item.id === stroke.brush)?.shelf;
+      const extent = strokeVisualExtent(stroke);
+      const R = THIN_PENS[stroke.brush] || stroke.brush === 'fineline' || stroke.brush === 'ink'
+        ? Math.max(9, (+stroke.size || 4) * 1.4 + 4)
+        : shelf === 'sweet' ? Math.max(112, Math.ceil(extent * 1.05))
+        : shelf === 'shine' ? Math.max(76, Math.ceil(extent * 0.88))
+        : Math.max(56, Math.ceil(extent * 0.86));
+      const PAD = R + 32, BUFFER_PAD = R + 16, total = L[P.length - 1];
       // 원래 렌더가 감당되는 길이는 그대로 그림(모양·파티클·애니메이션 유지)
       // 그리는 중과 확정 후가 같은 경로를 타야 '그린 그대로' 남음
       if (total < 2 * Q + 80) return renderStrokeRaw(ctx, stroke, w, h, options);
       const at = d => { let lo = 0, hi = P.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (L[mid] < d) lo = mid + 1; else hi = mid; } return lo; };
-      const piece = (a, b) => { const i0 = at(a - PAD), i1 = at(b + PAD); return { ...stroke, pts: P.slice(i0, i1 + 1), va0: L[i0] }; };
+      const firstPointTime = Number.isFinite(P[0].time) ? P[0].time : 0;
+      const piece = (a, b) => {
+        const i0 = at(a - PAD), i1 = at(b + PAD);
+        const pieceStartTime = Number.isFinite(P[i0]?.time) ? P[i0].time : firstPointTime;
+        return { ...stroke, pts: P.slice(i0, i1 + 1), va0: L[i0], vt0: (Number(stroke.vt0) || 0) + pieceStartTime - firstPointTime };
+      };
       const clip = (g, a, b) => {
         const i0 = at(a), i1 = at(b);
         g.beginPath();
@@ -9251,12 +9278,13 @@ function renderFineline(ctx, stroke, w, h) {
       };
       const m = ctx.getTransform(), z = Math.min(2, window.devicePixelRatio || 1), done = Math.max(0, Math.floor((total - PAD - 40) / Q));
       for (let k = 0; k < done; k++) {
-        const key = [P[0].x, P[0].y, P[0].time, stroke.brush, stroke.colorId, stroke.size, k, z, w, h].join(); let e = longCache.get(key);
+        let sid = strokeIds.get(stroke); if (!sid) strokeIds.set(stroke, sid = ++strokeSeq);
+        const key = [sid, stroke.seed, stroke.widthGain, stroke.reviewFx, stroke.brush, stroke.colorId, stroke.size, k, z, w, h].join(); let e = longCache.get(key);
         if (!e) {
           let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
           for (let i = at(k * Q), end = at((k + 1) * Q); i <= end; i++) { x0 = Math.min(x0, P[i].x * w); y0 = Math.min(y0, P[i].y * h); x1 = Math.max(x1, P[i].x * w); y1 = Math.max(y1, P[i].y * h); }
-          x0 -= 56; y0 -= 56;
-          const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 + 56 - x0) * z); cv.height = Math.ceil((y1 + 56 - y0) * z);
+          x0 -= BUFFER_PAD; y0 -= BUFFER_PAD;
+          const cv = document.createElement('canvas'); cv.width = Math.ceil((x1 + BUFFER_PAD - x0) * z); cv.height = Math.ceil((y1 + BUFFER_PAD - y0) * z);
           const g = cv.getContext('2d'); g.setTransform(z, 0, 0, z, -x0 * z, -y0 * z); g.save(); clip(g, k * Q, (k + 1) * Q); renderStrokeRaw(g, piece(k * Q, (k + 1) * Q), w, h, {}); g.restore();
           e = { cv, x0, y0, bw: cv.width / z, bh: cv.height / z }; longCache.set(key, e);
           if (longCache.size > 48) { const [old, v] = longCache.entries().next().value; longCache.delete(old); v.cv.width = v.cv.height = 0; }
@@ -9266,7 +9294,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.save(); clip(ctx, done * Q, total + 1); renderStrokeRaw(ctx, piece(done * Q, total), w, h, options); ctx.restore();
     }
     function renderStrokeRaw(ctx, stroke, w, h, options = {}) {
-      if (stroke.tool === 'pen' && stroke.brush === 'filament') { REVIEW_BRUSHES.filament ||= REVIEW_BRUSHES.laser; renderPersistentReviewBrush(ctx, stroke, w, h, 'filament', { settled: !options.live, glowOnly: !!options.glowOnly }); return; }
+      if (stroke.tool === 'pen' && stroke.brush === 'filament') { REVIEW_BRUSHES.filament ||= REVIEW_BRUSHES.laser; renderPersistentReviewBrush(ctx, stroke, w, h, 'filament', { settled: options.bodySettled === true ? true : !options.live, glowOnly: !!options.glowOnly }); return; }
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'ink') {
@@ -9277,7 +9305,7 @@ function renderFineline(ctx, stroke, w, h) {
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
           renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
-          settled: !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
+          settled: options.bodySettled === true ? true : !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
         });
           return;
         } catch (error) {
@@ -9772,9 +9800,15 @@ function renderFineline(ctx, stroke, w, h) {
         if (state.mode === 'tree') renderTreeInkCanvas();
       } else {
         const canvas = document.getElementById(side + 'Canvas');
-        if (!canvas) return;
-        cardCanvasRenderCache.delete(canvas);
-        if (state.mode === 'flip' && item.card === activeCard()) renderCardToCanvas(canvas, item.card, side);
+        if (canvas) {
+          cardCanvasRenderCache.delete(canvas);
+          if (state.mode === 'flip' && item.card === activeCard()) renderCardToCanvas(canvas, item.card, side);
+        }
+      }
+      // Drop per-stroke transient surfaces after the permanent brush render is restored.
+      for (const key of ['bodyCanvas', 'snap']) {
+        const surface = item[key];
+        if (surface) { surface.width = 0; surface.height = 0; item[key] = null; }
       }
     }
     function flushPenSettle(side) {
@@ -9899,13 +9933,25 @@ function renderFineline(ctx, stroke, w, h) {
           const lc = layer.getContext('2d');
           Object.defineProperty(lc, 'shadowBlur', { configurable: true, get: () => 0, set() {} });
           lc.setTransform(scale, 0, 0, scale, 0, 0); lc.clearRect(0, 0, lw, lh);
-          renderLong(lc, item.stroke, lw, lh, { live: true, glowOnly: !item.settling });
           if (item.settling) {
-            const f = Math.min(1, Math.max(0, (age - 2400) / 2100)), e = f * f * (3 - 2 * f);
-            if (e > 0) {
-              lc.save(); lc.setTransform(1, 0, 0, 1, 0, 0); lc.globalCompositeOperation = 'destination-out'; lc.globalAlpha = e * e; lc.fillRect(0, 0, layer.width, layer.height); lc.restore();
-              lc.save(); lc.globalAlpha = e; renderStroke(lc, item.stroke, lw, lh); lc.restore();
+            // Render the permanent 3D/material body once. Re-render only its transient accents.
+            const body = item.bodyCanvas || (item.bodyCanvas = document.createElement('canvas'));
+            if (body.width !== layer.width || body.height !== layer.height || !item.bodyReady) {
+              body.width = layer.width; body.height = layer.height;
+              const bc = body.getContext('2d');
+              bc.setTransform(scale, 0, 0, scale, 0, 0);
+              bc.clearRect(0, 0, lw, lh);
+              renderStroke(bc, item.stroke, lw, lh);
+              item.bodyReady = true;
             }
+            lc.drawImage(body, 0, 0, lw, lh);
+            if (glow > 0) {
+              lc.save(); lc.globalAlpha = glow;
+              renderLong(lc, item.stroke, lw, lh, { live: true, glowOnly: true });
+              lc.restore();
+            }
+          } else {
+            renderLong(lc, item.stroke, lw, lh, { live: true, glowOnly: true });
           }
           // 나중에 쓴 획의 모양만큼 이전 획의 효과를 비워서, 쓴 순서대로 겹치게 함
           const order = side === 'tree' ? state.treeStrokes : side === 'front' ? item.card?.frontStrokes : item.card?.backStrokes;
@@ -10001,7 +10047,10 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       Object.defineProperty(ctx, 'shadowBlur', { configurable: true, get: () => 0, set() {} });
       ctx.clearRect(0, 0, w, h);
-      if (stroke) renderLong(ctx, stroke, w, h, { live: true, drawing: true });
+      if (stroke) {
+        renderLong(ctx, stroke, w, h, { live: true, drawing: true, bodySettled: true });
+        if (needsPenSettle(stroke)) renderLong(ctx, stroke, w, h, { live: true, glowOnly: true });
+      }
     }
 
     function attachCardFlipGesture() {
@@ -10071,21 +10120,16 @@ function renderFineline(ctx, stroke, w, h) {
 
       const scheduleDrawingRender = () => {
         if (drawingRenderFrame || !currentStroke) return;
-        const run = () => {
-          if (!drawingRenderFrame) return; cancelAnimationFrame(drawingRenderFrame); clearTimeout(guard);
+        drawingRenderFrame = requestAnimationFrame(() => {
           drawingRenderFrame = 0;
-          const t0 = performance.now();
+          if (!drawing || !currentStroke) return;
           try {
             if (side === 'tree') renderTreeLiveCanvas(currentStroke);
             else renderLiveStroke(liveCanvas, currentStroke, 1.5);
           } catch (error) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
-          if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
-              && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { const cost = performance.now() - t0; if (cost < 12) scheduleDrawingRender(); else setTimeout(scheduleDrawingRender, cost * 3); }
-        };
-        drawingRenderFrame = requestAnimationFrame(run);
-        const guard = setTimeout(run, 70);
+        });
       };
 
       const getPressure = (e) => {
@@ -10169,7 +10213,6 @@ function renderFineline(ctx, stroke, w, h) {
           pts: [{ x: pos.x, y: pos.y, pressure, time, tilt: getTilt(e) }]
         };
         filterState = { x: pos.x, y: pos.y, rawX: pos.x, rawY: pos.y, pressure, time, tilt: getTilt(e) };
-        paintChangedStroke(0);
         try { side === 'tree' ? renderTreeLiveCanvas(currentStroke) : renderLiveStroke(liveCanvas, currentStroke, 1.5); } catch (_) {}
         window.__penlog?.(`획 시작 ${source} ${side}${side !== 'tree' && !!canvas.closest('.is-flipped') !== (side === 'back') ? ' ⚠숨은 면' : ''}`);
         state.dockOpen = false;
@@ -11455,7 +11498,9 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,width,height);
       if (!stroke) return;
       ctx.save(); ctx.translate(finiteNum(state.treePanX,0),finiteNum(state.treePanY,0)); ctx.scale(state.treeZoom||.82,state.treeZoom||.82);
-      renderLong(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true }); ctx.restore();
+      renderLong(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true, drawing: true, bodySettled: true });
+      if (needsPenSettle(stroke)) renderLong(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true, glowOnly: true });
+      ctx.restore();
     }
 
     let treeLinkFrame=0;
