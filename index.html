@@ -9230,11 +9230,8 @@ function renderFineline(ctx, stroke, w, h) {
       const L = new Float32Array(P.length); for (let i = 1; i < P.length; i++) L[i] = L[i - 1] + Math.hypot((P[i].x - P[i - 1].x) * w, (P[i].y - P[i - 1].y) * h);
       const Q = 230, PAD = 46, R = THIN_PENS[stroke.brush] || stroke.brush === 'fineline' || stroke.brush === 'ink' ? Math.max(9, (+stroke.size || 4) * 1.4 + 4) : 48, total = L[P.length - 1];
       // 원래 렌더가 감당되는 길이는 그대로 그림(모양·파티클·애니메이션 유지)
-      if (total < (THIN_PENS[stroke.brush] || ['fineline', 'syrup', 'sprinkle'].includes(stroke.brush) ? 2 * Q + 80 : 1600) && !(options.live && slowStrokes.has(stroke))) {
-        const t0 = performance.now(); renderStrokeRaw(ctx, stroke, w, h, options);
-        if (options.live && total >= 540 && performance.now() - t0 > 14) slowStrokes.add(stroke);   // 느려지면 그 획만 조각 렌더로 전환
-        return;
-      }
+      // 그리는 중과 확정 후가 같은 경로를 타야 '그린 그대로' 남음
+      if (total < 2 * Q + 80) return renderStrokeRaw(ctx, stroke, w, h, options);
       const at = d => { let lo = 0, hi = P.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (L[mid] < d) lo = mid + 1; else hi = mid; } return lo; };
       const piece = (a, b) => { const i0 = at(a - PAD), i1 = at(b + PAD); return { ...stroke, pts: P.slice(i0, i1 + 1), va0: L[i0] }; };
       const clip = (g, a, b) => {
@@ -9869,7 +9866,7 @@ function renderFineline(ctx, stroke, w, h) {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
         wetCanvases[side + 'Drawn'] = false;
         const due = new Set(); let budget = penDown ? 4 : 14;
-        for (const i of [...list].sort((a, b) => (a.snapAt || 0) - (b.snapAt || 0))) if (!i.snap || (budget > 0 && (!penDown || now - i.snapAt > 90))) { due.add(i); budget -= i.cost || 4; }
+        for (const i of [...list].sort((a, b) => (a.snapAt || 0) - (b.snapAt || 0))) if (!i.snap || (budget > 0 && (!penDown || (i.cost < 6 && now - i.snapAt > 150)))) { due.add(i); budget -= i.cost || 4; }
         wetStrokes[side] = list.filter(item => {
           const age = now - item.start;
           const visible = side === 'tree' ? state.mode === 'tree' : state.mode === 'flip' && item.card === activeCard();
@@ -10004,7 +10001,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       Object.defineProperty(ctx, 'shadowBlur', { configurable: true, get: () => 0, set() {} });
       ctx.clearRect(0, 0, w, h);
-      if (stroke) renderLong(ctx, stroke, w, h, { live: true });
+      if (stroke) renderLong(ctx, stroke, w, h, { live: true, drawing: true });
     }
 
     function attachCardFlipGesture() {
@@ -10213,7 +10210,7 @@ function renderFineline(ctx, stroke, w, h) {
           const dy = (pos.y - filterState.rawY) * scaleH;
           const speed = Math.hypot(dx, dy) / dt;
           // Keep only a small amount of smoothing so the line feels calm without trailing the Pencil.
-          const tau = .8 + 11 * Math.exp(-speed * 3);   // 느릴 때만 떨림 보정, 빠를 때는 밀착
+          const tau = 1 + 5 * Math.exp(-speed * 1.4);
           const blend = includeTiny && sample === event ? 1 : 1 - Math.exp(-dt / tau);
           const sx = (includeTiny && sample === event) ? pos.x : filterState.x + (pos.x - filterState.x) * blend;
           const sy = (includeTiny && sample === event) ? pos.y : filterState.y + (pos.y - filterState.y) * blend;
