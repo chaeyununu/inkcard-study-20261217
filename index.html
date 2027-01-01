@@ -9223,23 +9223,36 @@ function renderFineline(ctx, stroke, w, h) {
       }
       e.used = now; ctx.drawImage(e.cv, e.x0, e.y0, e.bw, e.bh);
     }
-    const longCache = new Map();
+    const longCache = new Map(), slowStrokes = new WeakSet();
     function renderLong(ctx, stroke, w, h, options = {}) {
       const P = stroke.pts;
       if (options.glowOnly || stroke.tool !== 'pen' || !P || P.length < 30 || stroke.va0 != null) return renderStrokeRaw(ctx, stroke, w, h, options);
       const L = new Float32Array(P.length); for (let i = 1; i < P.length; i++) L[i] = L[i - 1] + Math.hypot((P[i].x - P[i - 1].x) * w, (P[i].y - P[i - 1].y) * h);
-      const Q = 230, PAD = 46, R = 48, total = L[P.length - 1];
-      if (total < 2 * Q + 80) return renderStrokeRaw(ctx, stroke, w, h, options);
+      const Q = 230, PAD = 46, R = THIN_PENS[stroke.brush] || stroke.brush === 'fineline' || stroke.brush === 'ink' ? Math.max(9, (+stroke.size || 4) * 1.4 + 4) : 48, total = L[P.length - 1];
+      // 원래 렌더가 감당되는 길이는 그대로 그림(모양·파티클·애니메이션 유지)
+      if (total < (THIN_PENS[stroke.brush] || ['fineline', 'syrup', 'sprinkle'].includes(stroke.brush) ? 2 * Q + 80 : 1600) && !(options.live && slowStrokes.has(stroke))) {
+        const t0 = performance.now(); renderStrokeRaw(ctx, stroke, w, h, options);
+        if (options.live && total >= 540 && performance.now() - t0 > 14) slowStrokes.add(stroke);   // 느려지면 그 획만 조각 렌더로 전환
+        return;
+      }
       const at = d => { let lo = 0, hi = P.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (L[mid] < d) lo = mid + 1; else hi = mid; } return lo; };
       const piece = (a, b) => { const i0 = at(a - PAD), i1 = at(b + PAD); return { ...stroke, pts: P.slice(i0, i1 + 1), va0: L[i0] }; };
       const clip = (g, a, b) => {
         const i0 = at(a), i1 = at(b);
-        const edge = (i, s) => { const p = P[Math.max(0, i - 2)], q = P[Math.min(P.length - 1, i + 2)], dx = (q.x - p.x) * w, dy = (q.y - p.y) * h, l = Math.hypot(dx, dy) || 1; return [P[i].x * w - dy / l * R * s, P[i].y * h + dx / l * R * s]; };
-        g.beginPath(); g.moveTo(...edge(i0, 1)); for (let i = i0 + 1; i <= i1; i++) g.lineTo(...edge(i, 1)); for (let i = i1; i >= i0; i--) g.lineTo(...edge(i, -1)); g.closePath();
-        for (const i of [a <= 0 ? 0 : -1, b >= total ? P.length - 1 : -1]) if (i >= 0) { g.moveTo(P[i].x * w + R, P[i].y * h); g.arc(P[i].x * w, P[i].y * h, R, 0, Math.PI * 2, true); }
+        g.beginPath();
+        for (let i = i0; i <= i1; i++) {
+          const x = P[i].x * w, y = P[i].y * h;
+          const r = Math.max(R / 4, Math.min(R, a <= 0 ? R : L[i] - a, b >= total ? R : b - L[i]));
+          g.moveTo(x + r, y); g.arc(x, y, r, 0, Math.PI * 2, true);
+          if (i === i1) break;
+          const u = P[i + 1].x * w, v = P[i + 1].y * h, l = Math.hypot(u - x, v - y);
+          if (!l) continue;
+          const nx = -(v - y) / l * R, ny = (u - x) / l * R;
+          g.moveTo(x + nx, y + ny); g.lineTo(u + nx, v + ny); g.lineTo(u - nx, v - ny); g.lineTo(x - nx, y - ny); g.closePath();
+        }
         g.clip();
       };
-      const m = ctx.getTransform(), z = Math.min(2, Math.hypot(m.a, m.b) || 1), done = Math.max(0, Math.floor((total - PAD - 40) / Q));
+      const m = ctx.getTransform(), z = Math.min(2, window.devicePixelRatio || 1), done = Math.max(0, Math.floor((total - PAD - 40) / Q));
       for (let k = 0; k < done; k++) {
         const key = [P[0].x, P[0].y, P[0].time, stroke.brush, stroke.colorId, stroke.size, k, z, w, h].join(); let e = longCache.get(key);
         if (!e) {
@@ -10200,7 +10213,7 @@ function renderFineline(ctx, stroke, w, h) {
           const dy = (pos.y - filterState.rawY) * scaleH;
           const speed = Math.hypot(dx, dy) / dt;
           // Keep only a small amount of smoothing so the line feels calm without trailing the Pencil.
-          const tau = 1 + 5 * Math.exp(-speed * 1.4);
+          const tau = .8 + 11 * Math.exp(-speed * 3);   // 느릴 때만 떨림 보정, 빠를 때는 밀착
           const blend = includeTiny && sample === event ? 1 : 1 - Math.exp(-dt / tau);
           const sx = (includeTiny && sample === event) ? pos.x : filterState.x + (pos.x - filterState.x) * blend;
           const sy = (includeTiny && sample === event) ? pos.y : filterState.y + (pos.y - filterState.y) * blend;
