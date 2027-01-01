@@ -1933,10 +1933,8 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'aurora',  name: 'Aurora',  shelf: 'light', label: '오로라' },
       { id: 'daylight',name: 'Daylight',shelf: 'light', label: '데이라이트' },
       { id: 'glassline',name:'Glassline',shelf:'light', label: '글라스 라인' },
-      { id: 'trace',   name: 'Trace',   shelf: 'light', label: '트레이스' },
-      { id: 'starlight', name: 'Starlight', shelf: 'light', label: '스타라이트' },
-      { id: 'neonpulse', name: 'NeonPulse', shelf: 'light', label: '네온 펄스' },
       { id: 'prismbeam', name: 'PrismBeam', shelf: 'light', label: '프리즘 빔' },
+      { id: 'notepen', name: 'Pen', shelf: 'light', label: '메모 펜' },
       { id: 'ink',     name: 'Ink',     shelf: 'light', label: '잉크' },
       { id: 'fineline', name: 'Fineline', shelf: 'light', label: '파인라인' },
       { id: 'gel',       name: 'Gel',       shelf: 'light', label: '젤펜' },
@@ -9220,7 +9218,45 @@ function renderFineline(ctx, stroke, w, h) {
       }
       e.used = now; ctx.drawImage(e.cv, e.x0, e.y0, e.bw, e.bh);
     }
+    // 메모 펜: 입력한 점을 그대로 지나는 곡선 + 필압·속도 굵기, 한 번의 fill
+    function renderNotePen(ctx, stroke, w, h) {
+      const P = [], L = [0];
+      for (const p of stroke.pts || []) {
+        const q = { x: p.x * w, y: p.y * h, pr: Number(p.pressure) || .5, t: Number(p.time) || 0 }, last = P[P.length - 1];
+        if (!last) { P.push(q); continue; }
+        const d = Math.hypot(q.x - last.x, q.y - last.y);
+        if (d >= .45) { P.push(q); L.push(L[L.length - 1] + d); }
+      }
+      if (!P.length) return;
+      const color = getColorObj(stroke.colorId), total = L[L.length - 1];
+      const base = ({ s: 1.35, m: 2.1, l: 3.3 }[stroke.size] || 2.1) * Math.max(.55, Math.min(1.65, Number(stroke.widthGain) || 1));
+      let r = 0;
+      const R = P.map((p, i) => {   // 누르면 굵게, 빠르면 살짝 가늘게, 변화는 완만하게
+        const a = P[i - 1] || p, v = Math.hypot(p.x - a.x, p.y - a.y) / Math.max(4, p.t - a.t);
+        const target = base * (.72 + .62 * Math.min(1, p.pr * 1.35)) * (1 - .16 * Math.min(1, v / 2.2));
+        return (r = i ? r + (target - r) * .3 : target);
+      }).map((v, i) => v * (.8 + .2 * Math.min(1, Math.min(L[i], total - L[i]) / 9)));   // 시작·끝 살짝 모으기
+      ctx.save();
+      ctx.fillStyle = color.grad?.[0] || color.hex || '#2f323d';
+      ctx.shadowColor = 'transparent';
+      ctx.beginPath();
+      const dot = (x, y, rr) => { ctx.moveTo(x + rr, y); ctx.arc(x, y, rr, 0, Math.PI * 2); };
+      dot(P[0].x, P[0].y, R[0]);
+      for (let i = 0; i < P.length - 1; i++) {
+        const a = P[i], b = P[i + 1], d = L[i + 1] - L[i];
+        const tan = j => { const p = P[j - 1] || P[j], n = P[j + 1] || P[j], x = (n.x - p.x) / 2, y = (n.y - p.y) / 2, k = Math.min(1, d / (Math.hypot(x, y) || 1)) / 3; return [x * k, y * k]; };
+        const [ax, ay] = tan(i), [bx, by] = tan(i + 1), steps = Math.max(1, Math.ceil(d / .9));
+        for (let k = 1; k <= steps; k++) {
+          const t = k / steps, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t;
+          dot(A * a.x + B * (a.x + ax) + C * (b.x - bx) + D * b.x, A * a.y + B * (a.y + ay) + C * (b.y - by) + D * b.y, R[i] + (R[i + 1] - R[i]) * t);
+        }
+      }
+      ctx.fill();
+      ctx.restore();
+    }
+
     function renderStrokeRaw(ctx, stroke, w, h, options = {}) {
+      if (stroke.tool !== 'eraser' && stroke.brush === 'notepen') { renderNotePen(ctx, stroke, w, h); return; }
       if (stroke.tool === 'pen' && stroke.brush === 'filament') { REVIEW_BRUSHES.filament ||= REVIEW_BRUSHES.laser; renderPersistentReviewBrush(ctx, stroke, w, h, 'filament', { settled: !options.live, glowOnly: !!options.glowOnly }); return; }
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
@@ -9741,7 +9777,7 @@ function renderFineline(ctx, stroke, w, h) {
     }
     function queueWetStroke(side, stroke, card, settling = false) {
       if (!stroke || stroke.tool !== 'pen' || !stroke.pts?.length ||
-          ['ink', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
+          ['ink', 'notepen', 'fineline', ...THIN_PEN_IDS].includes(stroke.brush) ||
           window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
       if (settling) pendingPenStrokes.add(stroke);
       wetStrokes[side].push({ stroke, card, settling, start: performance.now() });
@@ -10044,7 +10080,7 @@ function renderFineline(ctx, stroke, w, h) {
           } catch (error) {
             reportRendererError(`Live stroke render failed: ${side}`, error);
           }
-          if (drawing && currentStroke?.tool === 'pen' && !['ink', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
+          if (drawing && currentStroke?.tool === 'pen' && !['ink', 'notepen', 'fineline', ...THIN_PEN_IDS].includes(currentStroke.brush)
               && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { const cost = performance.now() - t0; if (cost < 12) scheduleDrawingRender(); else setTimeout(scheduleDrawingRender, cost * 3); }
         };
         drawingRenderFrame = requestAnimationFrame(run);
@@ -10078,6 +10114,8 @@ function renderFineline(ctx, stroke, w, h) {
       };
 
       const paintChangedStroke = (firstNewPoint) => {
+        // 메모 펜은 가벼워서 다음 프레임을 기다리지 않고 입력 즉시 그림
+        if (currentStroke?.brush === 'notepen' && side !== 'tree') { renderLiveStroke(liveCanvas, currentStroke, 2); return; }
         scheduleDrawingRender();
       };
 
