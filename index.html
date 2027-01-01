@@ -9241,16 +9241,20 @@ function renderFineline(ctx, stroke, w, h) {
     function renderLong(ctx, stroke, w, h, options = {}) {
       const P = stroke.pts;
       if (options.glowOnly || stroke.tool !== 'pen' || !P || P.length < 30 || stroke.va0 != null) return renderStrokeRaw(ctx, stroke, w, h, options);
-      const L = new Float32Array(P.length); for (let i = 1; i < P.length; i++) L[i] = L[i - 1] + Math.hypot((P[i].x - P[i - 1].x) * w, (P[i].y - P[i - 1].y) * h);
-      const Q = 230;
       const shelf = BRUSHES.find(item => item.id === stroke.brush)?.shelf;
+      // Shine/Sweet are procedural material strokes (including 3D gel objects and particles).
+      // Splitting them into independently clipped tiles changes their local path context and can
+      // visibly cut or reshape the material. Render these families as one continuous path.
+      if (shelf === 'sweet' || shelf === 'shine') return renderStrokeRaw(ctx, stroke, w, h, options);
+      const L = new Float32Array(P.length); for (let i = 1; i < P.length; i++) L[i] = L[i - 1] + Math.hypot((P[i].x - P[i - 1].x) * w, (P[i].y - P[i - 1].y) * h);
+      const Q = 760;
       const extent = strokeVisualExtent(stroke);
       const R = THIN_PENS[stroke.brush] || stroke.brush === 'fineline' || stroke.brush === 'ink'
         ? Math.max(9, (+stroke.size || 4) * 1.4 + 4)
         : shelf === 'sweet' ? Math.max(112, Math.ceil(extent * 1.05))
         : shelf === 'shine' ? Math.max(76, Math.ceil(extent * 0.88))
         : Math.max(56, Math.ceil(extent * 0.86));
-      const PAD = R + 32, BUFFER_PAD = R + 16, total = L[P.length - 1];
+      const PAD = R + 48, BUFFER_PAD = R + 32, total = L[P.length - 1];
       // 원래 렌더가 감당되는 길이는 그대로 그림(모양·파티클·애니메이션 유지)
       // 그리는 중과 확정 후가 같은 경로를 타야 '그린 그대로' 남음
       if (total < 2 * Q + 80) return renderStrokeRaw(ctx, stroke, w, h, options);
@@ -9294,7 +9298,7 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.save(); clip(ctx, done * Q, total + 1); renderStrokeRaw(ctx, piece(done * Q, total), w, h, options); ctx.restore();
     }
     function renderStrokeRaw(ctx, stroke, w, h, options = {}) {
-      if (stroke.tool === 'pen' && stroke.brush === 'filament') { REVIEW_BRUSHES.filament ||= REVIEW_BRUSHES.laser; renderPersistentReviewBrush(ctx, stroke, w, h, 'filament', { settled: options.bodySettled === true ? true : !options.live, glowOnly: !!options.glowOnly }); return; }
+      if (stroke.tool === 'pen' && stroke.brush === 'filament') { REVIEW_BRUSHES.filament ||= REVIEW_BRUSHES.laser; renderPersistentReviewBrush(ctx, stroke, w, h, 'filament', { settled: options.bodySettled === true ? true : !options.live, glowOnly: !!options.glowOnly, drawing: options.drawing === true }); return; }
       if (stroke.tool !== 'eraser' && THIN_PENS[stroke.brush]) { renderThinPen(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'fineline') { renderFineline(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'ink') {
@@ -9305,7 +9309,10 @@ function renderFineline(ctx, stroke, w, h) {
       if (stroke.tool !== 'eraser' && materialBrushId !== 'ink' && REVIEW_BRUSHES[materialBrushId]) {
         try {
           renderPersistentReviewBrush(ctx, stroke, w, h, materialBrushId, {
-          settled: options.bodySettled === true ? true : !options.live, glowOnly: !!options.glowOnly, extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
+          settled: options.bodySettled === true ? true : !options.live,
+          glowOnly: !!options.glowOnly,
+          drawing: options.drawing === true,
+          extra: !REVIEW_ORIGINAL_BRUSHES[materialBrushId] && !RV_NEW_BRUSHES[materialBrushId]
         });
           return;
         } catch (error) {
@@ -10049,7 +10056,12 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.clearRect(0, 0, w, h);
       if (stroke) {
         renderLong(ctx, stroke, w, h, { live: true, drawing: true, bodySettled: true });
-        if (needsPenSettle(stroke)) renderLong(ctx, stroke, w, h, { live: true, glowOnly: true });
+        const shelf = BRUSHES.find(item => item.id === stroke.brush)?.shelf;
+        // Shine/Sweet already paint their characteristic highlights and particles in the body pass.
+        // Repainting the entire long stroke as glow-only on every frame is redundant and expensive.
+        if (needsPenSettle(stroke) && shelf !== 'sweet' && shelf !== 'shine') {
+          renderLong(ctx, stroke, w, h, { live: true, glowOnly: true });
+        }
       }
     }
 
@@ -11499,7 +11511,10 @@ function renderFineline(ctx, stroke, w, h) {
       if (!stroke) return;
       ctx.save(); ctx.translate(finiteNum(state.treePanX,0),finiteNum(state.treePanY,0)); ctx.scale(state.treeZoom||.82,state.treeZoom||.82);
       renderLong(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true, drawing: true, bodySettled: true });
-      if (needsPenSettle(stroke)) renderLong(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true, glowOnly: true });
+      const shelf = BRUSHES.find(item => item.id === stroke.brush)?.shelf;
+      if (needsPenSettle(stroke) && shelf !== 'sweet' && shelf !== 'shine') {
+        renderLong(ctx,stroke,TREE_WORLD_W,TREE_WORLD_H, { live: true, glowOnly: true });
+      }
       ctx.restore();
     }
 
