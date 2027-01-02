@@ -9202,7 +9202,7 @@ function renderFineline(ctx, stroke, w, h) {
 
     const strokeCache = new Map(), strokeIds = new WeakMap(); let strokeCachePx = 0, strokeSeq = 0;
     function renderStroke(ctx, stroke, w, h, options = {}) {
-      if (Object.keys(options).length || stroke?.tool !== 'pen' || !stroke.pts?.length) return renderStrokeRaw(ctx, stroke, w, h, options);
+      if (Object.keys(options).length || stroke?.tool !== 'pen' || !stroke.pts?.length || stroke.brush === 'lightning') return renderStrokeRaw(ctx, stroke, w, h, options);   // 번개는 번짐이 넓어 사각 캐시에 담으면 잘림
       const m = ctx.getTransform(), q = Math.min(2, Math.ceil(Math.hypot(m.a, m.b) * 4) / 4) || 1, f = stroke.pts[0];
       let sid = strokeIds.get(stroke); if (!sid) strokeIds.set(stroke, sid = ++strokeSeq);
       const key = [sid, w, h, q, stroke.pts.length, stroke.brush, stroke.colorId, stroke.size, f.x, f.y].join();
