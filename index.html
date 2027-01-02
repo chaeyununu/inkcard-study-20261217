@@ -1944,7 +1944,6 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
       { id: 'hairbrush', name: 'HairBrush', shelf: 'light', label: '세필 붓' },
       { id: 'sharp',     name: 'Sharp',     shelf: 'light', label: '샤프' },
       { id: 'drafting',  name: 'Drafting',  shelf: 'light', label: '제도펜' },
-      { id: 'filament',  name: 'Filament',  shelf: 'light', label: '필라멘트' },
       { id: 'duoline',   name: 'DuoLine',   shelf: 'light', label: '듀얼 라인' },
       { id: 'neon', name: 'Neon', shelf: 'light', label: '네온' },
       // Shine
@@ -9241,13 +9240,13 @@ function renderFineline(ctx, stroke, w, h) {
       }
       return [P, L];
     }
-    function penCurve(P, L, R, dot, onSeg) {
+    function penCurve(P, L, R, dot, onSeg, fine = .45) {
       onSeg?.(0); dot(P[0].x, P[0].y, R[0]);
       for (let i = 0; i < P.length - 1; i++) {
         onSeg?.(i + 1);
         const a = P[i], b = P[i + 1], d = L[i + 1] - L[i];
         const tan = j => { const p = P[j - 1] || P[j], n = P[j + 1] || P[j], x = (n.x - p.x) / 2, y = (n.y - p.y) / 2, k = Math.min(1, d / (Math.hypot(x, y) || 1)) / 3; return [x * k, y * k]; };
-        const [ax, ay] = tan(i), [bx, by] = tan(i + 1), steps = Math.max(1, Math.ceil(d / .8));
+        const [ax, ay] = tan(i), [bx, by] = tan(i + 1), steps = Math.max(1, Math.ceil(d / Math.max(.3, Math.min(.8, R[i] * fine))));
         for (let k = 1; k <= steps; k++) {
           const t = k / steps, u = 1 - t, A = u * u * u, B = 3 * u * u * t, C = 3 * u * t * t, D = t * t * t;
           dot(A * a.x + B * (a.x + ax) + C * (b.x - bx) + D * b.x, A * a.y + B * (a.y + ay) + C * (b.y - by) + D * b.y, R[i] + (R[i + 1] - R[i]) * t);
@@ -9261,10 +9260,10 @@ function renderFineline(ctx, stroke, w, h) {
       if (!P.length) return;
       // 그리는 중에만, 곧게 갈 때만 펜 끝을 최대 6px 앞서 그려 지연을 줄임
       if (live && P.length > 2) {
-        const [a, b, c] = P.slice(-3), ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y, lv = Math.hypot(vx, vy);
-        if ((ux * vx + uy * vy) / (Math.hypot(ux, uy) * lv || 1) > .92) {
-          const len = Math.min(6, lv / Math.max(4, c.t - b.t) * 10);
-          if (len > .5) { P.push({ ...c, x: c.x + vx / lv * len, y: c.y + vy / lv * len }); L.push(L[L.length - 1] + len); }
+        const [a, b, c] = P.slice(-3), ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y, lv = Math.hypot(vx, vy), dot = ux * vx + uy * vy;
+        if (dot / (Math.hypot(ux, uy) * lv || 1) > .82) {
+          const len = Math.min(12, lv / Math.max(4, c.t - b.t) * 16), ang = Math.atan2(vy, vx) + Math.atan2(ux * vy - uy * vx, dot) * .5;
+          if (len > .5) { P.push({ ...c, x: c.x + Math.cos(ang) * len, y: c.y + Math.sin(ang) * len }); L.push(L[L.length - 1] + len); }
         }
       }
       const color = getColorObj(stroke.colorId), total = L[L.length - 1];
@@ -9308,7 +9307,7 @@ function renderFineline(ctx, stroke, w, h) {
       const [P, L] = penPoints(stroke, w, h);
       if (!P.length) return;
       const color = getColorObj(stroke.colorId), asset = pencilAsset(color.grad?.[0] || color.hex || '#2f323d');
-      const base = ({ s: 1.3, m: 2.1, l: 3.6 }[stroke.size] || 2.1) * penGain(stroke), total = L[L.length - 1];
+      const base = ((stroke.brush === 'sharp' ? { s: .75, m: 1.05, l: 1.5 } : { s: 1.3, m: 2.1, l: 3.6 })[stroke.size] || 1.5) * penGain(stroke), total = L[L.length - 1];
       const R = [], A = [];
       let pr = P[0].pr, side = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, max = 0;
       P.forEach((p, i) => {
@@ -9341,7 +9340,49 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
+    // Light 펜: 같은 곡선 엔진 위에 펜촉별 굵기·모양·광택
+    const PRO_PENS = { fineline: [1.4, 2, 2.8], gel: [1.7, 2.4, 3.4], fountain: [1.8, 2.6, 3.7], italic: [2.4, 3.5, 5.1], hairbrush: [2.6, 3.8, 5.4], drafting: [1.1, 1.6, 2.3] };
+    function renderProPen(ctx, stroke, w, h) {
+      const [P, L] = penPoints(stroke, w, h);
+      if (!P.length) return;
+      const id = stroke.brush, color = getColorObj(stroke.colorId), total = L[L.length - 1];
+      const half = PRO_PENS[id][{ s: 0, m: 1, l: 2 }[stroke.size] ?? 1] * penGain(stroke) / 2;
+      let r = 0;
+      const R = P.map((p, i) => {
+        if (id === 'fineline' || id === 'drafting') return half;
+        const a = P[i - 1] || P[i + 1] || p, dx = p.x - a.x, dy = p.y - a.y, v = Math.hypot(dx, dy) / Math.max(4, Math.abs(p.t - a.t)), f = Math.min(1, p.pr * 1.5);
+        const t = half * (id === 'fountain' ? (.55 + .95 * f) * (1.1 - .3 * Math.min(1, v / 1.6)) * (.82 + .32 * Math.abs(Math.sin(Math.atan2(dy, dx) - .78)))
+          : id === 'hairbrush' ? (.3 + 1.3 * f) * (1.12 - .42 * Math.min(1, v / 1.8)) : .9 + .2 * f);
+        return (r = i ? r + (t - r) * .22 : t);
+      });
+      if (id === 'hairbrush' || id === 'fountain') {
+        const len = id === 'hairbrush' ? 18 : 8, min = id === 'hairbrush' ? .18 : .62;
+        R.forEach((v, i) => { R[i] = v * (min + (1 - min) * Math.min(1, Math.min(L[i], total - L[i]) / len)); });
+      }
+      let paint = color.grad?.[0] || color.hex || '#2f323d';
+      if (color.grad?.length > 1 && total > 1) {
+        const a = P[0], b = P[P.length - 1];
+        paint = ctx.createLinearGradient(a.x, a.y, b.x + 1, b.y);
+        color.grad.forEach((c, i) => paint.addColorStop(i / (color.grad.length - 1), c));
+      }
+      const disc = (x, y, q) => { ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, Math.PI * 2); };
+      const nib = (x, y, q) => { ctx.moveTo(x + Math.cos(-.7) * q, y + Math.sin(-.7) * q); ctx.ellipse(x, y, q, q * .22, -.7, 0, Math.PI * 2); };
+      const shape = id === 'italic' ? nib : disc, fine = id === 'italic' ? .18 : .45;
+      ctx.save(); ctx.shadowColor = 'transparent'; ctx.fillStyle = paint; ctx.beginPath();
+      penCurve(P, L, R, shape, null, fine);
+      if (id === 'gel') { const e = P.length - 1; disc(P[0].x, P[0].y, R[0] * 1.14); disc(P[e].x, P[e].y, R[e] * 1.14); }
+      ctx.fill();
+      if (id === 'gel') {   // 볼록한 젤 광택
+        ctx.globalAlpha = .38; ctx.fillStyle = '#fff'; ctx.beginPath();
+        penCurve(P, L, R, (x, y, q) => disc(x - q * .26, y - q * .34, q * .24), null, .3);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function renderStrokeRaw(ctx, stroke, w, h, options = {}) {
+      if (stroke.tool !== 'eraser' && PRO_PENS[stroke.brush]) { renderProPen(ctx, stroke, w, h); return; }
+      if (stroke.tool !== 'eraser' && stroke.brush === 'sharp') { renderPencil(ctx, stroke, w, h); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'notepen') { renderNotePen(ctx, stroke, w, h, options.live); return; }
       if (stroke.tool !== 'eraser' && stroke.brush === 'graphitepencil') { renderPencil(ctx, stroke, w, h); return; }
       if (stroke.tool === 'pen' && stroke.brush === 'filament') { REVIEW_BRUSHES.filament ||= REVIEW_BRUSHES.laser; renderPersistentReviewBrush(ctx, stroke, w, h, 'filament', { settled: !options.live, glowOnly: !!options.glowOnly }); return; }
@@ -10202,7 +10243,7 @@ function renderFineline(ctx, stroke, w, h) {
 
       const paintChangedStroke = (firstNewPoint) => {
         // 메모 펜은 가벼워서 다음 프레임을 기다리지 않고 입력 즉시 그림
-        if (['notepen', 'graphitepencil'].includes(currentStroke?.brush) && side !== 'tree') { renderLiveStroke(liveCanvas, currentStroke, 2); return; }
+        if ((['notepen', 'graphitepencil', 'sharp'].includes(currentStroke?.brush) || PRO_PENS[currentStroke?.brush]) && side !== 'tree') { renderLiveStroke(liveCanvas, currentStroke, 2); return; }
         scheduleDrawingRender();
       };
 
@@ -10296,7 +10337,7 @@ function renderFineline(ctx, stroke, w, h) {
           const speed = Math.hypot(dx, dy) / dt;
           // Keep only a small amount of smoothing so the line feels calm without trailing the Pencil.
           const tau = 1 + 5 * Math.exp(-speed * 1.4);
-          const blend = includeTiny && sample === event ? 1 : 1 - Math.exp(-dt / tau);
+          const blend = (includeTiny && sample === event) || PRO_PENS[currentStroke?.brush] || currentStroke?.brush === 'notepen' ? 1 : 1 - Math.exp(-dt / tau);
           const sx = (includeTiny && sample === event) ? pos.x : filterState.x + (pos.x - filterState.x) * blend;
           const sy = (includeTiny && sample === event) ? pos.y : filterState.y + (pos.y - filterState.y) * blend;
           const rawPressure = getPressure(sample);
