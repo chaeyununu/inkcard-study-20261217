@@ -498,6 +498,7 @@ html #gridContainer{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px
 #brushDock[data-shelf="sweet"] .brush-item.is-active .brush-name{color:#b64d7b}
 #brushDock[data-shelf="sweet"] .color-dot.is-active::after{border-color:#dc78a0}
 #brushDock[data-shelf="light"] #shelfTabs{background:linear-gradient(135deg,#e7f8ff,#f3edff)}
+#brushDock:not([data-shelf="sweet"]) #sweetPressureBtn{display:none}
 #brushDock[data-shelf="sweet"] #shelfTabs{background:linear-gradient(135deg,#fff0f5,#fff6df)}
 @media(max-width:768px){.tree-plane{width:2400px;height:1500px}.tree-zoom-control{order:4}.tree-zoom-control button{height:30px;min-width:30px}}
 
@@ -1886,6 +1887,8 @@ html button:focus-visible,html select:focus-visible,html input:focus-visible {
           <button data-shelf="sweet" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Sweet</button>
           <button data-shelf="game" class="shelf-btn px-2.5 py-1 rounded-lg text-[11px] font-bold transition">Game</button>
         </div>
+
+        <button id="sweetPressureBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-black/[0.06]"></button>
 
         <!-- Brush Size S/M/L -->
         <div class="flex items-center gap-1 bg-black/[0.06] rounded-xl p-0.5">
@@ -7023,7 +7026,8 @@ function paintCaramel(S) {
   rvWalk(S, 36 * sizeMul, (j, q) => {                      // 흘러내릴 자리(가로에 가까운 구간의 아래쪽)
     const I = vi[j];
     if (I < 0.12 || rvHash(q * 2.7 + 1) > 0.55 || Math.abs(vny[j]) < 0.4) return;
-    const age = S.settled || reducedMotionQuery.matches ? S.motionLife : Math.max(0, now - vt[j]);
+    // 실제 시간대로 흘러서, 굳는 순간에 이미 최종 길이가 되어 있음
+    const age = S.settled || reducedMotionQuery.matches ? S.motionLife : Math.max(0, vt[n - 1] - vt[j] + S.rel);
     drips.push({ j, q, age });
   });
   const wid = [];
@@ -8667,7 +8671,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       return { x: p.x * w, y: p.y * h, t, l: 3200,
         pr: Number.isFinite(p.pressure) ? p.pressure : .45, tl: p.tilt || 0 };
     });
-    if (NB_SMOOTH.has(brushId) && pts.length > 2) nbSmooth(pts);
+    if ((NB_SMOOTH.has(brushId) || stroke.pp) && pts.length > 2) nbSmooth(pts);
     const lastT = pts[pts.length - 1].t, rel = Math.max(0, offset + (performance.now() - firstTime) - lastT);
     const now = settled ? lastT + 5000 : lastT + 1900 * (1 - Math.exp(-rel / 1900));
     review.now = now;
@@ -8686,6 +8690,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     const n = review.vx.length, vi = review.vi, vc = review.vc, vw = review.vw;
     vi.length = vc.length = vw.length = 0;
     const penCfg = RV_PEN[brushId], cov = [];
+    let sp = review.vp[0];
     for (let i = 0; i < n; i++) {
       // The laser's lifetime belongs to the moving light, never to the ink body.
       vi.push(options.glowOnly ? rvIntensity(review.vt[i], review.vl[i]) : 1);
@@ -8697,6 +8702,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       } else if (options.extra) {
         width *= Math.max(.35, .55 + Math.pow(review.vp[i], .85));
       }
+      if (stroke.pp) { sp += (review.vp[i] - sp) * .2; width *= (.5 + 1.05 * Math.min(1, sp * 1.5)) * (1.05 - .16 * Math.min(1, review.vs[i] / 1.6)); }
       vw.push(Math.max(.35, width));
     }
     const gain = Math.max(.55, Math.min(1.65, Number(stroke.widthGain) || 1));
@@ -8708,7 +8714,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
       brush, kind: brush.kind || 'stamp', sizeMul, penK: 1.18, sz: Math.pow(sizeMul, .6) * 1.45,
       pal, flick: !settled && line.flicker ? (rvHash(Math.floor(now / 70)) < .07 ? .4 : 1) * (.94 + .06 * Math.sin(now * .05)) : 1,
       gain: brush.layers.map((_, i) => i === 0 ? line.halo || 1 : i === layers - 1 && layers > 1 ? line.core || 1 : 1),
-      seed, settled, motionLife: penSettleDuration(stroke.brush), cov: penCfg?.a ? cov : null };
+      seed, settled, motionLife: penSettleDuration(stroke.brush), rel, cov: penCfg?.a ? cov : null };
     if (NB_MY[brushId]) {
       S.sizeMul *= .76;
       const end = review.va[n - 1];
@@ -9281,47 +9287,61 @@ function renderFineline(ctx, stroke, w, h) {
       ctx.restore();
     }
 
-    // 연필: 종이에 고정된 흑연 입자를 필압 단계(6)별 무늬로 채움
-    const pencilTiles = new Map();
-    function pencilTile(color, level) {
-      let tile = pencilTiles.get(color + level);
-      if (tile) return tile;
-      tile = document.createElement('canvas'); tile.width = tile.height = 192;
-      const g = tile.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, 192, 192);
-      const img = g.getImageData(0, 0, 192, 192);
-      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-      const tooth = Array.from({ length: 2304 }, rnd);
-      for (let i = 0; i < 36864; i++) {
-        const n = rnd() * .6 + tooth[((i / 192 | 0) >> 2) * 48 + ((i % 192) >> 2)] * .4;
-        img.data[i * 4 + 3] = 255 * Math.max(0, Math.min(.96, (n - (.6 - level * .08)) * 2.8 + .16 + level * .07));
-      }
-      g.putImageData(img, 0, 0); pencilTiles.set(color + level, tile);
-      return tile;
+    function sweetPressureOn() { try { return localStorage.getItem('inkcard-sweet-pressure') !== 'off'; } catch { return true; } }
+    // 연필: 부드러운 흑연 팁을 겹쳐 찍은 뒤, 카드에 고정된 종이 결로 깎아냄
+    const pencilAssets = new Map();
+    let pencilLayer = null;
+    function pencilAsset(color) {
+      let asset = pencilAssets.get(color);
+      if (asset) return asset;
+      let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const make = (size, alpha) => {
+        const c = document.createElement('canvas'); c.width = c.height = size;
+        const g = c.getContext('2d'); g.fillStyle = color; g.fillRect(0, 0, size, size);
+        const img = g.getImageData(0, 0, size, size);
+        for (let i = 0; i < size * size; i++) img.data[i * 4 + 3] = 255 * alpha(i % size, i / size | 0);
+        g.putImageData(img, 0, 0); return c;
+      };
+      const tip = make(64, (x, y) => Math.max(0, Math.min(1, (1 - Math.hypot(x - 31.5, y - 31.5) / 32) * 2.4)) * (.7 + .3 * rnd()));
+      const tooth = Array.from({ length: 4096 }, rnd);
+      const paper = make(256, (x, y) => Math.max(0, Math.min(.85, (rnd() * .55 + tooth[(y >> 2) * 64 + (x >> 2)] * .45 - .4) * 2)));
+      pencilAssets.set(color, asset = { tip, paper });
+      return asset;
     }
     function renderPencil(ctx, stroke, w, h) {
       const [P, L] = penPoints(stroke, w, h);
       if (!P.length) return;
-      const color = getColorObj(stroke.colorId), main = color.grad?.[0] || color.hex || '#2f323d';
-      const base = ({ s: 1, m: 1.6, l: 2.7 }[stroke.size] || 1.6) * penGain(stroke);
-      const R = [], levels = [];
-      let pr = P[0].pr, side = 0;
+      const color = getColorObj(stroke.colorId), asset = pencilAsset(color.grad?.[0] || color.hex || '#2f323d');
+      const base = ({ s: 1.3, m: 2.1, l: 3.6 }[stroke.size] || 2.1) * penGain(stroke), total = L[L.length - 1];
+      const R = [], A = [];
+      let pr = P[0].pr, side = 0, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, max = 0;
       P.forEach((p, i) => {
-        const a = P[i - 1] || p, v = Math.hypot(p.x - a.x, p.y - a.y) / Math.max(4, p.t - a.t);
-        pr += (p.pr - pr) * .35; side += (Math.max(0, (p.tilt - .55) / .45) - side) * .3;   // 눕히면 넓고 연하게
-        R.push(base * (.75 + .6 * pr) * (1 + 2.8 * side));
-        levels.push(Math.floor(6 * Math.max(0, Math.min(.999, .2 + pr * 1.1 - side * .35 - Math.min(.12, v * .07)))));
+        const q = P[i - 1] || p, v = Math.hypot(p.x - q.x, p.y - q.y) / Math.max(4, p.t - q.t);
+        pr += (p.pr - pr) * .28; side += (Math.max(0, (p.tilt - .5) / .5) - side) * .25;   // 눕히면 넓고 연하게
+        const end = .6 + .4 * Math.min(1, Math.min(L[i], total - L[i]) / 12), force = Math.min(1, pr * 1.6);
+        R.push(base * (.82 + .45 * force) * (1 + 3.2 * side) * (.75 + .25 * end));
+        A.push(Math.max(.12, Math.min(.97, (.45 + .7 * force) * (1 - .5 * side) * (1 - .12 * Math.min(1, v / 2)) * end)));
+        max = Math.max(max, R[i]); x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
       });
+      x0 = Math.floor(x0 - max - 2); y0 = Math.floor(y0 - max - 2); x1 = Math.ceil(x1 + max + 2); y1 = Math.ceil(y1 + max + 2);
+      const m = ctx.getTransform(), k = Math.hypot(m.a, m.b) || 1, pw = Math.ceil((x1 - x0) * k), ph = Math.ceil((y1 - y0) * k);
+      pencilLayer ||= document.createElement('canvas');
+      if (pencilLayer.width < pw) pencilLayer.width = pw;
+      if (pencilLayer.height < ph) pencilLayer.height = ph;
+      const g = pencilLayer.getContext('2d');
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, pw, ph);
+      g.setTransform(k, 0, 0, k, -x0 * k, -y0 * k);
+      let alpha = A[0];
+      penCurve(P, L, R, (x, y, r) => {
+        g.globalAlpha = 1 - Math.pow(1 - alpha, Math.min(1, .8 / (1.4 * r)));
+        g.drawImage(asset.tip, x - r, y - r, r * 2, r * 2);
+      }, i => { alpha = A[i]; });
+      g.globalAlpha = 1; g.globalCompositeOperation = 'destination-out';
+      const paper = g.createPattern(asset.paper, 'repeat');
+      paper.setTransform?.(new DOMMatrix([.5, 0, 0, .5, 0, 0]));
+      g.fillStyle = paper; g.fillRect(x0, y0, x1 - x0, y1 - y0);
       ctx.save(); ctx.shadowColor = 'transparent';
-      let level = -1;
-      penCurve(P, L, R, (x, y, r) => { ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); }, i => {
-        if (levels[i] === level) return;
-        if (level >= 0) ctx.fill();
-        level = levels[i];
-        const pattern = ctx.createPattern(pencilTile(main, level), 'repeat');
-        pattern.setTransform?.(new DOMMatrix([.5, 0, 0, .5, 0, 0]));
-        ctx.fillStyle = pattern; ctx.beginPath();
-      });
-      ctx.fill();
+      ctx.drawImage(pencilLayer, 0, 0, pw, ph, x0, y0, pw / k, ph / k);
       ctx.restore();
     }
 
@@ -10226,6 +10246,7 @@ function renderFineline(ctx, stroke, w, h) {
         const pressure = getPressure(e);
         const time = eventTime(e);
         currentStroke = {
+          pp: (sweetPressureOn() && BRUSHES.some(b => b.id === state.brush && b.shelf === 'sweet')) || undefined,
           tool: state.tool,
           brush: state.brush,
           colorId: state.colorId,
@@ -13379,6 +13400,10 @@ function renderFineline(ctx, stroke, w, h) {
         showToast('현재 면을 비웠습니다');
       });
 
+      const sweetBtn = document.getElementById('sweetPressureBtn');
+      const sweetLabel = () => { sweetBtn.textContent = sweetPressureOn() ? '필압: 켬' : '필압: 끔(원래)'; sweetBtn.setAttribute('aria-pressed', sweetPressureOn()); };
+      sweetBtn.addEventListener('click', () => { try { localStorage.setItem('inkcard-sweet-pressure', sweetPressureOn() ? 'off' : 'on'); } catch {} sweetLabel(); });
+      sweetLabel();
       document.querySelectorAll('.size-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.size = btn.dataset.size;
