@@ -6497,14 +6497,14 @@ function rvColor(st, t, seed) {
   let c;
   if (st.own) { c = st.own[Math.floor(rvHash(seed) * st.own.length)]; if (st.tintBeam) c = rvMix(c, pal.base, st.tintBeam); return c; }
   if (pal.auto) c = rvHash(seed) > 0.45 ? pal.p1 : pal.p2;
-  else if (pal.grad) c = rvGrad(pal.grad, t / pal.period);
+  else if (pal.grad) c = rvGrad(pal.grad, (t - (pal.t0 || 0)) / pal.period);
   else c = pal.base;
   if (st.hue) c = rvMix(c, IRIS[Math.floor(rvHash(seed + 3) * 24)], 0.4);
   if (!pal.auto && rvHash(seed + 9) > 0.55) c = rvMix(c, [255, 255, 255], 0.3);
   return c;
 }
 
-function rvAt(pal, t) { return pal.grad ? rvGrad(pal.grad, t / pal.period) : pal.base; }
+function rvAt(pal, t) { return pal.grad ? rvGrad(pal.grad, (t - (pal.t0 || 0)) / pal.period) : pal.base; }
 
 // ---- soft sprites (radial ramps), cached per colour
 function rvRay(c, len, w, rot) {
@@ -8690,6 +8690,7 @@ function renderPersistentReviewBrush(ctx, stroke, w, h, brushId, options = {}) {
     for (let i = 0; i < n; i++) {
       // The laser's lifetime belongs to the moving light, never to the ink body.
       vi.push(options.glowOnly ? rvIntensity(review.vt[i], review.vl[i]) : 1);
+      if (!i && pal.grad) { pal.t0 = review.vt[0]; pal.period = Math.max(1, review.vt[n - 1] - review.vt[0]) / .999; }
       vc.push(rvAt(pal, review.vt[i]));
       let width = 1 + (brush.speedW || 0) * (.5 - Math.min(1, review.vs[i] / 1.6));
       if (penCfg) {
@@ -9280,6 +9281,12 @@ function renderFineline(ctx, stroke, w, h) {
       }
       return noteBake.upto;
     }
+    function penPaint(ctx, color, P) {
+      if (!(color.grad?.length > 1)) return color.grad?.[0] || color.hex || '#2f323d';
+      const a = P[0], b = P[P.length - 1], g = ctx.createLinearGradient(a.x, a.y, b.x + 1, b.y);
+      color.grad.forEach((c, i) => g.addColorStop(i / (color.grad.length - 1), c));
+      return g;
+    }
     function renderNotePen(ctx, stroke, w, h, live) {
       const [P, L] = penPoints(stroke, w, h, 6);
       if (!P.length) return;
@@ -9303,11 +9310,11 @@ function renderFineline(ctx, stroke, w, h) {
         return (r = i ? r + (target - r) * .42 : target);   // 필압에 바로 반응
       }).map((v, i) => v * (.94 + .06 * Math.min(1, L[i] / 4)) * (.82 + .18 * Math.min(1, (total - L[i]) / 8)));
       ctx.save();
-      ctx.fillStyle = color.grad?.[0] || color.hex || '#2f323d';
+      ctx.fillStyle = penPaint(ctx, color, P);
       ctx.shadowColor = 'transparent';
       // 긴 획: 확정된 앞부분은 한 번만 그려 두고, 매 입력에는 펜 끝만 새로 그림
       let from = 0;
-      if (live && n > 450) {
+      if (live && n > 450 && !(color.grad?.length > 1)) {
         let stable = n - 8;
         while (stable > 0 && realTotal - L[stable] < 24) stable--;
         from = bakeNotePen(ctx, stroke, P, L, R, stable);
@@ -9370,6 +9377,7 @@ function renderFineline(ctx, stroke, w, h) {
       const paper = g.createPattern(asset.paper, 'repeat');
       paper.setTransform?.(new DOMMatrix([.5, 0, 0, .5, 0, 0]));
       g.fillStyle = paper; g.fillRect(x0, y0, x1 - x0, y1 - y0);
+      if (color.grad?.length > 1) { g.globalCompositeOperation = 'source-in'; g.fillStyle = penPaint(g, color, P); g.fillRect(x0, y0, x1 - x0, y1 - y0); }
       ctx.save(); ctx.shadowColor = 'transparent';
       ctx.drawImage(pencilLayer, 0, 0, pw, ph, x0, y0, pw / k, ph / k);
       ctx.restore();
